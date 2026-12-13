@@ -59,5 +59,13 @@ class YtDlpUpdateWorker @AssistedInject constructor(
                 request,
             )
         }
+
+        /**
+         * Cancels the daily update, for a build that leaves it off (Aincrad Music Foundation). A job an earlier build
+         * enqueued would otherwise keep downloading yt-dlp every day. A download still freshens it on its own.
+         */
+        fun cancelPeriodicUpdate(context: Context) {
+            WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_WORK_NAME)
+        }
     }
 }
