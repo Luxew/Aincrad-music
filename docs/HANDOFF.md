@@ -14,7 +14,7 @@ En `.github/workflows/foundation.yml`, dos pasos de `actions/cache` v6.1.0, fija
 
 | Caché | Rutas | Clave | Trabajos |
 |---|---|---|---|
-| Descargas de Gradle | `~/.gradle/caches/modules-2`, `~/.gradle/wrapper/dists` | `gradle-<SO>-<trabajo>-` más el hash de `**/*.gradle.kts`, `gradle/libs.versions.toml`, `gradle-wrapper.properties` y `build-logic/**/*.kt` | `unit` y `debug`, cada uno con su clave |
+| Descargas de Gradle | `~/.gradle/caches/modules-2`, `~/.gradle/wrapper/dists` | `gradle-<SO>-<trabajo>-` más el hash de `**/*.gradle.kts`, `gradle/libs.versions.toml`, `gradle-wrapper.properties` y `build-logic/**/*.kt` | `unit` y `debug`, cada uno con su clave; sin la suya, restaura la del otro |
 | JAR de Robolectric | `~/.m2/repository/org/robolectric` | `robolectric-<SO>-` más el hash de `gradle/libs.versions.toml` | `unit` |
 
 - **Qué se guarda.** Solo lo descargado, no las transformaciones ni la caché de compilación. El objetivo es pedir menos a Maven Central, no compilar más rápido.
@@ -25,12 +25,25 @@ En `.github/workflows/foundation.yml`, dos pasos de `actions/cache` v6.1.0, fija
 
 ### Verificación real
 
-- **Sin comprobar todavía.** La CI del PR de esta rama será la primera prueba. El primer intento debería guardar las tres cachés si pasa. Una ejecución posterior del mismo PR debería restaurarlas con la clave exacta.
+PR: [#5](https://github.com/Luxew/Aincrad-music/pull/5), borrador, `feat/foundation-ci-cache` → `feat/foundation`.
+
+| Ejecución | Commit | `unit` | `debug` |
+|---|---|---|---|
+| [14](https://github.com/Luxew/Aincrad-music/actions/runs/49177413636), PR #5 | `a587f2e` | **Falló**: sin caché (primer intento, lo esperado) y `429` al resolver con Gradle `org.robolectric:nativeruntime-dist-compat:1.0.18` para `:core:media`. Las 10.298 pruebas que corrieron pasaron | Pasó en 16m19s. Sin caché al empezar; guardó `gradle-Linux-debug-a5caadcb…` al terminar |
+| [13](https://github.com/Luxew/Aincrad-music/actions/runs/49176767125), PR #1 | `41f689a` | **Falló**: 12.236 pruebas, 1 fallo en `CloudUploadsTest` | **Falló** a los 30 s: `429` en `kotlin-stdlib:2.0.21` para `build-logic` |
+| [12](https://github.com/Luxew/Aincrad-music/actions/runs/49176642778), PR #4 ya fusionado | `24948eb` | **Falló**: 12.236 pruebas, 1 fallo en `ResolvedManifestCrossfadeTest` | **Falló**: `429` en `kotlin-stdlib:2.0.21` y otros POM de Kotlin |
+
+- **La caché funciona en lo comprobado.** `debug` guardó la suya y `unit` no guardó nada porque falló, que es lo previsto. Falta ver una restauración.
+- **Ajuste tras la ejecución 14.** `unit` no podía partir de la caché que guardó `debug`, porque cada trabajo solo buscaba su propio prefijo. Ahora, si no hay caché del mismo trabajo, se restaura la del otro (`gradle-Linux-`). Las dependencias que comparten ya no se piden a Maven Central.
+- **Dos pruebas heredadas de Stash fallan a veces, sin relación con estos cambios.** El código de `24948eb` y `41f689a` es el mismo que pasó en la ejecución 11 (`c36af20`), con 0 fallos.
+  - `com.stash.data.cloud.upload.CloudUploadsTest` › «removing another account never starts a surprise upload of what was saved to it». Esperaba 1 arranque de subida y hubo 2 (línea 250). La prueba espera con tiempo real (`realTime { delay(WATCHER_PASS_MS) }`) a un vigilante que corre aparte. Probablemente un arranque tardío cae después de contar.
+  - `com.stash.core.media.streaming.ResolvedManifestCrossfadeTest` › «the fade into it starts, and the next song plays on from where the fade had it» (línea 156). No se ha analizado.
 
 ### Pendiente
 
-1. Comprobar en los registros que el primer intento guarda las cachés, cuánto ocupan y que una ejecución posterior las restaura. El límite del repositorio es 10 GB.
+1. Comprobar en la siguiente ejecución del PR #5 que `debug` restaura su caché con la clave exacta y que `unit` parte de la de `debug`. Ver cuánto ocupan; el límite del repositorio es 10 GB.
 2. Decidir si se calienta la caché para los PR nuevos, con una ejecución sobre `feat/foundation` o `main`.
+3. Estabilizar `CloudUploadsTest` y `ResolvedManifestCrossfadeTest`, o al menos entender por qué fallan a veces en la CI.
 
 ## 13 de diciembre de 2026 · `feat/foundation-accounts-off` (Claude Code)
 
