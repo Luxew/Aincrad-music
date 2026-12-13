@@ -3,7 +3,7 @@
 Reproductor musical open source en desarrollo, inspirado en interfaces de inmersión virtual de Sword Art Online. Proyecto independiente y no oficial.
 
 ## Estado
-Foundation v0.1 en validación. La base Android procede de [Luxew/Stash en b473b6e](https://github.com/Luxew/Stash/commit/b473b6e6fbfd2b15ca0f85b5172872f5deb6c4a6) y conserva su estructura Gradle, su interfaz y el identificador `com.stash.app.debug` en depuración. El identificador de destino de Aincrad Music es `com.luxew.aincradmusic`. El prototipo web sigue usando datos ficticios y no reproduce audio ni conecta cuentas.
+Foundation v0.1 en validación. La base Android procede de [Luxew/Stash en b473b6e](https://github.com/Luxew/Stash/commit/b473b6e6fbfd2b15ca0f85b5172872f5deb6c4a6) y conserva su estructura Gradle y su interfaz. Desde `feat/foundation-identity` se instala como Aincrad Music con el identificador `com.luxew.aincradmusic` (`com.luxew.aincradmusic.debug` en depuración), separada de Stash. El código mantiene por ahora el espacio de nombres `com.stash.app`. El prototipo web sigue usando datos ficticios y no reproduce audio ni conecta cuentas.
 
 **Solo para validar la compilación.** La base heredada puede iniciar conexiones externas al abrirse y contiene integraciones mediante cookies. No conectes cuentas ni distribuyas el APK. La sincronización autorizada de Aincrad Music está pendiente.
 

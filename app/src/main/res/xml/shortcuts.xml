@@ -20,7 +20,7 @@
         android:shortcutLongLabel="@string/resume_playback_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.stash.app"
+            android:targetPackage="com.luxew.aincradmusic"
             android:targetClass="com.stash.app.ResumePlaybackActivity" />
     </shortcut>
 </shortcuts>

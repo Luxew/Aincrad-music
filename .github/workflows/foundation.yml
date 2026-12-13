@@ -2,7 +2,8 @@ name: Foundation Android
 
 on:
   pull_request:
-    branches: [main]
+    # feat/foundation: Foundation follow-ups (identity, isolation) are reviewed as PRs stacked on the base PR.
+    branches: [main, feat/foundation]
     paths-ignore:
       - '**/*.md'
       - 'docs/**'

@@ -19,8 +19,8 @@ import kotlinx.coroutines.launch
  * DEBUG BUILDS ONLY (app/src/debug). The Tidal wire instruments of Settings › Lossless sources ›
  * Advanced (add-ons plan phase 2 §5.4), from adb, for the phone runs:
  *
- *   adb shell am broadcast -a com.stash.debug.TIDAL_WIRE --es wire V1 --es origin http://127.0.0.1:8797 -p com.stash.app.debug
- *   adb shell am broadcast -a com.stash.debug.TIDAL_WIRE --es wire AUTO --es origin "" -p com.stash.app.debug   (back to normal)
+ *   adb shell am broadcast -a com.stash.debug.TIDAL_WIRE --es wire V1 --es origin http://127.0.0.1:8797 -p com.luxew.aincradmusic.debug
+ *   adb shell am broadcast -a com.stash.debug.TIDAL_WIRE --es wire AUTO --es origin "" -p com.luxew.aincradmusic.debug   (back to normal)
  *
  * `wire`: AUTO, LEGACY or V1 (left alone when absent). `origin`: an owner server override, blank
  * clears it (left alone when absent). Only an origin: the token and the relay key stay the live

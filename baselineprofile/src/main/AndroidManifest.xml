@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- The apps the journeys start (package visibility): the benchmark build, and the release app for a check of it. -->
     <queries>
-        <package android:name="com.stash.app.benchmark" />
-        <package android:name="com.stash.app" />
+        <package android:name="com.luxew.aincradmusic.benchmark" />
+        <package android:name="com.luxew.aincradmusic" />
     </queries>
 </manifest>

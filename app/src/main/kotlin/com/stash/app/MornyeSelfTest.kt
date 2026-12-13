@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
  * works on this phone. Nothing else uses Mornye yet (PR 3 plugs extensions in as sources).
  *
  * A second check goes on the network and costs data, so it runs only when asked: create the file
- * `no_backup/mornye-rig-test` (`adb shell run-as com.stash.app.debug sh -c 'echo jiosaavn > no_backup/mornye-rig-test'`),
+ * `no_backup/mornye-rig-test` (`adb shell run-as com.luxew.aincradmusic.debug sh -c 'echo jiosaavn > no_backup/mornye-rig-test'`),
  * its text naming the extensions to try, comma separated (`jiosaavn`, `soundcloud`; empty means JioSaavn). For each it
  * installs the extension from Mornye's own repository, finds songs, downloads the first that plays, logs how long each
  * step took, and removes the extension again. `keep:jiosaavn` only installs it and leaves it installed, so it is a source

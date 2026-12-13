@@ -19,9 +19,9 @@ import kotlinx.coroutines.launch
  * DEBUG BUILDS ONLY (app/src/debug). Sets Now Playing's text-block spacing live, for the browser
  * tuner (tools/np-tuner), which sends these as its sliders move:
  *
- *   adb shell am broadcast -a com.stash.app.debug.NP_SPACING -p com.stash.app.debug --es json '{"titleSize":24,"gapArt":30}'
- *   adb shell am broadcast -a com.stash.app.debug.NP_SPACING -p com.stash.app.debug --ez reset true
- *   adb shell am broadcast -a com.stash.app.debug.NP_SPACING -p com.stash.app.debug   (logs what is in force)
+ *   adb shell am broadcast -a com.stash.app.debug.NP_SPACING -p com.luxew.aincradmusic.debug --es json '{"titleSize":24,"gapArt":30}'
+ *   adb shell am broadcast -a com.stash.app.debug.NP_SPACING -p com.luxew.aincradmusic.debug --ez reset true
+ *   adb shell am broadcast -a com.stash.app.debug.NP_SPACING -p com.luxew.aincradmusic.debug   (logs what is in force)
  *
  * The JSON goes over what is already set (one slider can send one value); keys it doesn't know
  * are ignored and every number is clamped to its range (NpSpacingJson). Now Playing relayouts as
