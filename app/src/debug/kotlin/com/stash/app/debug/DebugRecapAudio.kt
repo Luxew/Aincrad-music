@@ -22,11 +22,11 @@ import kotlinx.coroutines.launch
  * DEBUG BUILDS ONLY (app/src/debug). Drives the Recap story audio ([RecapAudio]) from adb, so it
  * can be proven on a phone before the story screen exists:
  *
- *   adb shell am broadcast -a com.stash.debug.RECAP_AUDIO --es action begin  -p com.stash.app.debug
- *   adb shell am broadcast -a com.stash.debug.RECAP_AUDIO --es action play --el trackId 123 -p com.stash.app.debug
- *   adb shell am broadcast -a com.stash.debug.RECAP_AUDIO --es action pause|resume -p com.stash.app.debug
- *   adb shell am broadcast -a com.stash.debug.RECAP_AUDIO --es action end [--ez restore false] -p com.stash.app.debug
- *   adb shell am broadcast -a com.stash.debug.RECAP_AUDIO --es action background|foreground -p com.stash.app.debug
+ *   adb shell am broadcast -a com.stash.debug.RECAP_AUDIO --es action begin  -p com.luxew.aincradmusic.debug
+ *   adb shell am broadcast -a com.stash.debug.RECAP_AUDIO --es action play --el trackId 123 -p com.luxew.aincradmusic.debug
+ *   adb shell am broadcast -a com.stash.debug.RECAP_AUDIO --es action pause|resume -p com.luxew.aincradmusic.debug
+ *   adb shell am broadcast -a com.stash.debug.RECAP_AUDIO --es action end [--ez restore false] -p com.luxew.aincradmusic.debug
+ *   adb shell am broadcast -a com.stash.debug.RECAP_AUDIO --es action background|foreground -p com.luxew.aincradmusic.debug
  *
  * `play` also takes `--ef fraction 0.3` (where in the song to start). Logcat tags: [TAG] for this
  * hook, `RecapAudio` for the engine's decisions. Declared only in the debug manifest, behind the

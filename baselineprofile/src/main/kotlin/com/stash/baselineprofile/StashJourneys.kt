@@ -10,10 +10,10 @@ import androidx.test.uiautomator.Until
 
 /**
  * The app the journeys drive: the `targetAppId` instrumentation argument, else the benchmark build
- * (`-Pstash.benchmark=true`, com.stash.app.benchmark).
+ * (`-Pstash.benchmark=true`, com.luxew.aincradmusic.benchmark).
  */
 internal val targetPackage: String
-    get() = InstrumentationRegistry.getArguments().getString("targetAppId") ?: "com.stash.app.benchmark"
+    get() = InstrumentationRegistry.getArguments().getString("targetAppId") ?: "com.luxew.aincradmusic.benchmark"
 
 private const val TAG = "StashJourneys"
 private const val WAIT_MS = 10_000L

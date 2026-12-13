@@ -137,6 +137,8 @@
                 since 2026-10-03; the old workers.dev host stays so links already shared keep opening (same Worker, keep ShareConfig.HOSTS in sync).
                 /t?… is the long song link, /t/{id} the short one. (The <data> tags of one filter combine, so every path applies to both hosts.)
                 Release order: the Worker must be live on stashfm.app, serving assetlinks.json, BEFORE an app with this host ships.
+                Aincrad Music (com.luxew.aincradmusic) is not in Stash's assetlinks.json, so these hosts do not verify for it:
+                they stay until the share backends are isolated (docs/FOUNDATION.md), and must not ship in an Aincrad release.
                 On Android 6-11 one host that fails verification turns App Links off for every host in the filter, and the
                 app's share API calls go to stashfm.app too.
             -->

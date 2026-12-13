@@ -3,7 +3,7 @@
     <!--
         Debug-variant override of app/src/main/res/xml/shortcuts.xml. Identical
         except targetPackage carries the ".debug" applicationIdSuffix so the
-        explicit shortcut intent resolves in debug builds (com.stash.app.debug).
+        explicit shortcut intent resolves in debug builds (com.luxew.aincradmusic.debug).
         targetClass is the Kotlin class name and is unchanged across variants.
     -->
     <shortcut
@@ -14,7 +14,7 @@
         android:shortcutLongLabel="@string/resume_playback_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.stash.app.debug"
+            android:targetPackage="com.luxew.aincradmusic.debug"
             android:targetClass="com.stash.app.ResumePlaybackActivity" />
     </shortcut>
 </shortcuts>

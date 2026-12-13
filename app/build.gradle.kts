@@ -182,10 +182,12 @@ androidComponents {
 }
 
 android {
+    // Aincrad Music installs under its own id, apart from Stash (com.stash.app) and its data. The code keeps Stash's
+    // namespace and packages for now (docs/ROADMAP.md, Foundation step 4): only the installed identity changes.
     namespace = "com.stash.app"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.stash.app"
+        applicationId = "com.luxew.aincradmusic"
         minSdk = 26
         targetSdk = 35
         versionCode = 162
@@ -297,8 +299,8 @@ android {
             }
         }
         if (benchmarkBuild) {
-            // The release app as users get it (R8, release flags, the ARM ABIs), installed beside the other Stash
-            // apps as com.stash.app.benchmark with its own data. Not debuggable: a debuggable app runs without its
+            // The release app as users get it (R8, release flags, the ARM ABIs), installed beside the other builds
+            // as com.luxew.aincradmusic.benchmark with its own data. Not debuggable: a debuggable app runs without its
             // compiled code and measures several times slower than release. Profileable, so `am start -W`, Perfetto
             // and simpleperf can read it. Signed with the debug key, so a re-install keeps its data.
             create("benchmark") {

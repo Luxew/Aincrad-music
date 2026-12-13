@@ -30,9 +30,9 @@ import kotlin.random.Random
  * "Your listening" screens and queries can be tried at scale on a real phone, then takes them out
  * again. Never ships: the receiver is declared only in the debug manifest.
  *
- *   adb shell am broadcast -a com.stash.debug.SEED_PLAYS --ei count 60000 -p com.stash.app.debug
- *   adb shell am broadcast -a com.stash.debug.CLEAR_SEEDED_PLAYS -p com.stash.app.debug
- *   adb shell am broadcast -a com.stash.debug.TIME_LISTENING_QUERIES -p com.stash.app.debug
+ *   adb shell am broadcast -a com.stash.debug.SEED_PLAYS --ei count 60000 -p com.luxew.aincradmusic.debug
+ *   adb shell am broadcast -a com.stash.debug.CLEAR_SEEDED_PLAYS -p com.luxew.aincradmusic.debug
+ *   adb shell am broadcast -a com.stash.debug.TIME_LISTENING_QUERIES -p com.luxew.aincradmusic.debug
  *
  * Seeded rows are marked `origin_device = 'debug-seed'` ([ORIGIN]). That makes them plays "from
  * another device", which is exactly what keeps them harmless: they never change play_count, mixes,

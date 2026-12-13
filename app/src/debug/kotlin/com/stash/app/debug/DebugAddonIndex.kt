@@ -20,9 +20,9 @@ import kotlinx.coroutines.launch
  * §1.10): the signed index is read from a local server over `adb reverse` and verified with a
  * throwaway key, instead of the address and the key the release app uses.
  *
- *   adb shell am broadcast -a com.stash.debug.ADDON_INDEX --es url http://127.0.0.1:8799/index.json --es pubkey <base64 SPKI> -p com.stash.app.debug
- *   adb shell am broadcast -a com.stash.debug.ADDON_INDEX -p com.stash.app.debug                 (read it again now)
- *   adb shell am broadcast -a com.stash.debug.ADDON_INDEX --es url "" -p com.stash.app.debug     (back to normal)
+ *   adb shell am broadcast -a com.stash.debug.ADDON_INDEX --es url http://127.0.0.1:8799/index.json --es pubkey <base64 SPKI> -p com.luxew.aincradmusic.debug
+ *   adb shell am broadcast -a com.stash.debug.ADDON_INDEX -p com.luxew.aincradmusic.debug                 (read it again now)
+ *   adb shell am broadcast -a com.stash.debug.ADDON_INDEX --es url "" -p com.luxew.aincradmusic.debug     (back to normal)
  *
  * `url` with `pubkey` sets the staging source; a blank `url` clears it. Either one forgets the kept
  * index and its rollback floor, so a test never leaves its blocks behind. With no `url` the index is
