@@ -8,7 +8,8 @@ Fase de diseño y preparación. El prototipo web usa datos ficticios y no reprod
 ## Documentación
 - [Diseño NerveGear UI](docs/DESIGN.md)
 - [Roadmap y repositorios de referencia](docs/ROADMAP.md)
-- [Guía de colaboración con Claude Code](CLAUDE.md)
+- [Instrucciones para Codex](AGENTS.md)
+- [Estado de transferencia y próxima tarea](docs/HANDOFF.md)
 - [Prototipo web](prototype/index.html): descargar y abrir localmente.
 
 ## Licencias
