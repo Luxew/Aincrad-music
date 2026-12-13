@@ -91,9 +91,11 @@ class CrossfadeEngineRunOutTest {
             .also { it.initialize() }
         master.setMediaItems(listOf(song("a"), song("b"), song("c")))
         master.prepare()
-        TestPlayerRunHelper.playUntilPosition(master, 0, 14_000)
         engine.prepareNext(master.getMediaItemAt(1))
         TestPlayerRunHelper.run(spare).untilState(Player.STATE_READY)
+        // A second Media3 wait unblocks the playback thread frozen by playUntilPosition.
+        // Prime the spare first so the master stays at 14 s until the fade is scheduled.
+        TestPlayerRunHelper.playUntilPosition(master, 0, 14_000)
         val fade = Fade(master, spare, engine)
         engine.performTransition(fadeMs = 5_500L) { fade.swapped = it }
         runCurrent() // the fade starts the spare, silent
