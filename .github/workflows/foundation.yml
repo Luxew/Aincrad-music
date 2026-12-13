@@ -33,6 +33,27 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      # Maven Central sometimes answers GitHub runners with 429 Too Many Requests. Keep what Gradle
+      # and Robolectric download, so a retry or a later push to the same PR fetches little or nothing.
+      # actions/cache saves only when the whole job passes and the exact key missed, so a run cut
+      # short by a failed download never stores a partial cache. Caches made by a PR run are scoped
+      # to that PR: a new PR's first run still downloads everything.
+      - name: Cache Gradle downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-${{ runner.os }}-${{ matrix.check }}-${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'build-logic/**/*.kt') }}
+          restore-keys: gradle-${{ runner.os }}-${{ matrix.check }}-
+      # Robolectric fetches its Android jars from Maven Central while the tests run, not through Gradle.
+      - name: Cache Robolectric Android jars
+        if: matrix.check == 'unit'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-${{ runner.os }}-
       - name: Verify wrapper and prepare Android SDK
         run: |
           echo '2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
