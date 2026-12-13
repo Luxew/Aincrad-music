@@ -1,20 +1,98 @@
-# Transferencia a Codex — Aincrad Music
+# Aincrad Music · registro de Foundation v0.1
+
+## 13 de diciembre de 2026 · `feat/foundation`
+
+### Integración
+
+- Se leyeron `AGENTS.md`, `README.md`, este documento, `docs/DESIGN.md`, `docs/ROADMAP.md` y `prototype/index.html`. `git status` mostró el árbol limpio y `git log -5 --oneline` situó `main` en `917d5fd`, igual a `origin/main`.
+- Se importó solo Stash. `git merge-base` no encontró un antecesor común. El merge `450d6574a` conserva los dos historiales. Se comprobó la igualdad del archivo de licencia, del README original de Stash y de las fuentes Android mediante comparación de blobs y `git diff`. `git fsck --connectivity-only --no-dangling` terminó con código 0.
+- El commit `1c7035dc6` añadió la [validación de GitHub Actions](../.github/workflows/foundation.yml), actualizó la portada y corrigió la estrategia de integración en el roadmap. El [informe de Foundation](FOUNDATION.md) detalla archivos, diferencias de firma, dependencias, licencias y servicios externos. No se escribió en ninguno de los nueve forks ni se activaron cuentas musicales.
+- Tras errores HTTP 408 en el envío del historial completo se transfirieron los antecesores en tramos. Se verificó que `origin/feat/foundation` contiene el SHA fijado y se retiró la referencia temporal de la transferencia. `main` quedó en `917d5fd`. [PR #1 en borrador](https://github.com/Luxew/Aincrad-music/pull/1).
+- La apertura del PR no generó una ejecución visible. En `618ce3189` se añadió el evento de actualización de la rama. GitHub agrupó las dos ejecuciones y canceló el duplicado de push. Las comprobaciones corresponden al [evento del PR](https://github.com/Luxew/Aincrad-music/actions/runs/49139754681). En `7571594fe` se dejó únicamente el disparador del PR y se amplió la inspección ARM64 a todos los binarios del APK.
+
+Comandos clave de la integración ya realizada, para trazabilidad
+
+```powershell
+git switch -c feat/foundation main
+git fetch --no-tags --no-recurse-submodules https://github.com/Luxew/Stash.git b473b6e6fbfd2b15ca0f85b5172872f5deb6c4a6
+git -c core.autocrlf=false merge --allow-unrelated-histories --no-commit --no-ff b473b6e6fbfd2b15ca0f85b5172872f5deb6c4a6
+# Tras resolver README.md y separar firma y automatizaciones
+git log -1 --format='%H %P' 450d6574a
+git diff --exit-code b473b6e6f 450d6574a -- LICENSE app/src core data feature ext build-logic gradle gradlew gradlew.bat
+```
+
+### Entorno de Windows
+
+Windows 11 x64, 8 procesadores lógicos, 7,75 GiB de RAM y 254,8 GiB disponibles en C al inicio. No había JDK, SDK, Gradle global, NDK, CMake, Rust, cargo-ndk ni libclang detectados en las rutas habituales. Se instaló Temurin 17.0.21.1+2 tras comprobar el SHA-256 de Adoptium. El wrapper se verificó contra [Gradle 8.12](https://services.gradle.org/distributions/gradle-8.12-wrapper.jar.sha256). `java -version`, `javac -version` y `.\gradlew.bat --version` funcionaron.
+
+Se instalaron los paquetes estables de Google y se cotejaron sus sumas con el catálogo oficial. Se verificaron SDK 35 revisión 2, Build Tools 35.0.0, Platform Tools 37.0.3, herramientas de línea de comandos 24.0, NDK 27.0.12077973 con Clang 18.0.1 y CMake 3.22.1. El SDK y las cachés están en el perfil local, fuera de Git. Los registros locales de Gradle se guardan en `%LOCALAPPDATA%\Aincrad\logs`. Para repetir la comprobación en este equipo, abrir PowerShell en el repositorio y establecer las variables de la sesión
+
+```powershell
+$root = Join-Path $env:LOCALAPPDATA 'Aincrad\toolchains'
+$env:JAVA_HOME = "$root\jdk-17.0.21.1+2"
+$env:ANDROID_HOME = "$root\sdk"
+$env:GRADLE_USER_HOME = "$root\gradle"
+$env:ANDROID_USER_HOME = "$root\android-user"
+$env:Path = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:ANDROID_HOME\cmdline-tools\latest\bin;$env:Path"
+.\gradlew.bat :app:dependencies --configuration debugRuntimeClasspath --no-daemon --max-workers=2 --console=plain
+.\gradlew.bat :app:assembleDebug testDebugUnitTest --continue --no-daemon --max-workers=2 --no-parallel --console=plain '-Pkotlin.compiler.execution.strategy=in-process' '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8'
+```
+
+### Resultados
+
+| Comprobación en Ubuntu 24.04 sobre `618ce3189` | Resultado verificado |
+|---|---|
+| [APK debug](https://github.com/Luxew/Aincrad-music/actions/runs/49139754681/job/151161698152) · `bash gradlew :app:assembleDebug --no-daemon` | Éxito en 10 min 26 s. Se generó `app/build/outputs/apk/debug/app-debug.apk` con Mornye. Las dos bibliotecas propias `libstash_tuning.so` y `libstash_mornye_jni.so` del APK pasaron la comprobación ARM64 de 16 KiB. No se publicó ni se conservó el APK del runner. |
+| [JUnit](https://github.com/Luxew/Aincrad-music/actions/runs/49139754681/job/151161698203) · `bash gradlew testDebugUnitTest --continue --no-daemon` | Éxito en 18 min 56 s. Los informes XML de 26 módulos registraron 12.220 casos, 12.209 aprobados, 11 omitidos, 0 fallos y 0 errores. El resumen no identifica los casos omitidos. |
+| [C++ y Rust](https://github.com/Luxew/Aincrad-music/actions/runs/49139754681/job/151161697940) | `ctest --test-dir build/tuning-host --output-on-failure -V` aprobó 1/1 para tono y latencia a 44,1 y 96 kHz. Desde `core/mornye/rust`, `cargo +1.100.0 test --locked -j 2` aprobó 11/11, sin omisiones. |
+
+- En `7571594fe`, [la segunda compilación](https://github.com/Luxew/Aincrad-music/actions/runs/49141344177/job/151166768989) pasó en 12 min 53 s. La inspección del APK encontró 9 bibliotecas ELF ARM64 con alineación suficiente de 12 examinadas. **Bloqueo de distribución** por `libffmpeg.so`, `libffprobe.so` y `libpython.so` con 4 KiB. El flujo admite explícitamente estas tres excepciones durante Foundation y emite una advertencia. El detalle de los AAR está en [FOUNDATION.md](FOUNDATION.md#compatibilidad-arm64).
+- En la [segunda ejecución de JUnit](https://github.com/Luxew/Aincrad-music/actions/runs/49141344177/job/151166768817) falló un caso de `CrossfadeEngineRunOutTest` que antes había pasado con las mismas fuentes. Fueron 12.208 aprobados, 11 omitidos y 1 fallo. El caso comprueba que una orden de reproducción tras el final de la canción saliente no reinicie la entrante. El registro solo identificó el inicio de `runTest`, sin la aserción concreta.
+- En la rama local `fix/foundation-crossfade-test`, incorporada a `feat/foundation` en `2b6eb9bdb`, se corrigió el orden de preparación de la [prueba](../core/media/src/test/kotlin/com/stash/core/media/service/CrossfadeEngineRunOutTest.kt). Según [Media3 1.9.2](https://github.com/androidx/media/blob/1.9.2/libraries/test_utils_robolectric/src/main/java/androidx/media3/test/utils/robolectric/TestPlayerRunHelper.java#L1007-L1027), esperar a otro reproductor libera el hilo que se detuvo en la posición elegida. Ahora se prepara primero el entrante y se detiene el saliente en el segundo 14 justo antes del fundido. Es una causa plausible del fallo observado. Se mantuvieron las aserciones y el motor. La CI registra detalles de fallos y repite la clase tres veces, sin sumarlas al total de la suite, con `bash gradlew :core:media:testDebugUnitTest --rerun --tests 'com.stash.core.media.service.CrossfadeEngineRunOutTest' --no-daemon`. Los resultados finales se registran en el [PR #1](https://github.com/Luxew/Aincrad-music/pull/1).
+- Windows, código Android de `1c7035dc6`. `:app:dependencies --configuration debugRuntimeClasspath` finalizó con código 0 en 18 min 4 s. En `deps.log` no se encontraron entradas `FAILED`. Se resolvieron Media3 1.9.2, Room 2.7.1, WorkManager 2.10.1, Compose BOM 2026.03.00, Hilt 2.58 y los artefactos de youtubedl-android 0.17.2. Kotlin stdlib se resolvió a 2.3.10 y el plugin de Kotlin sigue en 2.3.0.
+- Windows, `android.log`. Falló `:core:mornye:cargoNdk`. Faltan Rust, cargo-ndk y libclang para el APK completo local. No se usó `-Pstash.mornye=skip`. CMake sí produjo `libstash_tuning.so` para arm64-v8a, armeabi-v7a, x86 y x86_64 y las cuatro superaron la inspección de alineación. Se toma Ubuntu como referencia reproducible de compilación. Consultar el PR para el cierre de la ejecución local con `--continue`.
+- Las advertencias del build incluyen la proyección incompleta de `LibraryTrackRow.cloud_uri` en [TrackDao.kt](../core/data/src/main/kotlin/com/stash/core/data/db/dao/TrackDao.kt#L786). Revisar si la consulta necesita ese campo. Además, `llvm-strip` no reconoce los archivos comprimidos `libffmpeg.zip.so` y `libpython.zip.so` y AGP los empaqueta sin procesarlos.
+- No se detectaron interfaces ADB de Android ni dispositivos virtuales configurados. No se instaló ni abrió la app. Continúan pendientes las pruebas en hardware ARM64, arranque y navegación sin conexión, TalkBack, reducción de movimiento, interrupciones de audio y seguridad de cuentas con servicios autorizados.
+
+### Pruebas auxiliares
+
+- En Windows, Python 3.13.15 ejecutó `python tools/check-elf-alignment.py app/src/main/jniLibs/arm64-v8a/libc++_shared.so data/download/src/main/jniLibs/arm64-v8a/libqjs.so`. Ambas bibliotecas superaron la comprobación ELF de 16 KiB. Se midieron los dos archivos del repositorio, antes del empaquetado.
+- Node 24.21.0 aprobó 868 pruebas de Workers con `fetch` bloqueado. Pasaron 529 de share-worker, 143 de sync-worker, 178 de tipjar-worker y 18 de lastfm-proxy. Se repitió tipjar-worker completo para incluir las tres pruebas de CLI que escriben datos ficticios temporales. Estas cifras son independientes de Android.
+
+```powershell
+$guard = "data:text/javascript,globalThis.fetch%3Dasync()%3D%3E%7Bprocess.exitCode%3D1%3Bthrow%20new%20Error('offline')%7D"
+foreach ($worker in 'share-worker','sync-worker','tipjar-worker','lastfm-proxy') {
+    Push-Location "infra/$worker"
+    try {
+        node --no-warnings --import $guard --test --test-reporter=tap --test-concurrency=2 'test/*.test.js'
+        if ($LASTEXITCODE) { throw "Pruebas fallidas en $worker" }
+    } finally { Pop-Location }
+}
+```
+
+### Siguiente acción
+
+Revisar el PR preservando ambos padres. Antes de distribuir, aislar las conexiones automáticas de Stash y revisar qué dependencias de descarga se pueden retirar o sustituir para resolver los tres fallos de alineación. Repetir la validación del APK y comprobar el funcionamiento en ARM64. La identidad nativa de Aincrad, la firma de distribución, NerveGear UI y Link Start quedan para ramas posteriores. No se portó código de los otros ocho proyectos.
+
+---
+
+## Transferencia inicial a Codex · estado previo a la importación
 
 Fecha: 2026-12-13. El propietario ha decidido continuar la implementación en Codex. AGENTS.md es la guía principal.
 
-## Estado comprobado
+### Estado de partida
 - Los nueve forks de referencia existen en Luxew; revisiones fijadas en docs/ROADMAP.md. Auditoría estática de arquitectura, licencias principales GPL-3.0, dependencias y archivos seleccionados.
 - Aincrad-music contiene documentación y prototype/index.html, no una aplicación Android importada. La demo no reproduce audio, no conecta cuentas y usa datos ficticios.
 - No hay build ni pruebas Android verificadas.
 - docs/DESIGN.md es la referencia visual: dorado/gris, paneles blancos, iconos circulares, tema Black Swordsman y secuencia Link Start de referencia de 22,55 s. Los medios originales aportados en chat no están en GitHub; si se necesitan, solicitar referencias al propietario. No redistribuirlos sin permiso.
 - Objetivo: Android primero, paquete com.luxew.aincradmusic; preservar base Stash y no duplicar motores. Mantener sincronización de Spotify y YouTube Music en la medida autorizada por cada servicio.
 
-## Tarea inmediata: Foundation v0.1
+### Encargo original de Foundation v0.1
 1. Leer AGENTS.md, README.md, DESIGN.md y ROADMAP.md; comprobar git status y HEAD, permisos y entorno de compilación.
 2. En rama feat/foundation, integrar historial de Stash fijado en b473b6e6fbfd2b15ca0f85b5172872f5deb6c4a6 sin destruir el historial de main; preservar documentación y avisos. Revisar conflictos y workflows antes de ejecutar o publicar. No escribir en los forks.
 3. Comprobar JDK 17, SDK 35, NDK 27.0.12077973 y CMake 3.22.1 según configuración original; confirmar necesidades reales en workflows. Ejecutar gradlew :app:assembleDebug y testDebugUnitTest (gradlew.bat en Windows). Registrar salida, errores y dependencias faltantes.
 4. Entregar rama/PR revisable con resultados reales y lista de bloqueos. No iniciar portado de otros proyectos hasta validar la base.
 5. Después, identidad de paquete/firma, NerveGear UI y Link Start nativos según roadmap. Mantener recursos originales de terceros fuera de distribución hasta revisar derechos.
 
-## Comunicación
+### Comunicación
 Actualizar este documento al concluir cada fase con fecha, rama, commit, pruebas y siguiente tarea. No afirmar que un agente externo trabaja simultáneamente. No publicar releases ni fusionar cambios destructivos sin autorización.

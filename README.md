@@ -22,6 +22,7 @@ En Linux usa `bash gradlew` en lugar de `.\gradlew.bat`. Consulta los [resultado
 - [Roadmap y repositorios de referencia](docs/ROADMAP.md)
 - [Instrucciones para Codex](AGENTS.md)
 - [Estado de transferencia y próxima tarea](docs/HANDOFF.md)
+- [Auditoría de la base Android y atribuciones](docs/FOUNDATION.md)
 - [Prototipo web](prototype/index.html): descargar y abrir localmente.
 
 ## Licencias
