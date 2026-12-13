@@ -1,0 +1,58 @@
+package com.stash.app.startup
+
+import com.stash.app.startup.AutomaticNetwork.Task
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/**
+ * Aincrad Music Foundation: a cold start opens no connection by itself ([AutomaticNetwork]).
+ *
+ * Reads StashApplication's source, as [com.stash.app.AddonStoresStayOnThisPhoneTest] reads its rules file: the start is
+ * an Application whose dependencies a unit test can't build, and what matters is that each call that reaches a server
+ * sits behind its switch.
+ */
+class AutomaticNetworkTest {
+
+    private val startup = File("src/main/kotlin/com/stash/app/StashApplication.kt").readLines()
+
+    @Test fun `no task starts on its own in Foundation`() {
+        Task.entries.forEach { assertFalse("$it is allowed", AutomaticNetwork.allows(it)) }
+        assertEquals(Task.entries, AutomaticNetwork.denied())
+    }
+
+    @Test fun `every task names who it reaches`() {
+        Task.entries.forEach { assertTrue("$it names no destination", it.destination.isNotBlank()) }
+    }
+
+    @Test fun `every call that reaches a server waits for its switch`() {
+        CALLS.forEach { (task, call) ->
+            val at = startup.indices.filter { call in startup[it] }
+            assertEquals("$call appears once in StashApplication", 1, at.size)
+            val guard = "AutomaticNetwork.allows(Task.$task)"
+            val guarded = (at.single() - GUARD_REACH..at.single()).any { it >= 0 && guard in startup[it] }
+            assertTrue("$call is not behind $guard", guarded)
+        }
+    }
+
+    @Test fun `a daily yt-dlp update left by an earlier build is cancelled`() {
+        val at = startup.indexOfFirst { "YtDlpUpdateWorker.cancelPeriodicUpdate(" in it }
+        assertTrue("the start cancels the daily update when it is off", at >= 0)
+    }
+
+    private companion object {
+        /** How many lines above a call its switch may sit: an `if` and its block, or a `return@launch` over a request. */
+        const val GUARD_REACH = 4
+
+        val CALLS = listOf(
+            Task.YOUTUBE_PO_TOKENS to "innerTubeClient.warmPoTokens()",
+            Task.YOUTUBE_MUSIC_WARMUP to "\"https://music.youtube.com/\"",
+            Task.YTDLP_PREWARM to "ytDlpManager.prewarm()",
+            Task.YTDLP_DAILY_UPDATE to "YtDlpUpdateWorker.schedulePeriodicUpdate(",
+            Task.ARTIST_IMAGE_BACKFILL to "ArtistImageBackfillWorker.enqueueOneTime(",
+            Task.SHARED_MIX_FOLLOW to "SharedMixFollowWorker.enqueue(",
+        )
+    }
+}

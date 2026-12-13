@@ -1,5 +1,58 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 13 de diciembre de 2026 · `feat/foundation-isolation` (Claude Code)
+
+### Punto de partida
+
+- Con autorización del propietario, el [PR #2](https://github.com/Luxew/Aincrad-music/pull/2) se fusionó en `feat/foundation` con «Create a merge commit» (`0979c18`, padres `bbdd00751` y `f22309d14`). El árbol fusionado es idéntico al de `f22309d14`. Cuando se fusionó, la ejecución de CI de ese último commit seguía en curso. Solo cambiaba `docs/HANDOFF.md` respecto a `43707710c`, que había pasado. La fusión lanzó la CI del PR #1 sobre `0979c18`, y la de `f22309d14` terminó después: las dos pasaron (tabla de abajo).
+- Esta rama sale de `0979c18` en el worktree `../Aincrad-music-isolation`. Ahí `core.autocrlf=true` deja los archivos con CRLF, así que los commits usan la normalización por defecto y no `core.autocrlf=false`.
+
+### Inventario del arranque
+
+Se revisó `StashApplication.onCreate` y lo que cada tarea contacta con la configuración por defecto de la build, sin cuentas ni `local.properties`.
+
+| Tarea | Destino | Estado en esta rama |
+|---|---|---|
+| Tokens PO (`innerTubeClient.warmPoTokens`) | YouTube, BotGuard en un WebView | Apagada |
+| `HEAD https://music.youtube.com/` | `music.youtube.com` | Apagada |
+| Precarga de yt-dlp (`ytDlpManager.prewarm`) | GitHub (binario nocturno) y YouTube | Apagada |
+| `YtDlpUpdateWorker`, diario | GitHub | Apagada y cancelada si existía |
+| `ArtistImageBackfillWorker` | `music.youtube.com` | Apagada al arrancar. Una sincronización del usuario la vuelve a programar |
+| `SharedMixFollowWorker` | Servicio de compartir de Stash | Apagada |
+| `TagEnrichment`, `TrackInfoEnrichment`, `ArtBackfill`, `ArtistGenre` | Last.fm | No consultan Last.fm: `LASTFM_API_KEY` está vacío y comprueban `credentials.isConfigured`. `ArtBackfill` solo construye la URL de la miniatura de YouTube, sin pedirla |
+| `StashMixRefreshWorker` y `StashDiscoveryWorker` | Last.fm y búsqueda de YouTube | El descubrimiento revisado en `StashMixRefreshWorker` exige `lastFmConfigured`. No se verificó si otra fuente puede llenar la cola que vacía `StashDiscoveryWorker` |
+| Configuración lossless, índice de add-ons, pase de Tidal, cuota | Relay de Stash | Inactivos: `LOSSLESS_CONFIG_URL` vacío |
+| Avisos de primer plano del enlace web | `sync.stashfm.app` | Inactivos sin un navegador vinculado. `WEB_LINK_ENABLED` y `ACCOUNTS_ENABLED` siguen en `true` |
+| Comprobación de actualizaciones | GitHub de Stash | Ya apagada en `feat/foundation-identity` |
+
+### Cambios
+
+- [`AutomaticNetwork`](../app/src/main/kotlin/com/stash/app/startup/AutomaticNetwork.kt) enumera las seis tareas con su destino. `allowed` queda vacío y el arranque registra en el log cuáles omite. Volver a activar una es un cambio de código revisable.
+- `StashApplication` consulta `AutomaticNetwork.allows(...)` antes de cada una. `YtDlpUpdateWorker.cancelPeriodicUpdate` borra el trabajo diario que hubiera dejado una build anterior. Una descarga sigue actualizando yt-dlp por su cuenta (`ensureFreshened`).
+- `AutomaticNetworkTest` (JUnit, cuatro pruebas) comprueba que ninguna tarea está permitida, que cada una nombra su destino y, leyendo `StashApplication.kt`, que cada llamada aparece una sola vez con su interruptor como máximo cuatro líneas antes y que el arranque cancela la actualización diaria.
+
+### Verificación real
+
+PR: [#3](https://github.com/Luxew/Aincrad-music/pull/3), borrador, `feat/foundation-isolation` → `feat/foundation`, commits `1a13a88e9` y `3f06329b4`.
+
+| Ejecución | Commit | `unit` | `debug` | `native` |
+|---|---|---|---|---|
+| [8](https://github.com/Luxew/Aincrad-music/actions/runs/49169973037), PR #3, intento 3 | `3f06329` | Pasó en 14m13s: 12.233 pruebas, 0 fallos, 0 errores, 11 omitidas | Pasó en 12m22s (intento 2) con el aviso ARM64 conocido | Pasó (1m9s) |
+| [7](https://github.com/Luxew/Aincrad-music/actions/runs/49168967963), PR #1 | `0979c18` | Pasó en 19m15s: 12.229 pruebas, 0 fallos, 11 omitidas, y la repetición del crossfade | Pasó en 13m1s | Pasó (1m9s) |
+| [6](https://github.com/Luxew/Aincrad-music/actions/runs/49168723070), PR #2 ya fusionado | `f22309d` | Pasó en 21m53s | Pasó en 12m7s | Pasó (1m16s) |
+
+- **Las 4 pruebas nuevas cuentan.** 12.233 son las 12.229 de `0979c18` más las cuatro de `AutomaticNetworkTest`. Se deduce del recuento: el registro de Gradle no lista nombres de prueba.
+- **Fallo de infraestructura en la ejecución 8.** En los intentos 1 y 2, `unit` falló a los 31 s sin compilar: Maven Central respondió `429 Too Many Requests` al resolver `kotlin-stdlib:2.0.21` para `build-logic`. El workflow no guarda en caché las dependencias de Gradle, así que cada trabajo descarga todo y depende de la IP del runner. En el intento 1 se canceló `debug` a mitad para relanzar los dos juntos. El intento 3 pasó sin cambios de código.
+- **Sin comprobar.** No se compiló en Windows: había 884 MB libres. No se instaló en un dispositivo, así que no se ha visto el log `automatic connections off` ni se ha medido el tráfico real del arranque.
+- **Efecto esperado y no medido.** La primera reproducción por YouTube tardará más sin los tokens precalentados (Stash midió 13,8 s cayendo a yt-dlp) y la primera búsqueda pagará su propio TLS.
+
+### Pendiente
+
+1. Decidir con el propietario si `WEB_LINK_ENABLED` y `ACCOUNTS_ENABLED` pasan a `false` para Aincrad. Hoy solo esperan a una vinculación del usuario.
+2. Revisar las fuentes heredadas que `AGENTS.md` no admite: tokens PO y BotGuard, extracción con yt-dlp y el grupo de tokens de `qbdlx` documentado en `docs/superpowers/plans/2026-06-29-qbdlx-qobuz-source.md`, que equivale a credenciales compartidas. Esta rama solo evita que arranquen solas.
+3. Valorar una caché de dependencias de Gradle en `.github/workflows/foundation.yml` (por ejemplo `cache: gradle` en `setup-java`) para reducir los `429` de Maven Central. Afecta a la CI de todos los PR de Foundation.
+4. Comprobar en un dispositivo, con un proxy o los registros de red, que un arranque en frío no abre ninguna de las seis conexiones.
+
 ## 13 de diciembre de 2026 · `feat/foundation-identity` (Claude Code)
 
 ### Punto de partida verificado

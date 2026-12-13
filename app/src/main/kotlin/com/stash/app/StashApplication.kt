@@ -11,6 +11,8 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import coil3.SingletonImageLoader
 import android.util.Log
+import com.stash.app.startup.AutomaticNetwork
+import com.stash.app.startup.AutomaticNetwork.Task
 import com.stash.core.common.startup.StartupSettled
 import com.stash.core.data.db.MixPinCleanup
 import com.stash.core.data.db.dao.ArtistProfileCacheDao
@@ -505,6 +507,9 @@ class StashApplication : Application(), Configuration.Provider {
         // update check) are skipped, and the lossless config is read from its cache (see below).
         val saverAtStart = batterySaver.isOn.value
         if (saverAtStart) Log.i("StashStartup", "Battery Saver on: cold-start warm-ups skipped")
+        // Aincrad Music: the connections a start would open by itself stay off until each is reviewed (AutomaticNetwork).
+        AutomaticNetwork.denied().takeIf { it.isNotEmpty() }
+            ?.let { Log.i("StashStartup", "automatic connections off: ${it.joinToString()}") }
         startLosslessConfig()
         addonIndexFetcher.start(applicationScope, losslessConfigFetcher)
         addonRegistry.start(applicationScope, losslessConfigFetcher.refreshedAt)
@@ -536,6 +541,7 @@ class StashApplication : Application(), Configuration.Provider {
         // main thread ~0.2 s (Pixel 5, 2026-12-12), right while Home drew its first content.
         applicationScope.launch {
             StartupSettled.await()
+            if (!AutomaticNetwork.allows(Task.YOUTUBE_PO_TOKENS)) return@launch
             runCatching { innerTubeClient.warmPoTokens() }
         }
         applicationScope.launch {
@@ -660,7 +666,7 @@ class StashApplication : Application(), Configuration.Provider {
             // on the two big cores, which pushed the main thread onto the little ones while Home
             // drew (Pixel 5, 2026-12-12).
             StartupSettled.await()
-            if (!saverAtStart && connectivityMonitor.isConnected()) {
+            if (AutomaticNetwork.allows(Task.YTDLP_PREWARM) && !saverAtStart && connectivityMonitor.isConnected()) {
                 ytDlpManager.prewarm()
             }
         }
@@ -671,6 +677,7 @@ class StashApplication : Application(), Configuration.Provider {
         // it is a guaranteed-to-fail request that wakes the radio.
         applicationScope.launch {
             // Battery Saver: the first search pays its own handshake instead.
+            if (!AutomaticNetwork.allows(Task.YOUTUBE_MUSIC_WARMUP)) return@launch
             if (saverAtStart || !connectivityMonitor.isConnected()) return@launch
             runCatching {
                 okHttpClient.newCall(
@@ -681,7 +688,12 @@ class StashApplication : Application(), Configuration.Provider {
         // Off the main thread: scheduling reads the job's state first, to
         // re-enqueue one that has finished (a FAILED periodic job never runs again).
         applicationScope.launch {
-            YtDlpUpdateWorker.schedulePeriodicUpdate(this@StashApplication)
+            // Off: a job left by an earlier build is cancelled too. A download still freshens yt-dlp itself.
+            if (AutomaticNetwork.allows(Task.YTDLP_DAILY_UPDATE)) {
+                YtDlpUpdateWorker.schedulePeriodicUpdate(this@StashApplication)
+            } else {
+                YtDlpUpdateWorker.cancelPeriodicUpdate(this@StashApplication)
+            }
             UpdateCheckWorker.schedulePeriodicCheck(this@StashApplication)
             LoudnessBackfillWorker.schedulePeriodic(this@StashApplication)
             TuningBackfillWorker.schedulePeriodic(this@StashApplication)
@@ -788,9 +800,12 @@ class StashApplication : Application(), Configuration.Provider {
         // KDoc). KEEP policy means a re-launch before the worker completes
         // doesn't re-enqueue; re-arms after each sync via SyncFinalizeWorker.
         // Battery Saver: this and the followed-mix check wait for a start without it.
-        if (!saverAtStart) ArtistImageBackfillWorker.enqueueOneTime(this)
+        // Aincrad Music: off at start (AutomaticNetwork); a sync the user runs still re-arms it.
+        if (AutomaticNetwork.allows(Task.ARTIST_IMAGE_BACKFILL) && !saverAtStart) ArtistImageBackfillWorker.enqueueOneTime(this)
         // Followed shared mixes: check on start, at most every 6 h (the worker gates per mix).
-        if (!saverAtStart) com.stash.core.data.share.SharedMixFollowWorker.enqueue(this, force = false)
+        if (AutomaticNetwork.allows(Task.SHARED_MIX_FOLLOW) && !saverAtStart) {
+            com.stash.core.data.share.SharedMixFollowWorker.enqueue(this, force = false)
+        }
         // v0.9.11: kick a background sweep that fills in bit-depth +
         // sample-rate for tracks downloaded before the columns existed.
         // The flag is set immediately on enqueue (not after success) so
