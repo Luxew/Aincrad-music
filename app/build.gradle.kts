@@ -115,8 +115,11 @@ val googleDriveEnabled: Boolean =
 
 // ── Link Stash on the web (sync-v1) ────────────────────────────────────────
 //
-// Release builds talk to https://sync.stashfm.app with the feature on (it shipped; the flag stays as the off switch).
-// Debug builds show it too, and can point at a local Worker with
+// Aincrad Music Foundation: off in both build types (WEB_LINK_ENABLED, ACCOUNTS_ENABLED and the webLinkEnabled
+// placeholder below). sync.stashfm.app and Stash accounts are Stash's own service, not one Aincrad runs or has reviewed;
+// off, no screen leads to them and nothing calls them. Stash shipped this as the off switch.
+// Release builds would talk to https://sync.stashfm.app.
+// Debug builds can point at a local Worker with
 // `sync.baseUrl=http://192.168.137.1:8795` in local.properties; only that host gets cleartext, through a
 // debug-only network security config generated below.
 val syncReleaseBaseUrl = "https://sync.stashfm.app"
@@ -243,14 +246,14 @@ android {
             buildConfigField("String", "SYNC_BASE_URL", "\"$syncReleaseBaseUrl\"")
             buildConfigField("String", "PLAYLISTS_BASE_URL", "\"$playlistsReleaseBaseUrl\"")
             buildConfigField("String", "SHARE_BASE_URL", "\"\"")
-            buildConfigField("Boolean", "WEB_LINK_ENABLED", "true")
-            // Stash accounts: on in release (the owner approved the release that ships them).
-            buildConfigField("Boolean", "ACCOUNTS_ENABLED", "true")
+            // Link Stash on the web and Stash accounts: off in Aincrad Music (see the sync section above).
+            buildConfigField("Boolean", "WEB_LINK_ENABLED", "false")
+            buildConfigField("Boolean", "ACCOUNTS_ENABLED", "false")
             // Mornye extensions (plan 2026-12-01): on in release since PR 7. This is the kill switch: "false" here and the
             // release starts no Mornye engine and shows no extension screen (release.yml may then go back to
             // -Pstash.mornye=skip to leave the library out).
             buildConfigField("Boolean", "MORNYE_ENABLED", "true")
-            manifestPlaceholders["webLinkEnabled"] = "true"
+            manifestPlaceholders["webLinkEnabled"] = "false"
             // ARM only in the release APK. x86/x86_64 were ~71 MB of the universal APK (each ABI
             // carries its own ffmpeg + python zips) for CPUs no phone at minSdk 26 has. This filters
             // the AAR libs as well as app/src/main/jniLibs. Still one Stash.apk, so the in-app updater
@@ -276,10 +279,10 @@ android {
             buildConfigField("String", "SYNC_BASE_URL", "\"$syncDebugBaseUrl\"")
             buildConfigField("String", "PLAYLISTS_BASE_URL", "\"$playlistsDebugBaseUrl\"")
             buildConfigField("String", "SHARE_BASE_URL", "\"$shareDebugBaseUrl\"")
-            buildConfigField("Boolean", "WEB_LINK_ENABLED", "true")
-            buildConfigField("Boolean", "ACCOUNTS_ENABLED", "true")
+            buildConfigField("Boolean", "WEB_LINK_ENABLED", "false")
+            buildConfigField("Boolean", "ACCOUNTS_ENABLED", "false")
             buildConfigField("Boolean", "MORNYE_ENABLED", "true")
-            manifestPlaceholders["webLinkEnabled"] = "true"
+            manifestPlaceholders["webLinkEnabled"] = "false"
             applicationIdSuffix = ".debug"
             isDebuggable = true
             signingConfig = signingConfigs.getByName("debug")
