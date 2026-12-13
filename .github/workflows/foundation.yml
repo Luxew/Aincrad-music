@@ -1,12 +1,6 @@
 name: Foundation Android
 
 on:
-  push:
-    branches: [feat/foundation]
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
-      - 'prototype/**'
   pull_request:
     branches: [main]
     paths-ignore:
@@ -18,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: foundation-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
+  group: foundation-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -83,6 +77,22 @@ jobs:
           for lib in libstash_tuning.so libstash_mornye_jni.so; do
             python3 tools/check-elf-alignment.py --only "lib/arm64-v8a/$lib" app/build/outputs/apk/debug/*.apk
           done
+      - name: Report third-party ARM64 libraries with 4 KiB alignment
+        if: matrix.check == 'debug'
+        run: |
+          report="$RUNNER_TEMP/arm64.txt"
+          if ! python3 tools/check-elf-alignment.py --only 'lib/arm64-v8a/' app/build/outputs/apk/debug/*.apk > "$report"; then
+            cat "$report"
+            # Upstream youtubedl-android 0.17.2 ships three 4 KiB binaries.
+            # Allow only those known exceptions for baseline builds. They still block distribution.
+            grep '^FAIL ' "$report" > "$RUNNER_TEMP/unaligned.txt"
+            echo '::warning::ARM64 binaries with insufficient alignment. Do not distribute this APK.'
+            echo '### ARM64 libraries blocking distribution' >> "$GITHUB_STEP_SUMMARY"
+            sed 's/^/    /' "$RUNNER_TEMP/unaligned.txt" >> "$GITHUB_STEP_SUMMARY"
+            if grep -Ev '!lib/arm64-v8a/lib(ffmpeg|ffprobe|python)\.so ' "$RUNNER_TEMP/unaligned.txt"; then
+              exit 1
+            fi
+          fi
 
   native:
     runs-on: ubuntu-24.04
