@@ -38,6 +38,8 @@ jobs:
       # actions/cache saves only when the whole job passes and the exact key missed, so a run cut
       # short by a failed download never stores a partial cache. Caches made by a PR run are scoped
       # to that PR: a new PR's first run still downloads everything.
+      # Without a cache of its own, a job starts from the other job's: unit and debug share most
+      # of their dependencies, so only the rest comes from Maven Central.
       - name: Cache Gradle downloads
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -45,7 +47,9 @@ jobs:
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper/dists
           key: gradle-${{ runner.os }}-${{ matrix.check }}-${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'build-logic/**/*.kt') }}
-          restore-keys: gradle-${{ runner.os }}-${{ matrix.check }}-
+          restore-keys: |
+            gradle-${{ runner.os }}-${{ matrix.check }}-
+            gradle-${{ runner.os }}-
       # Robolectric fetches its Android jars from Maven Central while the tests run, not through Gradle.
       - name: Cache Robolectric Android jars
         if: matrix.check == 'unit'
