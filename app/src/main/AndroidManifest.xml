@@ -169,7 +169,7 @@
             Stash at the confirm sheet (the secrets are in the fragment, which never reaches a server). Its own filter, apart
             from the share links', because the <data> tags of one filter combine and /link must not apply to the old
             workers.dev host. An alias so the build flag can switch it off (WEB_LINK_ENABLED, manifest placeholder
-            webLinkEnabled); on in release and debug builds.
+            webLinkEnabled); off in Aincrad Music's release and debug builds, so a /link URL does not open the app.
         -->
         <activity-alias
             android:name=".WebLinkAlias"

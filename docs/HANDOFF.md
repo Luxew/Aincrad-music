@@ -1,5 +1,51 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 13 de diciembre de 2026 · `feat/foundation-accounts-off` (Claude Code)
+
+### Punto de partida
+
+- Con autorización del propietario, el [PR #3](https://github.com/Luxew/Aincrad-music/pull/3) se marcó como listo y se fusionó en `feat/foundation` con «Create a merge commit»: `fc1d080`, padres `0979c18` y `fb64fa4`, árbol idéntico a `fb64fa4`. El código era el de `3f06329`, que pasó la CI. Al fusionar seguía en curso la ejecución 9 (`fb64fa4`, solo documentación) y la fusión lanzó la 10 del PR #1 sobre `fc1d080`. Las dos seguían en curso al escribir esto.
+- Esta rama sale de `fc1d080`, en el mismo worktree `../Aincrad-music-isolation`.
+- El propietario pidió apagar las cuentas de Stash y el enlace web, que seguían en `true`.
+
+### Qué controlan los interruptores
+
+Revisado en el código, no en un dispositivo:
+
+| Interruptor | Qué apaga |
+|---|---|
+| `WEB_LINK_ENABLED` | Llega a `WebLinkConfig.enabled`. Con `false` no hacen nada `WebLinkInbox`, `WebRemote`, `HandoffOffers`, `HandoffPublisher`, `LibraryChangeSignal` ni la exportación a la web. `StashNavHost` no ofrece «Your Stash» desde Ajustes ni desde la búsqueda, y `MainActivity` ignora los enlaces de emparejamiento |
+| `ACCOUNTS_ENABLED` | Llega a `WebLinkConfig.accounts`, que solo es cierto si los dos están encendidos. Con `false`, `AccountPageViewModel` no carga ni llama a nada y no hay ruta hacia el flujo de cuenta |
+| `manifestPlaceholders["webLinkEnabled"]` | Desactiva `.WebLinkAlias`, así que `https://stashfm.app/link` ya no abre la app |
+
+El espejo web (`MirrorSyncWorker`) solo se programa con un navegador vinculado, y sin el enlace no se puede vincular ninguno. `LikeMirrorWorker` envía los «me gusta» a Spotify y YouTube Music si el usuario los conecta, no a las cuentas de Stash, así que no cambia.
+
+### Cambios
+
+- `app/build.gradle.kts`: `WEB_LINK_ENABLED`, `ACCOUNTS_ENABLED` y `webLinkEnabled` pasan a `false` en release y debug. `SYNC_BASE_URL` se queda como está: sin el interruptor no se usa.
+- Comentarios del manifiesto y de `WebLinkConfigModule` al día.
+- `StashAccountsOffTest` (JUnit, tres pruebas) comprueba los valores compilados de debug, que `WebLinkConfigModule` entrega los dos apagados y, leyendo `build.gradle.kts`, que release y debug los ponen en `false`.
+
+### Verificación real
+
+PR: [#4](https://github.com/Luxew/Aincrad-music/pull/4), borrador, `feat/foundation-accounts-off` → `feat/foundation`, commits `f2f355e0b` y `c36af2011`.
+
+| Ejecución | Commit | `unit` | `debug` | `native` |
+|---|---|---|---|---|
+| [11](https://github.com/Luxew/Aincrad-music/actions/runs/49174768722), PR #4 | `c36af20` | Pasó en 14m35s: 12.236 pruebas, 0 fallos, 0 errores, 11 omitidas | Pasó en 13m5s | Pasó (1m12s) |
+| [10](https://github.com/Luxew/Aincrad-music/actions/runs/49174118286), PR #1 | `fc1d080` | Pasó en 15m34s: 12.233 pruebas, 0 fallos, 11 omitidas, y la repetición del crossfade | Pasó en 12m27s | Pasó (1m4s) |
+| [9](https://github.com/Luxew/Aincrad-music/actions/runs/49173841235), PR #3 ya fusionado | `fb64fa4` | **Falló** en 13m14s: 12.233 pruebas, 2.842 fallos | Pasó en 16m34s | Pasó (1m9s) |
+
+- **Las 3 pruebas nuevas cuentan.** 12.236 son las 12.233 de `fc1d080` más las tres de `StashAccountsOffTest`. Se deduce del recuento.
+- **La ejecución 9 falló por la red, no por el código.** Su árbol es el mismo que el de `fc1d080`, que pasó en la 10. Los 2.842 fallos son pruebas de Robolectric en `core:common`, `core:auth`, `core:data` y varios `feature:*`, todas con `AssertionError at MavenArtifactFetcher.java:129`. Es el punto donde Robolectric descarga de Maven Central el JAR de Android que necesita. El registro no da el código HTTP. Lo más probable es el mismo límite de peticiones que dio los `429` de la ejecución 8. No se relanzó: el PR #3 ya estaba fusionado.
+- **Sin comprobar.** No se compiló en Windows ni se probó en un dispositivo, así que no se ha visto que Ajustes ya no muestre «Your Stash» ni la cuenta.
+
+### Pendiente
+
+1. El permiso `CAMERA` del manifiesto solo lo usa el escáner QR del enlace web. Ya no se pide, porque el escáner no es accesible. Si el enlace sigue apagado al distribuir, conviene quitarlo.
+2. Otros servicios de Stash siguen configurados y no se han revisado aquí: `PLAYLISTS_BASE_URL` (`playlists.stashfm.app`), el servicio de compartir y las App Links de `stashfm.app` para mixes y canciones.
+3. La caché de CI propuesta en `feat/foundation-isolation` debería cubrir también `~/.m2/repository/org/robolectric`, que es donde Robolectric guarda los JAR de Android. Sin ella, cada ejecución de `unit` los descarga de Maven Central.
+
 ## 13 de diciembre de 2026 · `feat/foundation-isolation` (Claude Code)
 
 ### Punto de partida
