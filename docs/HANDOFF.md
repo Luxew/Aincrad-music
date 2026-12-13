@@ -1,5 +1,35 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 13 de diciembre de 2026 · `feat/foundation-identity` (Claude Code)
+
+### Punto de partida verificado
+
+- Se leyeron `AGENTS.md`, `README.md`, este registro, `docs/DESIGN.md`, `docs/ROADMAP.md`, `docs/FOUNDATION.md` y `prototype/index.html`. `feat/foundation` estaba limpia en `bbdd00751`, igual que `origin/feat/foundation`. La importación de Stash ya estaba hecha (`450d6574a`) y no se repitió.
+- [Ejecución 4 de Actions](https://github.com/Luxew/Aincrad-music/actions/runs/49143686708) sobre `bbdd00751`: `unit` correcto en 21 min 27 s, incluidas las tres repeticiones de `CrossfadeEngineRunOutTest`; `debug` correcto con el aviso ARM64 conocido; `native` correcto en 52 s. Los recuentos de JUnit de esa ejecución solo se ven con sesión iniciada en GitHub y no se copiaron.
+
+### Cambios (paso 4 del roadmap, identidad controlada)
+
+| Commit | Contenido |
+|---|---|
+| `e25b2afab` | `applicationId` `com.luxew.aincradmusic` (`.debug` en depuración). Nombre «Aincrad Music» en `values` y en los 15 idiomas. El atajo «Reanudar reproducción», el perfil base y las notas `adb` apuntan al nuevo paquete. El espacio de nombres `com.stash.app` no cambia. Nueva `AincradIdentityTest`. |
+| `a344f11c0` | `UpdateCheckWorker.RELEASE_CHANNEL_ENABLED = false`. El comprobador leía las releases de `rawnaldclark/Stash`, que con el nuevo paquete son otra app. Ninguna ruta encola la comprobación y se cancela la periódica heredada. Ajustes oculta «Buscar actualizaciones» y su entrada de búsqueda. Nuevas `UpdateCheckChannelTest` y `CheckUpdatesSearchTest`. `doWork` y sus pruebas no cambian. |
+| `0288795a6` | El flujo de Foundation también se ejecuta en PR apilados sobre `feat/foundation`. Antes solo lo hacía en PR hacia `main`. |
+
+### Verificación real
+
+- **Comprobado.** Los 20 XML modificados se analizan sin errores con `[xml]` en PowerShell. `git diff bbdd00751 HEAD` abarca 39 archivos.
+- **Sin comprobar.** Estos commits todavía no se han compilado ni probado, ni en Windows ni en Actions. No dar el cambio por válido hasta que pase la CI del PR apilado o una ejecución local limpia.
+- **Incidente de concurrencia.** La compilación local completa que Codex lanzó a las 12:18 (`:app:assembleDebug testDebugUnitTest --continue`, PID 18364) seguía en marcha a las 14:45 sobre el mismo checkout. Esta sesión editó ese árbol entre las 14:05 y las 14:30 y lanzó en él otra compilación a las 14:27. En esa compilación fallaron `:app:processDebugResources` y `:core:data:bundleLibRuntimeToJarDebug` antes de que Gradle imprimiera la causa. Lo más probable es que fallaran al escribir JAR que la JVM de pruebas de Codex mantenía abiertos, pero no está demostrado. Se detuvo solo la compilación de esta sesión, se guardaron los cambios en commits, el checkout principal volvió a `feat/foundation` y la verificación se trasladó al worktree `../Aincrad-music-identity`.
+- **Consecuencia.** El resultado final del `android.log` de Codex no mide limpiamente `feat/foundation`. Las clases de `:core:data` pudieron venir de la compilación de esta sesión. Hasta las 14:45 su registro mostraba fallos en `SignalPathExplainerTest` («a fractional reference keeps its decimal», posiblemente por la configuración regional es-MX de Windows) y en dos casos de `AddonStreamCheckPlayerTest` (`StuckPlayerException`). Hay que repetirlos en una ejecución limpia antes de tratarlos como defectos.
+- **Recursos.** El equipo tiene 7,75 GiB de RAM. Con un solo daemon de Gradle de 2,3 GiB, Windows llegó a 44 MB libres y a 3,4 GB en compresión de memoria. No ejecutar dos compilaciones a la vez.
+
+### Bloqueos y siguiente acción
+
+1. Esperar a que termine el PID 18364 o detenerlo desde la sesión que lo lanzó. Después, en `../Aincrad-music-identity`, ejecutar `.\gradlew.bat :app:testDebugUnitTest :feature:settings:testDebugUnitTest` y `.\gradlew.bat :core:data:testDebugUnitTest --tests 'com.stash.core.data.sync.workers.*'` con las variables y opciones de la sección «Entorno de Windows».
+2. Publicar `feat/foundation-identity` y abrir un PR en borrador contra `feat/foundation` para que Actions compile el APK con Rust y ejecute toda la suite.
+3. APK completo en Windows: siguen faltando Rust 1.100.0, cargo-ndk 4.1.2 y libclang (ver `core/mornye/rust/README.md`).
+4. Aislar el resto de conexiones automáticas que `StashApplication` programa al arrancar. Son `YtDlpUpdateWorker` (descarga binarios de yt-dlp), el calentamiento de `music.youtube.com`, la sincronización diaria, `StashMixRefreshWorker`, `TagEnrichmentWorker` y `StashDiscoveryWorker` (Last.fm), `SharedMixFollowWorker` (`stashfm.app`), el *tip jar* (`workers.dev`) y los App Links de `stashfm.app`. Después vienen la firma de distribución propia y los textos de la interfaz que todavía dicen Stash.
+
 ## 13 de diciembre de 2026 · `feat/foundation`
 
 ### Integración
