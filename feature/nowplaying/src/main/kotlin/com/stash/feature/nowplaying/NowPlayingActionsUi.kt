@@ -1,0 +1,762 @@
+package com.stash.feature.nowplaying
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
+import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Cast
+import androidx.compose.material.icons.filled.CastConnected
+import androidx.compose.material.icons.filled.CloseFullscreen
+import androidx.compose.material.icons.filled.BookmarkBorder
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.FindReplace
+import androidx.compose.material.icons.filled.DownloadDone
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.HighQuality
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Lyrics
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.OpenInFull
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Sensors
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.stash.core.data.prefs.NowPlayingAction
+import com.stash.core.data.prefs.TitleButton
+import com.stash.core.media.listen.ListenTogetherState
+import com.stash.core.ui.components.SheetOptionRow
+import com.stash.core.ui.icons.RadioSignal
+import com.stash.core.ui.icons.RadioSignalGlyph
+
+// ---------------------------------------------------------------------------
+// How each action looks
+// ---------------------------------------------------------------------------
+
+/** The live facts an action's icon and label reflect. */
+internal data class ActionVisualState(
+    val radioActive: Boolean = false,
+    val radioTuning: Boolean = false,
+    val lyricsOpen: Boolean = false,
+    val together: ListenTogetherState = ListenTogetherState.Idle,
+    val speed: Float = 1f,
+    /** Tuning's reference (A4, Hz) as playback hears it; 440 is standard. */
+    val tuningHz: Float = 440f,
+    /** Tuning on the speed action ("A432", localized), or null at 440. */
+    val tuningMark: String? = null,
+    /** Go live's words right now, from strings.xml: "Go live", "Going live…", "On the air · 12". */
+    val goLiveLabel: String = "",
+    /** This phone's station is on the air. */
+    val onAir: Boolean = false,
+    val isDownloaded: Boolean = false,
+    /** The speaker being connected to, while connecting. */
+    val castConnectingTo: String? = null,
+    /** The speaker playing, while casting. */
+    val castingTo: String? = null,
+    /**
+     * The Play on action's words (Remote v2): "Play on", "Playing on Chrome on Windows", "Connecting to Living Room…". From
+     * strings.xml, so the screen resolves them (`cast.playOnLine`); empty only where no label shows (the editor's icon).
+     */
+    val castLabel: String = "",
+) {
+}
+
+/** An action's icon and label right now; [active] tints it with the album accent. */
+internal data class ActionVisual(val icon: ImageVector, val label: String, val active: Boolean = false)
+
+/**
+ * [pinned]: the visual for the top row rather than the ⋮ menu. They differ only for Download on
+ * a downloaded track: the menu row offers "Remove download", the pinned slot just says
+ * "Downloaded" (its tap is inert, see [isInertPinnedTap]).
+ */
+internal fun actionVisual(action: NowPlayingAction, s: ActionVisualState, pinned: Boolean = false): ActionVisual = when (action) {
+    // As a ⋮ row (pinned, the CastButton draws its own state). Both open the Play on sheet.
+    NowPlayingAction.CAST -> ActionVisual(
+        if (s.castingTo != null) Icons.Default.CastConnected else Icons.Default.Cast,
+        s.castLabel,
+        active = s.castingTo != null,
+    )
+    NowPlayingAction.RADIO -> ActionVisual(
+        RadioSignal.Icon,
+        when {
+            s.radioTuning -> "Tuning radio"
+            s.radioActive -> "Stop radio"
+            else -> "Start radio"
+        },
+        active = s.radioActive || s.radioTuning,
+    )
+    NowPlayingAction.LYRICS -> ActionVisual(Icons.Default.Lyrics, if (s.lyricsOpen) "Hide lyrics" else "Lyrics", active = s.lyricsOpen)
+    NowPlayingAction.QUEUE -> ActionVisual(Icons.AutoMirrored.Filled.QueueMusic, "Queue")
+    NowPlayingAction.LISTEN_TOGETHER -> ActionVisual(
+        Icons.Default.Groups,
+        when (s.together) {
+            is ListenTogetherState.InRoom -> "Listening together"
+            is ListenTogetherState.Connecting -> "Connecting…"
+            ListenTogetherState.Idle -> "Listen together"
+        },
+        active = s.together is ListenTogetherState.InRoom,
+    )
+    NowPlayingAction.GO_LIVE -> ActionVisual(Icons.Default.Sensors, s.goLiveLabel, active = s.onAir)
+    NowPlayingAction.SAVE_TO_PLAYLIST -> ActionVisual(Icons.Default.BookmarkBorder, "Save to Playlist")
+    NowPlayingAction.SHARE -> ActionVisual(Icons.Default.Share, "Share song")
+    NowPlayingAction.POST_TO_COMMUNITY -> ActionVisual(Icons.Default.Public, "Post to Community")
+    NowPlayingAction.VIEW_ALBUM -> ActionVisual(Icons.Default.Album, "View Album")
+    // Shows the speed when it isn't 1x, and Tuning when it isn't 440 (both live in its sheet).
+    NowPlayingAction.PLAYBACK_SPEED -> ActionVisual(
+        Icons.Default.Speed,
+        speedActionLabel(s.speed, s.tuningMark),
+        active = speedActionActive(s.speed, s.tuningHz),
+    )
+    // Opens the sheet with the streaming switches from Settings; the switches show their state.
+    NowPlayingAction.STREAM_QUALITY -> ActionVisual(Icons.Default.HighQuality, "Streaming quality")
+    NowPlayingAction.DOWNLOAD -> ActionVisual(
+        if (s.isDownloaded) Icons.Default.DownloadDone else Icons.Default.Download,
+        when {
+            !s.isDownloaded -> "Download"
+            pinned -> "Downloaded"
+            else -> "Remove download"
+        },
+    )
+    NowPlayingAction.FLAG_WRONG_MATCH -> ActionVisual(Icons.Default.Flag, "Flag as Wrong Match")
+}
+
+/**
+ * The pin editor's name for an action: what it is, not its current state ("Radio", not "Stop radio"). Play on's is
+ * `R.string.play_on_title` (the editor row reads it), so it has none here.
+ */
+internal fun editorLabel(action: NowPlayingAction): String = when (action) {
+    NowPlayingAction.CAST -> ""
+    NowPlayingAction.RADIO -> "Radio"
+    NowPlayingAction.LYRICS -> "Lyrics"
+    NowPlayingAction.QUEUE -> "Queue"
+    NowPlayingAction.LISTEN_TOGETHER -> "Listen together"
+    NowPlayingAction.GO_LIVE -> "Go live"
+    NowPlayingAction.SAVE_TO_PLAYLIST -> "Save to Playlist"
+    NowPlayingAction.SHARE -> "Share song"
+    NowPlayingAction.POST_TO_COMMUNITY -> "Post to Community"
+    NowPlayingAction.VIEW_ALBUM -> "View Album"
+    NowPlayingAction.PLAYBACK_SPEED -> "Playback speed"
+    NowPlayingAction.STREAM_QUALITY -> "Streaming quality"
+    NowPlayingAction.DOWNLOAD -> "Download"
+    NowPlayingAction.FLAG_WRONG_MATCH -> "Flag as Wrong Match"
+}
+
+// ---------------------------------------------------------------------------
+// The top row
+// ---------------------------------------------------------------------------
+
+/**
+ * Top row: Dismiss on the left; then Cast, the pinned actions, ⋮ (opens
+ * [NowPlayingOptionsSheet]) and, when pinned, Queue at the far right.
+ *
+ * [fit] says what fits this screen ([fitTopRow]): slots are 48dp while the row
+ * has room and share the width down to 44dp; pins with no room at all sit in
+ * the ⋮ menu for now, so nothing is unreachable. A pinned Cast keeps its 48dp.
+ *
+ * @param castButton The Cast button as it was before pins (its own icon, connecting spinner and
+ *   connected accent; opens the speaker sheet), drawn in a pinned Cast's slot.
+ * @param isDownloading A download is in flight: its spinner replaces the
+ *   Download pin, or ⋮ when Download isn't in the row, so it isn't a silent job.
+ * @param fullArt Whether the full art layout is on, for its toggle left of ⋮; null for no toggle
+ *   (no art to show).
+ */
+@Composable
+internal fun NowPlayingTopBar(
+    fit: TopRowFit,
+    visualState: ActionVisualState,
+    hasTrack: Boolean,
+    isDownloading: Boolean,
+    radioLock: Boolean,
+    ink: Color,
+    accent: Color,
+    dismissDescription: String,
+    onDismiss: () -> Unit,
+    onMoreClick: () -> Unit,
+    onAction: (NowPlayingAction) -> Unit,
+    castButton: @Composable () -> Unit,
+    dismissModifier: Modifier = Modifier,
+    fullArt: Boolean? = null,
+    onToggleFullArt: () -> Unit = {},
+) {
+    val slot = fit.slotDp.dp
+    val row = fit.row
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TopBarIcon(Icons.Default.KeyboardArrowDown, dismissDescription, ink, slot, iconSize = 28.dp, onClick = onDismiss, modifier = dismissModifier)
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        if (!hasTrack) return@Row
+
+        row.leading.forEach { action ->
+            // A pinned Cast: the Cast button itself, with Material's full 48dp target.
+            if (action == NowPlayingAction.CAST) {
+                Box(Modifier.size(CAST_SLOT_DP.dp), contentAlignment = Alignment.Center) { castButton() }
+                return@forEach
+            }
+            ActionSlot(action, actionVisual(action, visualState, pinned = true), slot, ink, accent, isDownloading, visualState.radioTuning, radioLock, onAction)
+        }
+
+        // ⋮ — always present AND always tappable. While a download is in flight and Download is
+        // not in the row, a thin ring turns around it so the job isn't silent. (A spinner used to
+        // stand in for ⋮ itself, which hid every unpinned action — Save to Playlist, Share, Speed,
+        // Flag… — until the file landed, or for the watchdog's 3 minutes when the job failed.)
+        // Full art, on and off: the same button in the same place in both layouts, left of ⋮.
+        if (fullArt != null) {
+            TopBarIcon(
+                if (fullArt) Icons.Default.CloseFullscreen else Icons.Default.OpenInFull,
+                if (fullArt) "Standard art" else "Full art",
+                ink,
+                slot,
+                iconSize = 22.dp,
+                onClick = onToggleFullArt,
+            )
+        }
+
+        val downloadingHere = isDownloading && NowPlayingAction.DOWNLOAD !in row.leading && NowPlayingAction.DOWNLOAD !in row.trailing
+        Box(Modifier.size(slot), contentAlignment = Alignment.Center) {
+            if (downloadingHere) {
+                CircularProgressIndicator(modifier = Modifier.size(34.dp), strokeWidth = 1.5.dp, color = ink.copy(alpha = 0.6f))
+            }
+            TopBarIcon(
+                Icons.Default.MoreVert,
+                if (downloadingHere) "More actions, downloading" else "More actions",
+                ink,
+                slot,
+                onClick = onMoreClick,
+            )
+        }
+
+        row.trailing.forEach { action ->
+            ActionSlot(action, actionVisual(action, visualState, pinned = true), slot, ink, accent, isDownloading, visualState.radioTuning, radioLock, onAction)
+        }
+    }
+}
+
+/** One pinned action. Radio carries its radar sweep; Download its spinner. */
+@Composable
+private fun ActionSlot(
+    action: NowPlayingAction,
+    v: ActionVisual,
+    slot: Dp,
+    ink: Color,
+    accent: Color,
+    isDownloading: Boolean,
+    radioTuning: Boolean,
+    radioLock: Boolean,
+    onAction: (NowPlayingAction) -> Unit,
+) {
+    // The toggle fades over 250 ms; the accent itself is taken as it is, so the album colour's own
+    // crossfade isn't chased by a second tween every frame.
+    val active by animateFloatAsState(if (v.active) 1f else 0f, tween(250), label = "pin-tint")
+    val tint = lerp(ink, accent, active)
+    when (action) {
+        // The radar sweep spins around the Signal glyph while the station is being built (searching for
+        // the signal); once it locks, the glyph just stays lit in the accent.
+        NowPlayingAction.RADIO -> Box(Modifier.size(slot), contentAlignment = Alignment.Center) {
+            com.stash.feature.nowplaying.ui.RadarSweep(
+                tuning = radioTuning,
+                lock = radioLock,
+                color = accent,
+                modifier = Modifier.matchParentSize(),
+            )
+            TopBarRadio(v.label, tint, slot) { if (!radioTuning) onAction(action) }
+        }
+        NowPlayingAction.DOWNLOAD -> if (isDownloading) SlotSpinner(slot, ink) else {
+            TopBarIcon(v.icon, v.label, tint, slot) { onAction(action) }
+        }
+        else -> TopBarIcon(v.icon, v.label, tint, slot) { onAction(action) }
+    }
+}
+
+/** A borderless icon button of [slot] width, with Material's unbounded ripple. */
+@Composable
+private fun TopBarIcon(
+    icon: ImageVector,
+    description: String,
+    tint: Color,
+    slot: Dp,
+    iconSize: Dp = 24.dp,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .size(slot)
+            .clickable(
+                interactionSource = null,
+                indication = ripple(bounded = false, radius = slot / 2),
+                role = Role.Button,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(imageVector = icon, contentDescription = description, tint = tint, modifier = Modifier.size(iconSize))
+    }
+}
+
+/** The radio pin: [TopBarIcon]'s slot and ripple around the live Signal glyph. */
+@Composable
+private fun TopBarRadio(
+    description: String,
+    tint: Color,
+    slot: Dp,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(slot)
+            .clickable(
+                interactionSource = null,
+                indication = ripple(bounded = false, radius = slot / 2),
+                role = Role.Button,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        RadioSignalGlyph(tint = tint, size = 24.dp, contentDescription = description)
+    }
+}
+
+@Composable
+private fun SlotSpinner(slot: Dp, ink: Color) {
+    Box(modifier = Modifier.size(slot), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp, color = ink)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// The ⋮ menu and its pin editor
+// ---------------------------------------------------------------------------
+
+/**
+ * The ⋮ menu: the current track's actions that aren't pinned, and an Edit
+ * mode that moves actions between the top row and this menu.
+ *
+ * Edit lists every action in two groups, "In the top bar" (in row order) and
+ * "In this menu", each with a pin toggle; a tap moves the row between groups.
+ * The row holds [NowPlayingAction.MAX_PINS]: at the cap, the empty pins dim,
+ * the caption says why, and a refused tap answers with a reject haptic.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun NowPlayingOptionsSheet(
+    menu: List<NowPlayingAction>,
+    editable: List<NowPlayingAction>,
+    pins: Set<NowPlayingAction>,
+    visualState: ActionVisualState,
+    hiddenReason: (NowPlayingAction) -> String?,
+    accent: Color,
+    onAction: (NowPlayingAction) -> Unit,
+    onTogglePin: (NowPlayingAction) -> Unit,
+    onResetPins: () -> Unit,
+    /** The button beside the title (Settings > Appearance > Button beside the title), edited here in place. */
+    titleButton: TitleButton,
+    onTitleButton: (TitleButton) -> Unit,
+    onDismiss: () -> Unit,
+    sheetState: androidx.compose.material3.SheetState,
+    /**
+     * "Find a better match", the menu's first row while the song streams on this phone's own queue
+     * ([canFindBetterMatch]); null hides it. Not an action to pin: it is about this song's version, not the player.
+     */
+    onFindBetterMatch: (() -> Unit)? = null,
+) {
+    val extendedColors = com.stash.core.ui.theme.StashTheme.extendedColors
+    var editing by rememberSaveable { mutableStateOf(false) }
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = extendedColors.elevatedSurface,
+        // Its bars follow the sheet, not Material's grey content colour: no white strip in dark.
+        properties = com.stash.core.ui.components.sheetBarsFollow(extendedColors.elevatedSurface),
+    ) {
+        AnimatedContent(
+            targetState = editing,
+            transitionSpec = { fadeIn(tween(200, delayMillis = 60)) togetherWith fadeOut(tween(120)) },
+            label = "options-edit",
+        ) { isEditing ->
+            if (isEditing) {
+                PinEditor(
+                    editable = editable,
+                    pins = pins,
+                    hiddenReason = hiddenReason,
+                    accent = accent,
+                    onTogglePin = onTogglePin,
+                    onResetPins = onResetPins,
+                    titleButton = titleButton,
+                    onTitleButton = onTitleButton,
+                    onDone = { editing = false },
+                )
+            } else {
+                // It scrolls: with Sessions' rows (Go live, Post to Community) the menu is taller than a phone's
+                // sheet, and the last rows (Download, Flag as Wrong Match) were out of reach (owner's P6, 12-02).
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 24.dp)
+                        .padding(bottom = 36.dp),
+                ) {
+                    SheetHeader(title = "Track Options", action = "Edit", onAction = { editing = true })
+                    onFindBetterMatch?.let { onClick ->
+                        BetterMatchOptionRow(accent = accent, onClick = onClick)
+                        if (menu.isNotEmpty()) Spacer(modifier = Modifier.height(8.dp))
+                    }
+                    menu.forEachIndexed { i, action ->
+                        if (i > 0) Spacer(modifier = Modifier.height(8.dp))
+                        val v = actionVisual(action, visualState)
+                        SheetOptionRow(icon = v.icon, label = v.label, onClick = { onAction(action) })
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The menu's "Find a better match" row: [SheetOptionRow]'s proportions, its icon in the song's accent, and a
+ * "Streaming" tag at the trailing edge (it changes only what streams now, never the library).
+ */
+@Composable
+private fun BetterMatchOptionRow(accent: Color, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.Default.FindReplace,
+            contentDescription = null,
+            tint = accent,
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+        Text(
+            text = stringResource(R.string.better_match_title),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = stringResource(R.string.better_match_tag),
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+            color = accent,
+            modifier = Modifier
+                .background(accent.copy(alpha = 0.16f), androidx.compose.foundation.shape.RoundedCornerShape(50))
+                .padding(horizontal = 8.dp, vertical = 2.dp),
+        )
+    }
+}
+
+/** Title centred, with a quiet text action at the trailing edge ("Edit", "Done"). */
+@Composable
+private fun SheetHeader(title: String, action: String, onAction: () -> Unit) {
+    Box(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.align(Alignment.Center),
+        )
+        TextButton(onClick = onAction, modifier = Modifier.align(Alignment.CenterEnd)) {
+            Text(action, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+@Composable
+private fun PinEditor(
+    editable: List<NowPlayingAction>,
+    pins: Set<NowPlayingAction>,
+    hiddenReason: (NowPlayingAction) -> String?,
+    accent: Color,
+    onTogglePin: (NowPlayingAction) -> Unit,
+    onResetPins: () -> Unit,
+    titleButton: TitleButton,
+    onTitleButton: (TitleButton) -> Unit,
+    onDone: () -> Unit,
+) {
+    val haptics = LocalHapticFeedback.current
+    val view = LocalView.current
+    val full = pinsFull(pins)
+    // The pinned group reads in row order (Queue last, as it sits at the far right).
+    val pinned = editable.filter { it in pins }.sortedBy { if (it == NowPlayingAction.QUEUE) 1 else 0 }
+    val unpinned = editable.filter { it !in pins }
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
+        SheetHeader(title = "Customize top bar", action = "Done", onAction = onDone)
+        // The cap, said before it bites; at the cap it turns accent and says what to do.
+        val captionColor by animateColorAsState(
+            if (full) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+            tween(250),
+            label = "pin-caption",
+        )
+        Text(
+            text = if (full) {
+                PINS_FULL_MESSAGE
+            } else {
+                "Pin up to ${NowPlayingAction.MAX_PINS} actions to the top bar. The rest stay in this menu."
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = captionColor,
+            textAlign = TextAlign.Center,
+            // Polite live region: TalkBack reads the change when the row fills up.
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp)) {
+            item(key = "h-pinned") { GroupLabel("In the top bar · ${pins.size} of ${NowPlayingAction.MAX_PINS}", Modifier.animateItem()) }
+            if (pinned.isEmpty()) {
+                item(key = "empty") {
+                    Text(
+                        text = "Nothing pinned. The top bar keeps just the menu button.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.animateItem().padding(horizontal = 20.dp, vertical = 14.dp),
+                    )
+                }
+            }
+            items(pinned, key = { it.name }) { action ->
+                PinRow(action, pinned = true, dimmed = false, hiddenReason(action), accent, Modifier.animateItem()) {
+                    onTogglePin(action)
+                }
+            }
+            item(key = "h-menu") { GroupLabel("In this menu", Modifier.animateItem().padding(top = 12.dp)) }
+            items(unpinned, key = { it.name }) { action ->
+                PinRow(action, pinned = false, dimmed = full, hiddenReason(action), accent, Modifier.animateItem()) {
+                    if (full) {
+                        // Refused at the cap: felt, and said aloud for TalkBack (storage
+                        // enforces the cap too, inside the toggle's DataStore edit).
+                        haptics.performHapticFeedback(HapticFeedbackType.Reject)
+                        @Suppress("DEPRECATION")
+                        view.announceForAccessibility(PINS_FULL_MESSAGE)
+                    } else {
+                        onTogglePin(action)
+                    }
+                }
+            }
+            // The button beside the title, chosen in the same place as the pins (one of the list, or none).
+            item(key = "h-title") { GroupLabel("Beside the title", Modifier.animateItem().padding(top = 12.dp)) }
+            items(TitleButton.entries, key = { "title-" + it.name }) { choice ->
+                TitleChoiceRow(
+                    choice = choice,
+                    selected = choice == titleButton,
+                    note = choice.action?.let(hiddenReason),
+                    accent = accent,
+                    modifier = Modifier.animateItem(),
+                ) { onTitleButton(choice) }
+            }
+            if (pins != NowPlayingAction.DefaultPins) {
+                item(key = "reset") {
+                    Box(Modifier.fillMaxWidth().animateItem().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+                        TextButton(onClick = onResetPins) { Text("Reset to Radio and Queue") }
+                    }
+                }
+            }
+            // Clear of the 3-button / gesture bar, so the last row can scroll fully into view.
+            item(key = "foot") { Spacer(Modifier.navigationBarsPadding().height(28.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun GroupLabel(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(start = 20.dp, top = 4.dp, bottom = 4.dp),
+    )
+}
+
+/**
+ * An editor row in [SheetOptionRow]'s proportions, with a pin toggle at the
+ * trailing edge (filled + accent when pinned). The whole row toggles, and reads
+ * to TalkBack as a switch: "Share song, Pinned to the top bar".
+ */
+@Composable
+private fun PinRow(
+    action: NowPlayingAction,
+    pinned: Boolean,
+    dimmed: Boolean,
+    note: String?,
+    accent: Color,
+    modifier: Modifier = Modifier,
+    onToggle: () -> Unit,
+) {
+    // Play on's name comes from strings.xml (Remote v2); the others are still words here.
+    val label = if (action == NowPlayingAction.CAST) stringResource(R.string.play_on_title) else editorLabel(action)
+    val onSurface = MaterialTheme.colorScheme.onSurface
+    val pinTint by animateColorAsState(
+        when {
+            pinned -> accent
+            dimmed -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        tween(200),
+        label = "pin",
+    )
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .toggleable(value = pinned, role = Role.Switch, onValueChange = { onToggle() })
+            .semantics {
+                contentDescription = label
+                stateDescription = when {
+                    pinned -> "Pinned to the top bar"
+                    dimmed -> "In the menu. The top bar is full"
+                    else -> "In the menu"
+                }
+            }
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = actionVisual(action, ActionVisualState()).icon,
+            contentDescription = null,
+            tint = onSurface,
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+            Text(text = label, style = MaterialTheme.typography.bodyLarge, color = onSurface)
+            if (note != null) {
+                Text(
+                    text = note,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Icon(
+            imageVector = if (pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+            contentDescription = null,
+            tint = pinTint,
+            modifier = Modifier.size(22.dp),
+        )
+    }
+}
+
+/** What the editor calls a title-side button (the Settings names, in the editor's words). */
+internal fun titleChoiceLabel(choice: TitleButton): String = when (choice) {
+    TitleButton.SLEEP_TIMER -> "Sleep timer"
+    TitleButton.NONE -> "Nothing"
+    else -> editorLabel(requireNotNull(choice.action))
+}
+
+/**
+ * An editor row for one title-side button, in [PinRow]'s proportions: the button's icon, its name, and a check
+ * at the trailing edge (accent) for the one chosen. The whole row selects, and reads to TalkBack as a radio.
+ */
+@Composable
+private fun TitleChoiceRow(
+    choice: TitleButton,
+    selected: Boolean,
+    note: String?,
+    accent: Color,
+    modifier: Modifier = Modifier,
+    onSelect: () -> Unit,
+) {
+    val label = titleChoiceLabel(choice)
+    val onSurface = MaterialTheme.colorScheme.onSurface
+    val icon = when (choice) {
+        TitleButton.SLEEP_TIMER -> Icons.Filled.Bedtime
+        TitleButton.NONE -> Icons.Filled.Block
+        else -> actionVisual(requireNotNull(choice.action), ActionVisualState()).icon
+    }
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
+            .semantics {
+                contentDescription = label
+                stateDescription = if (selected) "Beside the title" else "Not beside the title"
+            }
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(imageVector = icon, contentDescription = null, tint = onSurface, modifier = Modifier.size(24.dp))
+        Spacer(modifier = Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+            Text(text = label, style = MaterialTheme.typography.bodyLarge, color = onSurface)
+            if (note != null) {
+                Text(text = note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (selected) {
+            Icon(imageVector = Icons.Filled.Check, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
+        }
+    }
+}
+
+/** Said when the row holds [NowPlayingAction.MAX_PINS] (caption, and TalkBack on a refused pin). */
+private const val PINS_FULL_MESSAGE = "The top bar is full. Unpin one to make room."

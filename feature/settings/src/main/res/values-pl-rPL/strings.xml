@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings › Library & Storage: "Export for Stash on the web" (the web player's library file). -->
+    <!-- %1$s likes, %2$s playlists, %3$s plays: the three counts below. -->
+    <!-- %1$s: the browser's name ("Chrome on Windows"). -->
+    <!-- %1$s the browser, %2$s likes, %3$s playlists, %4$s plays. -->
+    <!-- Settings > About -->
+    <!-- Settings > Hub -->
+    <!-- Settings > Support Banner -->
+    <!-- Settings > Accounts & Sync -->
+    <!-- Settings > Accounts > Discord Login & Token -->
+    <!-- Settings > Accounts > Spotify Login & Cookie -->
+    <!-- Settings > Accounts > YouTube Login & Fallbacks -->
+    <!-- Settings > Accounts > AccountConnectionCard -->
+    <!-- Settings > Accounts > DisconnectAccountDialog -->
+    <!-- Settings > Accounts > LikeMirrorWarningDialog -->
+    <!-- Settings > Accounts > YouTubeHistorySyncSection -->
+    <!-- Settings > Accounts > YouTubeProfileSheet -->
+    <!-- Settings > Accounts > LikeMirrorSection -->
+    <!-- Settings > Accounts > LastFmSection -->
+    <!-- Settings > Accounts > ListenBrainzSection -->
+    <!-- Settings > Common / Reusable components -->
+    <!-- Settings > Appearance -->
+    <!-- Settings > Audio & Quality -->
+    <!-- Settings > Audio & Quality > Lossless tiers -->
+    <!-- Settings > Audio & Quality > HiResOutputSection -->
+    <!-- Settings > Audio & Quality > SupporterSection -->
+    <!-- Settings > Audio & Quality > AudioQualityPicker -->
+    <!-- Settings > Audio & Quality > LosslessRoutingStatus -->
+    <!-- Settings > Playback -->
+    <!-- Settings > Library & Storage -->
+    <!-- Settings > Library & Storage > Move Library -->
+    <!-- Settings > Library & Storage > Reorganize Library -->
+    <!-- Settings > Library & Storage > Listening History Sheet -->
+    <!-- Settings > Web Library Sheets -->
+    <!-- The export picker's tick for this phone's whole history (library-file v1 "Listens"), for Your record on the web. -->
+    <!-- %1$s the count ("12,480"), %2$s the month of the first play ("March 2025"). -->
+    <!-- The export picker's "Plays" row: the newest plays that go into the web's history (up to 5,000). -->
+    <!-- Under the Send buttons when the whole history is ticked: a send carries only the library. -->
+    <!-- After "Saved 3 likes, 2 playlists and 40 plays.": %s is the history's plays ("12,480 plays"). -->
+    <!-- Settings > Blocked Songs -->
+    <!-- Settings > Library Health -->
+    <!-- Settings > Equalizer -->
+    <!-- Settings > Link Stash on the Web -->
+    <!-- Settings > Link Stash on the Web > Mirror -->
+    <!-- Settings > Link Stash on the Web > LibraryPickerSheet -->
+    <!-- Settings > Link Stash on the Web > InboxPrompt -->
+    <!-- Settings > Link Stash on the Web > QrScanner -->
+    <!-- Settings > Diagnostics Preview -->
+    <!-- Settings > Cloud Storage -->
+    <!-- Library & Storage › Your record (stash-player settings/Spotify.svelte): the imported history, a newer copy, removing it, and the Home card's invitation. -->
+    <!-- %1$s: the record's plays from Spotify, formatted with separators. -->
+</resources>

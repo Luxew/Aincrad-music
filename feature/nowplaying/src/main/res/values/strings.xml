@@ -1,0 +1,597 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Streaming quality sheet (⋮ › Streaming quality, #716). The rows say exactly what
+         Settings › Audio & Quality says for the same switches, so the two read as one setting. -->
+    <string name="np_quality_title">Streaming quality</string>
+    <string name="np_quality_when">Changes apply from the next song</string>
+    <string name="np_quality_lossless_title">Lossless</string>
+    <string name="np_quality_lossless_subtitle_active">Streams in FLAC</string>
+    <string name="np_quality_lossless_subtitle_off">Off: songs play from JioSaavn or YouTube</string>
+    <string name="np_quality_lossless_subtitle_no_source">No lossless source set up yet</string>
+    <string name="np_quality_save_data_title">Data saver</string>
+    <string name="np_quality_data_saver_subtitle">Lower quality streams on mobile data</string>
+    <string name="np_quality_prefer_tidal_aac_title">Prefer Tidal AAC while streaming</string>
+    <string name="np_quality_prefer_tidal_aac_subtitle">Smaller streams when Tidal has the song</string>
+    <string name="np_quality_allowance_note">FLAC and AAC from Tidal count toward today\'s Tidal allowance; your own Qobuz account doesn\'t. Lossless off saves it.</string>
+
+    <!-- Play on (Remote v2, spec 2026-11-03 §3, §6): the cast button's sheet lists this phone, the linked browsers and the
+         Cast speakers. A browser is named as it was linked: "Chrome on Windows"; its app alone is "Chrome". -->
+    <string name="play_on_title">Play on</string>
+    <string name="play_on_button">Play on another device</string>
+    <!-- The button's description while the music plays elsewhere. %1$s: the device. -->
+    <string name="play_on_button_playing">Playing on %1$s</string>
+    <string name="play_on_this_phone">This phone</string>
+    <string name="play_on_browsers">Browsers</string>
+    <string name="play_on_computers">Computers</string>
+    <string name="play_on_computer_not_open">Open Stash on that computer to play there</string>
+    <string name="play_on_computer_volume">Computer volume</string>
+    <string name="play_on_computer_note">The computer keeps the queue: what you play, add or reorder here goes to it, and it plays on when this phone is closed.</string>
+    <string name="play_on_computer_unavailable">Stash isn\'t open on that computer any more.</string>
+    <string name="play_on_speakers">Speakers</string>
+    <!-- A browser row's line. -->
+    <string name="play_on_browser_ready">Ready</string>
+    <!-- %1$s: the song the browser plays now (picking it plays this phone's music instead). -->
+    <string name="play_on_browser_playing">Playing %1$s</string>
+    <string name="play_on_browser_needs_click">Click the Stash tab once first</string>
+    <string name="play_on_browser_reload">Reload the Stash tab to play there</string>
+    <string name="play_on_browser_not_open">Open play.stashfm.app to play there</string>
+    <!-- The browser playing this phone's music, in the sheet and on Now Playing. %1$s: the browser. -->
+    <string name="play_on_playing_on">Playing on %1$s</string>
+    <string name="play_on_starting_on">Starting on %1$s…</string>
+    <!-- A Cast speaker on its way. %1$s: the speaker. -->
+    <string name="play_on_connecting_to">Connecting to %1$s…</string>
+    <!-- %1$s: the browser's app ("Chrome"). -->
+    <string name="play_on_reconnecting">Reconnecting to %1$s…</string>
+    <string name="play_on_click_tab">Click the Stash tab once in %1$s</string>
+    <string name="play_on_browser_volume">Browser volume</string>
+    <string name="play_on_browser_note">The browser plays with its own sound settings: its equalizer and crossfade apply, not this phone\'s.</string>
+    <!-- The v1 remote sheet's row for a browser that can play this phone's queue. -->
+    <string name="play_on_remote_play_here">Play this phone\'s music here</string>
+    <string name="play_on_browser_unavailable">That browser\'s tab closed. Open it again to play there.</string>
+
+    <!-- What happened to a browser session, as a snackbar. %1$s: the browser ("Chrome on Windows"). -->
+    <string name="play_on_notice_closed">%1$s closed. Your music is back on this phone.</string>
+    <string name="play_on_notice_lost">Lost the connection to %1$s. Your music is back on this phone.</string>
+    <string name="play_on_notice_own_music">%1$s is playing its own music now.</string>
+    <string name="play_on_notice_unlinked">%1$s was unlinked. Your music is back on this phone.</string>
+    <string name="play_on_notice_no_answer">%1$s didn\'t answer. Your music stayed on this phone.</string>
+    <!-- Songs only this phone has, stepped over on a browser (once a session). -->
+    <plurals name="play_on_notice_skipped">
+        <item quantity="one">Skipped %1$d song that\'s only on this phone</item>
+        <item quantity="other">Skipped %1$d songs that are only on this phone</item>
+    </plurals>
+    <string name="play_on_notice_play">Play</string>
+
+    <!-- The queue while a browser plays it. -->
+    <string name="play_on_queue_phone_only">Only on this phone</string>
+    <string name="play_on_queue_phone_only_tap">“%1$s” is only on your phone</string>
+    <string name="play_on_queue_play_here">Play on this phone</string>
+    <!-- Why a pinned action is missing from the Now Playing top bar (the pin editor says so under it). -->
+    <string name="np_hidden_casting">Hidden while casting</string>
+    <string name="np_hidden_download_mode">Nothing streams in Offline</string>
+    <string name="np_hidden_preview">Previews cannot be downloaded</string>
+    <string name="np_hidden_soundcloud">This plays the exact SoundCloud upload</string>
+    <string name="np_hidden_together">Hidden while listening together</string>
+    <string name="np_hidden_scanned">Not for songs from your folders</string>
+    <string name="np_hidden_cloud">Not for songs from your cloud storage</string>
+    <string name="np_hidden_no_cast">Cast isn\'t available on this phone</string>
+    <string name="np_hidden_other">Not available right now</string>
+    <string name="np_hidden_overflow">In the menu for now: no room on this screen</string>
+
+    <!-- Lyrics credit under Spicy Lyrics' lyrics in Now Playing (#837): "Lyrics by Spicy Lyrics · Uploaded by NAME · Made by NAME".
+         %1$s is the person's name on Spicy Lyrics (linked to their profile there). "Lyrics by Spicy Lyrics" stays in English. -->
+    <string name="lyrics_credit_uploaded_by">Uploaded by %1$s</string>
+    <string name="lyrics_credit_made_by">Made by %1$s</string>
+
+    <!-- Listen Together, guests add songs (spec 2026-11-04). The host's switch in the Session sheet. -->
+    <string name="listen_guests_add_title">Let guests add songs</string>
+    <string name="listen_guests_add_on">Their Play next and Add to queue go straight in</string>
+    <string name="listen_guests_add_off">You approve each song first</string>
+    <!-- Under that switch, for the host only, while their phone is in Offline mode: the room moves past a song the
+         host can't play, whether a guest added it or the host approved it. -->
+    <string name="listen_guests_add_offline_hint">You\'re Offline: songs you haven\'t downloaded will be skipped</string>
+    <!-- A guest's Session sheet when the host's app is older than guest adds. %1$s: the host's name. -->
+    <string name="listen_host_needs_update">%1$s\'s Stash needs an update to let you add songs</string>
+    <string name="listen_host_needs_update_unnamed">The host\'s Stash needs an update to let you add songs</string>
+    <!-- The chip on Now Playing for everyone but the adder. %1$s: who added; %2$s: the song. -->
+    <string name="listen_added_song">%1$s added %2$s</string>
+    <!-- %1$s: who added; %2$d: how many songs. -->
+    <plurals name="listen_added_songs">
+        <item quantity="one">%1$s added %2$d song</item>
+        <item quantity="other">%1$s added %2$d songs</item>
+    </plurals>
+    <!-- The host's phone couldn't play a song, so the room skipped it for everyone. %1$s: the song; %2$s: the host. -->
+    <string name="listen_skipped_unavailable">Skipped %1$s: %2$s can\'t play it</string>
+    <!-- The same, on the host's own phone. %1$s: the song. -->
+    <string name="listen_skipped_unavailable_you">Skipped %1$s: you can\'t play it</string>
+    <!-- Stands in for a song or a person whose name the room doesn't know. -->
+    <string name="listen_a_song">a song</string>
+    <string name="listen_someone">Someone</string>
+    <!-- TalkBack's action on a song in Up next: the host on any song, a guest on their own. -->
+    <string name="listen_remove_from_up_next">Remove from Up next</string>
+    <!-- Tuning, in the Playback speed sheet (same words as Settings > Audio & Quality > Tuning). -->
+    <string name="np_tuning_heading_standard">Tuning · Standard</string>
+    <string name="np_tuning_heading_hz">Tuning · A = %1$s Hz</string>
+    <!-- After "Playback speed · " on the speed action while tuning isn't 440: "A432". -->
+    <string name="np_tuning_action_mark">A%1$s</string>
+    <string name="np_tuning_custom">Custom</string>
+    <string name="np_tuning_custom_title">Custom tuning</string>
+    <string name="np_tuning_exact_label">Exact Hz</string>
+    <string name="np_tuning_hz_suffix">Hz</string>
+    <string name="np_tuning_exact_range">Any value from %1$s to %2$s Hz</string>
+    <string name="np_tuning_exact_lowest">Sets %1$s Hz, the lowest</string>
+    <string name="np_tuning_exact_highest">Sets %1$s Hz, the highest</string>
+    <string name="np_tuning_exact_invalid">Type a number, like %1$s or %2$s</string>
+    <string name="np_tuning_cents_lower">%1$s cents lower</string>
+    <string name="np_tuning_cents_higher">%1$s cents higher</string>
+    <string name="np_tuning_cents_standard">Standard pitch, as recorded</string>
+    <string name="np_tuning_set">Set</string>
+    <string name="np_tuning_cancel">Cancel</string>
+    <string name="np_tuning_song_recorded">This song was recorded at A = %1$s Hz.</string>
+    <string name="np_tuning_song_lower">This song was recorded at A = %1$s Hz. Shifted %2$s cents lower.</string>
+    <string name="np_tuning_song_higher">This song was recorded at A = %1$s Hz. Shifted %2$s cents higher.</string>
+    <string name="np_tuning_song_already">This song is already at A = %1$s Hz. Not shifted.</string>
+    <string name="np_tuning_song_no_pitch">This song\'s tuning couldn\'t be measured. Shifted as a standard recording.</string>
+    <string name="np_tuning_song_not_measured">This song is being measured as it plays. Until then it\'s shifted as a standard recording.</string>
+    <string name="np_tuning_output_on">Measured at the output: A = %1$s Hz</string>
+    <string name="np_tuning_output_off">Measured at the output: A = %1$s Hz, %2$s cents off</string>
+    <string name="np_tuning_measure_again">Measure again</string>
+    <string name="np_tuning_measuring">Measuring…</string>
+
+    <!-- Sessions: going live. Your "station" is your own radio; going live plays it for anyone in Community who tunes in. -->
+    <!-- The action in Now Playing's menu, the sheet's title and its main button -->
+    <string name="go_live_title">Go live</string>
+    <!-- The action while your session is opening -->
+    <string name="go_live_going">Going live…</string>
+    <!-- The action while your station is on the air. %d: how many people are listening -->
+    <string name="go_live_on_air_count">On the air · %d</string>
+    <string name="go_live_on_air">On the air</string>
+    <!-- The first-time sheet: what going live shares, in one sentence -->
+    <string name="go_live_shares">Going live shares each song you play, your station\'s name and your name with anyone who tunes in.</string>
+    <string name="go_live_name_label">Name your station</string>
+    <string name="go_live_name_hint">Like Rawn\'s Basement</string>
+    <!-- Over the field for the name listeners see for you -->
+    <string name="go_live_host_label">Your name</string>
+    <string name="go_live_vibe_label">What\'s playing tonight?</string>
+    <!-- Beside "What's playing tonight?": the line is optional, then how many characters are typed, of how many allowed -->
+    <string name="go_live_vibe_count">optional · %1$d / %2$d</string>
+    <string name="go_live_vibe_hint">90s house, requests open</string>
+    <string name="go_live_vibe_note">Shown on your Live now card and in your session. Kept for next time.</string>
+    <string name="go_live_not_now">Not now</string>
+
+    <!-- Sessions: the room. What the player shows while you listen to, or host, a station's session. -->
+    <!-- The header, before the station's name has loaded -->
+    <string name="room_station">Station</string>
+    <string name="room_collapse">Collapse</string>
+    <string name="room_menu">More</string>
+    <!-- Beside the red dot in the header: the station is on the air -->
+    <string name="room_live">LIVE</string>
+    <!-- How many people are listening, the host not counted -->
+    <plurals name="room_listening">
+        <item quantity="one">%d listening</item>
+        <item quantity="other">%d listening</item>
+    </plurals>
+    <string name="room_no_listeners">nobody yet</string>
+    <string name="room_follow">Follow</string>
+    <string name="room_following">Following</string>
+    <string name="room_leave">Leave</string>
+    <string name="room_end">End session</string>
+    <string name="room_share">Share station</string>
+    <!-- The message sent when you share the station you\'re listening to. %1$s: its name; %2$s: its link -->
+    <string name="room_share_text">Tune in to %1$s on Stash: %2$s</string>
+    <string name="room_about">About this station</string>
+    <!-- %1$s: the name the host goes by -->
+    <string name="room_about_host">Hosted by %1$s</string>
+    <plurals name="room_about_followers">
+        <item quantity="one">%d follower</item>
+        <item quantity="other">%d followers</item>
+    </plurals>
+    <string name="room_close">Close</string>
+    <!-- A station\'s one line about what it plays, in quotation marks. %1$s: the line -->
+    <string name="room_vibe">“%1$s”</string>
+    <!-- Shown to a host whose music is paused: listeners hear nothing, and the station isn\'t listed -->
+    <string name="room_host_paused">Paused. Press play to go on the air.</string>
+    <!-- Whose song is playing. %1$s: their name -->
+    <string name="room_pick">%1$s\'s pick</string>
+    <string name="room_pick_yours">Your pick</string>
+    <string name="room_pick_someone">A listener\'s pick</string>
+    <!-- Under a face in the crowd -->
+    <string name="room_host">host</string>
+    <string name="room_cohost">co-host</string>
+    <!-- This phone\'s own name in a list of people -->
+    <string name="room_you">You</string>
+    <!-- After the faces that fit: how many more people are in the room. %d: how many -->
+    <string name="room_more">+%d</string>
+    <string name="room_nobody">Nobody\'s tuned in yet</string>
+    <!-- Names, then how many others. %1$s: "You, Lee, Jo"; %2$d: how many more -->
+    <plurals name="room_names_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
+    <!-- TalkBack: what tapping the crowd does. Also the heading of that list. -->
+    <string name="room_everyone">Everyone here</string>
+    <plurals name="room_here">
+        <item quantity="one">%d person here</item>
+        <item quantity="other">%d people here</item>
+    </plurals>
+    <string name="room_up_next">Up next</string>
+    <string name="room_up_next_empty">Nothing queued yet</string>
+    <plurals name="room_up_next_more">
+        <item quantity="one">And %d more song</item>
+        <item quantity="other">And %d more songs</item>
+    </plurals>
+    <!-- A listener\'s button to ask the host for a song -->
+    <string name="room_request">Request</string>
+    <string name="room_react">React</string>
+
+    <!-- Sessions: the React tray, quick phrases, the feed, a song\'s crowd -->
+    <string name="life_say">SAY</string>
+    <!-- Over the React tray's last row: text faces that play big, over everyone's screen -->
+    <string name="life_big">BIG ONES · PLAY OVER EVERYONE\'S SCREEN</string>
+    <string name="phrase_hi">Hi all</string>
+    <string name="phrase_who">Who is this?</string>
+    <string name="phrase_tune">Tune!</string>
+    <string name="phrase_again">Run it back!</string>
+    <string name="phrase_louder">Turn it up</string>
+    <string name="phrase_more">More like this</string>
+    <string name="phrase_chills">Chills</string>
+    <string name="phrase_thanks">Thanks for the set</string>
+    <string name="phrase_morning">Good morning</string>
+    <string name="phrase_night">Good night</string>
+    <!-- The feed. %1$s: a person\'s name -->
+    <string name="life_joined">%1$s tuned in</string>
+    <!-- %1$s: who said it; %2$s: the phrase -->
+    <string name="life_said">%1$s · %2$s</string>
+    <!-- The same phrase from several people. %1$s: the phrase; %2$d: how many times -->
+    <string name="life_said_many">%1$s ×%2$d</string>
+    <!-- %1$s: the song -->
+    <string name="life_favourite_line">%1$s is a crowd favourite</string>
+    <string name="life_favourite">Crowd favourite</string>
+    <!-- The host's crowd list, beside a listener: how many of this station's sessions they stayed for before this one -->
+    <plurals name="room_visits">
+        <item quantity="one">here %d time before</item>
+        <item quantity="other">here %d times before</item>
+    </plurals>
+    <!-- A regular arriving. %1$s: their name -->
+    <string name="life_back">%1$s is back</string>
+    <!-- The host's room: everything the room did this session (owner 12-02). %1$d: how many things -->
+    <string name="activity_see_all">See all %1$d</string>
+    <!-- The sheet's title. %1$d: how many things -->
+    <string name="activity_title">Everything so far · %1$d</string>
+    <!-- One line of it, after the person's name: they sent a face -->
+    <string name="activity_reacted">reacted</string>
+    <!-- …they said one of the room's phrases -->
+    <string name="activity_said">said</string>
+    <!-- …they arrived -->
+    <string name="activity_joined">tuned in</string>
+    <!-- …they asked for a song -->
+    <string name="activity_asked">asked for</string>
+    <!-- When: under a minute ago -->
+    <string name="activity_now">now</string>
+    <!-- %1$d: minutes ago -->
+    <string name="activity_minutes">%1$d min</string>
+    <!-- %1$d: hours; %2$s: minutes, two digits ("1 h 05") -->
+    <string name="activity_hours">%1$d h %2$s</string>
+    <!-- The host is ending the session after the song that\'s playing -->
+    <string name="life_last_song">Last song</string>
+    <plurals name="life_saved">
+        <item quantity="one">%d saved this</item>
+        <item quantity="other">%d saved this</item>
+    </plurals>
+
+    <!-- Sessions: the recap after a session ends -->
+    <!-- %1$s: the station -->
+    <string name="recap_title">That was %1$s</string>
+    <string name="recap_title_host">Your session</string>
+    <!-- %1$s: the host -->
+    <string name="recap_with">with %1$s</string>
+    <string name="session_ended_plain">The session ended</string>
+    <!-- %1$d: hours; %2$d: minutes -->
+    <string name="recap_hours_minutes">%1$d h %2$d min</string>
+    <plurals name="recap_minutes">
+        <item quantity="one">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <string name="recap_listened">listened</string>
+    <string name="recap_on_air">on the air</string>
+    <plurals name="recap_songs">
+        <item quantity="one">song</item>
+        <item quantity="other">songs</item>
+    </plurals>
+    <plurals name="recap_people">
+        <item quantity="one">person came by</item>
+        <item quantity="other">people came by</item>
+    </plurals>
+    <string name="recap_peak">most at once</string>
+    <plurals name="recap_requests">
+        <item quantity="one">request played</item>
+        <item quantity="other">requests played</item>
+    </plurals>
+    <!-- The host's recap: people who followed the station while it was on the air -->
+    <plurals name="recap_new_followers">
+        <item quantity="one">+%d new follower</item>
+        <item quantity="other">+%d new followers</item>
+    </plurals>
+    <!-- The host's recap: listeners who became regulars in this session -->
+    <plurals name="recap_new_regulars">
+        <item quantity="one">+%d new regular</item>
+        <item quantity="other">+%d new regulars</item>
+    </plurals>
+    <plurals name="recap_regulars">
+        <item quantity="one">regular</item>
+        <item quantity="other">regulars</item>
+    </plurals>
+    <string name="recap_your_picks">YOUR PICKS THAT PLAYED</string>
+    <plurals name="recap_reacted">
+        <item quantity="one">%d reacted</item>
+        <item quantity="other">%d reacted</item>
+    </plurals>
+    <string name="recap_favourites">CROWD FAVOURITES</string>
+    <string name="recap_saved">SONGS YOU SAVED</string>
+    <string name="recap_most_saved">MOST SAVED</string>
+    <!-- A listener's recap: when the station's schedule puts it on the air next. %1$s: a day and time, like "Sat 9:00 PM" -->
+    <string name="recap_next_on">Next on the air: %1$s</string>
+    <string name="recap_done">Done</string>
+
+    <!-- Sessions: open decks, where the host and a few listeners take turns playing one song each -->
+    <string name="decks_title">ON THE DECKS</string>
+    <string name="decks_now">NOW</string>
+    <string name="decks_next">NEXT</string>
+    <plurals name="decks_open_seats">
+        <item quantity="one">%d open spot</item>
+        <item quantity="other">%d open spots</item>
+    </plurals>
+    <string name="decks_full">No open spots</string>
+    <plurals name="decks_waiting">
+        <item quantity="one">%d waiting</item>
+        <item quantity="other">%d waiting</item>
+    </plurals>
+    <string name="decks_join">Join the decks</string>
+    <string name="decks_your_pick">Your pick</string>
+    <string name="decks_join_body">Pick a song and take a spot. You play one song each turn.</string>
+    <string name="decks_join_body_line">The spots are taken. Pick a song and wait in line for the next one.</string>
+    <string name="decks_join_with">Join with this</string>
+    <string name="decks_pick_this">Pick this</string>
+    <string name="decks_your_song">Your song is playing. Pick your next one.</string>
+    <string name="decks_pick_needed">Pick a song for your turn, or you\'ll be skipped.</string>
+    <string name="decks_up_next">You\'re up next.</string>
+    <!-- %d: how many songs until this person\'s turn -->
+    <plurals name="decks_turn_in">
+        <item quantity="one">Your turn in %d song.</item>
+        <item quantity="other">Your turn in %d songs.</item>
+    </plurals>
+    <!-- %1$d: this person\'s place in the line -->
+    <string name="decks_in_line">You\'re number %1$d in line for a spot.</string>
+    <string name="decks_foot">On the decks you keep one song ready. Miss two turns in a row and you\'re off them.</string>
+    <string name="decks_leave">Leave the decks</string>
+    <string name="decks_leave_line">Leave the line</string>
+    <string name="decks_open">Open the decks</string>
+    <string name="decks_open_sub">Up to 4 listeners take turns, one song each</string>
+    <string name="decks_take_off">Off the decks</string>
+    <!-- The feed. %1$s: a person\'s name -->
+    <string name="decks_feed_off">%1$s is off the decks</string>
+
+    <!-- Sessions: requests, co-hosts and the booth -->
+    <string name="dj_the_host">The host</string>
+    <string name="dj_request_title">Request a song</string>
+    <!-- %1$s: the host\'s name -->
+    <string name="dj_presence_booth">%1$s is in the booth and sees requests.</string>
+    <string name="dj_presence_booth_auto">%1$s is in the booth. Requests play automatically.</string>
+    <string name="dj_presence_away_wait">%1$s is away. Requests wait.</string>
+    <string name="dj_presence_away_auto">%1$s is away. Requests play automatically.</string>
+    <string name="dj_your_requests">YOUR REQUESTS</string>
+    <!-- How many of this listener\'s requests are waiting, of how many can. -->
+    <string name="dj_waiting_of">%1$d of %2$d waiting</string>
+    <string name="dj_state_up_next">Up next</string>
+    <string name="dj_state_waiting">Waiting</string>
+    <string name="dj_take_back">Take back</string>
+    <string name="dj_search_hint">Search your library</string>
+    <string name="dj_search_none">Nothing in your library matches. Search anywhere in Stash and choose Request.</string>
+    <!-- %1$d: how many can wait; %2$s: the host\'s name -->
+    <string name="dj_request_foot">Up to %1$d waiting at a time. When %2$s plays yours, the room sees your name on it. You can also request from any song in Stash.</string>
+    <string name="dj_request_full">You have %1$d waiting. You can request more when one is answered.</string>
+    <string name="dj_requests_title">Requests</string>
+    <plurals name="dj_requests_waiting">
+        <item quantity="one">%d request waiting</item>
+        <item quantity="other">%d requests waiting</item>
+    </plurals>
+    <plurals name="dj_requests_line">
+        <item quantity="one">%d request waiting</item>
+        <item quantity="other">%d requests waiting</item>
+    </plurals>
+    <string name="dj_requests_line_none">No requests waiting</string>
+    <!-- The booth: how lively the crowd is. %d: reactions and phrases from listeners in the last minute -->
+    <plurals name="dj_energy">
+        <item quantity="one">%d reaction this minute</item>
+        <item quantity="other">%d reactions this minute</item>
+    </plurals>
+    <string name="dj_requests_line_auto">Requests play automatically</string>
+    <string name="dj_requests_none">Nobody has asked for a song yet.</string>
+    <string name="dj_requests_none_auto">Nothing is waiting.</string>
+    <!-- A co-host's button: skip the song that's playing. -->
+    <string name="dj_skip">Skip this song</string>
+    <string name="dj_auto_accept">Auto-accept</string>
+    <string name="dj_auto_accept_sub">Requests go straight into the queue</string>
+    <string name="dj_answer_next">Next</string>
+    <string name="dj_answer_queue">Queue</string>
+    <string name="dj_answer_pass">Pass</string>
+    <string name="dj_cohost_make">Co-host</string>
+    <string name="dj_cohost_remove">Remove co-host</string>
+    <string name="dj_cohosts_full">3 co-hosts already</string>
+    <string name="dj_boot">Boot</string>
+    <!-- %1$s: the person\'s name -->
+    <string name="dj_boot_title">Boot %1$s?</string>
+    <string name="dj_boot_body">They leave now and can\'t come back to this session.</string>
+    <!-- The heart: saves the song that\'s playing to your Liked Songs -->
+    <string name="room_save">Save to Liked Songs</string>
+    <string name="room_saved">In your Liked Songs</string>
+    <string name="room_unsave">Remove from Liked Songs</string>
+    <!-- The song card that "Who is this?" opens: its artist's page -->
+    <string name="song_card_artist">Go to artist</string>
+    <string name="room_end_title">End the session for everyone?</string>
+    <string name="room_end_now">End now</string>
+    <string name="room_end_after">End after this song</string>
+    <string name="room_end_not_after">Don\'t end after this song</string>
+    <plurals name="room_end_body">
+        <item quantity="one">%d person is listening. Your own queue comes back as you left it.</item>
+        <item quantity="other">%d people are listening. Your own queue comes back as you left it.</item>
+    </plurals>
+    <string name="room_end_body_empty">Your station goes off the air. Your own queue comes back as you left it.</string>
+    <!-- Under a station\'s vote arrows until you\'ve listened to its sessions for 2 minutes; also shown when a dimmed arrow is tapped -->
+    <string name="room_vote_listen_first">Listen 2 minutes to vote</string>
+    <!-- A vote that couldn\'t go for now. Nothing was lost. -->
+    <string name="room_vote_try_again">Couldn\'t vote right now. Try again.</string>
+    <!-- The small sheet after you leave a session. %1$s: the station\'s name -->
+    <string name="room_parting_title">How was %1$s?</string>
+    <string name="room_parting_follow">Follow this station</string>
+    <string name="room_parting_done">Done</string>
+    <!-- The mini player in a session, under the song: the station and that it\'s live. %1$s: the station; %2$d: how many are listening -->
+    <string name="mini_session_live">%1$s · LIVE</string>
+    <string name="mini_session_live_count">%1$s · LIVE · %2$d</string>
+
+    <!-- Copying lyrics from Now Playing's lyrics view: long-press a line to pick lines (tap or drag to extend), or "Copy lyrics" in the lyrics options menu. -->
+    <string name="np_lyrics_select_action">Select lines to copy</string>
+    <string name="np_lyrics_select_extend">Extend selection to this line</string>
+    <string name="np_lyrics_select_copy">Copy</string>
+    <string name="np_lyrics_select_all">Select all</string>
+    <string name="np_lyrics_select_close">Stop selecting lines</string>
+    <plurals name="np_lyrics_selected_count">
+        <item quantity="one">%1$d line</item>
+        <item quantity="other">%1$d lines</item>
+    </plurals>
+    <plurals name="np_lyrics_copy_selected_cd">
+        <item quantity="one">Copy %1$d selected line</item>
+        <item quantity="other">Copy %1$d selected lines</item>
+    </plurals>
+    <string name="np_lyrics_copy_menu">Copy lyrics</string>
+    <string name="np_lyrics_copy_blocked">The lyrics provider doesn\'t allow copying</string>
+    <!-- Shown only on Android 12 and older; newer versions show their own "Copied" message -->
+    <string name="np_lyrics_copied_all">Lyrics copied</string>
+    <string name="np_lyrics_copied_line">Line copied</string>
+    <!-- ⋮ › Find a better match: the playing song's other versions on YouTube. Picking one plays it in the song's
+         place, from where the song is, for this play only (the library keeps its match). -->
+    <string name="better_match_title">Find a better match</string>
+    <!-- The tag on the menu row: it is about the song that streams now -->
+    <string name="better_match_tag">Streaming</string>
+    <!-- Under the sheet's title. %1$s: the song's own length ("4:49") -->
+    <string name="better_match_header">Your song is %1$s long. Pick the version that sounds right: it plays from where you are, and your queue stays as it is.</string>
+    <!-- The same, when the song's length isn't known -->
+    <string name="better_match_header_no_length">Pick the version that sounds right: it plays from where you are, and your queue stays as it is.</string>
+    <string name="better_match_playing_now">Playing now</string>
+    <string name="better_match_other_versions">Other versions</string>
+    <!-- A version from a release (YouTube Music\'s own audio), or a video (a music video, a live cut, an upload) -->
+    <string name="better_match_song">Song</string>
+    <string name="better_match_video">Video</string>
+    <!-- The mark on the version whose length is nearest the song\'s -->
+    <string name="better_match_closest">Closest</string>
+    <!-- In place of the difference, when a version is within 2 seconds of the song\'s length -->
+    <string name="better_match_same_length">Same length</string>
+    <!-- How much longer or shorter than the song a version is. %1$d: seconds -->
+    <string name="better_match_longer">+%1$d s</string>
+    <string name="better_match_shorter">−%1$d s</string>
+    <string name="better_match_preview">Preview</string>
+    <string name="better_match_stop_preview">Stop preview</string>
+    <!-- The search box under the versions -->
+    <string name="better_match_search_hint">Not here? Search YouTube</string>
+    <string name="better_match_clear">Clear search</string>
+    <string name="better_match_searching">Searching…</string>
+    <string name="better_match_searching_youtube">Searching all of YouTube…</string>
+    <string name="better_match_nothing">No other versions found. Try other words.</string>
+    <string name="better_match_search_failed">Couldn\'t search right now. Check your connection, then try again.</string>
+    <string name="better_match_footnote">Only this song changes. The rest of your queue is untouched.</string>
+    <!-- After a pick. %1$s: where it plays from ("1:32") -->
+    <string name="better_match_now_song">Now playing the song from %1$s</string>
+    <string name="better_match_now_video">Now playing this video from %1$s</string>
+    <string name="better_match_undo">Undo</string>
+    <string name="better_match_undone">Back to the version you had</string>
+    <string name="better_match_undo_failed">Couldn\'t go back: the song has changed.</string>
+    <!-- The row at the sheet's top while a version picked here plays: puts back what the song had before the first
+         pick (its Tidal FLAC, say), from where the song is -->
+    <string name="better_match_back_to_original">Back to the original</string>
+    <string name="better_match_back_to_original_detail">What this song played before you picked a version</string>
+    <!-- After that row is tapped -->
+    <string name="better_match_restored">Back to the original version</string>
+    <string name="better_match_restore_failed">Couldn\'t go back to the original: the song has changed.</string>
+    <string name="better_match_failed">Couldn\'t play that version. Your song keeps playing.</string>
+    <string name="better_match_offline">You\'re offline, so that version can\'t play.</string>
+    <string name="better_match_cellular">Streaming on mobile data is off in Settings.</string>
+    <string name="better_match_preview_failed">Couldn\'t load that preview. Try again.</string>
+
+    <!-- Signal path, the line under the Android step while the music goes out over Bluetooth.
+         %1$s: Bluetooth\'s rate ("48 kHz"); %2$s: the song\'s rate ("44.1 kHz") -->
+    <string name="signal_bt_converted">Your Bluetooth runs at %1$s and this song is %2$s, so Android converts it.</string>
+    <!-- After that line, when Developer options offer the song\'s rate. %1$s: that rate ("44.1 kHz") -->
+    <string name="signal_bt_set_rate">Set Bluetooth to %1$s in Developer options to skip this step.</string>
+    <!-- Bluetooth already runs at the song\'s rate. %1$s: the rate ("44.1 kHz") -->
+    <string name="signal_bt_matched">Bluetooth is set to %1$s, the song\'s own rate, so Android leaves it alone.</string>
+    <!-- Under the Bluetooth step: whatever the rate, Bluetooth re-encodes -->
+    <string name="signal_bt_never_bit_perfect">Bluetooth always re-encodes, so this is never bit-perfect.</string>
+    <!-- Opens Android\'s Developer options -->
+    <string name="signal_bt_open_developer_options">Open developer options</string>
+    <!-- In place of that link while Developer options are off -->
+    <string name="signal_bt_turn_on_developer_options">Developer options stay hidden until you turn them on: Settings › About phone › tap Build number seven times.</string>
+    <!-- Start a radio: the sheet every radio button opens. A station can start from one song, artist or playlist, or from several together. -->
+    <string name="radio_sheet_title">Start a radio</string>
+    <string name="radio_sheet_subtitle">From one song, or a few things together</string>
+    <string name="radio_sheet_close">Close</string>
+    <!-- Section label over the things the station starts from -->
+    <string name="radio_sheet_from">From</string>
+    <string name="radio_sheet_add">Add songs, artists, playlists</string>
+    <string name="radio_sheet_done_adding">Done adding</string>
+    <!-- %1$s: the song, artist or playlist on the chip -->
+    <string name="radio_sheet_remove">Remove %1$s</string>
+    <!-- The three lists to add from -->
+    <string name="radio_sheet_engine">Radio engine</string>
+    <string name="radio_engine_stash">Stash</string>
+    <string name="radio_engine_classic">Stash Classic</string>
+    <string name="radio_engine_youtube_music">YouTube Music</string>
+    <string name="radio_engine_connect_first">Connect YouTube Music in Accounts to use this</string>
+    <string name="radio_sheet_search_hint">Search songs and artists</string>
+    <string name="radio_sheet_search_clear">Clear search</string>
+    <string name="radio_sheet_search_offline">Search needs the internet.</string>
+    <string name="radio_sheet_search_failed">Search didn\'t answer. Try again in a moment.</string>
+    <string name="radio_sheet_search_none">Nothing found for that.</string>
+    <string name="radio_sheet_search_songs">Songs</string>
+    <string name="radio_sheet_search_artists">Artists</string>
+    <string name="radio_sheet_tab_recent">Recent</string>
+    <string name="radio_sheet_tab_playlists">Playlists</string>
+    <string name="radio_sheet_tab_artists">Artists</string>
+    <string name="radio_sheet_nothing_recent">Songs you play show up here.</string>
+    <string name="radio_sheet_no_playlists">No playlists yet.</string>
+    <string name="radio_sheet_no_artists">No artists in your library yet.</string>
+    <!-- Shown when no more can be added. %1$d: the most a station starts from -->
+    <string name="radio_sheet_full">A station starts from up to %1$d things.</string>
+    <!-- Section label over the three choices of how far the station goes from what it starts from -->
+    <string name="radio_sheet_how_far">How far from it</string>
+    <string name="radio_depth_close">Close</string>
+    <string name="radio_depth_close_note">Who you\'d expect</string>
+    <string name="radio_depth_mixed">Mixed</string>
+    <string name="radio_depth_mixed_note">Some known, most new</string>
+    <string name="radio_depth_far">Far out</string>
+    <string name="radio_depth_far_note">Deep cuts</string>
+    <!-- The artists the station draws on most. %1$s: a list of artist names, e.g. "Julee Cruise, Galaxie 500, Mojave 3 and Low" -->
+    <string name="radio_sheet_leans">Leans on %1$s, and more like them</string>
+    <!-- Joins the last two names of a list. %1$s: the names before, comma separated; %2$s: the last name -->
+    <string name="radio_sheet_names_and">%1$s and %2$s</string>
+    <!-- Section label over the station\'s first songs -->
+    <string name="radio_sheet_first_up">First up</string>
+    <string name="radio_sheet_finding">Finding the first songs…</string>
+    <!-- Badge on a song by an artist that isn\'t in the library -->
+    <string name="radio_sheet_new">NEW</string>
+    <!-- Under a first-up song. %1$s: the song\'s artist; %2$s: what the station started from that it is near -->
+    <string name="radio_sheet_near">%1$s · Near %2$s</string>
+    <!-- %1$s: the first seed; %2$d: how many other seeds -->
+    <plurals name="radio_sheet_near_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
+    <string name="radio_sheet_start">Start radio</string>
+    <!-- %1$d: how many things the station starts from (2 or more) -->
+    <string name="radio_sheet_start_from">Start radio from %1$d</string>
+    <!-- The station\'s name in the queue when it started from several things. %1$s: the first; %2$d: how many others -->
+    <plurals name="radio_station_and_more">
+        <item quantity="one">%1$s + %2$d more</item>
+        <item quantity="other">%1$s + %2$d more</item>
+    </plurals>
+    <string name="radio_sheet_empty_playlist">That playlist has no songs to start from.</string>
+</resources>

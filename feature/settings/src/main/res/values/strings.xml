@@ -1,0 +1,1962 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings › Library & Storage: "Export for Stash on the web" (the web player's library file). -->
+    <string name="web_library_export_title">Stash on the web</string>
+    <string name="web_library_export_subtitle">Then in the web player: Settings › Your library › Import</string>
+    <string name="web_library_export_button">Export for Stash on the web</string>
+    <string name="web_library_export_working_title">Exporting your library</string>
+    <string name="web_library_export_done_title">Ready for the web</string>
+    <!-- %1$s likes, %2$s playlists, %3$s plays: the three counts below. -->
+    <string name="web_library_export_done_body">Saved %1$s, %2$s and %3$s. Open Stash on the web and import this file in Settings › Your library.</string>
+    <plurals name="web_library_export_likes">
+        <item quantity="one">%d like</item>
+        <item quantity="other">%d likes</item>
+    </plurals>
+    <plurals name="web_library_export_playlists">
+        <item quantity="one">%d playlist</item>
+        <item quantity="other">%d playlists</item>
+    </plurals>
+    <plurals name="web_library_export_plays">
+        <item quantity="one">%d play</item>
+        <item quantity="other">%d plays</item>
+    </plurals>
+    <string name="web_library_export_failed_title">Couldn’t export</string>
+    <string name="web_library_export_failed_body">The file couldn’t be written. Try again, or pick another place to save it.</string>
+    <string name="web_library_export_ok">OK</string>
+    <string name="web_library_import_button">Import from Stash on the web</string>
+    <!-- %1$s: the browser's name ("Chrome on Windows"). -->
+    <string name="web_library_sent_title">Sent</string>
+    <!-- %1$s the browser, %2$s likes, %3$s playlists, %4$s plays. -->
+    <string name="web_library_sent_body">Sent %2$s, %3$s and %4$s to %1$s. It asks there before adding anything.</string>
+    <!-- Settings > About -->
+    <string name="settings_about_title">About &amp; Help</string>
+    <string name="settings_diagnostics_section">Diagnostics</string>
+    <string name="settings_share_latest_crash">Share latest crash report</string>
+    <string name="settings_attach_most_recent_crash">Attach the last crash to a bug report</string>
+    <string name="settings_no_recent_crashes">No recent crashes.</string>
+    <string name="settings_no_crash_report_toast">No crash report to share.</string>
+    <string name="settings_crash_report_subject">Stash crash report</string>
+    <string name="settings_share_crash_report_chooser">Share crash report</string>
+    <string name="settings_no_app_share_report_toast">No app available to share the report.</string>
+    <string name="settings_share_diagnostics_bundle">Share diagnostics</string>
+    <string name="settings_bundle_recent_logs">Logs and connection status, no passwords</string>
+    <string name="settings_share_diagnostics">Share diagnostics</string>
+    <string name="settings_help_section">Help</string>
+    <string name="settings_about_section">About</string>
+    <string name="settings_update_on_latest">You\'re on the latest version (%1$s)</string>
+    <string name="settings_update_available">Update available: %1$s</string>
+    <!-- The update sheet (UpdateSheet.kt). Header: "Update available", "Stash 0.9.123", "You have 0.9.122 · 174 MB". -->
+    <string name="update_sheet_eyebrow">Update available</string>
+    <string name="update_sheet_title">Stash %1$s</string>
+    <string name="update_sheet_you_have">You have %1$s</string>
+    <!-- Under the highlights: what else is in the notes, e.g. "+4 new · 4 improvements · 10 fixes", opening them all. -->
+    <string name="update_sheet_more_new">+%1$d new</string>
+    <plurals name="update_sheet_improvements">
+        <item quantity="one">%1$d improvement</item>
+        <item quantity="other">%1$d improvements</item>
+    </plurals>
+    <plurals name="update_sheet_fixes">
+        <item quantity="one">%1$d fix</item>
+        <item quantity="other">%1$d fixes</item>
+    </plurals>
+    <string name="update_sheet_all_notes">See all the notes</string>
+    <string name="update_sheet_notes_on_github">Full notes on GitHub</string>
+    <string name="update_sheet_update_now">Update now</string>
+    <string name="update_sheet_later">Later</string>
+    <string name="update_sheet_skip">Skip this version</string>
+    <string name="update_sheet_hide">Hide</string>
+    <string name="update_sheet_close">Close</string>
+    <string name="update_sheet_downloading">Downloading…</string>
+    <string name="update_sheet_downloading_pct">Downloading… %1$d%%</string>
+    <!-- "82 of 174 MB": the megabytes downloaded so far, then the whole size. -->
+    <string name="update_sheet_progress">%1$d of %2$s</string>
+    <string name="update_sheet_downloading_note">You can keep using Stash. The update installs when the download is done.</string>
+    <string name="update_sheet_installing">Almost done. If Android asks, tap Update.</string>
+    <string name="update_sheet_ready">Downloaded and checked. Tap Install now, then Update when Android asks.</string>
+    <string name="update_sheet_install_now">Install now</string>
+    <string name="update_sheet_permission_title">One more step, just this once</string>
+    <string name="update_sheet_permission_step_1">Tap Open settings.</string>
+    <string name="update_sheet_permission_step_2">Turn on “Allow from this source”.</string>
+    <string name="update_sheet_permission_step_3">Come back here. The update carries on.</string>
+    <string name="update_sheet_open_settings">Open settings</string>
+    <string name="update_sheet_try_again">Try again</string>
+    <string name="update_sheet_github">Download from GitHub</string>
+    <string name="update_failed_not_an_update">This download isn\'t a Stash update, so nothing was installed.</string>
+    <string name="update_failed_already_newer">You already have this version or a newer one.</string>
+    <string name="update_failed_download">The download stopped. Check your connection and try again.</string>
+    <string name="update_failed_install">Android couldn\'t install the update. Try again, or download it from GitHub.</string>
+    <string name="settings_update_see_releases">see Releases</string>
+    <string name="settings_update_check_failed">Couldn\'t check for updates — try again later</string>
+    <string name="settings_version_label">Version</string>
+    <string name="settings_license_label">License</string>
+    <string name="settings_album_art_credit">Album art</string>
+    <string name="settings_album_art_credit_detail">Back covers and inside pages come from the Cover Art Archive and Discogs. This app uses Discogs\' API but is not affiliated with, sponsored or endorsed by Discogs. \'Discogs\' is a trademark of Zink Media, LLC.</string>
+    <string name="settings_open_source_notices">Open-source notices</string>
+    <string name="settings_open_source_notices_detail">Tuning is built on Signalsmith Stretch and Signalsmith Linear (MIT License). ALAC files play through FFmpeg (GPL v3).</string>
+    <string name="settings_open_source_notices_body" translatable="false">Signalsmith Stretch\nCopyright (c) 2022 Geraint Luff / Signalsmith Audio Ltd.\n\nSignalsmith Linear\nCopyright (c) 2025 Signalsmith Audio\n\nMIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\nFFmpeg audio decoder (plays ALAC files)\nJellyfin AndroidX Media3 FFmpeg decoder: https://github.com/jellyfin/jellyfin-androidx-media\nIt includes FFmpeg, Copyright (c) the FFmpeg developers: https://ffmpeg.org\nIt is built on AndroidX Media3, Copyright (C) The Android Open Source Project (Apache License 2.0).\n\nGNU General Public License v3.0: https://www.gnu.org/licenses/gpl-3.0.txt\nStash is under the same license. Its source is at https://github.com/rawnaldclark/Stash</string>
+    <string name="settings_open_source_notices_close">Close</string>
+    <string name="settings_checking_updates_toast">Checking for updates…</string>
+    <string name="settings_checking_updates">Checking…</string>
+    <string name="settings_check_updates">Check for updates</string>
+
+    <!-- Settings > Hub -->
+    <string name="settings_playback_title">Playback</string>
+    <string name="settings_audio_quality_title">Audio &amp; Quality</string>
+    <string name="settings_accounts_sync_title">Accounts &amp; Sync</string>
+    <string name="settings_library_storage_title">Library &amp; Storage</string>
+    <string name="settings_appearance_title">Appearance</string>
+    <string name="settings_search_no_results">No settings found for \"%1$s\"</string>
+    <string name="settings_search_placeholder">Search settings</string>
+    <string name="settings_search_clear">Clear search</string>
+    <string name="settings_search_online_or_offline">Online or offline</string>
+    <string name="settings_search_sync_your_likes">Sync your likes</string>
+    <!-- Settings search's name for Library & Storage › Your record › "Use your record in mixes" (the row's own words). -->
+    <string name="settings_search_record_in_mixes">Use your record in mixes</string>
+
+    <!-- Settings > Support Banner -->
+    <string name="settings_support_title">Support Stash</string>
+    <string name="settings_support_subtitle">Stash is free and made by volunteers. If it\'s useful to you, consider supporting the project.</string>
+    <string name="settings_support_donate">Donate</string>
+    <string name="settings_donate_sheet_title">Support Stash</string>
+    <string name="settings_donate_sheet_thanks">Stash is free. Thank you for helping keep it going.</string>
+    <string name="settings_donate_role_owner">Stash creator, main dev</string>
+    <string name="settings_donate_role_codev">Co-develops Stash</string>
+    <string name="settings_donate_kofi">Ko-fi</string>
+    <string name="settings_donate_paypal">PayPal</string>
+    <string name="settings_donate_sponsors">GitHub Sponsors</string>
+    <string name="settings_donate_upi">UPI (India)</string>
+    <string name="settings_donate_upi_hint">UPI is for supporters in India.</string>
+    <!-- The small outlined button right of Donate on the Support card: opens Stash on GitHub to star it. Keep it to
+         one short word: it sits beside Donate, is capped at 120 dp including its icon, and ellipsizes past that. -->
+    <string name="settings_support_star_button">Star</string>
+    <!-- No longer shown: its translations are phrases too long for that button (settings_support_star_button took
+         over). It stays until the translations are removed with it. -->
+    <string name="settings_support_star">Star</string>
+    <!-- The Support card (2026-11): one line under "Support Stash", beside the two makers' pictures. -->
+    <string name="settings_support_tagline">Keeps Stash running and updated, and pays for its servers and hosting.</string>
+    <!-- The month's goal, as stashfm.app shows it: "$168 of $200 this month". -->
+    <string name="settings_support_goal">%1$s of %2$s this month</string>
+    <!-- A supporter's card: thanks and their status instead of the ask. -->
+    <string name="settings_support_thanks_title">Thank you for supporting Stash</string>
+    <string name="settings_support_thanks_line">You\'re a supporter: unlimited Tidal is on.</string>
+    <string name="settings_support_donate_again">Donate again</string>
+    <!-- Settings › About: the GitHub star row (the Support card also has a small "Star" button, and TalkBack reads
+         this title for it). -->
+    <string name="settings_about_star">Star Stash on GitHub</string>
+    <string name="settings_about_star_detail">github.com/rawnaldclark/Stash</string>
+
+    <!-- Settings > Accounts & Sync -->
+    <string name="settings_accounts_connections_section">Connections</string>
+    <string name="settings_yt_music_error_title">YouTube Music</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_enable">Enable</string>
+    <string name="settings_disable">Disable</string>
+    <string name="settings_discord_risk_title">Before you connect Discord</string>
+    <string name="settings_discord_risk_body">Discord has no official way for a phone app to set your status, so Stash signs in as you and uses your account\'s own session. Discord\'s rules call that a self-bot and allow them to action the account.\n\nEnforcement goes after spam rather than status updates, so this is unlikely — but it is your account, so it is your call.\n\nDisconnecting clears your status and deletes the token from this phone.</string>
+    <string name="settings_discord_risk_connect">Connect anyway</string>
+    <string name="settings_discord_finish_connecting">Finish connecting</string>
+    <!-- Settings > Accounts > Discord Login & Token -->
+    <string name="settings_discord_signin_title">Sign in to Discord</string>
+    <string name="settings_discord_paste_token_action">Paste token</string>
+    <string name="settings_login_successful_connecting">Login successful, connecting…</string>
+    <string name="settings_signin_blocked_question">Sign-in blocked or not working?</string>
+    <string name="settings_discord_paste_token_instead">Paste token instead</string>
+    <string name="settings_discord_connect_dialog_title">Connect Discord</string>
+    <string name="settings_discord_token_instructions">Paste your Discord account token (from DevTools → Application → Local Storage → discord.com → \"token\").</string>
+    <string name="settings_discord_token_label">Token</string>
+
+    <!-- Settings > Accounts > Spotify Login & Cookie -->
+    <string name="settings_spotify_signin_title">Sign in to Spotify</string>
+    <string name="settings_spotify_paste_cookie_action">Paste cookie</string>
+    <string name="settings_spotify_paste_cookie_instead">Paste cookie instead</string>
+    <string name="settings_spotify_connect_dialog_title">Connect Spotify</string>
+    <string name="settings_spotify_cookie_dialog_desc">Log into Spotify in a real browser and paste your sp_dc cookie. This works even when in-app sign-in is blocked by Spotify\'s bot check.</string>
+    <string name="settings_spotify_how_to_get_cookie">How to get your sp_dc cookie:</string>
+    <string name="settings_spotify_how_to_get_cookie_steps">Easiest on a computer:\n1. Open open.spotify.com and log in\n2. Press F12 → Application → Cookies\n3. Copy the value of \'sp_dc\'\n\nOn a phone: use a browser that can show cookies (e.g. Firefox add-ons, or a cookie-viewer app).</string>
+    <string name="settings_spotify_cookie_label">sp_dc cookie</string>
+    <string name="settings_spotify_cookie_placeholder">Paste your sp_dc cookie here</string>
+    <string name="settings_spotify_username_label">Spotify username (optional)</string>
+    <string name="settings_spotify_username_placeholder">Your Spotify username</string>
+    <string name="settings_spotify_username_hint">Find at spotify.com/account under \'Username\'</string>
+    <!-- Settings > Accounts > Spotify: a sign-in as a different account than the connected one is refused; nothing is replaced. %1$s = connected account's name, %2$s = the other account's name. -->
+    <string name="settings_spotify_other_account_title">Different Spotify account</string>
+    <string name="settings_spotify_other_account_body">Stash is connected to Spotify as %1$s, but you just signed in as %2$s. To reconnect %1$s, sign in again with %1$s\'s email or Google account. To switch to %2$s, tap Disconnect on the Spotify card first.</string>
+    <!-- Same, when the other account has no name of its own to show (it reads the same as the connected one). %1$s = connected account's name. -->
+    <string name="settings_spotify_other_account_body_unnamed">Stash is connected to Spotify as %1$s, but you just signed in with a different account. To reconnect %1$s, sign in again with %1$s\'s email or Google account. To switch accounts, tap Disconnect on the Spotify card first.</string>
+
+    <!-- Settings > Accounts > Spotify: the "other accounts". Besides the connected Spotify account (the one hearts go to), up to 3 more can be added. Stash only reads them: their playlists, liked songs, saved albums and, if switched on, mixes. Never call them "extra", "secondary" or "main" in these strings. -->
+    <!-- Under an other account's name on its card. %1$s = the name of the connected Spotify account, which hearts go to. -->
+    <string name="settings_spotify_others_read_only">Read-only: hearts go to %1$s</string>
+    <!-- The same, when the connected account has no name to show (or none is connected). -->
+    <string name="settings_spotify_others_read_only_unnamed">Read-only</string>
+    <!-- Under an other account's name when its sign-in stopped working, or isn't on this phone (after a restore). -->
+    <string name="settings_spotify_others_signed_out">Signed out. Sign in again to keep it syncing.</string>
+    <!-- Button on an other account's card and sheet. -->
+    <string name="settings_spotify_others_sign_in_again">Sign in again</string>
+    <!-- Accessibility: what tapping an other account's card does. -->
+    <string name="settings_spotify_others_open">Open its settings</string>
+    <!-- The row under the Spotify accounts that adds one more. -->
+    <string name="settings_spotify_others_add_title">Add another Spotify account</string>
+    <!-- Under it. %1$s = the name of the connected Spotify account. -->
+    <string name="settings_spotify_others_add_subtitle">Stash reads its playlists and liked songs. Hearts still go to %1$s.</string>
+    <string name="settings_spotify_others_add_subtitle_unnamed">Stash reads its playlists and liked songs.</string>
+    <!-- Title of Spotify's sign-in screen and of the paste dialog when adding an other account. -->
+    <string name="settings_spotify_others_add_signin_title">Add a Spotify account</string>
+    <!-- Shown above Spotify's sign-in page when adding an other account. "Continue with Google" is the button on Spotify's own page: keep Spotify's wording in your language. -->
+    <string name="settings_spotify_others_google_hint">Use \"Continue with Google\" only if the other Spotify account uses a different Google account, or sign in with email.</string>
+    <!-- Shown above Spotify's sign-in page when signing an other account in again. %1$s = that account's name. -->
+    <string name="settings_spotify_others_again_hint">Sign in as %1$s, with the same email or Google account as before.</string>
+    <!-- Errors in the paste dialog while adding or signing in an other account. -->
+    <string name="settings_spotify_others_error_invalid">That sign-in didn\'t work. Try again.</string>
+    <string name="settings_spotify_others_error_not_saved">Couldn\'t finish on this phone. Try again.</string>
+    <!-- Dialog: the account just signed in is the one Stash is already connected to, so it wasn't added. %1$s = its name. -->
+    <string name="settings_spotify_others_already_connected_title">Already connected</string>
+    <string name="settings_spotify_others_already_connected_body">That\'s %1$s, the Spotify account Stash is already connected to. To add another, sign in with a different account. If \"Continue with Google\" signed you straight back in, use the other account\'s email instead.</string>
+    <string name="settings_spotify_others_already_connected_body_unnamed">That\'s the Spotify account Stash is already connected to. To add another, sign in with a different account. If \"Continue with Google\" signed you straight back in, use the other account\'s email instead.</string>
+    <!-- Dialog: Spotify didn't say whose account the sign-in is, so it wasn't added. -->
+    <string name="settings_spotify_others_unidentified_title">Couldn\'t tell which account</string>
+    <string name="settings_spotify_others_unidentified_body">Spotify didn\'t say which account this is, so Stash can\'t keep it apart from your others. Try again in a moment.</string>
+    <!-- Dialog: Stash couldn't check whether the sign-in is the Spotify account it is already connected to, so nothing was saved. %1$s = that connected account's name. "Reconnect" is the button on its card in Settings > Accounts. -->
+    <string name="settings_spotify_others_main_unchecked_title">Couldn\'t check this account</string>
+    <string name="settings_spotify_others_main_unchecked_body">Stash couldn\'t check this account against %1$s, the Spotify account it\'s connected to, so nothing was saved. Try again in a moment, or reconnect %1$s first.</string>
+    <!-- As settings_spotify_others_main_unchecked_body, when the connected account has no name to show. -->
+    <string name="settings_spotify_others_main_unchecked_body_unnamed">Stash couldn\'t check this account against the Spotify account it\'s connected to, so nothing was saved. Try again in a moment, or reconnect that account first.</string>
+    <!-- Dialog (titled "Different Spotify account"): signing an other account in again landed on another account. %1$s = the account's name. -->
+    <string name="settings_spotify_others_different_body">That\'s a different Spotify account. To keep %1$s syncing, sign in as %1$s, with the same email or Google account as before.</string>
+    <!-- Dialog: the most other accounts are added already. %1$d = how many (3). -->
+    <string name="settings_spotify_others_full_title">No room for another account</string>
+    <string name="settings_spotify_others_full_body">Stash syncs up to %1$d other Spotify accounts. Remove one to add another.</string>
+    <!-- Dialog right after adding an account: its name, pre-filled with Spotify's. -->
+    <string name="settings_spotify_others_name_title">Name this account</string>
+    <!-- Dialog title: renaming an other account. -->
+    <string name="settings_spotify_others_rename_title">Rename</string>
+    <string name="settings_spotify_others_name_hint">Shown on its cards in Stash, on this phone only.</string>
+    <!-- Button: keep the pre-filled name. -->
+    <string name="settings_spotify_others_name_skip">Skip</string>
+    <!-- Dialog after naming a new account. %1$s = its name. -->
+    <string name="settings_spotify_others_sync_now_title">Sync now?</string>
+    <string name="settings_spotify_others_sync_now_body">Bring in %1$s\'s playlists and liked songs now, or with the next sync.</string>
+    <string name="settings_spotify_others_sync_now">Sync now</string>
+    <string name="settings_spotify_others_sync_later">Later</string>
+    <!-- An other account's sheet: its name row, then what it syncs. -->
+    <string name="settings_spotify_others_name_row">Name</string>
+    <string name="settings_spotify_others_sync_label">Sync from this account</string>
+    <string name="settings_spotify_others_playlists_title">Playlists</string>
+    <string name="settings_spotify_others_playlists_subtitle">Its own playlists and the ones it follows</string>
+    <string name="settings_spotify_others_liked_title">Liked Songs</string>
+    <string name="settings_spotify_others_liked_subtitle">Shown with your other liked songs from Spotify</string>
+    <string name="settings_spotify_others_albums_title">Saved albums</string>
+    <string name="settings_spotify_others_albums_subtitle">In Library › Albums</string>
+    <string name="settings_spotify_others_mixes_title">Mixes</string>
+    <string name="settings_spotify_others_mixes_subtitle">Daily Mix, Discover Weekly and others. Off keeps Home from showing two of each.</string>
+    <!-- The last row of an other account's sheet. %1$s = its name. -->
+    <string name="settings_spotify_others_remove">Remove %1$s</string>
+    <!-- Confirm before removing an other account. %1$s = its name. Its playlists are hidden, not deleted: adding the same account again brings them back. -->
+    <string name="settings_spotify_others_remove_title">Remove %1$s?</string>
+    <string name="settings_spotify_others_remove_body">Stash signs out of %1$s on this phone and takes its playlists, albums and liked songs out of your library. Songs you\'ve downloaded stay on this phone.\n\nAdd %1$s again any time to bring its playlists back.</string>
+    <string name="settings_spotify_others_remove_confirm">Remove</string>
+    <!-- Short messages at the bottom of the screen. %1$s = the account's name. -->
+    <string name="settings_spotify_others_signed_in_again">%1$s is signed in again.</string>
+    <string name="settings_spotify_others_removed">%1$s removed. Its downloaded songs stay on this phone.</string>
+    <string name="settings_spotify_others_already_removed">That account was already removed.</string>
+    <string name="settings_spotify_others_not_removed">Couldn\'t sign out of %1$s on this phone, so it wasn\'t removed. Try again.</string>
+    <string name="settings_spotify_others_remove_unfinished">Couldn\'t finish removing %1$s. Remove it again to finish.</string>
+    <string name="settings_spotify_others_added_first_sync">%1$s added. Its music comes in with your first sync.</string>
+    <string name="settings_spotify_others_syncing">Syncing now.</string>
+    <!-- Disconnect on the Spotify card while other accounts are added: every Spotify account goes. %1$s = all their names, comma-separated ("Rawn, Sam"). -->
+    <string name="settings_spotify_disconnect_all_title">Disconnect all Spotify accounts?</string>
+    <string name="settings_spotify_disconnect_all_body">Stash signs out of all your Spotify accounts on this phone (%1$s) and stops syncing them. Playlists from your other accounts leave your library, and songs from Spotify still waiting to download are dropped from the queue.\n\nSongs you\'ve already downloaded stay on this phone.</string>
+    <string name="settings_spotify_disconnect_all_confirm">Disconnect all</string>
+    <!-- Dialog: Disconnect stopped because one other account couldn't be signed out on this phone. %1$s = its name. -->
+    <string name="settings_spotify_disconnect_stopped_title">Spotify is still connected</string>
+    <string name="settings_spotify_disconnect_stopped_body">Couldn\'t sign out of %1$s on this phone, so Spotify stays connected. Try again.</string>
+    <string name="settings_spotify_disconnect_stopped_body_unnamed">Couldn\'t sign out of your other Spotify accounts on this phone, so Spotify stays connected. Try again.</string>
+    <!-- Dialog: Connect on the Spotify card signed in as an account already added as an other account; nothing changed. %1$s = its name. -->
+    <string name="settings_spotify_already_other_title">Already added</string>
+    <string name="settings_spotify_already_other_body">%1$s is already one of your other Spotify accounts. To connect it here instead, remove %1$s first, then connect again.</string>
+
+    <!-- Settings > Accounts > YouTube Login & Fallbacks -->
+    <string name="settings_youtube_signin_title">Sign in to YouTube Music</string>
+    <string name="settings_youtube_paste_cookie_action">Paste cookie</string>
+    <string name="settings_youtube_connect_dialog_title">Connect YouTube Music</string>
+    <string name="settings_youtube_cookie_dialog_desc">Paste your YouTube Music cookies to connect.</string>
+    <string name="settings_youtube_how_to_get_cookies">How to get your cookies:</string>
+    <string name="settings_youtube_how_to_get_cookies_steps">1. Open a Private/Incognito window\n2. Go to music.youtube.com and log in\n3. Press F12 to open DevTools\n4. Go to Network tab, click any request\n5. Find \'Cookie\' in Request Headers\n6. Copy the ENTIRE cookie value\n\nMust contain: SAPISID, LOGIN_INFO, SID</string>
+    <string name="settings_youtube_cookie_label">Cookie</string>
+    <string name="settings_youtube_cookie_placeholder">Paste your cookie here</string>
+    <string name="settings_lastfm_connect_first">Connect Last.fm first.</string>
+    <string name="settings_lastfm_reach_error">Couldn\'t reach Last.fm. Your plays stay queued and will be sent later.</string>
+    <string name="settings_lastfm_no_new_scrobbles">No new scrobbles to send.</string>
+    <plurals name="settings_lastfm_scrobbles_sent">
+        <item quantity="one">Sent %d scrobble to Last.fm.</item>
+        <item quantity="other">Sent %d scrobbles to Last.fm.</item>
+    </plurals>
+
+    <!-- Settings > Accounts > AccountConnectionCard -->
+    <string name="settings_account_reconnect">Reconnect</string>
+    <string name="settings_account_disconnect">Disconnect</string>
+    <string name="settings_account_not_connected">Not connected</string>
+    <string name="settings_like_mirror_row_title">Like on %1$s too</string>
+    <string name="settings_like_mirror_lastfm_title">Love on Last.fm too</string>
+    <string name="settings_like_mirror_row_subtitle">Songs you heart in Stash from now on</string>
+    <string name="settings_like_status_up_to_date">Up to date</string>
+    <string name="settings_like_status_waiting">%1$d waiting</string>
+    <string name="settings_like_status_offline">%1$d waiting for a connection</string>
+    <string name="settings_like_status_retrying">%1$d waiting · retrying</string>
+    <string name="settings_like_status_needs_you">Last error: %1$s · tap to retry</string>
+    <string name="settings_like_error_signed_out">sign-in expired</string>
+    <string name="settings_like_error_rate_limited">too many requests</string>
+    <string name="settings_like_error_refused">not accepted</string>
+    <string name="settings_like_error_offline">no connection</string>
+    <string name="settings_listenbrainz_dialog_title">Connect ListenBrainz</string>
+    <string name="settings_scrobbles_send_now">Send now</string>
+    <plurals name="settings_scrobbles_waiting">
+        <item quantity="one">%d play waiting to send</item>
+        <item quantity="other">%d plays waiting to send</item>
+    </plurals>
+    <string name="settings_account_connect">Connect</string>
+
+    <!-- Settings > Accounts > DisconnectAccountDialog -->
+    <string name="settings_disconnect_account_title">Disconnect %1$s?</string>
+    <string name="settings_disconnect_account_body">Stash signs out of %1$s on this phone and stops syncing it. Songs from %1$s still waiting to download are dropped from the queue.\n\nSongs you\'ve already downloaded stay in your library, and you can reconnect any time.</string>
+    <!-- Added to the Spotify disconnect dialog while Spotify syncs in Refresh mode. Disconnecting alone hides nothing: the first sync of a different account does. -->
+    <string name="settings_disconnect_spotify_refresh_note">Spotify syncs in Refresh mode: if you connect a different account next, its first sync takes this account\'s playlists out of Stash. \"Undo last sync\" in Sync History brings them back, until the next sync runs.</string>
+
+    <!-- Settings > Accounts > LikeMirrorWarningDialog -->
+    <string name="settings_like_mirror_warning_title">Mirror likes to %1$s?</string>
+    <string name="settings_like_mirror_risk_body">Hearting a song in Stash will also Like it on %1$s, and removing the heart takes that Like away again, but never a Like that was already there. Only likes you add from now on are mirrored.\n\nThis uses the private endpoint the %1$s web player uses, not an official API. It can stop working at any time, and in rare cases unofficial access can get an account flagged.</string>
+    <string name="settings_like_mirror_warning_confirm">I understand</string>
+
+    <!-- Settings > Accounts > YouTubeHistorySyncSection -->
+    <!-- Settings > Accounts > YouTubeProfileSheet -->
+    <string name="settings_youtube_profile_title">Profile</string>
+    <string name="settings_youtube_profile_default">Your account</string>
+    <string name="settings_youtube_profile_subtitle">The profile Stash syncs your library from</string>
+    <string name="settings_youtube_profile_sheet_title">Which profile has your music?</string>
+    <string name="settings_youtube_profile_sheet_desc">Your Google account\'s YouTube profiles. Stash syncs the one you pick.</string>
+    <string name="settings_youtube_profile_load_failed">Couldn\'t load your profiles</string>
+    <string name="settings_youtube_profile_enter_id_button">Profile not listed? Enter its ID</string>
+    <string name="settings_youtube_profile_enter_id_desc">On myaccount.google.com/brandaccounts, open the profile and copy the number from the address.</string>
+    <string name="settings_youtube_profile_brand_id_label">Brand Account ID</string>
+    <string name="settings_youtube_profile_brand_account">Brand Account</string>
+    <string name="settings_youtube_profile_in_use_desc">In use</string>
+    <string name="settings_youtube_profile_use_button">Use this profile</string>
+    <string name="settings_yt_sync_title">Add plays to your YouTube Music history</string>
+    <string name="settings_yt_sync_retry">Retry YouTube sync</string>
+    <string name="settings_yt_status_up_to_date">Up to date</string>
+    <string name="settings_yt_status_pending">%1$d pending</string>
+    <string name="settings_yt_status_pending_offline">%1$d pending · YouTube Music can\'t be reached</string>
+    <string name="settings_yt_status_auth_failed">YT Music connection lost — reconnect</string>
+    <string name="settings_yt_status_protocol_broken">Disabled due to errors — will re-enable in next update</string>
+    <string name="settings_yt_status_disabled">Off</string>
+    <string name="settings_yt_sync_dialog_title">Add your plays to YouTube Music history?</string>
+    <string name="settings_yt_sync_dialog_body">Songs you finish in Stash show up in your YouTube Music history, so its recommendations learn from them.</string>
+    <string name="settings_yt_sync_dialog_risk_body">This uses an unofficial YouTube endpoint. It could stop working, and there\'s a small chance YouTube rate-limits your account. Stash pauses itself if it sees errors.</string>
+
+    <!-- Settings > Accounts > LikeMirrorSection -->
+
+    <!-- Settings > Accounts > LastFmSection -->
+    <string name="settings_lastfm_waiting_approval_body">Approve Stash on last.fm, then tap Finish.</string>
+    <string name="settings_lastfm_finish_connecting">Finish</string>
+    <string name="settings_lastfm_connected_as">Connected as %1$s</string>
+    <string name="settings_lastfm_first_artist_only_title">Only scrobble the first artist</string>
+    <string name="settings_lastfm_first_artist_only_desc">Collabs count toward the main artist.</string>
+    <string name="settings_lastfm_syncing">Syncing…</string>
+
+    <!-- Settings > Accounts > ListenBrainzSection -->
+    <string name="settings_listenbrainz_title">ListenBrainz</string>
+    <string name="settings_listenbrainz_paste_token">Paste your user token from listenbrainz.org/profile. Plays are sent from now on.</string>
+    <string name="settings_listenbrainz_user_token_label">User token</string>
+    <string name="settings_listenbrainz_validating">Checking your token…</string>
+    <string name="settings_listenbrainz_connected">Connected</string>
+    <string name="settings_listenbrainz_now_playing_title">Show what you\'re playing now</string>
+
+    <!-- Settings > Common / Reusable components -->
+    <string name="settings_back">Back</string>
+    <string name="settings_reset">Reset</string>
+    <string name="settings_beta">Beta</string>
+    <string name="settings_dismiss">Dismiss</string>
+    <string name="settings_close">Close</string>
+    <string name="settings_done">Done</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_retry">Retry</string>
+
+    <!-- Settings > Appearance -->
+    <string name="settings_theme_system">System</string>
+    <string name="settings_home_section">Home</string>
+    <string name="settings_home_mixes_section">Mixes</string>
+    <string name="settings_mix_rotation_title">Reshuffle mixes</string>
+    <string name="settings_mix_rotation_off">Off</string>
+    <string name="settings_mix_rotation_daily">Daily</string>
+    <string name="settings_mix_rotation_3_days">Every 3 days</string>
+    <string name="settings_mix_rotation_weekly">Weekly</string>
+    <string name="settings_mix_rotation_footer">Made for you and Mood &amp; decades bring different mixes to the front at midnight. Off: the newest first.</string>
+    <string name="settings_unplayed_mixes_first_title">Unplayed mixes first</string>
+    <string name="settings_unplayed_mixes_first_subtitle">Mixes you\'ve barely played lead</string>
+    <string name="settings_home_mixes_favorite_hint">Long-press a mix on Home to favorite it: favorites always come first.</string>
+    <string name="settings_home_layout_summary">%1$d of %2$d sections shown</string>
+    <string name="settings_language_section">Language</string>
+    <string name="settings_language_title">App language</string>
+    <string name="settings_language_system_default">System default</string>
+    <string name="settings_theme_section">Theme</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_display_size_section">Display size</string>
+    <string name="settings_ui_scale_title">UI scale</string>
+    <string name="settings_ui_scale_subtitle">Text and layout size across the app</string>
+    <string name="settings_amoled_title">Pure black (AMOLED)</string>
+    <string name="settings_amoled_subtitle">Black backgrounds in dark theme</string>
+    <string name="settings_album_colours_title">Album colours</string>
+    <string name="settings_album_colours_subtitle">Buttons, switches and highlights take the colour of the song that’s on</string>
+    <string name="settings_album_colours_follow">Follow the song</string>
+    <string name="settings_album_colours_neutral">Neutral</string>
+    <string name="settings_now_playing_section">Now Playing</string>
+    <string name="settings_ambient_motion_title">Ambient motion</string>
+    <string name="settings_ambient_motion_subtitle">Moving color behind Now Playing</string>
+    <string name="settings_cycle_album_art_title">Cycle album art</string>
+    <string name="settings_cycle_album_art_subtitle">Slowly show the back and inside of the album, when it has them</string>
+    <string name="settings_discogs_art_title">Discogs art</string>
+    <string name="settings_discogs_art_subtitle">Fill in back covers and inside pages the Cover Art Archive doesn\'t have from Discogs. Its images are uploaded by its users, and some are low quality.</string>
+    <string name="settings_title_align_title">Title alignment</string>
+    <string name="settings_title_align_center">Center</string>
+    <string name="settings_title_align_left">Left</string>
+    <string name="settings_title_button_title">Button beside the title</string>
+    <string name="settings_title_button_subtitle">Opposite the like heart</string>
+    <string name="settings_title_button_sleep_timer">Sleep timer</string>
+    <string name="settings_title_button_none">None</string>
+    <string name="settings_title_button_lyrics">Lyrics</string>
+    <string name="settings_title_button_queue">Queue</string>
+    <string name="settings_title_button_radio">Radio</string>
+    <string name="settings_title_button_speed">Playback speed</string>
+    <string name="settings_title_button_save">Save to playlist</string>
+    <string name="settings_title_button_share">Share</string>
+    <string name="settings_title_button_download">Download</string>
+    <string name="settings_title_button_album">View album</string>
+    <string name="settings_full_art_section">Full art</string>
+    <string name="settings_full_art_blend_title">Full art blend</string>
+    <string name="settings_full_art_blend_subtitle">What the art melts into under the controls</string>
+    <string name="settings_full_art_blend_blurred">Blurred art</string>
+    <string name="settings_full_art_blend_solid">Solid color</string>
+    <string name="settings_full_art_zoom_title">Full art zoom</string>
+    <string name="settings_full_art_zoom_subtitle">How close full art shows the album. 1.0x fits the whole cover across the screen.</string>
+    <string name="settings_full_art_pan_title">Full art pan</string>
+    <string name="settings_full_art_pan_subtitle">How fast each page drifts across the part the screen can\'t show</string>
+    <string name="settings_full_art_pan_off">Off</string>
+    <string name="settings_full_art_pan_slow">Slow</string>
+    <string name="settings_full_art_pan_normal">Normal</string>
+    <string name="settings_full_art_pan_fast">Fast</string>
+    <string name="settings_ambient_style_soft_glow">Soft glow</string>
+    <string name="settings_ambient_style_classic">Classic</string>
+    <string name="settings_open_stash_on_section">Open Stash on</string>
+    <string name="settings_start_tab_home">Home</string>
+    <string name="settings_start_tab_library">Library</string>
+    <string name="settings_start_tab_search">Search</string>
+    <!-- Settings > Appearance > Search: whether Search shows the Moods & moments and Genres tiles before you type. -->
+    <string name="settings_search_section">Search</string>
+    <string name="settings_search_browse_title">Moods &amp; genres in Search</string>
+    <string name="settings_search_browse_subtitle">Tiles to browse before you type</string>
+    <string name="settings_home_layout_section">Home layout</string>
+    <string name="settings_home_layout_desc">Drag Home\'s sections into the order you like, or hide the ones you don\'t use.</string>
+    <string name="settings_home_section_community_desc">Playlists and songs other Stash listeners are into. Your posts show your name.</string>
+    <string name="settings_home_section_listening_desc">Recently played and your History. Appears after your first listen.</string>
+    <string name="settings_home_section_record_desc">Every year you’ve listened, pressed into a record.</string>
+    <string name="settings_home_show_liked_title">Show Liked Songs on Home</string>
+    <string name="settings_home_show_liked_subtitle">Your Stash, Spotify and YouTube likes as one card in Your playlists</string>
+    <string name="settings_home_section_discover">Daily Discover &amp; your mixes</string>
+    <string name="settings_home_section_your_playlists">Your playlists</string>
+    <string name="settings_home_section_new_releases">New Releases</string>
+    <string name="settings_home_section_qobuz_playlists">Qobuz Playlists</string>
+    <string name="settings_home_section_top_albums">Top Albums</string>
+    <string name="settings_home_section_made_for_you">Made for you</string>
+    <string name="settings_home_section_radios">Radios</string>
+    <string name="settings_home_section_mood_decades">Mood &amp; decades</string>
+    <string name="settings_home_section_community">Community</string>
+    <string name="settings_home_section_your_listening">Your listening</string>
+    <string name="settings_home_section_your_record">Your record</string>
+    <string name="settings_home_section_record_mixes">From your record</string>
+    <string name="settings_home_section_record_mixes_desc">Mixes only your years of listening can make. Shows once your history is in.</string>
+    <string name="settings_home_section_new_from_artists">New from your artists</string>
+    <string name="settings_home_section_new_from_artists_desc">The newest albums and singles from the artists you play most.</string>
+    <string name="settings_home_section_because_you_like">Because you like…</string>
+    <string name="settings_home_section_because_you_like_desc">Songs like the ones you play most lately. Appears once you’ve listened a while.</string>
+    <string name="settings_home_section_move_up">Move %1$s up</string>
+    <string name="settings_home_section_move_down">Move %1$s down</string>
+    <string name="settings_home_section_show_desc">Show %1$s on Home</string>
+
+    <!-- Settings > Audio & Quality -->
+    <string name="settings_download_quality_title">Download quality</string>
+    <string name="settings_download_mode_lossless">Lossless (FLAC)</string>
+    <string name="settings_download_mode_lossless_desc">Best quality, largest files.</string>
+    <string name="settings_download_mode_aac">AAC 320</string>
+    <string name="settings_download_mode_aac_desc">Tidal\'s 320 kbps. Uses your daily allowance.</string>
+    <string name="settings_download_mode_opus">Opus (smallest)</string>
+    <string name="settings_download_mode_opus_desc">From YouTube.</string>
+    <string name="settings_flac_quality_title">FLAC quality</string>
+    <string name="settings_youtube_quality_title">YouTube quality</string>
+    <string name="settings_download_quality_rates_desc">Sets YouTube downloads at the rates below, and JioSaavn at 96 kbps on Low and Normal, 160 on High, 320 on Best and Max.</string>
+    <string name="settings_save_data_title">Data saver</string>
+    <string name="settings_data_saver_subtitle">On mobile data and metered Wi-Fi: lower quality streams, smaller pictures, no prefetch. Downloads unaffected.</string>
+    <string name="settings_lossless_title">Lossless</string>
+    <string name="settings_lossless_subtitle_off">Off: songs play from JioSaavn or YouTube</string>
+    <string name="settings_lossless_subtitle_no_source">No lossless source set up yet</string>
+    <string name="settings_lossless_subtitle_active">Streams in FLAC</string>
+    <string name="settings_qobuz_no_source_warning">No lossless source configured — connect your own Qobuz account below</string>
+    <string name="settings_qobuz_account_title">Your Qobuz account</string>
+    <string name="settings_connected_as">Connected as %1$s</string>
+    <string name="settings_qobuz_connected_token">Connected (token)</string>
+    <string name="settings_disconnect">Disconnect</string>
+    <string name="settings_qobuz_signin_desc">Sign in with your own Qobuz subscription for guaranteed lossless.</string>
+    <string name="settings_qobuz_email_label">Qobuz email</string>
+    <string name="settings_password_label">Password</string>
+    <string name="settings_connecting">Connecting…</string>
+    <string name="settings_connect">Connect</string>
+    <string name="settings_auto_flac_upgrade_title">Upgrade to FLAC after sync</string>
+    <string name="settings_catalogue_tags_title">Fill in missing tags from Apple\'s music catalogue</string>
+    <string name="settings_catalogue_tags_subtitle">Adds a song\'s album, year, track number and genre when its file lacks them. The song\'s artist and title are sent to Apple\'s public search.</string>
+    <string name="settings_auto_flac_upgrade_subtitle">Finds lossless versions of older downloads</string>
+    <string name="settings_tidal_aac_fallback_title">Tidal AAC when no FLAC</string>
+    <string name="settings_tidal_aac_fallback_subtitle">Tidal\'s 320 kbps AAC when there\'s no FLAC</string>
+    <string name="settings_lossless_sources_title">Lossless sources</string>
+    <string name="settings_lossless_sources_needs_setup">Not set up yet</string>
+    <string name="settings_output_section">Output</string>
+    <string name="settings_hires_output_title">Hi-Res output</string>
+    <string name="settings_hires_value_match_rate">Match DAC</string>
+    <string name="settings_hires_value_bit_perfect">Bit-perfect</string>
+    <string name="settings_lossless_tier_max_short">Max</string>
+    <string name="settings_lossless_tier_hires_short">Hi-Res</string>
+    <string name="settings_lossless_tier_cd_short">CD</string>
+    <string name="settings_streaming_on_wifi_title">Streaming on Wi-Fi</string>
+    <string name="settings_streaming_on_cellular_title">Streaming on cellular</string>
+    <string name="settings_streaming_section">Streaming</string>
+    <string name="settings_on_wifi">On Wi-Fi</string>
+    <string name="settings_on_cellular">On cellular</string>
+    <string name="settings_prefer_cloud_copies_title">Play my cloud copies first</string>
+    <string name="settings_prefer_cloud_copies_subtitle">Your lossless files in cloud storage, before Qobuz or Tidal</string>
+    <string name="settings_prefer_tidal_aac_streaming_title">Prefer Tidal AAC while streaming</string>
+    <string name="settings_prefer_tidal_aac_streaming_subtitle">Smaller streams when Tidal has the song</string>
+    <string name="settings_state_expanded">expanded</string>
+    <string name="settings_state_collapsed">collapsed</string>
+    <string name="settings_lossy_fallback_title">Lossy fallback</string>
+    <string name="settings_state_on">on</string>
+    <string name="settings_state_off">off</string>
+    <string name="settings_lossy_fallback_switch_label">JioSaavn, then YouTube, when there\'s no lossless match</string>
+    <string name="settings_lossy_fallback_switch_label_aac">JioSaavn, then YouTube, when Tidal has no AAC</string>
+    <string name="settings_advanced">Advanced</string>
+    <string name="settings_url_placeholder">https://…</string>
+    <string name="settings_equalizer_title">Equalizer</string>
+
+    <!-- Settings > Audio & Quality > Lossless tiers -->
+    <string name="settings_lossless_tier_max">Max (24-bit/192 kHz)</string>
+    <string name="settings_lossless_tier_max_hint">~140 MB / 4 min</string>
+    <string name="settings_lossless_tier_hires">Hi-Res (24-bit/96 kHz)</string>
+    <string name="settings_lossless_tier_hires_hint">~70 MB / 4 min</string>
+    <string name="settings_lossless_tier_cd">CD (16-bit/44.1 kHz)</string>
+    <string name="settings_lossless_tier_cd_hint">~28 MB / 4 min</string>
+
+    <!-- Settings > Audio & Quality > HiResOutputSection -->
+    <string name="settings_hires_verdict_idle">Play a song to see what it goes through on the way to your ears.</string>
+    <string name="settings_hires_verdict_now">Now: %1$s</string>
+    <string name="settings_hires_verdict_now_with_device">Now: %1$s · %2$s</string>
+    <string name="settings_hires_mode_standard">Standard</string>
+    <string name="settings_hires_mode_standard_desc">Android\'s mixer, usually 48 kHz. What every app gets.</string>
+    <string name="settings_hires_mode_match_rate">Match USB DAC to each song</string>
+    <string name="settings_hires_mode_match_rate_desc">Your DAC switches to each song\'s sample rate when it offers that rate. If it doesn\'t, Android resamples the song, and Signal Path says so.</string>
+    <string name="settings_hires_needs_android_14">Needs Android 14 or newer.</string>
+    <string name="settings_hires_mode_bit_perfect">Bit-perfect USB</string>
+    <string name="settings_hires_mode_bit_perfect_desc">Untouched audio when your DAC offers the song\'s rate. EQ, normalization and crossfade turn off; your DAC sets the volume.</string>
+    <string name="settings_hires_footer_note">For USB DACs and USB-C dongles. Bluetooth, the speaker and the headphone jack always go through Android\'s mixer.</string>
+    <string name="settings_hires_bit_perfect_dialog_title">Turn your DAC down first</string>
+    <string name="settings_hires_bit_perfect_dialog_body">In bit-perfect mode Android doesn\'t touch the volume: your DAC sets it. If your DAC has no volume control of its own, the phone\'s volume keys may stop working and music can play at full level.\n\nTurn the volume down before you press play. EQ, normalization and crossfade are bypassed while bit-perfect is active.</string>
+    <string name="settings_hires_bit_perfect_confirm">Use bit-perfect</string>
+
+    <!-- Settings > Audio & Quality > Output > Tuning (TuningSection) -->
+    <string name="settings_tuning_title">Tuning</string>
+    <string name="settings_tuning_value_standard">Standard</string>
+    <string name="settings_tuning_value_hz">A = %1$s Hz</string>
+    <string name="settings_tuning_subtitle_lower">A little lower in pitch. Same speed.</string>
+    <string name="settings_tuning_subtitle_higher">A little higher in pitch. Same speed.</string>
+    <string name="settings_tuning_unavailable">Not available on this phone</string>
+    <string name="settings_tuning_cents_lower">%1$s cents lower</string>
+    <string name="settings_tuning_cents_higher">%1$s cents higher</string>
+    <string name="settings_tuning_cents_standard">Standard pitch, as recorded</string>
+    <string name="settings_tuning_preset_standard">%1$s · Standard</string>
+    <string name="settings_tuning_preset_528">%1$s · C = %2$s</string>
+    <string name="settings_tuning_preset_baroque">%1$s · Baroque</string>
+    <string name="settings_tuning_slider">Tuning reference</string>
+    <string name="settings_tuning_exact_label">Exact Hz</string>
+    <string name="settings_tuning_exact_range">Any value from %1$s to %2$s Hz</string>
+    <string name="settings_tuning_exact_lowest">Sets %1$s Hz, the lowest</string>
+    <string name="settings_tuning_exact_highest">Sets %1$s Hz, the highest</string>
+    <string name="settings_tuning_exact_invalid">Type a number, like %1$s or %2$s</string>
+    <string name="settings_tuning_set">Set</string>
+    <string name="settings_tuning_reset">Back to %1$s</string>
+    <string name="settings_tuning_hz_suffix">Hz</string>
+    <string name="settings_tuning_footer">Applies to everything you play, streamed or downloaded. Speed and lyrics don\'t change. Not used while casting. Bit-perfect turns off while tuning is on.</string>
+
+    <!-- Settings > Audio & Quality > SupporterSection -->
+    <string name="settings_supporter_active">Supporter · unlimited Tidal</string>
+    <string name="settings_supporter_remove_from_device">Remove from this device</string>
+    <string name="settings_supporter_offer">Unlimited Tidal for supporters</string>
+    <string name="settings_supporter_sheet_title">Unlimited Tidal</string>
+    <string name="settings_supporter_sheet_desc">$5 or more on Ko-fi unlocks unlimited Tidal, FLAC and AAC. Enter the email you used on Ko-fi and we\'ll send you a code.</string>
+    <string name="settings_supporter_kofi_email_label">Ko-fi email</string>
+    <string name="settings_supporter_email_code_button">Email me a code</string>
+    <string name="settings_supporter_code_sent_desc">If %1$s is on our Ko-fi list, a code is on its way. It can take a minute.</string>
+    <string name="settings_supporter_code_label">6-digit code</string>
+    <string name="settings_supporter_unlock_button">Unlock</string>
+    <string name="settings_supporter_resend_code_button">Send a new code</string>
+    <string name="settings_supporter_different_email_button">Use a different email</string>
+    <string name="settings_supporter_donate_button">Donate on Ko-fi</string>
+    <string name="settings_supporter_remove_code_button">Remove supporter code from this device</string>
+
+    <!-- Settings > Audio & Quality > AudioQualityPicker -->
+    <string name="settings_audio_quality_bitrate_size">%1$d kbps  ~%2$s MB/min</string>
+    <string name="settings_quality_tier_max">Max</string>
+    <string name="settings_quality_tier_best">Best</string>
+    <string name="settings_quality_tier_high">High</string>
+    <string name="settings_quality_tier_normal">Normal</string>
+    <string name="settings_quality_tier_low">Low</string>
+
+    <!-- Settings > Audio & Quality > LosslessRoutingStatus -->
+    <string name="settings_lossless_routing_header">ROUTING</string>
+    <string name="settings_lossless_routing_footer">Lossless comes from the sources above. Misses try JioSaavn before falling back to YouTube, shown as \"via YT\" while it plays.</string>
+    <string name="settings_sources_check_again">Check again</string>
+    <string name="settings_sources_checking">Checking…</string>
+    <string name="source_state_ready">Ready</string>
+    <string name="source_state_off">Off</string>
+    <string name="source_state_not_answering">Not answering</string>
+    <string name="source_state_paused">Paused</string>
+    <string name="source_state_limit_reached">Limit reached</string>
+
+    <!-- Settings > Playback -->
+    <!-- The one mode switch. Online: everything plays, and songs that aren't downloaded stream. Offline: only downloaded songs play (Sync still downloads over the network). -->
+    <string name="settings_mode_online">Online</string>
+    <string name="settings_mode_offline">Offline</string>
+    <string name="settings_stream_on_cellular_title">Stream on cellular</string>
+    <string name="settings_stream_on_cellular_desc">Uses mobile data</string>
+    <string name="settings_force_qobuz_debug_title">Force Qobuz only (debug)</string>
+    <string name="settings_force_qobuz_debug_desc">Debug builds only. Routes streaming and downloads through Qobuz with no YouTube fallback.</string>
+    <string name="settings_skip_qobuz_debug_title" translatable="false">Test: skip Qobuz (Tidal first)</string>
+    <string name="settings_skip_qobuz_debug_desc" translatable="false">Debug builds only. Streams and downloads try Tidal before anything else.</string>
+    <string name="settings_force_youtube_debug_title" translatable="false">Test: YouTube only</string>
+    <string name="settings_force_youtube_debug_desc" translatable="false">Debug builds only. Streams play from YouTube, never FLAC.</string>
+    <string name="settings_streaming_unavailable">Streaming is unavailable in this build.</string>
+    <string name="settings_autoplay_radio_title">Autoplay radio</string>
+    <string name="settings_autoplay_radio_desc">A radio keeps playing when the queue ends</string>
+    <string name="settings_radio_engine_title">Radio engine</string>
+    <string name="settings_radio_engine_desc">Where Start radio and autoplay find their songs</string>
+    <string name="settings_radio_engine_youtube_music">YouTube Music</string>
+    <string name="settings_radio_engine_connect_first">Connect YouTube Music in Accounts to use this</string>
+    <string name="settings_radio_engine_youtube_music_desc">YouTube Music\'s own station algorithm. Learns from your account\'s listening.</string>
+    <string name="settings_radio_engine_stash">Stash</string>
+    <string name="settings_radio_engine_stash_desc">Artists near what you started from, past the obvious ones, and nothing you heard lately. Works without a YouTube Music account.</string>
+    <string name="settings_radio_engine_classic">Stash Classic</string>
+    <string name="settings_radio_engine_classic_desc">The first Stash radio: the closest artists\' best-known songs, with the one you started from every other song.</string>
+    <string name="settings_crossfade_title">Crossfade</string>
+    <string name="settings_crossfade_desc">Blend into the next song. Skips still cut.</string>
+    <!-- Settings > Playback, last line. Stash follows Android's Battery Saver on its own; there is no Stash switch for it. -->
+    <string name="settings_battery_saver_note">When Battery Saver is on, Stash pauses its looping animations and background prefetching.</string>
+    <!-- Settings search: the name the Battery Saver note is found by. -->
+    <string name="settings_search_battery_saver">Battery Saver</string>
+    <string name="settings_crossfade_duration_label">Duration</string>
+    <plurals name="settings_crossfade_duration_seconds">
+        <item quantity="one">%d sec</item>
+        <item quantity="other">%d sec</item>
+    </plurals>
+    <string name="settings_playing_section">Playing</string>
+    <string name="settings_headphones_section">Headphones</string>
+    <string name="settings_headphone_resume_on_reconnect_title">Resume when headphones reconnect</string>
+    <string name="settings_headphone_resume_on_reconnect_desc">If unplugging paused the music, it picks up again when they\'re back within a few minutes.</string>
+    <string name="settings_lyrics_section">Lyrics</string>
+    <string name="settings_lyrics_apple_music">Apple Music</string>
+    <string name="settings_lyrics_lrc_only">LRC only</string>
+    <string name="settings_lyrics_lrc_only_desc">Line-synced only. Stored word-synced lyrics are removed.</string>
+    <string name="settings_lyrics_apple_music_desc">Word-synced lyrics when Apple Music has them</string>
+    <string name="settings_lyrics_recheck_title">Re-check library for word-synced lyrics</string>
+    <string name="settings_lyrics_recheck_desc">Looks up synced lyrics for songs that don\'t have them yet. Runs slowly in the background.</string>
+    <string name="settings_lyrics_recheck_dialog_title">Re-check your library?</string>
+    <string name="settings_lyrics_recheck_dialog_body">Stash asks the lyrics services about every song that doesn\'t have word-synced lyrics yet, one song every few seconds, so a big library can take hours. It runs only on Wi-Fi while your battery isn\'t low, and you can cancel it any time. Songs it finds nothing for keep the lyrics they have.</string>
+    <string name="settings_lyrics_recheck_dialog_confirm">Re-check</string>
+    <string name="settings_lyrics_recheck_progress">Checking… %1$,d / %2$,d</string>
+    <string name="settings_lyrics_recheck_starting">Checking…</string>
+    <string name="settings_lyrics_recheck_waiting">Waiting for Wi-Fi and enough battery…</string>
+    <string name="settings_lyrics_recheck_last_checked">Last checked %1$s</string>
+    <string name="settings_lyrics_recheck_partway">Stopped partway. Tap to carry on where it left off.</string>
+    <string name="settings_lyrics_recheck_stopped_early">Stopped early: the lyrics services are busy. Tap to try again later.</string>
+
+    <!-- Settings > Library & Storage -->
+    <string name="settings_storage_section">Storage</string>
+    <!-- Settings > Library & Storage > Song cache (the cache of streamed songs only) -->
+    <string name="settings_cache_stash_total">Stash: %1$s</string>
+    <string name="settings_cache_phone_free">%1$s free</string>
+    <string name="settings_cache_legend_downloads">Downloads</string>
+    <string name="settings_cache_legend_song_cache">Song cache</string>
+    <string name="settings_cache_legend_other">Other apps</string>
+    <string name="settings_cache_limit_title">Song cache limit</string>
+    <string name="settings_cache_limit_desc">The most Stash keeps of songs you streamed. Recent ones replay without data.</string>
+    <string name="settings_cache_using">Using %1$s of %2$s · room for about %3$s songs</string>
+    <string name="settings_cache_empty">Empty · room for about %1$s songs</string>
+    <string name="settings_cache_clear_title">Clear cache</string>
+    <string name="settings_cache_clear_frees">Frees %1$s. Downloads stay.</string>
+    <string name="settings_cache_clear_nothing">Nothing to clear</string>
+    <string name="settings_cache_clear_button">Clear</string>
+    <string name="settings_cache_clear_dialog_title">Clear cache?</string>
+    <string name="settings_cache_clear_dialog_body">Songs you played lately will stream again next time. Downloads and your library stay as they are.</string>
+    <string name="settings_downloads_section">Downloads</string>
+    <string name="settings_library_section">Library</string>
+
+    <string name="settings_discovery_section">Discovery</string>
+    <string name="settings_backup_section">Backup &amp; transfer</string>
+    <string name="settings_download_recommendations_title">Background refresh</string>
+    <string name="settings_download_mode_wifi_charging_label">Wi-Fi + charging</string>
+    <string name="settings_download_mode_wifi_charging_desc">On Wi-Fi while charging. Easiest on battery and data.</string>
+    <string name="settings_download_mode_wifi_any_label">Wi-Fi any time</string>
+    <string name="settings_download_mode_wifi_any_desc">On Wi-Fi, charging or not.</string>
+    <string name="settings_download_mode_any_network_label">Any network</string>
+    <string name="settings_download_mode_any_network_desc">Mobile data too.</string>
+
+    <string name="settings_stash_mixes_title">Stash Mixes (beta)</string>
+    <string name="settings_stash_mixes_subtitle_enabled">Daily Discover, Deep Cuts and First Listen refresh on their own</string>
+    <string name="settings_stash_mixes_subtitle_disabled">Mixes hidden; no background discovery</string>
+    <string name="settings_qobuz_discovery_title">Qobuz discovery on Home</string>
+    <string name="settings_qobuz_discovery_subtitle_enabled">New Releases, Qobuz Playlists and Top Albums on Home</string>
+    <string name="settings_qobuz_discovery_subtitle_disabled">Home shows only your mixes and music</string>
+
+    <string name="settings_library_health_title">Library Health</string>
+    <string name="settings_listening_history_title">Listening history</string>
+    <string name="settings_listening_history_paused_subtitle">Paused: new listens aren\'t saved</string>
+    <string name="settings_listening_history_active_subtitle">Pause or clear what this phone remembers</string>
+    <string name="settings_web_link_nav_title">Link Stash on the web</string>
+    <string name="settings_web_link_nav_subtitle">Pick up where you left off, mirror, send your library</string>
+
+    <string name="settings_storage_external_folder_fallback">External folder</string>
+    <string name="settings_backup_status_exporting_title">Exporting Database</string>
+    <string name="settings_backup_status_importing_title">Importing Backup</string>
+    <string name="settings_backup_status_success_title">Success</string>
+    <string name="settings_backup_status_error_title">Error</string>
+    <string name="settings_backup_status_processing">Processing…</string>
+    <string name="settings_backup_status_ok">OK</string>
+
+    <string name="settings_backup_export_dialog_title">Export Backup</string>
+    <string name="settings_backup_export_dialog_subtitle">Choose what this backup should contain:</string>
+    <string name="settings_backup_export_scope_likes_only_label">Liked songs only</string>
+    <string name="settings_backup_export_scope_likes_only_desc">Everything you liked, and nothing else. Small file.</string>
+    <string name="settings_backup_export_scope_everything_label">Everything</string>
+    <string name="settings_backup_export_scope_everything_desc">Library and settings. Logins can\'t be restored either way.</string>
+    <string name="settings_backup_export_scope_library_only_label">Library only</string>
+    <string name="settings_backup_export_scope_library_only_desc">Songs, playlists and history. Settings are left out.</string>
+    <string name="settings_backup_export_scope_settings_only_label">Settings only</string>
+    <string name="settings_backup_export_scope_settings_only_desc">Preferences with no library attached.</string>
+    <string name="settings_backup_export_choose_file_button">Choose file</string>
+
+    <string name="settings_backup_import_dialog_title">Import Backup</string>
+    <string name="settings_backup_import_dialog_subtitle">Choose what this backup should restore:</string>
+    <string name="settings_backup_import_scope_merge_label">Merge into library</string>
+    <string name="settings_backup_import_scope_merge_desc">Adds missing songs and playlists from the backup. Nothing is deleted or replaced; settings stay untouched.</string>
+    <string name="settings_backup_import_scope_merge_confirm">Merge</string>
+    <string name="settings_backup_import_scope_replace_library_label">Replace library only</string>
+    <string name="settings_backup_import_scope_replace_library_desc">Restores the backup\'s library. Your current settings are kept.</string>
+    <string name="settings_backup_import_scope_replace_library_confirm">Replace Library</string>
+    <string name="settings_backup_import_scope_restore_settings_label">Restore settings only</string>
+    <string name="settings_backup_import_scope_restore_settings_desc">Restores settings from the backup. Your current library is kept.</string>
+    <string name="settings_backup_import_scope_restore_settings_confirm">Restore Settings</string>
+    <string name="settings_backup_import_scope_replace_everything_label">Replace everything</string>
+    <string name="settings_backup_import_scope_replace_everything_desc">Full restore exactly as backed up — replaces your entire library AND all settings.</string>
+    <string name="settings_backup_import_scope_replace_everything_confirm">Overwrite All</string>
+    <string name="settings_backup_import_destructive_warning">This cannot be undone.</string>
+
+    <string name="settings_storage_backup_title">Backup</string>
+    <string name="settings_storage_backup_subtitle">Settings and library in one file</string>
+    <string name="settings_storage_export_backup_button">Export backup</string>
+    <string name="settings_storage_import_backup_button">Import backup</string>
+
+    <string name="settings_storage_total_tracks_label">Total tracks</string>
+    <plurals name="settings_storage_tracks">
+        <item quantity="one">%d track</item>
+        <item quantity="other">%d tracks</item>
+    </plurals>
+    <string name="settings_storage_used_label">Storage used</string>
+    <string name="settings_storage_download_location_label">Download location</string>
+    <string name="settings_storage_location_internal">Internal</string>
+    <string name="settings_storage_location_external_unknown">External folder (SD card / USB)</string>
+    <string name="settings_storage_location_external_desc">Survives uninstall. Visible over USB.</string>
+    <string name="settings_storage_change_folder_button">Change folder</string>
+    <string name="settings_storage_pick_folder_button">Pick SD / folder</string>
+    <string name="settings_storage_use_internal_button">Use internal storage</string>
+    <string name="settings_storage_new_downloads_location_note">New downloads go here</string>
+
+    <string name="settings_storage_folder_structure_label">Folder structure</string>
+    <string name="settings_storage_layout_artist_album_label">Artist / Album</string>
+    <string name="settings_storage_layout_artist_album_desc">Nested folders — one per artist, one per album inside it.</string>
+    <string name="settings_storage_layout_single_folder_label">Single folder</string>
+    <string name="settings_storage_layout_single_folder_desc">All tracks directly in one folder, named artist - title.</string>
+    <string name="settings_storage_layout_playlist_label">Per playlist</string>
+    <string name="settings_storage_layout_playlist_desc">One folder per playlist; tracks without a playlist use Artist / Album.</string>
+
+    <!-- Settings > Library & Storage > Move Library -->
+    <string name="settings_storage_move_library_title">Existing library</string>
+    <plurals name="settings_storage_move_library_has_external_desc">
+        <item quantity="one">Move %d track still on your device into the folder above so they\'re accessible over USB too.</item>
+        <item quantity="other">Move %d tracks still on your device into the folder above so they\'re accessible over USB too.</item>
+    </plurals>
+    <plurals name="settings_storage_move_library_no_external_desc">
+        <item quantity="one">Move %d track on your device to an external folder (SD / USB) so you can access them over USB too. You\'ll pick the destination next.</item>
+        <item quantity="other">Move %d tracks on your device to an external folder (SD / USB) so you can access them over USB too. You\'ll pick the destination next.</item>
+    </plurals>
+    <plurals name="settings_storage_move_library_to_folder_button">
+        <item quantity="one">Move %d track to this folder</item>
+        <item quantity="other">Move %d tracks to this folder</item>
+    </plurals>
+    <string name="settings_storage_move_library_pick_dest_button">Pick destination and move library</string>
+    <string name="settings_storage_move_library_progress">Moving %1$d of %2$d…</string>
+    <plurals name="settings_storage_move_library_done_moved">
+        <item quantity="one">Moved %d track</item>
+        <item quantity="other">Moved %d tracks</item>
+    </plurals>
+    <string name="settings_storage_move_library_done_failed">" • %d failed"</string>
+    <string name="settings_storage_move_library_failed_note">Failed tracks stay in internal storage. Try again later.</string>
+    <string name="settings_storage_move_library_error_title">Couldn\'t move library</string>
+    <string name="settings_storage_dismiss_button">Dismiss</string>
+
+    <!-- Settings > Library & Storage > Reorganize Library -->
+    <string name="settings_storage_reorganize_title">Reorganize existing tracks</string>
+    <!-- Send to computer: downloads copied to Download/Stash transfer for Stash for desktop to take over USB -->
+    <string name="settings_send_computer_title">Send to computer</string>
+    <plurals name="settings_send_computer_desc">
+        <item quantity="one">Puts your %1$d download (%2$s) on your computer. Plug this phone in, choose File transfer, open Stash on the computer, then tap Send to computer.</item>
+        <item quantity="other">Puts your %1$d downloads (%2$s) on your computer. Plug this phone in, choose File transfer, open Stash on the computer, then tap Send to computer.</item>
+    </plurals>
+    <plurals name="settings_send_computer_desc_new">
+        <item quantity="one">Puts the %1$d download your computer doesn\'t have yet (%2$s) on it. Plug this phone in, choose File transfer, open Stash on the computer, then tap Send to computer.</item>
+        <item quantity="other">Puts the %1$d downloads your computer doesn\'t have yet (%2$s) on it. Plug this phone in, choose File transfer, open Stash on the computer, then tap Send to computer.</item>
+    </plurals>
+    <plurals name="settings_send_computer_there">
+        <item quantity="one">%1$d song is on your computer already, so it isn\'t copied again.</item>
+        <item quantity="other">%1$d songs are on your computer already, so they aren\'t copied again.</item>
+    </plurals>
+    <string name="settings_send_computer_library_only_chosen">Your computer has every download you chose. Send your latest likes, playlists and plays to it.</string>
+    <plurals name="settings_send_computer_left_out">
+        <item quantity="one">%1$d song you left out on your computer isn\'t sent again.</item>
+        <item quantity="other">%1$d songs you left out on your computer aren\'t sent again.</item>
+    </plurals>
+    <string name="settings_send_computer_left_out_too">Send them too</string>
+    <string name="settings_send_computer_library_only">Your computer has all your downloads. Send your latest likes, playlists and plays to it.</string>
+    <string name="settings_send_computer_library_too">Your likes, playlists and plays go with them.</string>
+    <string name="settings_send_computer_copy_too">Copy those too</string>
+    <string name="settings_send_computer_send_again">Send them again</string>
+    <string name="settings_send_computer_button">Send to computer</string>
+    <string name="settings_send_computer_usb_unplugged">Not plugged into a computer yet.</string>
+    <string name="settings_send_computer_usb_no_mtp">Plugged in, but File transfer is off: tap the USB notification and choose File transfer.</string>
+    <string name="settings_send_computer_usb_ready">Plugged into a computer, File transfer on.</string>
+    <string name="settings_send_computer_copying">Getting songs ready: %1$d of %2$d</string>
+    <string name="settings_send_computer_copying_desc">Copying them where your computer can reach them.</string>
+    <string name="settings_send_computer_preparing">Getting songs ready…</string>
+    <string name="settings_send_computer_copying_keeps">Copying them where your computer can reach them. It carries on if you leave this screen or the screen turns off.</string>
+    <string name="settings_send_computer_cancelling">Stopping…</string>
+    <string name="settings_send_computer_cancelling_desc">Removing the copies. Your downloads stay.</string>
+    <plurals name="settings_send_computer_waiting">
+        <item quantity="one">%1$d song ready. Waiting for your computer…</item>
+        <item quantity="other">%1$d songs ready. Waiting for your computer…</item>
+    </plurals>
+    <string name="settings_send_computer_waiting_desc">Open Stash on your computer and choose which songs to take.</string>
+    <string name="settings_send_computer_waiting_library">Your likes, playlists and plays are ready. Open Stash on your computer to bring them in.</string>
+    <string name="settings_send_computer_library_left_out">Your likes, playlists and plays couldn\'t go with them this time.</string>
+    <plurals name="settings_send_computer_not_copied">
+        <item quantity="one">%1$d song could not be copied.</item>
+        <item quantity="other">%1$d songs could not be copied.</item>
+    </plurals>
+    <plurals name="settings_send_computer_full">
+        <item quantity="one">The phone ran out of room. %1$d song is ready for your computer. The rest need %2$s more even once it has it: free some space, then tap Send to computer again.</item>
+        <item quantity="other">The phone ran out of room. %1$d songs are ready for your computer. The rest need %2$s more even once it has them: free some space, then tap Send to computer again.</item>
+    </plurals>
+    <plurals name="settings_send_computer_full_room">
+        <item quantity="one">The phone ran out of room. %1$d song is ready for your computer: once it has it, tap Send to computer again for the rest.</item>
+        <item quantity="other">The phone ran out of room. %1$d songs are ready for your computer: once it has them, tap Send to computer again for the rest.</item>
+    </plurals>
+    <string name="settings_send_computer_remove_copies">Remove the copies</string>
+    <string name="settings_send_computer_library_in_the_way">An older stash-library.json from another copy of Stash is in Download › Stash transfer. Delete it in the Files app (or let your computer take that send), then tap Send to computer again.</string>
+    <string name="settings_send_computer_list_in_the_way">An older stash-transfer.json from another copy of Stash is in Download › Stash transfer. Delete it in the Files app (or let your computer take that send), then tap Send to computer again.</string>
+    <string name="settings_send_computer_no_answer">Your phone\'s storage didn\'t answer. Tap Send to computer again.</string>
+    <string name="settings_send_computer_taking">Your computer is taking them: %1$d of %2$d</string>
+    <string name="settings_send_computer_taking_desc">Keep the phone plugged in.</string>
+    <plurals name="settings_send_computer_finished">
+        <item quantity="one">Your song is on your computer.</item>
+        <item quantity="other">All %1$d songs are on your computer.</item>
+    </plurals>
+    <string name="settings_send_computer_finished_desc">You can unplug the phone. Your downloads stay on it too.</string>
+    <string name="settings_send_computer_finished_library">Your likes, playlists and plays are on your computer.</string>
+    <plurals name="settings_send_computer_finished_rest_full">
+        <item quantity="one">%1$d more wasn\'t copied, because the phone ran out of room: tap Send to computer again to send it.</item>
+        <item quantity="other">%1$d more weren\'t copied, because the phone ran out of room: tap Send to computer again to send them.</item>
+    </plurals>
+    <plurals name="settings_send_computer_finished_rest_free">
+        <item quantity="one">%1$d more wasn\'t copied, because the phone ran out of room: free %2$s, then tap Send to computer again.</item>
+        <item quantity="other">%1$d more weren\'t copied, because the phone ran out of room: free %2$s, then tap Send to computer again.</item>
+    </plurals>
+    <plurals name="settings_send_computer_finished_failed">
+        <item quantity="one">%1$d more song couldn\'t be copied.</item>
+        <item quantity="other">%1$d more songs couldn\'t be copied.</item>
+    </plurals>
+    <string name="settings_send_computer_partly">Your computer took %1$d of %2$d songs.</string>
+    <string name="settings_send_computer_chosen">Your computer has %1$d of the %2$d songs now.</string>
+    <string name="settings_send_computer_chosen_desc">It left the others, as you chose there. You can unplug the phone. All your downloads stay on it.</string>
+    <string name="settings_send_computer_partly_desc">It stopped before the rest. Plug the phone back in (File transfer) to finish, or tap Send to computer again.</string>
+    <plurals name="settings_storage_reorganize_desc">
+        <item quantity="one">%1$d downloaded track doesn\'t follow the \"%2$s\" structure yet. Move them now? New downloads already use it.</item>
+        <item quantity="other">%1$d downloaded tracks don\'t follow the \"%2$s\" structure yet. Move them now? New downloads already use it.</item>
+    </plurals>
+    <plurals name="settings_storage_reorganize_button">
+        <item quantity="one">Move %1$d track into \"%2$s\"</item>
+        <item quantity="other">Move %1$d tracks into \"%2$s\"</item>
+    </plurals>
+    <string name="settings_storage_reorganize_progress">Moving %1$d of %2$d…</string>
+    <plurals name="settings_storage_reorganize_done_moved">
+        <item quantity="one">Moved %d track</item>
+        <item quantity="other">Moved %d tracks</item>
+    </plurals>
+    <string name="settings_storage_reorganize_done_skipped">" • %d already organized"</string>
+    <string name="settings_storage_reorganize_done_failed">" • %d failed"</string>
+    <string name="settings_storage_reorganize_failed_note">Failed tracks keep their old location. Try again later.</string>
+    <string name="settings_storage_reorganize_error_title">Couldn\'t reorganize library</string>
+
+    <!-- Settings > Library & Storage > Listening History Sheet -->
+    <string name="settings_listening_history_sheet_subtitle_empty">What this phone remembers about the songs you play.</string>
+    <string name="settings_listening_history_sheet_subtitle_nonempty">This phone remembers %1$s%2$s.</string>
+    <string name="settings_listening_history_since_date">" since %s"</string>
+    <plurals name="settings_listening_history_plays_count">
+        <item quantity="one">%,d play</item>
+        <item quantity="other">%,d plays</item>
+    </plurals>
+    <string name="settings_listening_history_pause_title">Pause history</string>
+    <string name="settings_listening_history_pause_subtitle">While paused, nothing you play is saved, and nothing is sent to Last.fm or ListenBrainz.</string>
+    <string name="settings_listening_history_clear_section">Clear</string>
+    <string name="settings_listening_history_clear_range_title">Clear a date range</string>
+    <string name="settings_listening_history_clear_range_subtitle">Pick the first and last day</string>
+    <string name="settings_listening_history_clear_everything_title">Clear everything</string>
+    <string name="settings_listening_history_nothing_to_clear">Nothing to clear</string>
+    <string name="settings_listening_history_clear_footer">Clearing removes listens from this phone only. %s</string>
+    <string name="settings_listening_history_clear_keeps_scrobbles">This doesn\'t remove anything already sent to Last.fm, ListenBrainz or YouTube Music.</string>
+    <string name="settings_listening_history_picker_title">Days to clear</string>
+    <string name="settings_listening_history_picker_next">Next</string>
+    <string name="settings_listening_history_confirm_everything_title">Clear your whole listening history?</string>
+    <string name="settings_listening_history_confirm_range_title">Clear %s?</string>
+    <plurals name="settings_listening_history_confirm_plays_leave">
+        <item quantity="one">%1$s leaves this phone\'s history, and play counts are worked out again without them. %2$s</item>
+        <item quantity="other">%1$s leave this phone\'s history, and play counts are worked out again without them. %2$s</item>
+    </plurals>
+    <string name="settings_listening_history_confirm_no_listens">There are no listens on those days. %s</string>
+    <string name="settings_listening_history_confirm_clear_button">Clear</string>
+    <string name="settings_listening_history_clear_failed">Couldn\'t clear your history. Try again.</string>
+    <plurals name="settings_listening_history_cleared_plays">
+        <item quantity="one">Cleared %d play</item>
+        <item quantity="other">Cleared %d plays</item>
+    </plurals>
+
+    <!-- Settings > Web Library Sheets -->
+    <string name="web_library_export_what_to_include">What to include</string>
+    <string name="web_library_export_save_as_file">Save as file</string>
+    <string name="web_library_export_send_to_target">Send to %s</string>
+    <string name="web_library_export_send_to_picker">Send to…</string>
+    <string name="web_library_export_send_to_title">Send to</string>
+    <string name="web_library_export_plays_detail">your last %,d</string>
+    <!-- The export picker's tick for this phone's whole history (library-file v1 "Listens"), for Your record on the web. -->
+    <string name="web_library_export_history_label">Your whole listening history</string>
+    <!-- %1$s the count ("12,480"), %2$s the month of the first play ("March 2025"). -->
+    <plurals name="web_library_export_history_detail">
+        <item quantity="one">%1$s play since %2$s</item>
+        <item quantity="other">%1$s plays since %2$s</item>
+    </plurals>
+    <string name="web_library_export_history_none">No plays yet</string>
+    <string name="web_library_export_history_note">Every play on this phone, for Your record on the web: each year you listened, pressed into a record.</string>
+    <!-- The export picker's "Plays" row: the newest plays that go into the web's history (up to 5,000). -->
+    <string name="web_library_export_recent_plays">Recent plays</string>
+    <!-- Under the Send buttons when the whole history is ticked: a send carries only the library. -->
+    <string name="web_library_export_history_file_only">Your whole listening history goes only in a saved file, not in a send.</string>
+    <!-- After "Saved 3 likes, 2 playlists and 40 plays.": %s is the history's plays ("12,480 plays"). -->
+    <string name="web_library_export_done_history">Your whole listening history went too: %s.</string>
+    <string name="web_library_import_what_to_import">What to import</string>
+    <string name="web_library_import_action_import">Import</string>
+    <string name="web_library_import_reading_title">Reading the file</string>
+    <string name="web_library_import_adding_title">Adding to your library</string>
+    <string name="web_library_import_done_title">Imported</string>
+    <string name="web_library_import_failed_title">Couldn\'t import</string>
+    <!-- Settings > Blocked Songs -->
+    <string name="blocked_songs_title">Blocked Songs</string>
+    <string name="blocked_songs_subtitle">These songs are skipped during every sync. Tap Unblock to re-allow one.</string>
+    <string name="blocked_songs_empty_title">No blocked songs</string>
+    <string name="blocked_songs_empty_desc">Songs you block with \u201CDelete &amp; Block\u201D show up here. Tap Unblock to re-allow them on the next sync.</string>
+    <plurals name="blocked_songs_count">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <string name="blocked_songs_unblock_button">Unblock</string>
+
+    <!-- Settings > Library Health -->
+    <string name="settings_library_health_desc">Format and bitrate breakdown of every downloaded track. Use this to verify what your sync is actually pulling down.</string>
+    <string name="settings_library_health_section_breakdown">Library breakdown</string>
+    <string name="settings_library_health_empty_hint">No downloaded tracks yet. Run a sync first.</string>
+    <string name="settings_library_health_total_downloaded">Total downloaded</string>
+    <string name="settings_library_health_count_and_pct">%1$d · %2$s</string>
+    <string name="settings_library_health_avg_kbps">avg %d kbps</string>
+    <string name="settings_library_health_format_unknown">Unknown</string>
+    <string name="settings_library_health_section_backfill">Backfill metadata</string>
+    <plurals name="settings_library_health_backfill_idle_desc">
+        <item quantity="one">%d track was downloaded before v0.8.1 and still shows as unknown format. Run a one-time scan to read its actual codec and bitrate from disk.</item>
+        <item quantity="other">%d tracks were downloaded before v0.8.1 and still show as unknown format. Run a one-time scan to read their actual codec and bitrate from disk.</item>
+    </plurals>
+    <string name="settings_library_health_scan_files">Scan files</string>
+    <string name="settings_library_health_scanning_progress">Scanning… %1$d / %2$d</string>
+    <plurals name="settings_library_health_scan_complete">
+        <item quantity="one">Scan complete: %1$d of %2$d track updated.</item>
+        <item quantity="other">Scan complete: %1$d of %2$d tracks updated.</item>
+    </plurals>
+    <plurals name="settings_library_health_scan_unreadable">
+        <item quantity="one">%d track still couldn\'t be read — likely missing on disk or unsupported by MediaMetadataRetriever.</item>
+        <item quantity="other">%d tracks still couldn\'t be read — likely missing on disk or unsupported by MediaMetadataRetriever.</item>
+    </plurals>
+    <string name="settings_library_health_retry_scan">Retry scan</string>
+    <string name="settings_library_health_section_missing_downloads">Missing downloads</string>
+    <plurals name="settings_library_health_restore_queued">
+        <item quantity="one">Queued %d track. They download in the background — the Sync tab shows progress.</item>
+        <item quantity="other">Queued %d tracks. They download in the background — the Sync tab shows progress.</item>
+    </plurals>
+    <string name="settings_library_health_done">Done</string>
+    <plurals name="settings_library_health_missing_downloads_desc">
+        <item quantity="one">%d track was downloaded before but the file is not on this device. Connect the accounts they came from first, then download them again.</item>
+        <item quantity="other">%d tracks were downloaded before but the files are not on this device. Connect the accounts they came from first, then download them again.</item>
+    </plurals>
+    <plurals name="settings_library_health_download_again_button">
+        <item quantity="one">Download %d again</item>
+        <item quantity="other">Download %d again</item>
+    </plurals>
+    <string name="settings_library_health_section_verify_library">Verify library</string>
+    <string name="settings_library_health_verify_idle_desc">Reconcile the download queue against your library and rebuild the track and storage stats shown on the Sync tab. Doesn\'t touch playlists or trigger any network sync.</string>
+    <string name="settings_library_health_verify_button">Verify</string>
+    <string name="settings_library_health_checking_library_progress">Checking library… %1$d / %2$d</string>
+    <plurals name="settings_library_health_verified_missing_files">
+        <item quantity="one">%d missing file found</item>
+        <item quantity="other">%d missing files found</item>
+    </plurals>
+    <plurals name="settings_library_health_verified_stale_entries">
+        <item quantity="one">%d stale entry cleaned up</item>
+        <item quantity="other">%d stale entries cleaned up</item>
+    </plurals>
+    <string name="settings_library_health_verified_summary">Verified — %1$s, %2$s.</string>
+    <plurals name="settings_library_health_adopted_songs">
+        <item quantity="one">Found %d song already on disk and added to your library.</item>
+        <item quantity="other">Found %d songs already on disk and added to your library.</item>
+    </plurals>
+    <plurals name="settings_library_health_scanned_tracks_none_matched">
+        <item quantity="one">Checked %d track not yet downloaded — none matched a file on disk.</item>
+        <item quantity="other">Checked %d tracks not yet downloaded — none matched a file on disk.</item>
+    </plurals>
+    <string name="settings_library_health_verify_again_button">Verify again</string>
+    <string name="settings_library_health_verification_failed">Verification couldn\'t finish: %s</string>
+    <string name="settings_library_health_retry">Retry</string>
+    <string name="settings_library_health_section_quality_info">Quality info</string>
+    <string name="settings_library_health_refresh_quality_info_title">Refresh quality info</string>
+    <string name="settings_library_health_refresh_quality_info_desc">Re-extract bit-depth + sample-rate for FLAC tracks where it\'s missing. Runs in the background.</string>
+    <string name="settings_library_health_refreshing_quality_info_toast">Refreshing quality info — running in background.</string>
+    <string name="settings_library_health_refresh_button">Refresh</string>
+    <string name="settings_library_health_section_flac_upgrades">FLAC upgrades</string>
+    <string name="settings_library_health_flac_upgrades_desc">Look for lossless versions of downloaded tracks that aren\'t FLAC yet. Keeps running in the background. To run this after every sync, turn it on in Audio &amp; Quality.</string>
+    <string name="settings_library_health_check_upgrades_button">Check for upgrades</string>
+    <string name="settings_library_health_section_duplicates">Duplicates</string>
+    <plurals name="settings_duplicates_count">
+        <item quantity="one">%d possible duplicate: two rows that may be one song.</item>
+        <item quantity="other">%d possible duplicates: pairs of rows that may be one song.</item>
+    </plurals>
+    <string name="settings_duplicates_none">No possible duplicates.</string>
+    <string name="settings_duplicates_last_run">Tidied on %1$s: %2$d merged, %3$d unused mix songs removed.</string>
+    <string name="settings_duplicates_review">Review</string>
+    <string name="settings_duplicates_title">Possible duplicates</string>
+    <string name="settings_duplicates_desc">Pairs of rows that may be one song. Merge keeps the one you tick, with both rows\' playlists, plays and likes. Not a duplicate hides the pair for good.</string>
+    <string name="settings_duplicates_kind_same_song">The same song</string>
+    <string name="settings_duplicates_kind_two_uploads">Two uploads or listings of one song</string>
+    <string name="settings_duplicates_kind_two_files">The same song, on your phone twice</string>
+    <string name="settings_duplicates_kind_version_words">Same title and length, different version words</string>
+    <string name="settings_duplicates_merge">Merge</string>
+    <string name="settings_duplicates_not_duplicate">Not a duplicate</string>
+    <string name="settings_duplicates_confirm_title">Remove the extra copy?</string>
+    <string name="settings_duplicates_confirm_text">Both are on your phone. Merging keeps “%1$s” and deletes the other file (%2$s).</string>
+    <string name="settings_duplicates_confirm_yes">Merge and remove</string>
+    <string name="settings_duplicates_cancel">Cancel</string>
+    <string name="settings_duplicates_merged">Merged.</string>
+    <string name="settings_duplicates_merged_file_removed">Merged. The extra copy was removed.</string>
+    <string name="settings_duplicates_not_merged">Couldn\'t merge these two.</string>
+    <string name="settings_duplicates_kept_file_missing">The copy you\'re keeping isn\'t on your phone any more. Keep the other one.</string>
+    <string name="settings_duplicates_dismissed">Won\'t be shown again.</string>
+    <string name="settings_duplicates_merge_all">Merge all (%1$d)</string>
+    <string name="settings_duplicates_merge_all_title">Merge all pairs?</string>
+    <plurals name="settings_duplicates_merge_all_text">
+        <item quantity="one">This merges %1$d pair, keeping the row ticked in it. It can\'t be undone.</item>
+        <item quantity="other">This merges %1$d pairs, keeping the row ticked in each. It can\'t be undone.</item>
+    </plurals>
+    <plurals name="settings_duplicates_merge_all_files">
+        <item quantity="one">The extra file is deleted from your phone in %1$d of them.</item>
+        <item quantity="other">The extra file is deleted from your phone in %1$d of them.</item>
+    </plurals>
+    <plurals name="settings_duplicates_merge_all_left_out">
+        <item quantity="one">%1$d pair with different version words is left out: only you can tell those apart.</item>
+        <item quantity="other">%1$d pairs with different version words are left out: only you can tell those apart.</item>
+    </plurals>
+    <string name="settings_duplicates_merge_all_yes">Merge all</string>
+    <string name="settings_duplicates_merge_all_progress">Merging %1$d of %2$d</string>
+    <string name="settings_duplicates_merge_all_stop">Stop</string>
+    <plurals name="settings_duplicates_merge_all_done">
+        <item quantity="one">Merged %1$d pair.</item>
+        <item quantity="other">Merged %1$d pairs.</item>
+    </plurals>
+    <string name="settings_duplicates_merge_all_done_some_failed">Merged %1$d. %2$d couldn\'t be merged.</string>
+    <string name="settings_duplicates_merge_all_stopped">Stopped. Merged %1$d.</string>
+    <string name="settings_library_health_section_lyrics">Lyrics</string>
+    <string name="settings_library_health_fetch_lyrics_title">Fetch lyrics</string>
+    <string name="settings_library_health_fetch_lyrics_queued_desc">Queued, waiting for a suitable connection. Tap to start now on any network.</string>
+    <string name="settings_library_health_fetch_lyrics_idle_desc">Look up lyrics for downloaded tracks that are missing them. Keeps running in the background, so you can leave the app. A notification shows progress.</string>
+    <string name="settings_library_health_fetch_lyrics_button">Fetch lyrics</string>
+    <string name="settings_library_health_fetching_lyrics_progress">Fetching lyrics… %1$d / %2$d</string>
+    <string name="settings_library_health_fetching_lyrics">Fetching lyrics…</string>
+    <plurals name="settings_library_health_lyrics_done_updated">
+        <item quantity="one">Done: %d track updated.</item>
+        <item quantity="other">Done: %d tracks updated.</item>
+    </plurals>
+    <string name="settings_library_health_lyrics_done_nothing">Done: nothing needed updating.</string>
+    <plurals name="settings_library_health_lyrics_not_found">
+        <item quantity="one">No lyrics found for %d track.</item>
+        <item quantity="other">No lyrics found for %d tracks.</item>
+    </plurals>
+    <string name="settings_library_health_lyrics_bailed">Stopped early: the lyrics service isn\'t responding. Try again in a bit.</string>
+    <string name="settings_library_health_fetch_again_button">Fetch again</string>
+
+    <!-- Settings > Equalizer -->
+    <string name="settings_equalizer_loudness_first_run_message">Loudness normalization is on. Tracks will sound more consistent as your library is measured in the background.</string>
+    <string name="settings_equalizer_bit_perfect_bypassed">Bypassed: bit-perfect output is on, so your DAC gets the music untouched. Switch Hi-Res output to \"Match USB DAC\" in Audio &amp; Quality to use the EQ.</string>
+    <string name="settings_equalizer_section_5band_eq">5-Band EQ</string>
+    <string name="settings_equalizer_section_bass_boost">Bass Boost</string>
+    <string name="settings_equalizer_section_loudness">Loudness Normalization</string>
+    <string name="settings_equalizer_loudness_desc">Plays every track at a consistent volume.</string>
+    <plurals name="settings_equalizer_loudness_backfill_progress">
+        <item quantity="one">%1$d of %2$d track</item>
+        <item quantity="other">%1$d of %2$d tracks</item>
+    </plurals>
+    <string name="settings_equalizer_loudness_charging_hint">Continues automatically while charging.</string>
+    <string name="settings_equalizer_section_preamp">Pre-amp</string>
+    <string name="settings_equalizer_save_preset">Save preset</string>
+    <string name="settings_equalizer_save">Save</string>
+    <string name="settings_equalizer_preset_flat">Flat</string>
+    <string name="settings_equalizer_preset_bass_boost">Bass Boost</string>
+    <string name="settings_equalizer_preset_treble_boost">Treble Boost</string>
+    <string name="settings_equalizer_preset_vocal">Vocal</string>
+    <string name="settings_equalizer_preset_rock">Rock</string>
+    <string name="settings_equalizer_preset_pop">Pop</string>
+    <string name="settings_equalizer_preset_jazz">Jazz</string>
+    <string name="settings_equalizer_preset_classical">Classical</string>
+    <string name="settings_equalizer_save_preset_dialog_title">Save Preset</string>
+    <string name="settings_equalizer_preset_name_label">Preset name</string>
+
+    <!-- Settings > Link Stash on the Web -->
+    <string name="settings_web_link_remove_device_title">Remove %s?</string>
+    <string name="settings_web_link_remove_device_desc">It stops seeing your phone at once. Its library stays as it is.</string>
+    <string name="settings_web_link_action_remove">Remove</string>
+    <string name="settings_web_link_unlink_everything_title">Unlink everything?</string>
+    <string name="settings_web_link_unlink_everything_desc">Every linked browser and computer is unlinked at once. Nothing is deleted from any library.</string>
+    <string name="settings_web_link_action_unlink_everything">Unlink everything</string>
+    <string name="settings_web_link_section_link_browser">Link a browser or computer</string>
+    <string name="settings_web_link_not_linked_instructions">Open play.stashfm.app, or Stash on your computer, › Settings › Your phone</string>
+    <string name="settings_web_link_scan_code_button">Scan code</string>
+    <string name="settings_web_link_section_linked_devices">Linked devices</string>
+    <string name="settings_web_link_link_another_browser">Link another browser or computer</string>
+    <string name="settings_web_link_up_to_four">Up to 4</string>
+    <string name="settings_web_link_section_handoff">Handoff</string>
+    <string name="settings_web_link_handoff_title">Pick up where you left off</string>
+    <string name="settings_web_link_handoff_subtitle">Share what\'s playing with your linked devices.</string>
+    <string name="settings_web_link_section_your_library">Your library</string>
+    <string name="settings_web_link_send_library_title">Send my library to a browser</string>
+    <string name="settings_web_link_send_library_subtitle">Choose what goes: likes, plays, each playlist.</string>
+    <string name="settings_web_link_section_waiting_for_you">Waiting for you</string>
+    <string name="settings_web_link_sent_you_summary">%1$s sent you %2$s</string>
+    <string name="settings_web_link_sent_problem_discard">%s Discard it.</string>
+    <string name="settings_web_link_sent_actions_subtitle">Add it, choose what to add, or discard it.</string>
+    <string name="settings_web_link_section_unlink">Unlink</string>
+    <string name="settings_web_link_unlink_note">Unlinking never deletes anything from a library.</string>
+    <string name="settings_web_link_device_this_phone">This phone</string>
+    <string name="settings_web_link_device_linked">Linked</string>
+    <string name="settings_web_link_device_last_used_today">Last used today</string>
+    <string name="settings_web_link_device_last_used_yesterday">Last used yesterday</string>
+    <plurals name="settings_web_link_device_last_used_days">
+        <item quantity="one">Last used %d day ago</item>
+        <item quantity="other">Last used %d days ago</item>
+    </plurals>
+    <string name="settings_web_link_reading_code">Reading the code…</string>
+    <string name="settings_web_link_confirm_title">Link %s?</string>
+    <string name="settings_web_link_confirm_body_before_code">"Your computer will ask you to check "</string>
+    <string name="settings_web_link_confirm_body_after_code">. It will see what you\'re playing here, and you can choose to mirror your library with it.</string>
+    <string name="settings_web_link_confirm_from_link_warning">Only continue if you just opened Link your phone on your own computer, and it\'s in front of you now.</string>
+    <string name="settings_web_link_action_link">Link</string>
+    <string name="settings_web_link_waiting_computer">"Waiting for your computer… · "</string>
+    <string name="settings_web_link_waiting_desc">Check that %s shows the same six digits, then tap Link there.</string>
+    <string name="settings_web_link_linked_to">Linked to %s</string>
+    <string name="settings_web_link_linked_desc">Linked. Nothing is mirrored yet.</string>
+    <string name="settings_web_link_confirm_body_after_code_computer">. Then this phone can be its remote: while Stash plays there, you see it here, and what you tap plays there.</string>
+    <string name="settings_web_link_linked_desc_computer">Linked. Open Stash there and play something: this phone becomes its remote. Play on › Computers moves your music there.</string>
+    <string name="settings_web_link_code_label">"Code "</string>
+    <string name="settings_web_link_scan_again">Scan again</string>
+    <string name="settings_web_link_action_rename">Rename</string>
+    <string name="settings_web_link_rename_dialog_title">Rename</string>
+    <string name="settings_web_link_rename_me_hint">Your linked devices see this name.</string>
+    <string name="settings_web_link_rename_other_hint">This name stays on this phone.</string>
+
+    <!-- Settings > Library & Storage > Your Stash: the link's page, which also gathers supporter status, cloud and backups -->
+    <string name="settings_your_stash_title">Your Stash</string>
+    <string name="settings_your_stash_nav_subtitle">Link the web player, see your devices, supporter status, cloud and backups</string>
+    <!-- The first row of Settings (owner 12-02: signing in was buried in Library &amp; Storage). -->
+    <string name="settings_hub_stash_sign_in_title">Sign in to Stash</string>
+    <string name="settings_hub_stash_sign_in_subtitle">Your likes, playlists and history on every device</string>
+    <string name="settings_hub_stash_signed_in_subtitle">Your Stash · devices, listening and sign-in</string>
+    <string name="settings_hub_stash_member_subtitle">Sign in again to keep syncing</string>
+    <string name="settings_hub_stash_unreadable_subtitle">Your Stash can\'t be reached just now</string>
+    <string name="settings_your_stash_posture">Your Stash is your devices. An account is optional; with none, nothing changes. What your phone and browsers share with each other is encrypted before it leaves them.</string>
+    <string name="settings_your_stash_section_devices">Devices</string>
+    <string name="settings_your_stash_no_browser_yet">No browser linked yet</string>
+    <string name="settings_your_stash_section_supporter">Supporter</string>
+    <string name="settings_your_stash_supporter_offer_subtitle">Gave $5 or more on Ko-fi? Unlock it with your Ko-fi email.</string>
+    <string name="settings_your_stash_supporter_code_here">Your supporter code is on this phone</string>
+    <string name="settings_your_stash_section_cloud">Cloud</string>
+    <string name="settings_your_stash_cloud_connect_title">Connect your cloud storage</string>
+    <string name="settings_your_stash_cloud_signed_out">Signed out on this phone: reconnect</string>
+    <string name="settings_your_stash_section_backups">Backups</string>
+    <string name="settings_your_stash_section_coming">What\'s coming</string>
+    <string name="settings_your_stash_coming_passkey_title">Recover with a passkey</string>
+    <string name="settings_your_stash_coming_passkey_desc">Lose your phone and a passkey brings Your Stash back. Still no email.</string>
+    <string name="settings_your_stash_coming_backup_title">Nightly encrypted backup</string>
+    <string name="settings_your_stash_coming_backup_desc">Your library and settings, backed up each night and encrypted on your phone first, so only you can read them.</string>
+    <string name="settings_your_stash_coming_restore_title">Restore on a new phone</string>
+    <string name="settings_your_stash_coming_restore_desc">Your library, likes and settings on a new phone. Sign-ins stay behind.</string>
+    <string name="settings_your_stash_coming_note">Planned, not built yet. No dates.</string>
+
+    <!-- Settings > Link Stash on the Web > Mirror -->
+    <string name="settings_mirror_dir_off">Off</string>
+    <string name="settings_mirror_dir_both">Both ways</string>
+    <string name="settings_mirror_dir_to_web">Phone → web</string>
+    <string name="settings_mirror_dir_to_phone">Web → phone</string>
+    <string name="settings_mirror_section_title">Mirror between your devices</string>
+    <string name="settings_mirror_section_desc">Off keeps a separate library on each. What mirrors is end-to-end encrypted.</string>
+    <string name="settings_mirror_likes_title">Likes</string>
+    <string name="settings_mirror_likes_waiting_share">" · Waiting for %s to share its likes."</string>
+    <string name="settings_mirror_likes_choose_combine">" · Choose how to combine them"</string>
+    <string name="settings_mirror_playlists_title">Playlists</string>
+    <plurals name="settings_mirror_playlists_chosen">
+        <item quantity="one">" · %d chosen"</item>
+        <item quantity="other">" · %d chosen"</item>
+    </plurals>
+    <string name="settings_mirror_choose_playlists_title">Choose playlists</string>
+    <string name="settings_mirror_choose_playlists_subtitle">Spotify and YouTube Music playlists go to the web only, read-only there.</string>
+    <string name="settings_mirror_plays_title">Plays</string>
+    <string name="settings_mirror_plays_subtitle_note">" · Plays from the web show in History, never in your Stash Mixes"</string>
+    <plurals name="settings_mirror_held_unlikes">
+        <item quantity="one">Mirroring is holding %1$d unlike from this phone. Send it to %2$s, or keep that like?</item>
+        <item quantity="other">Mirroring is holding %1$d unlikes from this phone. Send them to %2$s, or keep those likes?</item>
+    </plurals>
+    <string name="settings_account_likes_external_title">Include likes from Spotify and YouTube</string>
+    <string name="settings_account_likes_external_summary">Songs you liked there count as Stash likes on your account. Off: only songs you liked in Stash.</string>
+    <plurals name="settings_account_likes_external_held">
+        <item quantity="one">%1$d like from Spotify and YouTube will leave your Stash account. It stays liked on Spotify and YouTube.</item>
+        <item quantity="other">%1$d likes from Spotify and YouTube will leave your Stash account. They stay liked on Spotify and YouTube.</item>
+    </plurals>
+    <string name="settings_mirror_keep_likes">Keep the likes</string>
+    <string name="settings_mirror_send_unlikes">Send the unlikes</string>
+    <string name="settings_mirror_playlists_spotify_ytm_note">Playlists that sync from Spotify or YouTube Music go phone → web only, whatever this says.</string>
+    <string name="settings_mirror_new_playlists_too">Mirror new playlists too</string>
+    <plurals name="settings_mirror_playlist_songs">
+        <item quantity="one">1 song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <string name="settings_mirror_playlist_readonly_web">" · From your phone, read-only on the web"</string>
+    <string name="settings_mirror_playlist_shared_mix">" · Shared mix"</string>
+    <string name="settings_mirror_switch_off_note">Switching one off stops mirroring it and leaves every copy where it is.</string>
+    <string name="settings_mirror_first_merge_title">Your likes: %1$d on %2$s, %3$d here</string>
+    <string name="settings_mirror_first_merge_changed">Your likes changed since you answered. Check the numbers again.</string>
+    <string name="settings_mirror_merge_add_theirs">Add %s\'s to this phone\'s</string>
+    <string name="settings_mirror_merge_likes_here">%d likes here</string>
+    <string name="settings_mirror_merge_replace_with_theirs">Replace this phone\'s with %s\'s</string>
+    <plurals name="settings_mirror_merge_removes_here">
+        <item quantity="one">Removes %d like here</item>
+        <item quantity="other">Removes %d likes here</item>
+    </plurals>
+    <string name="settings_mirror_merge_combine_title">Combine them</string>
+    <string name="settings_mirror_merge_combine_detail">Keep both, %d likes everywhere</string>
+    <string name="settings_mirror_merge_use_theirs">Use %s\'s</string>
+    <string name="settings_mirror_merge_use_mine">Use this phone\'s</string>
+    <plurals name="settings_mirror_merge_removes_there">
+        <item quantity="one">Removes %1$d like on %2$s</item>
+        <item quantity="other">Removes %1$d likes on %2$s</item>
+    </plurals>
+    <string name="settings_mirror_merge_external_likes_stay">Likes from Spotify or YouTube Music stay liked on this phone.</string>
+    <string name="settings_mirror_merge_yes_remove">Yes, remove them</string>
+    <string name="settings_mirror_merge_turn_on">Turn on</string>
+
+    <!-- Settings > Link Stash on the Web > LibraryPickerSheet -->
+    <string name="settings_picker_likes">Likes</string>
+    <string name="settings_picker_plays">Plays</string>
+    <string name="settings_picker_playlists">Playlists</string>
+    <string name="settings_picker_playlists_none">none</string>
+    <string name="settings_picker_playlists_ticked_of_total">%1$d of %2$d</string>
+    <string name="settings_picker_choose_playlists_desc">Choose playlists</string>
+    <string name="settings_picker_all">All</string>
+    <string name="settings_picker_none">None</string>
+    <plurals name="settings_picker_songs_count">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%,d songs</item>
+    </plurals>
+    <string name="settings_picker_shared_mix">" · Shared mix"</string>
+
+    <!-- Settings > Link Stash on the Web > InboxPrompt -->
+    <string name="settings_inbox_sent_you">sent you %s.</string>
+    <string name="settings_inbox_adding_note">Adding never removes anything from your library.</string>
+    <string name="settings_inbox_add_to_library">Add to my library</string>
+    <string name="settings_inbox_choose_what_to_add">Choose what to add</string>
+    <string name="settings_inbox_not_now">Not now</string>
+    <string name="settings_inbox_discard">Discard</string>
+    <string name="settings_inbox_what_to_add">What to add</string>
+    <string name="settings_inbox_who_sent">%s sent</string>
+    <string name="settings_inbox_opening_what_sent">Opening what %s sent…</string>
+    <string name="settings_inbox_adding_to_library">Adding to your library…</string>
+
+    <!-- Settings > Link Stash on the Web > QrScanner -->
+    <string name="settings_qr_point_at_code">Point at the code on your computer.</string>
+    <string name="settings_qr_permission_desc">Stash needs the camera to scan the code. You can also scan it with your camera app.</string>
+    <string name="settings_qr_allow_camera">Allow camera</string>
+    <string name="settings_qr_close_scanner">Close the scanner</string>
+    <!-- Settings > Diagnostics Preview -->
+    <string name="diagnostics_title">Diagnostics</string>
+    <string name="diagnostics_failed_to_build">Failed to build diagnostics</string>
+    <string name="diagnostics_review_description">Review what will be shared. No passwords or tokens are included. Share sends a zip with this report plus the full recent log; attach it to your GitHub issue.</string>
+    <string name="diagnostics_share_subject">Stash diagnostics</string>
+    <string name="diagnostics_share_no_app">No app available to share.</string>
+    <string name="diagnostics_share_button">Share</string>
+    <string name="diagnostics_copied_toast">Copied</string>
+    <string name="diagnostics_copy_button">Copy</string>
+    <string name="diagnostics_open_issue_button">Open a GitHub issue</string>
+    <!-- Settings > Cloud Storage -->
+    <string name="settings_cloud_section_title">Cloud storage</string>
+    <string name="settings_cloud_gdrive_add_songs_title">Add songs from Google Drive</string>
+    <string name="settings_cloud_gdrive_add_songs_subtitle">Stash sees only the songs you pick.</string>
+    <string name="settings_cloud_gdrive_account_unidentified">Google didn\'t say which account this is, so Stash can\'t keep it apart from your other Google Drive account.</string>
+    <string name="settings_cloud_gdrive_add_account_title">Add another Google account</string>
+    <string name="settings_cloud_gdrive_add_account_subtitle">You pick the account, then its songs.</string>
+    <string name="settings_cloud_gdrive_already_connected">Already connected as %1$s.</string>
+    <plurals name="settings_cloud_gdrive_already_connected_adding">
+        <item quantity="one">Already connected as %1$s. Adding %2$d song.</item>
+        <item quantity="other">Already connected as %1$s. Adding %2$d songs.</item>
+    </plurals>
+    <string name="settings_cloud_gdrive_save_here_title">Save and back up to this account</string>
+    <string name="settings_cloud_gdrive_saving_to">Saves and backup go to %1$s from now on. Songs already saved stay where they are.</string>
+    <plurals name="settings_cloud_gdrive_waiting_on">
+        <item quantity="one">%1$d song is waiting on %2$s.</item>
+        <item quantity="other">%1$d songs are waiting on %2$s.</item>
+    </plurals>
+    <plurals name="settings_cloud_gdrive_already_in">
+        <item quantity="one">%1$d song is already in %2$s.</item>
+        <item quantity="other">%1$d songs are already in %2$s.</item>
+    </plurals>
+    <plurals name="settings_cloud_gdrive_waiting_for_reconnect">
+        <item quantity="one">%1$d song is waiting for a reconnect</item>
+        <item quantity="other">%1$d songs are waiting for a reconnect</item>
+    </plurals>
+    <string name="settings_cloud_disconnected">%1$s disconnected.</string>
+    <string name="settings_cloud_disconnect_failed">Couldn\'t disconnect %1$s. Try again.</string>
+    <string name="settings_cloud_folder_removed">Folder removed.</string>
+    <string name="settings_cloud_folder_remove_failed">Couldn\'t remove this folder. Try again.</string>
+    <string name="settings_cloud_folder_add_title">Add a music folder</string>
+    <string name="settings_cloud_folder_add_subtitle">Read-only. Your files stay as they are.</string>
+    <string name="settings_cloud_disconnect_dialog_title">Disconnect %1$s?</string>
+    <string name="settings_cloud_disconnect_dialog_body_intro">Stash forgets this sign-in on this phone.</string>
+    <plurals name="settings_cloud_disconnect_dialog_removed">
+        <item quantity="one">%1$d song that only streams from %2$s leaves your library, with its play history.</item>
+        <item quantity="other">%1$d songs that only stream from %2$s leave your library, with their play history.</item>
+    </plurals>
+    <plurals name="settings_cloud_disconnect_dialog_kept">
+        <item quantity="one">%d downloaded song stays on this phone.</item>
+        <item quantity="other">%d downloaded songs stay on this phone.</item>
+    </plurals>
+    <string name="settings_cloud_disconnect_dialog_gdrive_pending">Songs waiting to be saved to it won\'t be.</string>
+    <string name="settings_cloud_disconnect_dialog_backup_off">Backup turns off until you turn it on for another account.</string>
+    <string name="settings_cloud_disconnect_dialog_saves_move">Save to Google Drive will use %1$s.</string>
+    <string name="settings_cloud_disconnect_dialog_untouched">Your files in %1$s are not touched.</string>
+
+    <string name="settings_cloud_folders_section_title">Cloud folders</string>
+    <string name="settings_cloud_add_folder_from_provider">Add a folder from %1$s</string>
+    <string name="settings_cloud_add_folder">Add a folder</string>
+    <string name="settings_cloud_rescan_title">Rescan now</string>
+    <string name="settings_cloud_rescan_subtitle">Picks up songs added, changed or removed in your cloud. Stash also checks twice a day.</string>
+    <string name="settings_cloud_remove_folder_dialog_title">Remove %1$s?</string>
+    <string name="settings_cloud_remove_folder_dialog_body">Its songs leave your library, except the ones you downloaded, which stay on this phone. Nothing is deleted from your cloud.</string>
+    <string name="settings_cloud_folder_fallback_name">this folder</string>
+    <string name="settings_cloud_remove_folder_content_desc">Remove folder</string>
+
+    <plurals name="settings_cloud_scan_running_songs_so_far">
+        <item quantity="one">Scanning… %d song so far</item>
+        <item quantity="other">Scanning… %d songs so far</item>
+    </plurals>
+    <string name="settings_cloud_scan_didnt_finish">The last scan didn\'t finish</string>
+    <plurals name="settings_cloud_folder_songs_count">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <string name="settings_cloud_last_checked">checked %s</string>
+
+    <string name="settings_cloud_gdrive_backup_title">Back up my downloads to Google Drive</string>
+    <string name="settings_cloud_gdrive_backup_default_subtitle">New downloads are saved to a Stash folder in your Drive. Like syncing, this waits for Wi-Fi when Sync is set to Wi-Fi only.</string>
+    <string name="settings_cloud_backup_try_again_title">Try again</string>
+    <string name="settings_cloud_backup_no_space_subtitle">Once there\'s space in your Google Drive.</string>
+    <plurals name="settings_cloud_backup_existing_title">
+        <item quantity="one">Back up 1 existing download</item>
+        <item quantity="other">Back up %d existing downloads</item>
+    </plurals>
+    <string name="settings_cloud_backup_backfill_subtitle">Downloaded before backup was on.</string>
+
+    <string name="settings_cloud_folder_picker_up_desc">Up</string>
+    <string name="settings_cloud_picker_default_title">Pick your music folder</string>
+    <string name="settings_cloud_folder_picker_empty_root">No folders here.</string>
+    <string name="settings_cloud_folder_picker_empty_subfolder">No folders inside. Use this one?</string>
+    <string name="settings_cloud_use_this_folder">Use this folder</string>
+
+    <string name="settings_cloud_time_just_now">just now</string>
+    <plurals name="settings_cloud_time_minutes_ago">
+        <item quantity="one">%d min ago</item>
+        <item quantity="other">%d min ago</item>
+    </plurals>
+    <plurals name="settings_cloud_time_hours_ago">
+        <item quantity="one">%d h ago</item>
+        <item quantity="other">%d h ago</item>
+    </plurals>
+    <plurals name="settings_cloud_time_days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+    <!-- Library & Storage › Your record (stash-player settings/Spotify.svelte): the imported history, a newer copy, removing it, and the Home card's invitation. -->
+    <string name="settings_your_record_section">Your record</string>
+    <string name="settings_your_record_open">Your record</string>
+    <!-- %1$s: the record's plays from Spotify, formatted with separators. -->
+    <plurals name="settings_your_record_summary">
+        <item quantity="one">From Spotify: %1$s play.</item>
+        <item quantity="other">From Spotify: %1$s plays.</item>
+    </plurals>
+    <string name="settings_your_record_import">Import from Spotify</string>
+    <string name="settings_your_record_newer">Bring a newer copy</string>
+    <string name="settings_your_record_import_subtitle">Your listening history from a Spotify data download. Stash reads the file on this phone. Nothing is uploaded.</string>
+    <string name="settings_your_record_remove">Remove imported history</string>
+    <string name="settings_your_record_remove_subtitle">Your record goes back to your plays in Stash.</string>
+    <string name="settings_your_record_remove_title">Remove your imported history?</string>
+    <string name="settings_your_record_remove_body">Everything brought in for your record, from Spotify and Last.fm, is deleted from this phone. Your plays in Stash stay. The playlists and liked songs you brought in stay in your library.</string>
+    <string name="settings_your_record_remove_confirm">Remove</string>
+    <string name="settings_your_record_cancel">Cancel</string>
+    <string name="settings_your_record_removed">Removed your imported history.</string>
+    <string name="settings_your_record_remove_busy">An import is running. Remove it when that’s done.</string>
+    <string name="settings_your_record_remove_failed">Couldn’t remove it just now. Try again.</string>
+    <string name="settings_your_record_show">Show on Home</string>
+    <string name="settings_your_record_show_subtitle">Press your record is hidden on Home.</string>
+    <string name="settings_your_record_shown">Press your record is back on Home</string>
+    <string name="soundcloud_connect">Connect SoundCloud</string>
+    <string name="soundcloud_public_profile">Or use a public profile</string>
+    <string name="soundcloud_profile_url">Profile URL</string>
+    <string name="soundcloud_use_public_likes">Use public likes</string>
+    <string name="soundcloud_connect_failed">Could not connect. Try again or use a public profile.</string>
+    <string name="soundcloud_disconnect">Disconnect SoundCloud</string>
+    <string name="soundcloud_disconnect_body">Stop syncing this account. Your library and downloaded files stay here.</string>
+    <string name="soundcloud_cancel">Cancel</string>
+
+    <!-- Settings > Accounts: Connection Status -->
+    <string name="settings_account_session_expired">Session expired. Reconnect to keep syncing.</string>
+    <string name="settings_account_session_expired_for">Session expired for %1$s. Reconnect to keep syncing.</string>
+    <string name="settings_account_connecting">Connecting...</string>
+
+    <!-- Settings Hub Subtitles -->
+    <string name="settings_summary_cellular_on">Cellular on</string>
+    <string name="settings_summary_cellular_off">Cellular off</string>
+    <string name="settings_summary_lossless">Lossless · %1$s</string>
+    <string name="settings_summary_opus">Opus · %1$s</string>
+    <string name="settings_summary_connected_count">%1$d connected</string>
+    <string name="settings_theme_follow_system">Follow system</string>
+    <string name="settings_summary_pure_black">Pure black</string>
+    <plurals name="settings_summary_tracks_count">
+        <item quantity="one">%d track</item>
+        <item quantity="other">%d tracks</item>
+    </plurals>
+
+    <!-- Settings > Supporter Claim Messages -->
+    <string name="settings_supporter_msg_code_sent">A new code is on its way.</string>
+    <string name="settings_supporter_msg_bad_email">That doesn\'t look like an email address. Check it and try again.</string>
+    <string name="settings_supporter_msg_bad_code">That code didn\'t work. Check it, or send a new one.</string>
+    <string name="settings_supporter_msg_rate_limited_min">Too many tries. Wait a minute.</string>
+    <string name="settings_supporter_msg_rate_limited_mins">Too many tries. Wait %1$d minutes.</string>
+    <string name="settings_supporter_msg_not_configured">Unlocking isn\'t available right now. Please try again later.</string>
+    <string name="settings_supporter_msg_unreachable">Couldn\'t reach Stash. Check your connection and try again.</string>
+    <string name="settings_supporter_msg_unlocked_pending">Code accepted. Unlimited Tidal shows here once Stash confirms it.</string>
+
+    <!-- Settings > Web Library Import -->
+    <string name="web_library_import_intro_this_file_has">This file has</string>
+    <string name="web_library_import_intro_body">%1$s %2$s, %3$s and %4$s.</string>
+    <string name="web_library_import_result_added">Added %1$s.</string>
+    <string name="web_library_import_result_nothing_new">Nothing new: you already had all of it.</string>
+    <plurals name="web_library_import_playlists_updated">
+        <item quantity="one">new songs in %,d playlist you had</item>
+        <item quantity="other">new songs in %,d playlists you had</item>
+    </plurals>
+    <!-- The import picker's and result's counts, with thousands separators: "This file has 1,204 likes, 5,000 plays and 14 playlists." -->
+    <plurals name="web_library_import_likes">
+        <item quantity="one">%,d like</item>
+        <item quantity="other">%,d likes</item>
+    </plurals>
+    <plurals name="web_library_import_plays">
+        <item quantity="one">%,d play</item>
+        <item quantity="other">%,d plays</item>
+    </plurals>
+    <plurals name="web_library_import_playlists">
+        <item quantity="one">%,d playlist</item>
+        <item quantity="other">%,d playlists</item>
+    </plurals>
+    <string name="web_library_inbox_add_failed">Couldn\'t add it. Try again.</string>
+
+    <!-- Settings > FLAC Upgrades -->
+    <string name="settings_flac_upgrade_checking">Checking for upgrades…</string>
+    <string name="settings_flac_upgrade_waiting">Waiting to run. It starts by itself when it can, on Wi-Fi if sync is set to Wi-Fi only.</string>
+    <string name="settings_flac_upgrade_stopped">Stopped before it finished.</string>
+    <string name="settings_flac_upgrade_streaming_mode">Stash is set to Online, so there are no downloads to upgrade.</string>
+    <string name="settings_flac_upgrade_lossless_disabled">Set Download quality to Lossless in Audio &amp; Quality first.</string>
+    <string name="settings_flac_upgrade_nothing">Nothing to upgrade. Every downloaded track is FLAC already or was checked in the last two weeks.</string>
+    <string name="settings_flac_upgrade_done_none">Done: no new FLAC versions found.</string>
+    <string name="settings_flac_upgrade_done_upgraded">Done: %1$s upgraded to FLAC.</string>
+    <string name="settings_flac_upgrade_detail_no_match">No lossless version yet for %1$s. They\'re checked again in two weeks.</string>
+    <string name="settings_flac_upgrade_detail_failed">Couldn\'t check %1$s this time. They\'re tried again next run.</string>
+    <plurals name="settings_flac_upgrade_tracks">
+        <item quantity="one">%d track</item>
+        <item quantity="other">%d tracks</item>
+    </plurals>
+    <!-- Add-ons phase 2: Add from a link (Settings › Lossless sources › Advanced). -->
+    <!-- Settings › Add-ons (add-ons phase 4): the list, the play order, an add-on's page, Add from a link, the "Not made by Stash" sheet. -->
+    <string name="settings_addons_title">Add-ons</string>
+    <string name="settings_addons_hub_empty">Add songs from other places</string>
+    <string name="settings_addons_order_section">Play order</string>
+    <string name="settings_addons_order_hint">Stash asks these for a song from top to bottom. Drag to change the order.</string>
+    <string name="settings_addons_order_footer">When none of these has a song: JioSaavn, then YouTube.</string>
+    <string name="settings_addons_row_qobuz">Your Qobuz account</string>
+    <string name="settings_addons_row_tidal">Tidal</string>
+    <string name="settings_addons_row_tidal_own">Tidal · your own server</string>
+    <string name="settings_addons_official">Official</string>
+    <string name="settings_addons_official_summary">Official · %1$s</string>
+    <string name="settings_addons_official_claimed">Your add-on %1$s says it is this one. Remove it to add this one.</string>
+    <string name="settings_addons_official_claimed_unnamed">One of your add-ons says it is this one. Remove it to add this one.</string>
+    <string name="settings_addons_not_made">Not made by Stash</string>
+    <string name="settings_addons_not_made_host">Not made by Stash · %1$s</string>
+    <string name="settings_addons_get_section">Get add-ons</string>
+    <string name="settings_addons_link_title">Add from a link</string>
+    <string name="settings_addons_link_subtitle">Paste · Scan</string>
+    <string name="settings_addons_other_section">Other add-ons</string>
+    <!-- Stash's Tidal's quick check (a Cloudflare Turnstile page), offered when the phone couldn't vouch for itself. -->
+    <string name="settings_addons_tidal_check_title">One quick check</string>
+    <string name="settings_addons_tidal_check_body">Stash\'s Tidal will soon need each phone to pass a quick check. Do it now so Tidal keeps working. It takes a few seconds and is only asked once.</string>
+    <string name="settings_addons_tidal_check_failed_not_available">Stash\'s Tidal isn\'t available right now.</string>
+    <string name="settings_addons_tidal_check_failed_unreadable">Stash\'s servers gave an answer Stash can\'t read.</string>
+    <string name="settings_addons_tidal_check_failed_refused">The check didn\'t go through. Try again.</string>
+    <string name="settings_addons_tidal_check_failed_too_many">Too many phones were added from this network today. Try again tomorrow.</string>
+    <string name="settings_addons_tidal_check_failed_busy">Stash\'s Tidal is busy. Try again in a minute.</string>
+    <string name="settings_addons_tidal_check_failed_cant_add">Stash\'s Tidal can\'t add phones right now. Try again later.</string>
+    <string name="settings_addons_tidal_check_failed_unreachable">Stash\'s servers couldn\'t be reached. Try again.</string>
+    <string name="settings_addons_tidal_check_failed_generic">Something went wrong. Try again.</string>
+    <string name="settings_addons_tidal_check_action">Check</string>
+    <string name="settings_addons_tidal_check_sending">Checking…</string>
+    <string name="settings_addons_tidal_check_screen_title">Quick check</string>
+    <string name="settings_addons_tidal_check_screen_unreachable">The check couldn\'t be loaded. Check your connection and try again.</string>
+    <string name="settings_addons_move_up">Move %1$s up</string>
+    <string name="settings_addons_move_down">Move %1$s down</string>
+    <string name="settings_addons_switch_desc">Use %1$s</string>
+    <string name="settings_addons_remove_desc">Remove %1$s</string>
+    <!-- How an add-on is doing, in plain words. -->
+    <string name="settings_addons_status_working">Working</string>
+    <string name="settings_addons_status_off">Switched off</string>
+    <string name="settings_addons_not_loaded">Not reachable right now</string>
+    <string name="settings_addons_status_verify">Needs verifying</string>
+    <string name="settings_addons_status_sign_in">Needs signing in</string>
+    <string name="settings_addons_status_verify_detail">Open its page once and it starts working. Stash never logs the page or its address.</string>
+    <string name="settings_addons_verify_opening">Opening its page</string>
+    <string name="settings_addons_settings_action">Settings</string>
+    <string name="settings_addons_mornye_title">Mornye extensions</string>
+    <string name="settings_addons_mornye_subtitle">Install, sign in to and set up extensions that run on this phone</string>
+    <string name="settings_addons_page_extension_settings">Extension settings</string>
+    <string name="settings_addons_page_extension_ran">Runs on this phone and talks to the sites it lists. Stash does not log or keep what it sends.</string>
+    <string name="settings_mornye_title">Mornye extensions</string>
+    <string name="settings_mornye_unavailable">Extensions are not available in this version of Stash.</string>
+    <string name="settings_mornye_installed">Installed</string>
+    <string name="settings_mornye_available">Available</string>
+    <string name="settings_mornye_advanced">Advanced</string>
+    <string name="settings_mornye_loading">Loading…</string>
+    <string name="settings_mornye_none">No extensions yet. Install one below, or from a file.</string>
+    <string name="settings_mornye_all_installed">All installed</string>
+    <string name="settings_mornye_install">Install</string>
+    <string name="settings_mornye_installing">Installing…</string>
+    <string name="settings_mornye_from_file">From file…</string>
+    <string name="settings_mornye_refresh">Refresh</string>
+    <string name="settings_mornye_refreshing">Refreshing…</string>
+    <string name="settings_mornye_update_to">Update to %1$s</string>
+    <string name="settings_mornye_updating">Updating…</string>
+    <string name="settings_mornye_settings">Settings</string>
+    <string name="settings_mornye_close">Close</string>
+    <string name="settings_mornye_from">from %1$s</string>
+    <string name="settings_mornye_no_search">no search</string>
+    <string name="settings_mornye_state_off">Off</string>
+    <string name="settings_mornye_state_ready">Ready</string>
+    <string name="settings_mornye_state_needs">Needs %1$s</string>
+    <string name="settings_mornye_remove_desc">Remove %1$s</string>
+    <string name="settings_mornye_remove_title">Remove %1$s?</string>
+    <string name="settings_mornye_remove_body">It stops being a source, and its settings and its sign-in on this phone are deleted.</string>
+    <string name="settings_mornye_verified">Verified</string>
+    <string name="settings_mornye_not_verified">Not verified</string>
+    <string name="settings_mornye_signed_in">Signed in</string>
+    <string name="settings_mornye_not_signed_in">Not signed in</string>
+    <string name="settings_mornye_verify_again">Verify again</string>
+    <string name="settings_mornye_forget">Forget</string>
+    <string name="settings_mornye_sign_out">Sign out</string>
+    <string name="settings_mornye_quality_note">Stash chooses the quality from your Audio and Quality settings and the Lossless switches, so the extension’s own quality choice is not used.</string>
+    <string name="settings_mornye_keeps_yes">Plays songs, and keeps them when you download.</string>
+    <string name="settings_mornye_save">Save</string>
+    <string name="settings_mornye_saved">Saved.</string>
+    <string name="settings_mornye_saved_type">Saved. Type to change</string>
+    <string name="settings_mornye_continue">Continue</string>
+    <string name="settings_mornye_done">Done.</string>
+    <string name="settings_mornye_not_worked">That did not work.</string>
+    <string name="settings_mornye_signed_out">Signed out.</string>
+    <string name="settings_mornye_file_unreadable">That file could not be read.</string>
+    <string name="settings_mornye_file_too_big">That file is too big (over 32 MB).</string>
+    <string name="settings_mornye_page_busy">Another page is open. Finish or close it, then try again.</string>
+    <string name="settings_mornye_signed_in_done">Signed in.</string>
+    <string name="settings_mornye_verify_desc">Verify %1$s</string>
+    <string name="settings_mornye_settings_desc">Settings for %1$s</string>
+    <string name="settings_mornye_update_desc">Update %1$s to %2$s</string>
+    <string name="settings_mornye_reset_title">Extension sign-ins were reset</string>
+    <string name="settings_mornye_reset_body">The key that protects them on this phone was made again, so the extensions’ saved sign-ins and settings could not be opened. Sign in to them again.</string>
+    <string name="settings_mornye_reset_ok">OK</string>
+    <string name="settings_mornye_repositories">Repositories</string>
+    <string name="settings_mornye_show">Show</string>
+    <string name="settings_mornye_hide">Hide</string>
+    <string name="settings_mornye_repo_count">%1$d extensions</string>
+    <string name="settings_mornye_repo_count_builtin">%1$d extensions · built in</string>
+    <string name="settings_mornye_repo_link">Repository link</string>
+    <string name="settings_mornye_repo_add">Add</string>
+    <string name="settings_addons_status_settings">Needs its settings</string>
+    <string name="settings_addons_status_settings_detail">Fill in what it asks for in its settings, and it starts working.</string>
+    <string name="settings_addons_verify_action">Verify</string>
+    <string name="settings_addons_sign_in_action">Sign in</string>
+    <string name="settings_addons_verify_screen_title">Verify</string>
+    <string name="settings_addons_verify_unreachable">The page could not be loaded.</string>
+    <string name="settings_addons_verify_refused">This extension named a page Stash will not open.</string>
+    <string name="settings_addons_verify_failed">That did not work. Try again.</string>
+    <string name="settings_addons_verify_done">Verified.</string>
+    <string name="settings_addons_status_new_link">Needs a new link</string>
+    <string name="settings_addons_status_new_link_detail">The link you added stopped working. Ask whoever runs this add-on for a new one, then replace it here.</string>
+    <string name="settings_addons_status_newer">Needs a newer Stash</string>
+    <string name="settings_addons_status_newer_detail">Its newest version needs a newer Stash than this one. Update Stash to keep using it.</string>
+    <!-- An add-on handed over a file that wasn't what it said (a lossy file it called lossless, a video, a stub far shorter than the song). %1$s: the time it is used again, e.g. 14:30. -->
+    <string name="settings_addons_status_wrong_file">Sent a file that wasn\'t what it said. Not used until %1$s.</string>
+    <string name="settings_addons_status_wrong_file_short">Sent a file that wasn\'t what it said.</string>
+    <string name="settings_addons_status_wrong_file_detail">Stash plays your next source instead, then tries this add-on again.</string>
+    <string name="settings_addons_status_wants_more">Wants to see more: review</string>
+    <string name="settings_addons_status_wants_more_detail">It now asks for more than you agreed to. Stash won\'t use it until you review it.</string>
+    <string name="settings_addons_status_changed">No longer the add-on you added</string>
+    <string name="settings_addons_status_changed_detail">Its link now leads to a different add-on, so Stash stopped using it. Remove it, and add it again only if you trust where it comes from.</string>
+    <string name="settings_addons_status_replaced">Stash has this one built in</string>
+    <string name="settings_addons_status_replaced_detail">Stash now has its own add-on by this name and uses that one. This copy isn\'t used; you can remove it.</string>
+    <string name="settings_addons_status_only_bitchord_detail">Stash stopped using it. You can remove it.</string>
+    <string name="settings_addons_could_not_save">Couldn\'t save. Try again.</string>
+    <string name="settings_addons_unreadable">Stash couldn\'t read the add-ons you added just now, so they aren\'t shown here. They are still saved. Close Stash and open it again.</string>
+    <string name="settings_addons_status_paused">Paused for now</string>
+    <string name="settings_addons_status_paused_detail">It asked Stash to wait, or it failed a few times in a row. Stash will try it again shortly.</string>
+    <string name="settings_addons_status_unreachable_detail">Stash couldn\'t reach it. It will try again by itself.</string>
+    <string name="settings_addons_blocked">Stash turned this add-on off.</string>
+    <string name="settings_addons_blocked_harmful">Stash turned this add-on off. It was reported as harmful.</string>
+    <string name="settings_addons_blocked_broken">Stash turned this add-on off. It was reported as not working.</string>
+    <string name="settings_addons_blocked_impersonation">Stash turned this add-on off. It was reported as a fake.</string>
+    <!-- What Stash uses from an add-on. -->
+    <string name="settings_addons_use_plays">Plays songs</string>
+    <string name="settings_addons_use_lossless">Lossless</string>
+    <string name="settings_addons_use_downloads">Downloads</string>
+    <string name="settings_addons_use_lyrics">Lyrics</string>
+    <!-- An add-on's page. -->
+    <string name="settings_addons_version">Version %1$s</string>
+    <string name="settings_addons_page_does">What it does</string>
+    <string name="settings_addons_page_sees">What it can see</string>
+    <string name="settings_addons_page_sees_nothing_now">Stash isn\'t asking this add-on for anything now, so its server sees nothing.</string>
+    <string name="settings_addons_page_sees_address_only">Stash isn\'t asking this add-on for songs now. It still checks on the add-on now and then, so its server sees your internet address and nothing else.</string>
+    <string name="settings_addons_page_sees_when_on_label">When it is on, its server will see</string>
+    <string name="settings_addons_page_order">Play order</string>
+    <!-- ICU message: {0} is the row's place (1, 2, 3…), {1} how many rows there are. -->
+    <string name="settings_addons_page_asked">Asked {0,selectordinal,one{#st}two{#nd}few{#rd}other{#th}} of {1}</string>
+    <string name="settings_addons_page_move_up">Move up</string>
+    <string name="settings_addons_page_move_down">Move down</string>
+    <string name="settings_addons_page_allowance">Allowance</string>
+    <string name="settings_addons_page_used_of">%1$d of %2$d used today</string>
+    <string name="settings_addons_page_used">%1$d used today</string>
+    <string name="settings_addons_page_review">Review</string>
+    <string name="settings_addons_replace_link">Replace link</string>
+    <string name="settings_addons_remove">Remove</string>
+    <string name="settings_addons_remove_title">Remove %1$s?</string>
+    <string name="settings_addons_remove_body">Stash stops asking it for songs and forgets what it found there. Songs you already downloaded stay.</string>
+    <string name="settings_addons_tidal_stash_desc">Stash\'s own Tidal source. Lossless and Hi-Res for everyone, with a daily allowance.</string>
+    <string name="settings_addons_tidal_own_desc">Tidal plays through your own server instead of Stash\'s.</string>
+    <string name="settings_addons_tidal_own_server">Server</string>
+    <string name="settings_addons_tidal_own_token">Token saved</string>
+    <string name="settings_addons_tidal_use_stash">Use Stash\'s Tidal instead</string>
+    <string name="settings_addons_tidal_use_stash_title">Use Stash\'s Tidal instead?</string>
+    <string name="settings_addons_tidal_use_stash_body">Stash forgets your server and its token, and Tidal goes back to Stash\'s own. To use your server again you would add it from its add-on link. A server that has no add-on link can\'t be added back in this version.</string>
+    <string name="settings_addons_qobuz_desc">Your own account is asked like any other source. Sign in or out under Lossless sources.</string>
+    <!-- Add from a link. -->
+    <string name="settings_addons_add_desc">Paste, share or scan the link of an add-on. Stash shows you what it is before anything is added.</string>
+    <string name="settings_addons_replace_desc">Paste or scan the new link for this add-on. It keeps its place in the play order.</string>
+    <string name="settings_addons_link_label">Add-on link</string>
+    <string name="settings_addons_paste">Paste</string>
+    <string name="settings_addons_scan">Scan</string>
+    <string name="settings_addons_link_check">Read link</string>
+    <string name="settings_addons_link_checking">Reading the add-on…</string>
+    <string name="settings_addons_preview_uses">Stash will use</string>
+    <string name="settings_addons_preview_after_tidal">Stash asks it for songs Tidal doesn\'t have. Drag it up to ask it first.</string>
+    <string name="settings_addons_preview_after_others">Stash asks it after your other sources. Drag it up to ask it first.</string>
+    <string name="settings_addons_preview_alone">No other source is switched on, so Stash asks it for every song you stream or download.</string>
+    <string name="settings_addons_password_label">Password</string>
+    <string name="settings_addons_password_desc">This add-on asks for a password. Whoever runs it gave it to you.</string>
+    <string name="settings_addons_add">Add</string>
+    <string name="settings_addons_cancel">Cancel</string>
+    <string name="settings_addons_replace">Replace</string>
+    <!-- Why a link can't be added. -->
+    <string name="settings_addons_refused_not_addon">That link isn\'t an add-on.</string>
+    <string name="settings_addons_refused_only_bitchord">This add-on only works in BitChord.</string>
+    <string name="settings_addons_refused_newer">This add-on needs a newer Stash.</string>
+    <string name="settings_addons_refused_unreachable">Couldn\'t reach that add-on. Check the link and your connection.</string>
+    <string name="settings_addons_refused_nothing">This add-on offers nothing Stash can play yet.</string>
+    <string name="settings_addons_refused_https">Add-on links must start with https://.</string>
+    <string name="settings_addons_refused_local">Add-ons can\'t use addresses on your own network.</string>
+    <string name="settings_addons_refused_phone">This add-on runs on the phone. Stash can\'t add those yet.</string>
+    <string name="settings_addons_refused_already">You already have this add-on.</string>
+    <string name="settings_addons_refused_different">That link is for a different add-on. Add it from Add-ons instead.</string>
+    <string name="settings_addons_refused_needs_password">This add-on needs its password.</string>
+    <string name="settings_addons_refused_bad_password">That password has characters Stash can\'t send.</string>
+    <string name="settings_addons_clipboard_empty">Nothing to paste. Copy the add-on\'s link first.</string>
+    <!-- The "Not made by Stash" sheet. %1$s is the add-on's name, %2$s the address its server runs on. -->
+    <string name="settings_addons_sheet_runs_on">%1$s runs on %2$s. Stash doesn\'t run it or check it.</string>
+    <string name="settings_addons_sheet_sees_label">Its server will see</string>
+    <string name="settings_addons_sees_play_next_save">The name, artist, album, length and recording code of each song you play, of the next song in your queue and of each song you save, and your internet address.</string>
+    <string name="settings_addons_sees_play_next">The name, artist, album, length and recording code of each song you play and of the next song in your queue, and your internet address.</string>
+    <string name="settings_addons_sees_play_save">The name, artist, album, length and recording code of each song you play and of each song you save, and your internet address.</string>
+    <string name="settings_addons_sees_play">The name, artist, album, length and recording code of each song you play, and your internet address.</string>
+    <string name="settings_addons_sees_save">The name, artist, album, length and recording code of each song you save, and your internet address.</string>
+    <string name="settings_addons_sees_address">Your internet address.</string>
+    <string name="settings_addons_sheet_never_label">It never gets</string>
+    <string name="settings_addons_sheet_never">Your accounts, your passwords, or anything from your other add-ons.</string>
+    <string name="settings_addons_sheet_trust">Only add add-ons from people you trust.</string>
+    <string name="settings_addons_sheet_add">Add anyway</string>
+    <string name="settings_addons_sheet_replace">Replace anyway</string>
+    <string name="settings_addons_sheet_more_title">Wants to see more</string>
+    <string name="settings_addons_sheet_more_intro">%1$s, on %2$s, now asks for more than you agreed to. Stash doesn\'t run it or check it.</string>
+    <string name="settings_addons_sheet_allow">Allow</string>
+
+    <!-- Qobuz token -->
+    <string name="settings_qobuz_use_token">Use a token instead</string>
+    <string name="settings_qobuz_token_label">User auth token</string>
+    <string name="settings_qobuz_token_hint">From play.qobuz.com or open.qobuz.com (user_auth_token)</string>
+
+    <!-- Stash accounts (optional): the welcome screen. Shown over the listener's own covers. -->
+    <string name="account_cd_wordmark">Stash</string>
+    <string name="account_welcome_title">Your music.\nEvery device.</string>
+    <string name="account_welcome_lead">Sign in once. Your likes, playlists and history follow you to your phone, browser and computer.</string>
+    <string name="account_create_action">Create your Stash</string>
+    <string name="account_have_account_action">I have an account</string>
+    <string name="account_optional_note">Optional. Stash works the same without one.</string>
+    <string name="account_not_now">Not now</string>
+    <!-- Screen reader: which of the four sign-up steps this is, e.g. "Step 2 of 4" -->
+    <string name="account_cd_step">Step %1$d of %2$d</string>
+    <string name="account_cd_chosen">Chosen</string>
+    <string name="account_cd_not_chosen">Not chosen</string>
+    <string name="account_continue">Continue</string>
+
+    <!-- Sign up, step 1: the Stash name (3 to 24 of a-z 0-9 _; used only to sign in) -->
+    <string name="account_name_title">Pick your Stash name</string>
+    <string name="account_name_lead">It\'s how you sign in. Nobody else sees it.</string>
+    <string name="account_name_label">Stash name</string>
+    <string name="account_name_placeholder">your_name</string>
+    <string name="account_name_rule">3 to 24 letters, numbers or _</string>
+    <string name="account_name_taken">That name is taken. Try another.</string>
+    <string name="account_name_good">Looks good</string>
+    <string name="account_name_taken_sign_in">Just made it? Sign in</string>
+
+    <!-- Sign up, step 2: the password (10 characters or more) -->
+    <string name="account_password_title">Make a password</string>
+    <string name="account_password_lead">A short sentence you\'ll remember works well.</string>
+    <string name="account_password_label">Password</string>
+    <string name="account_password_rule">10 characters or more</string>
+    <plurals name="account_password_more">
+        <item quantity="one">%1$d more to go</item>
+        <item quantity="other">%1$d more to go</item>
+    </plurals>
+    <string name="account_password_good">Good to go</string>
+    <string name="account_password_is_name">Pick something other than your Stash name.</string>
+    <string name="account_password_common">Too many people use that one. Pick another.</string>
+    <string name="account_password_note">Stash never sees your password, so it can\'t reset it. A device you\'re signed in on can set a new one.</string>
+    <string name="account_password_show">Show password</string>
+    <string name="account_password_hide">Hide password</string>
+    <string name="account_making">Making your Stash</string>
+
+    <!-- Sign up, step 3: the listening choice. Two equal tiles, nothing chosen until the listener picks. -->
+    <string name="account_share_title">Share your\nlistening?</string>
+    <string name="account_share_lead">Your call. Everything syncs either way.</string>
+    <string name="account_share_on_title">Share my listening</string>
+    <string name="account_share_on_body">Your plays, skips and likes shape your history and better recommendations.</string>
+    <string name="account_private_title">Keep it private</string>
+    <string name="account_private_body">Stash can\'t read what you play. Your library still syncs.</string>
+    <string name="account_share_note">Change it any time. You can delete what you shared.</string>
+
+    <!-- Sign up, step 4: the recovery code (24 characters, shown in 6 groups of 4) -->
+    <string name="account_recovery_title">Keep this\nsomewhere safe</string>
+    <string name="account_recovery_lead">Forget your password with no device signed in, and this code is the only way back.</string>
+    <string name="account_recovery_code_label">Recovery code</string>
+    <!-- Screen reader: the recovery card. %1$s is the Stash name, %2$s the code spelled out -->
+    <string name="account_cd_recovery_code">Recovery code for %1$s: %2$s</string>
+    <string name="account_recovery_save">Save</string>
+    <string name="account_recovery_copy">Copy</string>
+    <string name="account_recovery_copied">Copied</string>
+    <string name="account_recovery_saved_action">I\'ve saved it</string>
+    <string name="account_recovery_skip">Skip for now</string>
+    <string name="account_recovery_skip_anyway">Skip anyway</string>
+    <string name="account_recovery_skip_warning">Without the code, a forgotten password and no signed-in device means nobody can open your online copy. This phone keeps its own library.</string>
+    <!-- The saved file. %1$s is the Stash name, %2$s the code in six groups -->
+    <string name="account_recovery_file_name">Stash recovery code (%1$s).txt</string>
+    <string name="account_recovery_file_text">Stash recovery code\n\nStash name: %1$s\nRecovery code: %2$s\n\nSign in with your Stash name and this code if you forget your password. Keep it somewhere safe: Stash can\'t show it again.</string>
+
+    <!-- Sign up: done -->
+    <string name="account_done_title">You\'re in, %1$s</string>
+    <string name="account_done_lead">This phone is syncing now. Sign in anywhere else and it\'s all there.</string>
+    <string name="account_expiry_note">An account nobody opens for 4 months is deleted. Opening Stash on any device keeps yours.</string>
+    <string name="account_see_your_stash">See Your Stash</string>
+
+    <!-- Sign in -->
+    <string name="account_sign_in_title">Welcome back</string>
+    <string name="account_sign_in_action">Sign in</string>
+    <string name="account_sign_in_use_code">Forgot it? Use my recovery code</string>
+    <string name="account_sign_in_use_password">Use my password instead</string>
+    <string name="account_sign_in_code_placeholder">K7QF-3M9X-…</string>
+    <string name="account_sign_in_code_note">You\'ll set a new password next.</string>
+    <string name="account_sign_in_create_instead">Create your Stash instead</string>
+    <!-- This phone is linked to a browser or computer the old way and is about to sign in to an account -->
+    <string name="account_sign_in_leaves_link_title">This phone is linked</string>
+    <string name="account_sign_in_leaves_link_body">Signing in moves this phone to your account\'s devices. Its link with the browser or computer it is linked to now ends. Nothing is deleted from this phone.</string>
+    <string name="account_opening_title">Opening your Stash</string>
+    <string name="account_opening_lead">Unlocking it on this phone. Your password never leaves it.</string>
+
+    <!-- Sign in: this phone has likes the account doesn't. %1$d = liked songs in the account, %2$d = liked songs only on this phone -->
+    <string name="account_likes_title">This phone has\nlikes too</string>
+    <string name="account_likes_lead">Your account has %1$s liked songs. This phone has %2$s that aren\'t in it yet.</string>
+    <string name="account_likes_combine_title">Combine them</string>
+    <string name="account_likes_combine_body">Keep every like from both.</string>
+    <string name="account_likes_account_title">Use my account\'s</string>
+    <string name="account_likes_account_body">This phone\'s %1$s extra are unliked here.</string>
+    <string name="account_likes_phone_title">Use this phone\'s</string>
+    <string name="account_likes_phone_body">Your account\'s likes become this phone\'s.</string>
+    <string name="account_likes_note">Playlists and history are always combined.</string>
+    <string name="account_welcome_back_title">Welcome back, %1$s</string>
+    <string name="account_welcome_back_lead">Your likes, playlists and history are on this phone now. Songs stream or download as you play them.</string>
+
+    <!-- A new password: after signing in with the recovery code, from Change password, and for Sign out everywhere -->
+    <string name="account_new_password_title">Make a new password</string>
+    <string name="account_new_password_after_code_lead">You signed in with your recovery code. Set a new password to finish.</string>
+    <string name="account_new_password_change_lead">Your other devices stay signed in.</string>
+    <string name="account_new_password_everywhere_lead">Every other device is signed out. This phone stays.</string>
+    <string name="account_new_password_action">Set password</string>
+    <string name="account_password_changed">Password changed.</string>
+    <string name="account_new_code_title">Your new\nrecovery code</string>
+    <string name="account_new_code_lead">The old code stops working. Keep this one somewhere safe.</string>
+    <string name="account_everywhere_action">Sign out everywhere</string>
+    <string name="account_new_code_everywhere_lead">Every other device is signed out, and your old recovery code no longer works. Keep this new one somewhere safe.</string>
+    <string name="account_everywhere_done">Every other device is signed out.</string>
+
+    <!-- Your Stash, signed in -->
+    <plurals name="account_devices_count">
+        <item quantity="one">%1$d device</item>
+        <item quantity="other">%1$d devices</item>
+    </plurals>
+    <string name="account_status_in_sync">%1$s · all in sync</string>
+    <string name="account_status_syncing">%1$s · syncing</string>
+    <string name="account_device_sign_out">Sign out</string>
+    <string name="account_device_sign_out_title">Sign out %1$s?</string>
+    <string name="account_device_sign_out_body">It stops syncing and has to sign in again. Nothing is deleted from it.</string>
+    <string name="account_add_device_title">Add a device</string>
+    <string name="account_add_device_subtitle">Sign in there, or scan a code from here</string>
+    <string name="account_section_listening">Your listening</string>
+    <string name="account_sharing_on">On: for your history and recommendations</string>
+    <string name="account_sharing_off">Off: Stash can\'t read what you play</string>
+    <string name="account_sharing_choose">Not chosen yet</string>
+    <string name="account_section_signing_in">Signing in</string>
+    <string name="account_change_password_title">Change password</string>
+    <string name="account_change_password_subtitle">Other devices stay signed in</string>
+    <string name="account_recovery_row_saved">Saved. Make a new one any time.</string>
+    <string name="account_recovery_row_none">None yet. Make one now.</string>
+    <string name="account_new_code_confirm_title">Make a new recovery code?</string>
+    <string name="account_new_code_confirm_body">The one you have now stops working.</string>
+    <string name="account_new_code_confirm_action">Make a new one</string>
+    <string name="account_everywhere_subtitle">If someone else knows your password</string>
+    <string name="account_sign_out_phone">Sign out of this phone</string>
+    <string name="account_sign_out_phone_title">Sign out of this phone?</string>
+    <string name="account_sign_out_phone_body">It stops syncing with your other devices. Nothing is deleted from this phone.</string>
+    <string name="account_delete_action">Delete account</string>
+    <string name="account_delete_title">Delete your account?</string>
+    <string name="account_delete_body">Your Stash name and the online copy of your library are deleted for good. Every device keeps its own library. Type your password to confirm.</string>
+    <!-- After this phone deletes its own account (a toast, as the flow's other confirmations are). -->
+    <string name="account_deleted">Your account is deleted. This phone keeps its library.</string>
+    <string name="account_page_note">Signing out never deletes anything from this phone. An account nobody opens for 4 months is deleted.</string>
+    <string name="account_password_changed_elsewhere">Password changed on another device</string>
+    <string name="account_finish_setup_title">Finish setting up</string>
+    <string name="account_finish_setup_choice">Choose whether to share your listening</string>
+    <string name="account_finish_setup_code">Save a recovery code</string>
+    <string name="account_set_password_first_title">Set a new password</string>
+    <string name="account_set_password_first_subtitle">You signed in with your recovery code</string>
+    <string name="account_likes_waiting_title">This phone has likes too</string>
+    <string name="account_likes_waiting_subtitle">Choose how to bring them together</string>
+    <!-- This phone is one of an account's devices (added by a code) but never signed in. %1$s is the Stash name -->
+    <string name="account_member_title">This phone is in %1$s\'s Stash</string>
+    <string name="account_member_body">It syncs, but it hasn\'t signed in. Sign in here to change the password, or to keep syncing after a device is removed.</string>
+    <!-- The same card when this phone's key for the account is from before a "sign out everywhere" (an answer it never got) -->
+    <string name="account_member_old_key_body">Its key is from before you signed out everywhere. Sign in here to keep syncing and to change the password.</string>
+    <!-- The account's sealed file couldn't be read just now (a passing phone error): neither signed in nor out -->
+    <string name="account_unreadable_title">Can\'t read your account on this phone right now</string>
+    <string name="account_unreadable_body">Nothing is lost. Try again in a moment.</string>
+    <string name="account_try_again">Try again</string>
+    <!-- A notice row: this phone sent "sign out everywhere" and never got the answer; tapping it runs it again -->
+    <string name="account_everywhere_unfinished_title">Sign out everywhere didn\'t finish</string>
+    <string name="account_everywhere_unfinished_subtitle">Run it again to finish</string>
+    <string name="account_without_account">Without an account</string>
+    <string name="account_lock_title">Confirm it\'s you</string>
+    <string name="account_lock_subtitle_password">Unlock to set a new password</string>
+    <string name="account_lock_subtitle_everywhere">Unlock to sign out everywhere</string>
+
+    <!-- Why an account action stopped -->
+    <string name="account_problem_offline">Can\'t reach Stash right now. Try again in a minute.</string>
+    <string name="account_problem_denied">That name and password don\'t match.</string>
+    <string name="account_problem_denied_code">That name and recovery code don\'t match.</string>
+    <string name="account_problem_denied_password">That password doesn\'t match.</string>
+    <plurals name="account_problem_wait_minutes">
+        <item quantity="one">Too many tries. Wait %1$d minute, then try again.</item>
+        <item quantity="other">Too many tries. Wait %1$d minutes, then try again.</item>
+    </plurals>
+    <string name="account_problem_busy">Too many tries. Wait a minute and try again.</string>
+    <string name="account_problem_full">Your account has 3 phones. Sign one out first.</string>
+    <string name="account_problem_half_signed_out">Your account is being signed out everywhere on another device. Try again in a minute.</string>
+    <string name="account_problem_cant_open">Stash couldn\'t open your account on this phone. Nothing changed. Try again.</string>
+    <string name="account_problem_update">Update Stash to sign in to this account.</string>
+    <string name="account_problem_too_slow">Opening your account took too long on this phone. Close other apps and try again.</string>
+    <string name="account_problem_memory">This phone doesn\'t have enough free memory to open this account. Close other apps and try again.</string>
+    <string name="account_problem_not_a_code">That\'s not a recovery code. It has 24 letters and numbers.</string>
+    <string name="account_problem_has_account">This phone\'s devices already belong to a Stash account. Sign in to it.</string>
+    <string name="account_problem_not_signed_in">This phone isn\'t signed in any more.</string>
+    <string name="account_problem_unfinished">That didn\'t finish. Try again.</string>
+    <string name="account_problem_old_key">This phone has the key from before you signed out everywhere. Sign in on it again first.</string>
+    <string name="account_problem_everywhere_unfinished">Sign out everywhere hasn\'t finished. Run it again from this phone first.</string>
+    <string name="account_problem_still_working">Still finishing the last try. Wait a moment, then try again.</string>
+</resources>
