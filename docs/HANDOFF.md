@@ -1,5 +1,37 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 13 de diciembre de 2026 · `feat/foundation-ci-cache` (Claude Code)
+
+### Punto de partida
+
+- Con autorización del propietario, el [PR #4](https://github.com/Luxew/Aincrad-music/pull/4) se marcó como listo y se fusionó en `feat/foundation` con «Create a merge commit»: `41f689a`, padres `fc1d080` y `24948eb`, árbol idéntico a `24948eb`. El código era el de `c36af20`, que pasó la CI en la ejecución 11. Después solo cambió `docs/HANDOFF.md`.
+- Esta rama sale de `41f689a`, en el mismo worktree `../Aincrad-music-isolation`.
+- El propietario pidió la caché de CI. Motivo: Maven Central respondió `429 Too Many Requests` en la ejecución 8 al resolver dependencias de Gradle, y en la 9 hizo fallar 2.842 pruebas de Robolectric al descargar sus JAR de Android.
+
+### Cambios
+
+En `.github/workflows/foundation.yml`, dos pasos de `actions/cache` v6.1.0, fijado por SHA como las demás acciones, antes de cualquier llamada a Gradle:
+
+| Caché | Rutas | Clave | Trabajos |
+|---|---|---|---|
+| Descargas de Gradle | `~/.gradle/caches/modules-2`, `~/.gradle/wrapper/dists` | `gradle-<SO>-<trabajo>-` más el hash de `**/*.gradle.kts`, `gradle/libs.versions.toml`, `gradle-wrapper.properties` y `build-logic/**/*.kt` | `unit` y `debug`, cada uno con su clave |
+| JAR de Robolectric | `~/.m2/repository/org/robolectric` | `robolectric-<SO>-` más el hash de `gradle/libs.versions.toml` | `unit` |
+
+- **Qué se guarda.** Solo lo descargado, no las transformaciones ni la caché de compilación. El objetivo es pedir menos a Maven Central, no compilar más rápido.
+- **Cuándo se guarda.** `actions/cache` guarda solo si todo el trabajo pasa y la clave exacta no existía. Así un intento cortado por un `429` no deja una caché a medias que bloquee la buena.
+- **Si cambian los ficheros de compilación**, la clave cambia, se restaura la caché anterior por prefijo y, si el trabajo pasa, se guarda la nueva.
+- **Alcance.** La caché de una ejecución de PR solo la ven ese PR y sus reintentos. El primer intento de un PR nuevo sigue descargándolo todo. Para compartirla entre PR haría falta una ejecución sobre `feat/foundation` o `main`, y el disparador `push` se quitó en `7571594` para no duplicar trabajos. No se ha vuelto a añadir.
+- **Fuera de alcance:** las descargas de `sdkmanager` (NDK, plataformas), Rust y `cargo-ndk`, que no vienen de Maven Central.
+
+### Verificación real
+
+- **Sin comprobar todavía.** La CI del PR de esta rama será la primera prueba. El primer intento debería guardar las tres cachés si pasa. Una ejecución posterior del mismo PR debería restaurarlas con la clave exacta.
+
+### Pendiente
+
+1. Comprobar en los registros que el primer intento guarda las cachés, cuánto ocupan y que una ejecución posterior las restaura. El límite del repositorio es 10 GB.
+2. Decidir si se calienta la caché para los PR nuevos, con una ejecución sobre `feat/foundation` o `main`.
+
 ## 13 de diciembre de 2026 · `feat/foundation-accounts-off` (Claude Code)
 
 ### Punto de partida
