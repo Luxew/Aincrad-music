@@ -1,6 +1,12 @@
 name: Foundation Android
 
 on:
+  push:
+    branches: [feat/foundation]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'prototype/**'
   pull_request:
     branches: [main]
     paths-ignore:
@@ -12,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: foundation-${{ github.event.pull_request.number }}
+  group: foundation-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
