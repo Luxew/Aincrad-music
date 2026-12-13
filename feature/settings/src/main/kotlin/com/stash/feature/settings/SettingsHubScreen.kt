@@ -98,7 +98,13 @@ fun SettingsHubScreen(
     val addonRows by addonsHub.rows.collectAsStateWithLifecycle()
 
     var searchQuery by remember { mutableStateOf("") }
-    val searchIndex = remember(context) { searchableIndex(settingsSearchIndex(context), yourStash = onOpenYourStash != null) }
+    val searchIndex = remember(context) {
+        searchableIndex(
+            settingsSearchIndex(context),
+            yourStash = onOpenYourStash != null,
+            updates = com.stash.core.data.sync.workers.UpdateCheckWorker.RELEASE_CHANNEL_ENABLED,
+        )
+    }
     val pageTitles = remember(context) {
         mapOf(
             SettingsPage.PLAYBACK to context.getString(R.string.settings_playback_title),

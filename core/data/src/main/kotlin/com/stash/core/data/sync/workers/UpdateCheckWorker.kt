@@ -61,6 +61,15 @@ class UpdateCheckWorker(
          * handed in; a process-wide instance is the next best thing.
          */
         private val httpClient: OkHttpClient by lazy { OkHttpClient() }
+
+        /**
+         * Whether this build looks for releases at all. Aincrad Music (com.luxew.aincradmusic) has no release channel
+         * yet, and [RELEASES_URL] is Stash's: a Stash release is another app, which [AppUpdater] would download only to
+         * refuse as NOT_AN_UPDATE. Off until Aincrad publishes its own signed releases and [RELEASES_URL] names them.
+         * While off, [schedulePeriodicCheck] and [enqueueOneTimeCheck] queue nothing and Settings hides the button.
+         */
+        const val RELEASE_CHANNEL_ENABLED = false
+
         private const val UNIQUE_WORK_NAME = "stash_update_check"
         /**
          * Unique name for the manual/cold-start check. Public so the Settings
@@ -115,6 +124,11 @@ class UpdateCheckWorker(
          * a finished (e.g. FAILED) job is enqueued again.
          */
         suspend fun schedulePeriodicCheck(context: Context) {
+            if (!RELEASE_CHANNEL_ENABLED) {
+                // No channel: a periodic check left queued by an earlier build of this install stops too.
+                WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_WORK_NAME)
+                return
+            }
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
@@ -140,6 +154,7 @@ class UpdateCheckWorker(
          * starve a fresh request; multiple rapid calls collapse to one.
          */
         fun enqueueOneTimeCheck(context: Context, manual: Boolean = false) {
+            if (!RELEASE_CHANNEL_ENABLED) return
             val request = OneTimeWorkRequestBuilder<UpdateCheckWorker>()
                 // A manual check runs UNCONSTRAINED on purpose. With
                 // NetworkType.CONNECTED an offline tap leaves the work ENQUEUED

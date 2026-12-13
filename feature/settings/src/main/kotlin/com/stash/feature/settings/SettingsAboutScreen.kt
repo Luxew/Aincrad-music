@@ -94,7 +94,7 @@ fun SettingsAboutScreen(
 
         SettingsSectionLabel(stringResource(R.string.settings_about_section))
         SettingsGroupCard(
-            rows = listOf(
+            rows = listOfNotNull<@Composable () -> Unit>(
                 { SettingsInfoRow(label = stringResource(R.string.settings_version_label), value = installedVersion) },
                 { SettingsInfoRow(label = stringResource(R.string.settings_license_label), value = "GPL-3.0", modifier = Modifier.settingsTarget(SettingsKey.LICENSE)) },
                 {
@@ -130,22 +130,28 @@ fun SettingsAboutScreen(
                         },
                     )
                 },
-                {
-                    SettingsNavRow(
-                        modifier = Modifier.settingsTarget(SettingsKey.CHECK_UPDATES),
-                        title = if (checking) {
-                            stringResource(R.string.settings_checking_updates)
-                        } else {
-                            stringResource(R.string.settings_check_updates)
-                        },
-                        onClick = {
-                            if (!checking) {
-                                checking = true
-                                UpdateCheckWorker.enqueueOneTimeCheck(context, manual = true)
-                                Toast.makeText(context, context.getString(R.string.settings_checking_updates_toast), Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                    )
+                // Only while this build has a release channel of its own (UpdateCheckWorker.RELEASE_CHANNEL_ENABLED):
+                // without one, the check never runs and the row would wait on "Checking…" forever.
+                if (UpdateCheckWorker.RELEASE_CHANNEL_ENABLED) {
+                    {
+                        SettingsNavRow(
+                            modifier = Modifier.settingsTarget(SettingsKey.CHECK_UPDATES),
+                            title = if (checking) {
+                                stringResource(R.string.settings_checking_updates)
+                            } else {
+                                stringResource(R.string.settings_check_updates)
+                            },
+                            onClick = {
+                                if (!checking) {
+                                    checking = true
+                                    UpdateCheckWorker.enqueueOneTimeCheck(context, manual = true)
+                                    Toast.makeText(context, context.getString(R.string.settings_checking_updates_toast), Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                        )
+                    }
+                } else {
+                    null
                 },
             ),
         )

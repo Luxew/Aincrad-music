@@ -49,10 +49,15 @@ fun searchSettings(
 
 /**
  * The index the hub searches: Your Stash's entries only when the app can open it ([yourStash]: the link is switched on in
- * this build), so a result never leads nowhere.
+ * this build), and "Check for updates" only when the build has a release channel ([updates]: the hub passes
+ * UpdateCheckWorker.RELEASE_CHANNEL_ENABLED, which About also follows to show the row), so a result never leads nowhere.
  */
-internal fun searchableIndex(index: List<SettingsSearchEntry>, yourStash: Boolean): List<SettingsSearchEntry> =
-    if (yourStash) index else index.filter { it.page != SettingsPage.YOUR_STASH }
+internal fun searchableIndex(
+    index: List<SettingsSearchEntry>,
+    yourStash: Boolean,
+    updates: Boolean = true,
+): List<SettingsSearchEntry> =
+    index.filter { (yourStash || it.page != SettingsPage.YOUR_STASH) && (updates || it.key != SettingsKey.CHECK_UPDATES) }
 
 private fun normalize(s: String): String =
     s.lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
