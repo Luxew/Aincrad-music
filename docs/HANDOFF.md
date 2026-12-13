@@ -18,16 +18,24 @@
 ### Verificación real
 
 - **Comprobado.** Los 20 XML modificados se analizan sin errores con `[xml]` en PowerShell. `git diff bbdd00751 HEAD` abarca 39 archivos.
-- **Sin comprobar.** Estos commits todavía no se han compilado ni probado, ni en Windows ni en Actions. No dar el cambio por válido hasta que pase la CI del PR apilado o una ejecución local limpia.
-- **PR y CI.** La rama se publicó en `43707710c` y el propietario abrió el [PR #2](https://github.com/Luxew/Aincrad-music/pull/2) contra `feat/foundation`. Quedó abierto, no en borrador. Esta sesión no pudo crearlo: no hay `gh` instalado y el navegador integrado no tenía sesión en GitHub. El PR disparó la [ejecución 5](https://github.com/Luxew/Aincrad-music/actions/runs/49165637093) a las 16:22 (GMT-5). `native` pasó en 1 min 5 s. `unit` y `debug` seguían en curso al anotar esto.
+- **PR y CI.** La rama se publicó en `43707710c` y el propietario abrió el [PR #2](https://github.com/Luxew/Aincrad-music/pull/2) contra `feat/foundation`. Quedó abierto, no en borrador. Esta sesión no pudo crearlo: no hay `gh` instalado y el navegador integrado aún no tenía sesión en GitHub.
+- **Comprobado en Actions.** La [ejecución 5](https://github.com/Luxew/Aincrad-music/actions/runs/49165637093) sobre `43707710c` terminó con éxito en 14 min 23 s.
+
+  | Trabajo | Resultado verificado |
+  |---|---|
+  | [`unit`](https://github.com/Luxew/Aincrad-music/actions/runs/49165637093/job/151244393548) | Éxito en 14 min 18 s, de los que 13 min 39 s fueron `testDebugUnitTest` en todos los módulos. 12.229 casos, 0 fallos, 0 errores y 11 omitidos. La ejecución sobre `618ce3189` registró 12.220. La diferencia coincide con los 9 casos nuevos (3 por clase), aunque el resumen no los identifica por nombre. La repetición de `CrossfadeEngineRunOutTest` no corre en este PR, porque el flujo la reserva para el PR de Foundation. |
+  | [`debug`](https://github.com/Luxew/Aincrad-music/actions/runs/49165637093/job/151244393523) | Éxito en 12 min 18 s. Rust en 55 s y APK debug con todas las ABI en 10 min 43 s. Sigue la advertencia conocida: `libffmpeg.so`, `libffprobe.so` y `libpython.so` con alineación de 4 KiB. No distribuir el APK. |
+  | `native` | Éxito en 1 min 5 s. |
+
+- **Sin comprobar.** Nada se compiló en Windows. No se instaló el APK en ningún dispositivo, así que el nombre en el lanzador, el atajo y la ausencia de «Buscar actualizaciones» en Ajustes no se han visto en pantalla.
 - **Incidente de concurrencia.** La compilación local completa que Codex lanzó a las 12:18 (`:app:assembleDebug testDebugUnitTest --continue`, PID 18364) seguía en marcha a las 14:45 sobre el mismo checkout. Esta sesión editó ese árbol entre las 14:05 y las 14:30 y lanzó en él otra compilación a las 14:27. En esa compilación fallaron `:app:processDebugResources` y `:core:data:bundleLibRuntimeToJarDebug` antes de que Gradle imprimiera la causa. Lo más probable es que fallaran al escribir JAR que la JVM de pruebas de Codex mantenía abiertos, pero no está demostrado. Se detuvo solo la compilación de esta sesión, se guardaron los cambios en commits, el checkout principal volvió a `feat/foundation` y la verificación se trasladó al worktree `../Aincrad-music-identity`.
 - **Consecuencia.** El resultado final del `android.log` de Codex no mide limpiamente `feat/foundation`. Las clases de `:core:data` pudieron venir de la compilación de esta sesión. Hasta las 14:45 su registro mostraba fallos en `SignalPathExplainerTest` («a fractional reference keeps its decimal», posiblemente por la configuración regional es-MX de Windows) y en dos casos de `AddonStreamCheckPlayerTest` (`StuckPlayerException`). Hay que repetirlos en una ejecución limpia antes de tratarlos como defectos.
 - **Recursos.** El equipo tiene 7,75 GiB de RAM. Con un solo daemon de Gradle de 2,3 GiB, Windows llegó a 44 MB libres y a 3,4 GB en compresión de memoria. No ejecutar dos compilaciones a la vez.
 
 ### Bloqueos y siguiente acción
 
-1. Esperar a que termine el PID 18364 o detenerlo desde la sesión que lo lanzó. Después, en `../Aincrad-music-identity`, ejecutar `.\gradlew.bat :app:testDebugUnitTest :feature:settings:testDebugUnitTest` y `.\gradlew.bat :core:data:testDebugUnitTest --tests 'com.stash.core.data.sync.workers.*'` con las variables y opciones de la sección «Entorno de Windows».
-2. Anotar aquí el resultado de `unit` y `debug` de la ejecución 5 del PR #2. Si `unit` falla, distinguir los fallos ya vistos en `feat/foundation` (`CrossfadeEngineRunOutTest`) de los que introducen estos commits.
+1. Decisión del propietario: fusionar el PR #2 en `feat/foundation` con «Create a merge commit», para que el PR #1 lleve toda la Foundation, o fusionarlo después del #1 cambiando su base a `main`.
+2. Repetir en Windows, en una ejecución limpia sin otra compilación en marcha, los fallos que mostró el registro de Codex (`SignalPathExplainerTest` y `AddonStreamCheckPlayerTest`). En Actions esos casos pasan.
 3. APK completo en Windows: siguen faltando Rust 1.100.0, cargo-ndk 4.1.2 y libclang (ver `core/mornye/rust/README.md`).
 4. Aislar el resto de conexiones automáticas que `StashApplication` programa al arrancar. Son `YtDlpUpdateWorker` (descarga binarios de yt-dlp), el calentamiento de `music.youtube.com`, la sincronización diaria, `StashMixRefreshWorker`, `TagEnrichmentWorker` y `StashDiscoveryWorker` (Last.fm), `SharedMixFollowWorker` (`stashfm.app`), el *tip jar* (`workers.dev`) y los App Links de `stashfm.app`. Después vienen la firma de distribución propia y los textos de la interfaz que todavía dicen Stash.
 
