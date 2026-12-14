@@ -214,10 +214,14 @@ android {
         // this URL on Home foreground (cache-aware, ~15 min refresh). Edit
         // the JSON and push to update the supporter list without an APK
         // release. Forks repoint by overriding this single line.
+        // Aincrad Music Foundation: empty. The tip jar is Stash's own Worker
+        // (stash-tipjar.rawnaldclark.workers.dev), which Home reached on every
+        // cold start without the user asking. Empty, TipJarRepository.refresh()
+        // fetches nothing and SupporterRepository answers NotConfigured.
         buildConfigField(
             "String",
             "SUPPORTERS_JSON_URL",
-            "\"https://stash-tipjar.rawnaldclark.workers.dev\"",
+            "\"\"",
         )
         // Online-Streaming Engine master kill-switch. Flipped to `true` once
         // the engine has been validated end-to-end (see Task 23 of the
@@ -254,6 +258,9 @@ android {
             // -Pstash.mornye=skip to leave the library out).
             buildConfigField("Boolean", "MORNYE_ENABLED", "true")
             manifestPlaceholders["webLinkEnabled"] = "false"
+            // Stash's share links (stashfm.app and its workers.dev host) open in the browser, not here: ShareLinksAlias in the
+            // manifest. Those hosts are Stash's and cannot verify for com.luxew.aincradmusic.
+            manifestPlaceholders["stashShareLinksEnabled"] = "false"
             // ARM only in the release APK. x86/x86_64 were ~71 MB of the universal APK (each ABI
             // carries its own ffmpeg + python zips) for CPUs no phone at minSdk 26 has. This filters
             // the AAR libs as well as app/src/main/jniLibs. Still one Stash.apk, so the in-app updater
@@ -283,6 +290,9 @@ android {
             buildConfigField("Boolean", "ACCOUNTS_ENABLED", "false")
             buildConfigField("Boolean", "MORNYE_ENABLED", "true")
             manifestPlaceholders["webLinkEnabled"] = "false"
+            // Stash's share links (stashfm.app and its workers.dev host) open in the browser, not here: ShareLinksAlias in the
+            // manifest. Those hosts are Stash's and cannot verify for com.luxew.aincradmusic.
+            manifestPlaceholders["stashShareLinksEnabled"] = "false"
             applicationIdSuffix = ".debug"
             isDebuggable = true
             signingConfig = signingConfigs.getByName("debug")

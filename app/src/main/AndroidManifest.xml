@@ -11,13 +11,12 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!--
-        Link Stash on the web (Settings › Library & Storage): scanning the browser's pairing code with the in-app scanner.
-        Asked only when the scanner opens, never at start. The feature ships in release (WEB_LINK_ENABLED), so the
-        permission lives here; it used to be debug-only, which left release builds' scanner without a camera. Not
-        required, so Stash still installs on a phone without one.
+        Stash asked for the camera only for Link Stash on the web (Settings › Library & Storage), to scan the browser's
+        pairing code. Aincrad Music Foundation turns the web link off (WEB_LINK_ENABLED), so nothing opens the scanner:
+        the permission is removed from the merged manifest, even if a library declares it. Bring it back only with the
+        web link, and with the camera feature it needs (android.hardware.camera.any, not required).
     -->
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-permission android:name="android.permission.CAMERA" tools:node="remove" />
     <!--
         largeHeap: MITIGATION for the v0.9.73 OOM reports (#238/#239) — users
         exhaust the default 256MB Java heap ("<1% free after GC"). Doubles the
@@ -131,18 +130,29 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="stash" android:host="track" />
             </intent-filter>
-            <!--
-                Shared mix, song and Listen Together links (spec 2026-09-23 shared mixes §6, 2026-09-24 listen together). Verified App Links:
-                each host serves /.well-known/assetlinks.json for com.stash.app and .debug. stashfm.app is where links live
-                since 2026-10-03; the old workers.dev host stays so links already shared keep opening (same Worker, keep ShareConfig.HOSTS in sync).
-                /t?… is the long song link, /t/{id} the short one. (The <data> tags of one filter combine, so every path applies to both hosts.)
-                Release order: the Worker must be live on stashfm.app, serving assetlinks.json, BEFORE an app with this host ships.
-                Aincrad Music (com.luxew.aincradmusic) is not in Stash's assetlinks.json, so these hosts do not verify for it:
-                they stay until the share backends are isolated (docs/FOUNDATION.md), and must not ship in an Aincrad release.
-                On Android 6-11 one host that fails verification turns App Links off for every host in the filter, and the
-                app's share API calls go to stashfm.app too.
-            -->
-            <intent-filter android:autoVerify="true">
+            <!-- Static app shortcuts (e.g. "Resume playback"). Must live on
+                 the launcher activity. -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+        <!--
+            Shared mix, song, Listen Together and station links (spec 2026-09-23 shared mixes §6, 2026-09-24 listen together).
+            stashfm.app is where Stash's links live since 2026-10-03; the old workers.dev host is the same Worker (keep
+            ShareConfig.HOSTS in sync). /t?… is the long song link, /t/{id} the short one. (The <data> tags of one filter
+            combine, so every path applies to both hosts.)
+            Aincrad Music Foundation: both hosts are Stash's, and their /.well-known/assetlinks.json names com.stash.app, not
+            com.luxew.aincradmusic. So the filter has no android:autoVerify (with it, installing the app makes Android fetch
+            assetlinks.json from both hosts, and the check can only fail), and it sits on an alias that the build switches
+            off (manifest placeholder stashShareLinksEnabled, "false" in release and debug), so these links open in the
+            browser, not in Aincrad Music. The share backends themselves are still Stash's (docs/FOUNDATION.md).
+        -->
+        <activity-alias
+            android:name=".ShareLinksAlias"
+            android:enabled="${stashShareLinksEnabled}"
+            android:exported="true"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
@@ -157,12 +167,7 @@
                 <data android:scheme="https" android:host="stash-share.rawnaldclark.workers.dev" android:pathPrefix="/l/" />
                 <data android:scheme="https" android:host="stash-share.rawnaldclark.workers.dev" android:pathPrefix="/s/" />
             </intent-filter>
-            <!-- Static app shortcuts (e.g. "Resume playback"). Must live on
-                 the launcher activity. -->
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity>
+        </activity-alias>
         <!--
             Link Stash on the web (spec 2026-10-10 link-sync §2.2, sync-v1 §3.4): the pairing code is a link,
             https://stashfm.app/link#1.<pairId>.<pairSecret>.<eB.pub>, so scanning it with the phone's own camera app opens
@@ -170,13 +175,14 @@
             from the share links', because the <data> tags of one filter combine and /link must not apply to the old
             workers.dev host. An alias so the build flag can switch it off (WEB_LINK_ENABLED, manifest placeholder
             webLinkEnabled); off in Aincrad Music's release and debug builds, so a /link URL does not open the app.
+            No android:autoVerify, for the reason given on ShareLinksAlias: stashfm.app cannot verify for Aincrad Music.
         -->
         <activity-alias
             android:name=".WebLinkAlias"
             android:enabled="${webLinkEnabled}"
             android:exported="true"
             android:targetActivity=".MainActivity">
-            <intent-filter android:autoVerify="true">
+            <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
