@@ -24,9 +24,17 @@
 - `app/src/main/AndroidManifest.xml`: el permiso de cámara se retira, el filtro de enlaces de Stash pasa a `.ShareLinksAlias` y ningún filtro lleva `android:autoVerify`.
 - `app/src/test/kotlin/com/stash/app/StashServicesOffTest.kt`, prueba nueva. Comprueba que `BuildConfig.SUPPORTERS_JSON_URL` y `TipJarModule` den una URL vacía. Lee el manifiesto como XML: ningún filtro con `autoVerify`, cada `<data>` con un host de Stash dentro de un `activity-alias` cuyo `android:enabled` sale de un placeholder que vale `false` en release y debug, y `CAMERA` con `tools:node="remove"`.
 
-### Verificación
+### Verificación real
 
-- Pendiente de la CI del PR. No se compiló en Windows ni se instaló en un dispositivo: no se ha visto que un enlace de `stashfm.app` se abra en el navegador ni medido que la instalación no pida `assetlinks.json`.
+[PR #7](https://github.com/Luxew/Aincrad-music/pull/7), ejecución 20 de Foundation Android sobre `ed4dbf1` (fusión de prueba `b8a594e`):
+
+| Intento | unit | debug | native |
+|---|---|---|---|
+| 1 | Falló a los 21 s, al configurar `build-logic`: no pudo descargar `kotlin-stdlib` y `kotlin-gradle-plugin` 2.0.21 del portal de plugins de Gradle. Antes de compilar nada. Cachés vacías: es un PR nuevo y `app/build.gradle.kts` cambió la clave (`1de0f9c2…`) | Pasó en unos 12 min. Compiló el APK debug con el manifiesto nuevo y guardó `gradle-Linux-debug-1de0f9c2…` | Pasó, 59 s |
+| 2 (solo unit) | Pasó: `BUILD SUCCESSFUL in 14m`, 12.241 pruebas, 0 fallos, 0 errores, 11 omitidas. Son 5 más que en la ejecución 16, las de `StashServicesOffTest`. Restauró la caché de debug (716 MB) por la clave de respaldo, no recibió `429` y guardó `robolectric-Linux-bfc8dbf0…` y `gradle-Linux-unit-1de0f9c2…` | — | — |
+
+- El fallo del intento 1 es de red, como los `429` de `kotlin-stdlib` 2.0.21 en las ejecuciones 12 y 13, y no tiene relación con este cambio.
+- No se compiló en Windows ni se instaló en un dispositivo: no se ha visto que un enlace de `stashfm.app` se abra en el navegador ni medido que la instalación no pida `assetlinks.json`.
 - Revisado en el código: con la URL vacía, `TipJarRepository.refresh()` vuelve antes de crear la petición y `SupporterRepository.post` devuelve `NotConfigured`. Ningún código lanza un `Intent` dirigido a la propia app con un enlace de Stash. `QrScanner` ya trata el permiso denegado, y ninguna pantalla lleva a él.
 
 ### Pendiente
