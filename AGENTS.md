@@ -23,3 +23,16 @@ Aincrad Music es un reproductor Android open source inspirado en la experiencia 
 
 ## Primera tarea
 Leer docs/HANDOFF.md y ejecutar Foundation v0.1 en una rama independiente. Verificar el entorno real (JDK, SDK, NDK, Gradle y espacio disponible); si falta algo, registrar el bloqueo y no afirmar que la compilación pasó. No iniciar la integración de los demás motores ni implementar funciones nuevas antes de establecer una compilación base reproducible. Actualizar el handoff con comandos, resultados, commits y siguiente acción.
+
+## Progreso (13 de diciembre de 2026)
+Resumen de dónde está Foundation v0.1. Los comandos, resultados reales y commits están en docs/HANDOFF.md. Actualizar esta sección al cerrar cada tarea.
+
+- **Ramas.** `feat/foundation` integra Stash (`b473b6e`) y es la base de trabajo. Está en `d0c0665` y llega a `main` por el PR #1, que sigue abierto. Las tareas van en ramas propias con PR contra `feat/foundation`, fusionados con «Create a merge commit».
+- **Pasos 1 a 3 del roadmap: hechos en CI, no en Windows.** Importación con historial y avisos GPL, compilación con el toolchain de Stash, `:app:assembleDebug` y `testDebugUnitTest`. GitHub Actions compila el APK debug y ejecuta 12.236 pruebas JVM y las pruebas nativas. En Windows falta Rust, cargo-ndk y libclang para el APK completo, y `SignalPathExplainerTest` y `AddonStreamCheckPlayerTest` fallaron allí, pero pasan en Actions.
+- **Paso 4 (auditoría e identidad): en curso.**
+  - Hecho: `applicationId` `com.luxew.aincradmusic` y nombre visible (PR #2); conexiones automáticas de Stash apagadas al arrancar (PR #3); enlace web y cuentas de Stash apagados (PR #4).
+  - Falta: firma propia; revisar los servicios de Stash que siguen configurados (`playlists.stashfm.app`, compartir, App Links de `stashfm.app`); retirar el permiso `CAMERA`, ya sin uso; revisar tokens PO/BotGuard, yt-dlp y el grupo de tokens de `qbdlx`, que AGENTS.md no admite.
+- **Paso 5 (NerveGear UI y Link Start): sin empezar.**
+- **CI.** Caché de descargas de Gradle y de Robolectric (PR #5) contra los `429` de Maven Central. El primer intento de un PR nuevo aún descarga todo. `CloudUploadsTest` y `ResolvedManifestCrossfadeTest` fallan a veces; antes de tocarlas, mirar si hay una rama o PR abierto que ya las esté arreglando.
+- **Bloqueos para distribuir el APK.** Sin firma propia. `libffmpeg`, `libffprobe` y `libpython` llevan alineación de 4 KiB en ARM64. Nada se ha probado en un dispositivo: arranque sin red, TalkBack, reducción de movimiento ni interrupciones de audio.
+- **Siguiente paso.** Cerrar el paso 4 (firma propia y revisión de los servicios de Stash restantes) antes de empezar el paso 5.
