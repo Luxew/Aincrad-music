@@ -29,20 +29,24 @@ PR: [#5](https://github.com/Luxew/Aincrad-music/pull/5), borrador, `feat/foundat
 
 | Ejecución | Commit | `unit` | `debug` |
 |---|---|---|---|
+| [15](https://github.com/Luxew/Aincrad-music/actions/runs/49179466274), PR #5, intento 2 (solo `unit`) | `14009d4` | **Pasó**: 12.236 pruebas, 0 fallos, 0 errores, 11 omitidas. Partió de la caché de `debug` y guardó `gradle-Linux-unit-a5caadcb…` y `robolectric-Linux-bfc8dbf0…` | No se relanzó |
+| [15](https://github.com/Luxew/Aincrad-music/actions/runs/49179466274), PR #5, intento 1 | `14009d4` | **Falló** en 7m13s: partió de la caché de `debug` (716 MB), pero las dependencias de prueba (`junit`, `mockk`, `kotlinx-coroutines-test`, `robolectric`) dieron `429` | Pasó en 16m20s. Restauró su caché con la clave exacta y no volvió a guardarla |
 | [14](https://github.com/Luxew/Aincrad-music/actions/runs/49177413636), PR #5 | `a587f2e` | **Falló**: sin caché (primer intento, lo esperado) y `429` al resolver con Gradle `org.robolectric:nativeruntime-dist-compat:1.0.18` para `:core:media`. Las 10.298 pruebas que corrieron pasaron | Pasó en 16m19s. Sin caché al empezar; guardó `gradle-Linux-debug-a5caadcb…` al terminar |
 | [13](https://github.com/Luxew/Aincrad-music/actions/runs/49176767125), PR #1 | `41f689a` | **Falló**: 12.236 pruebas, 1 fallo en `CloudUploadsTest` | **Falló** a los 30 s: `429` en `kotlin-stdlib:2.0.21` para `build-logic` |
 | [12](https://github.com/Luxew/Aincrad-music/actions/runs/49176642778), PR #4 ya fusionado | `24948eb` | **Falló**: 12.236 pruebas, 1 fallo en `ResolvedManifestCrossfadeTest` | **Falló**: `429` en `kotlin-stdlib:2.0.21` y otros POM de Kotlin |
 
-- **La caché funciona en lo comprobado.** `debug` guardó la suya y `unit` no guardó nada porque falló, que es lo previsto. Falta ver una restauración.
+- **Guardado y restauración comprobados.** Un trabajo que falla no guarda nada (ejecución 14, `unit`). Uno que pasa guarda su caché (14, `debug`; 15 intento 2, `unit`). Con la clave exacta se restaura sin volver a guardar (15, `debug`). Sin caché propia, `unit` parte de la de `debug` (15).
+- **Tamaño.** Página de cachés del repositorio, todas en `refs/pull/5/merge`: `gradle-Linux-unit` 1,1 GB, `robolectric-Linux` 670 MB y `gradle-Linux-debug` 720 MB, unos 2,5 GB por PR. El límite del repositorio es 10 GB. Con más de tres PR activos a la vez, GitHub borrará las menos usadas, y también las que lleven 7 días sin usarse.
 - **Ajuste tras la ejecución 14.** `unit` no podía partir de la caché que guardó `debug`, porque cada trabajo solo buscaba su propio prefijo. Ahora, si no hay caché del mismo trabajo, se restaura la del otro (`gradle-Linux-`). Las dependencias que comparten ya no se piden a Maven Central.
+- **Lo que no resuelve.** En el primer intento de un PR nuevo todo sale de Maven Central. Mientras ningún `unit` haya pasado en el PR, las dependencias de prueba y los JAR de Robolectric también. En las ejecuciones 12 a 15, Maven Central respondió `429` en casi todos los trabajos sin caché.
 - **Dos pruebas heredadas de Stash fallan a veces, sin relación con estos cambios.** El código de `24948eb` y `41f689a` es el mismo que pasó en la ejecución 11 (`c36af20`), con 0 fallos.
   - `com.stash.data.cloud.upload.CloudUploadsTest` › «removing another account never starts a surprise upload of what was saved to it». Esperaba 1 arranque de subida y hubo 2 (línea 250). La prueba espera con tiempo real (`realTime { delay(WATCHER_PASS_MS) }`) a un vigilante que corre aparte. Probablemente un arranque tardío cae después de contar.
   - `com.stash.core.media.streaming.ResolvedManifestCrossfadeTest` › «the fade into it starts, and the next song plays on from where the fade had it» (línea 156). No se ha analizado.
 
 ### Pendiente
 
-1. Comprobar en la siguiente ejecución del PR #5 que `debug` restaura su caché con la clave exacta y que `unit` parte de la de `debug`. Ver cuánto ocupan; el límite del repositorio es 10 GB.
-2. Decidir si se calienta la caché para los PR nuevos, con una ejecución sobre `feat/foundation` o `main`.
+1. Comprobar en la siguiente ejecución del PR #5 que `unit` restaura sus dos cachés con la clave exacta.
+2. Decidir si se calienta la caché para los PR nuevos, con una ejecución sobre `feat/foundation` o `main`. Es lo que más ayudaría con los `429`, porque hoy cada PR nuevo empieza sin nada.
 3. Estabilizar `CloudUploadsTest` y `ResolvedManifestCrossfadeTest`, o al menos entender por qué fallan a veces en la CI.
 
 ## 13 de diciembre de 2026 · `feat/foundation-accounts-off` (Claude Code)
