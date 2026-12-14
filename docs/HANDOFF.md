@@ -1,5 +1,48 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 13 de diciembre de 2026 · `feat/foundation-stash-services` (Claude Code)
+
+### Punto de partida
+
+- Con autorización del propietario, el [PR #6](https://github.com/Luxew/Aincrad-music/pull/6) (progreso en `AGENTS.md`) se fusionó en `feat/foundation` con «Create a merge commit»: `b31d97f`, padres `d0c0665` y `58b8823`, árbol idéntico a `58b8823`.
+- Esta rama sale de `b31d97f`, en el worktree `../Aincrad-music-isolation`. Continúa el paso 4 del roadmap: servicios de Stash que la app aún alcanzaba sin que el usuario los pidiera.
+
+### Inventario
+
+| Servicio | Cuándo se conectaba | Estado en esta rama |
+|---|---|---|
+| *Tip jar* de Stash (`stash-tipjar.rawnaldclark.workers.dev`) | `HomeViewModel` pedía la lista de donantes en cada arranque en frío y al volver a Home si tenía más de 15 minutos | Apagado: `SUPPORTERS_JSON_URL` vacío. `TipJarRepository.refresh()` no pide nada y `SupporterRepository` responde `NotConfigured` |
+| Verificación de App Links de `stashfm.app` y `stash-share.rawnaldclark.workers.dev` | Al instalar, Android pedía su `assetlinks.json` por `android:autoVerify`. Ese archivo nombra `com.stash.app`, así que la verificación solo podía fallar | Sin `autoVerify` en ningún filtro, incluido el alias `/link` del PR #4 |
+| Enlaces de mixes, canciones, Listen Together y estaciones | Un enlace de Stash abría Aincrad Music | Filtro movido de `MainActivity` al alias `.ShareLinksAlias`, apagado en release y debug (`stashShareLinksEnabled`). Esos enlaces se abren en el navegador |
+| Permiso `CAMERA` | Solo lo pedía el escáner QR del enlace web, que el PR #4 apagó | Retirado del manifiesto fusionado con `tools:node="remove"`, junto con `android.hardware.camera.any` |
+| «Made for you» (`playlists.stashfm.app`) | Al abrir la pantalla, `allowance()` envía el id de instalación | Sin cambios: solo al navegar a ella. Ver pendientes |
+| API de compartir (`stashfm.app`) | Al compartir una mix o canción, Listen Together, Sessions y Community | Sin cambios: solo por acción del usuario. Ver pendientes |
+
+### Cambios
+
+- `app/build.gradle.kts`: `SUPPORTERS_JSON_URL` vacío y `manifestPlaceholders["stashShareLinksEnabled"] = "false"` en release y debug. Los tipos `benchmark` y `nonMinifiedBenchmark` lo heredan de release con `initWith`.
+- `app/src/main/AndroidManifest.xml`: el permiso de cámara se retira, el filtro de enlaces de Stash pasa a `.ShareLinksAlias` y ningún filtro lleva `android:autoVerify`.
+- `app/src/test/kotlin/com/stash/app/StashServicesOffTest.kt`, prueba nueva. Comprueba que `BuildConfig.SUPPORTERS_JSON_URL` y `TipJarModule` den una URL vacía. Lee el manifiesto como XML: ningún filtro con `autoVerify`, cada `<data>` con un host de Stash dentro de un `activity-alias` cuyo `android:enabled` sale de un placeholder que vale `false` en release y debug, y `CAMERA` con `tools:node="remove"`.
+
+### Verificación real
+
+[PR #7](https://github.com/Luxew/Aincrad-music/pull/7), ejecución 20 de Foundation Android sobre `ed4dbf1` (fusión de prueba `b8a594e`):
+
+| Intento | unit | debug | native |
+|---|---|---|---|
+| 1 | Falló a los 21 s, al configurar `build-logic`: no pudo descargar `kotlin-stdlib` y `kotlin-gradle-plugin` 2.0.21 del portal de plugins de Gradle. Antes de compilar nada. Cachés vacías: es un PR nuevo y `app/build.gradle.kts` cambió la clave (`1de0f9c2…`) | Pasó en unos 12 min. Compiló el APK debug con el manifiesto nuevo y guardó `gradle-Linux-debug-1de0f9c2…` | Pasó, 59 s |
+| 2 (solo unit) | Pasó: `BUILD SUCCESSFUL in 14m`, 12.241 pruebas, 0 fallos, 0 errores, 11 omitidas. Son 5 más que en la ejecución 16, las de `StashServicesOffTest`. Restauró la caché de debug (716 MB) por la clave de respaldo, no recibió `429` y guardó `robolectric-Linux-bfc8dbf0…` y `gradle-Linux-unit-1de0f9c2…` | — | — |
+
+- El fallo del intento 1 es de red, como los `429` de `kotlin-stdlib` 2.0.21 en las ejecuciones 12 y 13, y no tiene relación con este cambio.
+- No se compiló en Windows ni se instaló en un dispositivo: no se ha visto que un enlace de `stashfm.app` se abra en el navegador ni medido que la instalación no pida `assetlinks.json`.
+- Revisado en el código: con la URL vacía, `TipJarRepository.refresh()` vuelve antes de crear la petición y `SupporterRepository.post` devuelve `NotConfigured`. Ningún código lanza un `Intent` dirigido a la propia app con un enlace de Stash. `QrScanner` ya trata el permiso denegado, y ninguna pantalla lleva a él.
+
+### Pendiente
+
+1. «Made for you» y la API de compartir siguen apuntando a servicios de Stash. Hacen falta interruptores de compilación como los del PR #4 y ocultar sus entradas en la interfaz: Home, Biblioteca, la hoja de compartir, Listen Together, Sessions y Community.
+2. Home aún muestra la píldora de donantes de Stash con su lista incluida en el APK y el enlace a su Ko-fi.
+3. Firma propia: la build ya lee la clave de release de `keystore.properties` o de las variables `STASH_KEYSTORE_*`, fuera de Git. Falta que el propietario cree su keystore. Sin ella, el código no asigna firma a la release, así que `assembleRelease` saldría sin firmar. El comentario de cabecera de `app/build.gradle.kts` dice que usa la clave de depuración, pero eso no se ha comprobado con una build.
+
 ## 13 de diciembre de 2026 · `feat/foundation-ci-cache` (Claude Code)
 
 ### Punto de partida
