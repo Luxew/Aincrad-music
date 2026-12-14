@@ -7,8 +7,13 @@ import org.junit.Test
 class ShareConfigTest {
     @After fun tearDown() { ShareConfig.apiOverride = null }
 
-    @Test fun `share calls go to stashfm-app, then the old host`() {
-        assertThat(ShareConfig.API_BASE_URLS)
+    @Test fun `Aincrad Music sends no share call to Stash's Worker`() {
+        assertThat(ShareConfig.STASH_WORKER_ENABLED).isFalse()
+        assertThat(ShareConfig.API_BASE_URLS).isEmpty()
+    }
+
+    @Test fun `Stash's Worker is still stashfm-app, then the old host`() {
+        assertThat(ShareConfig.PRODUCTION_BASE_URLS)
             .containsExactly("https://stashfm.app", "https://stash-share.rawnaldclark.workers.dev").inOrder()
     }
 

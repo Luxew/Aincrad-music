@@ -9,8 +9,9 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * "Made for you": the playlists Worker's address, from BuildConfig (release: playlists.stashfm.app; debug: the same,
- * or local.properties `playlists.baseUrl`). `core:data` only sees [MadeForYouConfig].
+ * "Made for you": the playlists Worker's address, from BuildConfig. Aincrad Music Foundation: empty in release, and in
+ * debug unless local.properties `playlists.baseUrl` names a Worker of one's own; Stash's (playlists.stashfm.app) is
+ * Stash's own service. `core:data` only sees [MadeForYouConfig].
  */
 @Module
 @InstallIn(SingletonComponent::class)

@@ -139,10 +139,11 @@ val shareDebugBaseUrl: String = localProperties.getProperty("share.baseUrl").orE
 // "Made for you" (supporter playlists): the playlists Worker (infra/ai-playlists). Debug builds can point at one under
 // `wrangler dev` on this PC: `playlists.baseUrl=http://127.0.0.1:8813` in local.properties (or the environment variable
 // STASH_PLAYLISTS_BASE_URL), reached over `adb reverse tcp:8813 tcp:8813`.
-val playlistsReleaseBaseUrl = "https://playlists.stashfm.app"
+// Aincrad Music Foundation: no Worker by default. Stash's (https://playlists.stashfm.app) is Stash's own paid service, so
+// release builds get "" and debug builds only the Worker local.properties names. Empty, MadeForYouClient asks nothing.
+val playlistsReleaseBaseUrl = ""
 val playlistsDebugBaseUrl: String =
     (localProperties.getProperty("playlists.baseUrl") ?: System.getenv("STASH_PLAYLISTS_BASE_URL")).orEmpty().trim().trimEnd('/')
-        .ifEmpty { playlistsReleaseBaseUrl }
 
 /**
  * The debug build's network security config: the main one (no cleartext anywhere), plus cleartext for exactly the

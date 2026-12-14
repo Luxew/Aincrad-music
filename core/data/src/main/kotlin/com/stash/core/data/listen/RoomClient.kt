@@ -127,6 +127,12 @@ internal class RoomClient(
     }
 
     private suspend fun loop() {
+        // No host to reach (Aincrad Music Foundation: ShareConfig.STASH_WORKER_ENABLED is off and no debug Worker is
+        // set): give up at once, as after the retries, instead of opening a socket to nowhere.
+        if (bases.isEmpty()) {
+            channel.trySend(RoomEvent.Closed(CloseReason.GAVE_UP))
+            return
+        }
         var downSince: Long? = null
         var attempt = 0
         while (currentCoroutineContext().isActive) {

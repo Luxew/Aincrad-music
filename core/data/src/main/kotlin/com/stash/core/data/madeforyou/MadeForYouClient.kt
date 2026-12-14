@@ -23,8 +23,15 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okio.BufferedSource
 
-/** Where the playlists Worker is (infra/ai-playlists); from the app's BuildConfig, so `core:data` never reads it. */
-data class MadeForYouConfig(val baseUrl: String)
+/**
+ * Where the playlists Worker is (infra/ai-playlists); from the app's BuildConfig, so `core:data` never reads it.
+ * Aincrad Music Foundation: empty in release, and in debug unless local.properties names a Worker of one's own.
+ * Stash's (playlists.stashfm.app) is Stash's own paid service.
+ */
+data class MadeForYouConfig(val baseUrl: String) {
+    /** False with no Worker: [MadeForYouClient] answers [Answer.Unreachable] without a request. */
+    val enabled: Boolean get() = baseUrl.isNotBlank()
+}
 
 /** What a listener has left, counted in playlists: this month for a supporter, this week when [free] (not a supporter: a few, and no changes). */
 @Serializable
@@ -147,7 +154,8 @@ class MadeForYouClient(
     private val json = Json { ignoreUnknownKeys = true; isLenient = true; encodeDefaults = false }
 
     suspend fun allowance(): Answer<Allowance> =
-        call(Request.Builder().url("${config.baseUrl}/v1/allowance").get()) { body ->
+        if (!config.enabled) Answer.Unreachable
+        else call(Request.Builder().url("${config.baseUrl}/v1/allowance").get()) { body ->
             json.decodeFromString<PlaylistAnswer>(body).allowance
         }
 
@@ -157,7 +165,8 @@ class MadeForYouClient(
      * not send it that way answers as before, and [live] is never called.
      */
     suspend fun playlist(request: PlaylistRequest, live: ((Wire) -> Unit)? = null): Answer<PlaylistAnswer> =
-        call(
+        if (!config.enabled) Answer.Unreachable
+        else call(
             Request.Builder().url("${config.baseUrl}/v1/playlist")
                 .post(json.encodeToString(PlaylistRequest.serializer(), request).toRequestBody(JSON_MEDIA)),
             events = live?.let { { source -> events(source, it) } },
