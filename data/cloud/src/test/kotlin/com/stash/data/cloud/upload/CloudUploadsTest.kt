@@ -230,9 +230,21 @@ class CloudUploadsTest {
         assertThat(uploads.status(account).first().backupOn).isFalse()
     }
 
+    /**
+     * Waits until [CloudUploads.start]'s first pass is over: it resumes whatever is queued (a kick
+     * if anything is), then subscribes to the backup switch. Until then that kick, on the watcher's
+     * own thread, can land at any moment, even after the test has counted the kicks.
+     */
+    private suspend fun watcherAwake() = realTime {
+        withTimeout(WATCHER_LIMIT_MS) { settings.backupAccountId.subscriptionCount.first { it > 0 } }
+    }
+
     @Test fun `removing another account never starts a surprise upload of what was saved to it`() = runTest {
-        // The real watcher: it sees the songs without a row the moment their account goes.
+        // The real watcher: it sees the songs without a row the moment their account goes. Awake
+        // before anything is queued, as at app start: its first pass could otherwise find the song
+        // below queued (between its save and its upload) and kick after the count below.
         uploads.start()
+        watcherAwake()
         val second = secondAccount()
         val savedThere = track("saved-there")
         uploads.save(listOf(savedThere), second)
