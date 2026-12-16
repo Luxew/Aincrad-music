@@ -29,6 +29,9 @@ import javax.inject.Singleton
 class YtDlpManager @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
+    // A production caller must check this before preparing cookies, output files or a native request.
+    internal val enabled = ENABLED
+
     private val initMutex = Mutex()
     private var initialized = false
     private val warmMutex = Mutex()
@@ -79,6 +82,10 @@ class YtDlpManager @Inject constructor(
         private set
 
     companion object {
+        // Aincrad Music does not run the inherited extractor or fetch executable updates.
+        internal const val ENABLED = false
+        // DownloadFailureClassifier treats "unable to extract" as terminal. Retrying cannot enable this build.
+        internal const val DISABLED_MESSAGE = "Unable to extract audio because yt-dlp is disabled in Aincrad Music"
         private const val TAG = "YtDlpManager"
         private const val QJS_LIB_NAME = "libqjs.so"
 
@@ -99,7 +106,18 @@ class YtDlpManager @Inject constructor(
     }
 
     /**
-     * Initializes the yt-dlp native binary and locates QuickJS. Safe to call
+     * Unpacks the packages bundled in the APK into noBackupFilesDir. Loudness, tuning, tagging,
+     * remuxing and Mornye run the bundled ffmpeg, which loads libraries from both packages, so
+     * this also runs with yt-dlp off. Unpacking starts no extractor and sends no request.
+     * Tests replace it.
+     */
+    internal var unpackBundledPackages: () -> Unit = {
+        YoutubeDL.getInstance().init(context)
+        FFmpeg.getInstance().init(context)
+    }
+
+    /**
+     * Unpacks the bundled packages and, with yt-dlp on, locates QuickJS. Safe to call
      * multiple times; only the first invocation performs real work.
      *
      * Does NOT update yt-dlp — freshening is gated through [ensureFreshened]
@@ -111,19 +129,22 @@ class YtDlpManager @Inject constructor(
         initMutex.withLock {
             if (initialized) return
             withContext(Dispatchers.IO) {
-                // Cookie files left by runs that died mid-way (every caller
-                // awaits this init before writing its own, so none is in use).
-                val swept = YtCookieFiles.sweep(context.noBackupFilesDir)
-                if (swept > 0) Log.i(TAG, "removed $swept leftover yt-dlp cookie file(s)")
-                YoutubeDL.getInstance().init(context)
-                FFmpeg.getInstance().init(context)
-                Log.i(TAG, "yt-dlp initialized, version: ${getVersion()}")
+                if (enabled) {
+                    // Cookie files left by runs that died mid-way (every caller
+                    // awaits this init before writing its own, so none is in use).
+                    val swept = YtCookieFiles.sweep(context.noBackupFilesDir)
+                    if (swept > 0) Log.i(TAG, "removed $swept leftover yt-dlp cookie file(s)")
+                }
+                unpackBundledPackages()
+                if (enabled) {
+                    Log.i(TAG, "yt-dlp initialized, version: ${getVersion()}")
 
-                // Find QuickJS in nativeLibraryDir where Android extracts .so files.
-                // Must be here (not filesDir) because SELinux blocks execute_no_trans
-                // on app_data_file — only native libs have the apk_data_file context
-                // that allows process execution.
-                locateQuickJs()
+                    // Find QuickJS in nativeLibraryDir where Android extracts .so files.
+                    // Must be here (not filesDir) because SELinux blocks execute_no_trans
+                    // on app_data_file — only native libs have the apk_data_file context
+                    // that allows process execution.
+                    locateQuickJs()
+                }
             }
             initialized = true
         }
@@ -142,6 +163,7 @@ class YtDlpManager @Inject constructor(
      * and refusing to download would be strictly worse).
      */
     suspend fun ensureFreshened() {
+        if (!enabled) return
         initialize()
         runFreshenOnce()
         warmUp()
@@ -153,6 +175,7 @@ class YtDlpManager @Inject constructor(
      * thread that starts them; at the normal one they held both big cores of a Pixel 5 for seconds.
      */
     suspend fun prewarm() {
+        if (!enabled) return
         initialize()
         runFreshenOnce()
         warmUp(background = true)
@@ -188,7 +211,7 @@ class YtDlpManager @Inject constructor(
      * [background]: the extraction runs at [Process.THREAD_PRIORITY_BACKGROUND] (see [prewarm]).
      */
     suspend fun warmUp(background: Boolean = false) {
-        if (warmed) return
+        if (!enabled || warmed) return
         if (!initialized) return
         warmMutex.withLock {
             if (warmed) return
@@ -234,6 +257,7 @@ class YtDlpManager @Inject constructor(
      * place. Re-throws cancellation so WorkManager teardown isn't masked.
      */
     private suspend fun doNightlyUpdate() {
+        if (!enabled) return
         withContext(Dispatchers.IO) {
             try {
                 val status = YoutubeDL.getInstance().updateYoutubeDL(
@@ -255,6 +279,7 @@ class YtDlpManager @Inject constructor(
      * @return an [UpdateResult] describing the outcome.
      */
     suspend fun updateYtDlp(): UpdateResult {
+        if (!enabled) return UpdateResult.Disabled
         return withContext(Dispatchers.IO) {
             try {
                 val status = YoutubeDL.getInstance().updateYoutubeDL(
@@ -277,6 +302,7 @@ class YtDlpManager @Inject constructor(
      * has not been initialized or the version cannot be determined.
      */
     fun getVersion(): String {
+        if (!enabled) return "unknown"
         return try {
             YoutubeDL.getInstance().version(context) ?: "unknown"
         } catch (_: Exception) {
@@ -286,6 +312,8 @@ class YtDlpManager @Inject constructor(
 
     /** Outcome of a yt-dlp self-update attempt. */
     sealed class UpdateResult {
+        data object Disabled : UpdateResult()
+
         /** Binary was updated to a newer version. */
         data object Updated : UpdateResult()
 

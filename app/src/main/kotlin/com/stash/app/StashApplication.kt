@@ -666,6 +666,9 @@ class StashApplication : Application(), Configuration.Provider {
             // on the two big cores, which pushed the main thread onto the little ones while Home
             // drew (Pixel 5, 2026-12-12).
             StartupSettled.await()
+            // Not gated: unpacking the bundled ffmpeg is local, and loudness, tuning, tagging, remuxing and Mornye
+            // need it even with yt-dlp off. With yt-dlp off this is all the start does here.
+            ytDlpManager.initialize()
             if (AutomaticNetwork.allows(Task.YTDLP_PREWARM) && !saverAtStart && connectivityMonitor.isConnected()) {
                 ytDlpManager.prewarm()
             }

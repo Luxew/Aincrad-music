@@ -7,6 +7,7 @@ import com.stash.core.model.Track
 import com.stash.data.download.files.FileOrganizer
 import com.stash.data.download.lossless.AudioFormat
 import com.stash.data.download.shared.TrackFinalizer
+import com.stash.data.download.ytdlp.YtDlpManager
 import com.stash.data.soundcloud.SoundCloudClient
 import java.io.File
 import java.util.UUID
@@ -26,6 +27,7 @@ class SoundCloudDownloads @Inject constructor(
     private val localFiles: com.stash.core.data.files.LocalFileOps,
 ) {
     suspend fun download(track: Track, progress: (Float) -> Unit): TrackDownloadResult = withContext(Dispatchers.IO) {
+        if (executor.disabled) return@withContext TrackDownloadResult.Failed(YtDlpManager.DISABLED_MESSAGE)
         var temporary: File? = null
         try {
             val id = track.soundCloudId ?: return@withContext TrackDownloadResult.Failed("Missing SoundCloud identity")

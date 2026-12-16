@@ -41,14 +41,16 @@ sealed interface QobuzLoginResult {
 class QobuzLoginClient @Inject constructor(
     sharedClient: OkHttpClient,
     private val webCredentials: QobuzWebCredentialsClient,
+    private val config: QobuzConfig,
 ) {
     internal var httpClient: OkHttpClient = sharedClient
     internal var baseUrl: String = ORIGIN
     internal var json: Json = Json { ignoreUnknownKeys = true; isLenient = true }
-    /** Seam: how app creds are obtained. Overridden in tests; production scrapes live. */
+    /** Tests can supply local fixtures when exercising login against a mock server. */
     internal var fetchCreds: suspend () -> QobuzWebCreds? = { webCredentials.fetch() }
 
     suspend fun login(email: String, password: String): QobuzLoginResult = withContext(Dispatchers.IO) {
+        if (!config.enabled) return@withContext QobuzLoginResult.Error
         val creds = fetchCreds() ?: return@withContext QobuzLoginResult.Error
         val url = "$baseUrl/api.json/0.2/user/login".toHttpUrl().newBuilder()
             .addQueryParameter("email", email.trim())
@@ -77,6 +79,7 @@ class QobuzLoginClient @Inject constructor(
      * or an exception message.
      */
     suspend fun loginWithToken(token: String): QobuzLoginResult = withContext(Dispatchers.IO) {
+        if (!config.enabled) return@withContext QobuzLoginResult.Error
         val clean = cleanToken(token) ?: return@withContext QobuzLoginResult.InvalidCredentials
         try {
             val creds = fetchCreds() ?: return@withContext QobuzLoginResult.Error

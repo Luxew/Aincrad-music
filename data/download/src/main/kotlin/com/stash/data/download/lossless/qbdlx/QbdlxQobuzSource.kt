@@ -42,16 +42,17 @@ class QbdlxQobuzSource @Inject constructor(
     private val availability: LosslessAvailability,
     private val rateLimiter: AggregatorRateLimiter,
     private val losslessPrefs: LosslessSourcePreferences,
+    private val config: QobuzConfig,
 ) : LosslessSource {
 
     override val id: String = SOURCE_ID
     override val displayName: String = "Direct Qobuz"
 
     override suspend fun isEnabled(): Boolean =
-        !rateLimiter.stateOf(id).isCircuitBroken && availability.qbdlxEnabledNow()
+        config.enabled && !rateLimiter.stateOf(id).isCircuitBroken && availability.qbdlxEnabledNow()
 
     /** Streaming gate: same predicate without the breaker (a user tap bypasses it). */
-    suspend fun isEnabledForStreaming(): Boolean = availability.qbdlxEnabledNow()
+    suspend fun isEnabledForStreaming(): Boolean = config.enabled && availability.qbdlxEnabledNow()
 
     override suspend fun resolve(query: TrackQuery, bypassRateLimit: Boolean): SourceResult? {
         if (!isEnabled()) return null

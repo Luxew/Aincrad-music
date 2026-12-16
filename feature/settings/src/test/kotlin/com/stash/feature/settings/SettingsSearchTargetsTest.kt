@@ -1,6 +1,7 @@
 package com.stash.feature.settings
 
 import com.google.common.truth.Truth.assertThat
+import com.stash.data.download.lossless.qbdlx.QobuzConfig
 import com.stash.feature.settings.components.SettingsKey
 import com.stash.feature.settings.components.revealScrollOffset
 import java.io.File
@@ -42,6 +43,12 @@ class SettingsSearchTargetsTest {
 
     @Test fun `every key is something search can find`() {
         assertThat(index.mapNotNull { it.key }.toSet()).containsExactlyElementsIn(SettingsKey.entries)
+    }
+
+    @Test fun `Aincrad hides Qobuz sign-in and discovery without hiding lossless settings`() {
+        val visible = searchableIndex(index, yourStash = false, qobuz = QobuzConfig.DEFAULT.enabled).map { it.key }
+        assertThat(visible).containsNoneOf(SettingsKey.QOBUZ_ACCOUNT, SettingsKey.QOBUZ_DISCOVERY)
+        assertThat(visible).contains(SettingsKey.LOSSLESS_SOURCES)
     }
 
     @Test fun `a row is brought a quarter of the way down the viewport and never past either end`() {

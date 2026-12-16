@@ -47,6 +47,7 @@ import com.stash.core.data.weblibrary.WebLibraryFile
 import com.stash.core.model.DownloadNetworkMode
 import com.stash.core.ui.components.GlassCard
 import com.stash.core.ui.theme.StashTheme
+import com.stash.data.download.lossless.qbdlx.QobuzConfig
 import com.stash.feature.settings.components.SettingsGroupCard
 import com.stash.feature.settings.components.SettingsValueRow
 import com.stash.feature.settings.components.SettingsRowPadV
@@ -311,7 +312,7 @@ fun SettingsLibraryStorageScreen(
         var showNetworkSheet by rememberSaveable { mutableStateOf(false) }
         SettingsSectionLabel(stringResource(R.string.settings_discovery_section))
         SettingsGroupCard(
-            rows = listOf(
+            rows = listOfNotNull<@Composable () -> Unit>(
                 {
                     SettingsToggleRow(
                         title = stringResource(R.string.settings_stash_mixes_title),
@@ -334,7 +335,7 @@ fun SettingsLibraryStorageScreen(
                         onClick = { showNetworkSheet = true },
                     )
                 },
-                {
+                if (QobuzConfig.DEFAULT.enabled) ({
                     SettingsToggleRow(
                         title = stringResource(R.string.settings_qobuz_discovery_title),
                         modifier = Modifier.settingsTarget(SettingsKey.QOBUZ_DISCOVERY),
@@ -346,7 +347,7 @@ fun SettingsLibraryStorageScreen(
                         checked = uiState.qobuzDiscoveryEnabled,
                         onCheckedChange = viewModel::onQobuzDiscoveryEnabledChanged,
                     )
-                },
+                }) else null,
             ),
         )
         if (showNetworkSheet) {

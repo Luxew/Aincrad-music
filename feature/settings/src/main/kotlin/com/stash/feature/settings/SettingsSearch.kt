@@ -56,8 +56,13 @@ internal fun searchableIndex(
     index: List<SettingsSearchEntry>,
     yourStash: Boolean,
     updates: Boolean = true,
+    qobuz: Boolean = true,
 ): List<SettingsSearchEntry> =
-    index.filter { (yourStash || it.page != SettingsPage.YOUR_STASH) && (updates || it.key != SettingsKey.CHECK_UPDATES) }
+    index.filter {
+        (yourStash || it.page != SettingsPage.YOUR_STASH) &&
+            (updates || it.key != SettingsKey.CHECK_UPDATES) &&
+            (qobuz || (it.key != SettingsKey.QOBUZ_ACCOUNT && it.key != SettingsKey.QOBUZ_DISCOVERY))
+    }
 
 private fun normalize(s: String): String =
     s.lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()

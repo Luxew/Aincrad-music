@@ -3,6 +3,7 @@ package com.stash.data.ytmusic
 import com.google.common.truth.Truth.assertThat
 import com.stash.core.auth.TokenManager
 import com.stash.core.auth.youtube.YouTubeCookieHelper
+import com.stash.data.ytmusic.di.YTMusicDataModule
 import com.stash.data.ytmusic.potoken.PoTokenMinter
 import com.stash.data.ytmusic.potoken.PoTokenPair
 import kotlinx.coroutines.runBlocking
@@ -19,13 +20,7 @@ import org.junit.Test
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
-/**
- * YouTube's GVS PO-token wall: a direct audio URL serves ~1 MB and then 403s
- * unless it carries `pot=<token>` bound to the visitor id the player request
- * was made under. So the client must (1) carry ONE visitor id across player
- * requests, (2) mint tokens against it, and (3) hand the stream token back
- * with the player response so the URL can be stamped before the tail probe.
- */
+/** Visitor handling in Aincrad's token-free client and in clients with test doubles. */
 class InnerTubeClientVisitorTest {
 
     private lateinit var server: MockWebServer
@@ -67,6 +62,27 @@ class InnerTubeClientVisitorTest {
         InnerTubeClient(OkHttpClient(), token, cookies, minter).also {
             it.apiBaseOverride = server.url("/youtubei/v1").toString().trimEnd('/')
         }
+
+    @Test
+    fun `the app providers skip warm-up and keep audio token-free even with a visitor id`() = runBlocking {
+        val minter = YTMusicDataModule.providePoTokenMinter()
+        assertThat(minter).isSameInstanceAs(PoTokenMinter.None)
+        val client = YTMusicDataModule.provideInnerTubeClient(OkHttpClient(), token, cookies, minter)
+        client.apiBaseOverride = server.url("/youtubei/v1").toString().trimEnd('/')
+        server.enqueue(MockResponse().setBody(okResponse))
+
+        client.warmPoTokens()
+        assertThat(server.requestCount).isEqualTo(0)
+
+        client.visitorData = "CgtWSVNJVE9S"
+        val judge = Recording()
+        val result = client.playerForAudio("vid1", judge)
+
+        assertThat(result?.url).isNotNull()
+        assertThat(judge.offeredPot).isNull()
+        assertThat(server.requestCount).isEqualTo(1)
+        assertThat(server.takeRequest().body.readUtf8()).doesNotContain("serviceIntegrityDimensions")
+    }
 
     @Test
     fun `the visitor id from one player response is sent on the next request`() = runBlocking {

@@ -31,11 +31,33 @@ class QbdlxCredentialStoreTest {
     private val ctx = ApplicationProvider.getApplicationContext<Context>()
 
     private fun store(creds: QobuzWebCreds? = QobuzWebCreds("712109809", "web-secret")) =
-        QbdlxCredentialStore(ctx) { creds }
+        QbdlxCredentialStore(ctx, QobuzConfig(enabled = true)) { creds }
 
     @Before
     fun setUp() {
         runBlocking { store().clearPersistedForTest() }
+    }
+
+    @Test
+    fun `disabled source leaves an existing account available for disconnect only`() = runTest {
+        store().setUserCredential("fixture", "id", "test", email = "listener@example.invalid")
+        val disabled = QbdlxCredentialStore(ctx, QobuzConfig.DEFAULT) { error("unexpected migration") }
+        assertThat(disabled.hasLogin.first()).isTrue()
+        assertThat(disabled.loginCredential()).isNull()
+        assertThat(disabled.loginLive()).isFalse()
+        assertThat(disabled.connectedEmail()).isEqualTo("listener@example.invalid")
+        disabled.clearUserCredential()
+        assertThat(disabled.hasLogin.first()).isFalse()
+    }
+
+    @Test
+    fun `disabled source does not migrate a legacy token`() = runTest {
+        store().setPastedToken("fixture")
+        var fetched = false
+        val disabled = QbdlxCredentialStore(ctx, QobuzConfig.DEFAULT) { fetched = true; null }
+        assertThat(disabled.loginCredential()).isNull()
+        assertThat(fetched).isFalse()
+        assertThat(disabled.hasLogin.first()).isTrue()
     }
 
     @Test
