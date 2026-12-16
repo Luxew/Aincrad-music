@@ -99,6 +99,14 @@ class RoomClientTest {
         c.close()
     }
 
+    @Test fun `with no host to reach it gives up at once and opens nothing`() = runBlocking {
+        val c = client(this, bases = emptyList()) { ClientMessage.Hello() }
+        val events = withTimeout(5_000) { c.events.take(1).toList() }
+        assertThat(events).containsExactly(RoomEvent.Closed(CloseReason.GAVE_UP))
+        assertThat(server.requestCount).isEqualTo(0)
+        c.close()
+    }
+
     @Test fun `an answer at the upgrade keeps the host`() = runBlocking {
         val old = MockWebServer().also { it.start() }
         server.enqueue(MockResponse().setResponseCode(503))

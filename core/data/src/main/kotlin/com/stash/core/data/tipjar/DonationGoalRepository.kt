@@ -135,7 +135,7 @@ class DonationGoalRepository(
     @Inject constructor(
         @ApplicationContext context: Context,
         httpClient: OkHttpClient,
-    ) : this(context.donationGoalStore, httpClient, GOAL_URL)
+    ) : this(context.donationGoalStore, httpClient, injectedUrl())
 
     /** A short wait: it's one line on a card, and nobody is waiting on it. */
     private val client: OkHttpClient = httpClient.newBuilder().callTimeout(TIMEOUT_S, TimeUnit.SECONDS).build()
@@ -263,5 +263,11 @@ class DonationGoalRepository(
 
         /** The site's goal, the same number its front page shows. */
         const val GOAL_URL = "${ShareConfig.BASE_URL}/goal.json"
+
+        /**
+         * The URL the app's instance reads: [GOAL_URL] only while Stash's Worker is on. Aincrad Music Foundation turns
+         * it off ([ShareConfig.STASH_WORKER_ENABLED]), so this is empty and [fetch] asks nothing.
+         */
+        fun injectedUrl(): String = if (ShareConfig.STASH_WORKER_ENABLED) GOAL_URL else ""
     }
 }

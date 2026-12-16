@@ -60,6 +60,7 @@ private val Context.qbdlxCredentialsDataStore: DataStore<Preferences> by prefere
 @Singleton
 class QbdlxCredentialStore @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val config: QobuzConfig,
     private val webCreds: QobuzWebCredentials,
 ) : QbdlxSigningResolver {
 
@@ -141,6 +142,8 @@ class QbdlxCredentialStore @Inject constructor(
 
     /** The user-connected account, or null. Cached in memory after the first read. */
     suspend fun loginCredential(): QbdlxLoginCredential? {
+        // Keep hasLogin and disconnect available for saved accounts without using or migrating them.
+        if (!config.enabled) return null
         if (loginLoaded) return cachedLogin           // steady state stays lock-free
         loadMutex.withLock {
             if (loginLoaded) return cachedLogin       // lost the race — the winner already loaded

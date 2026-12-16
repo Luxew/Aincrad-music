@@ -330,6 +330,16 @@ class MadeForYouTest {
         assertThat(server.requestCount).isEqualTo(3)
     }
 
+    @Test fun `with no Worker configured nothing is asked, as Aincrad Music builds it`() = runBlocking {
+        val asked = mutableListOf<Boolean>()
+        val off = MadeForYouClient(OkHttpClient(), MadeForYouConfig(""), install = { "0f8fad5b-d9cb-469f-a165-70867728950e" }) { fresh -> asked += fresh; "pass" }
+        assertThat(MadeForYouConfig("").enabled).isFalse()
+        assertThat(off.allowance()).isEqualTo(Answer.Unreachable)
+        assertThat(off.playlist(PlaylistRequest(profile = "the summary of listening, long enough"))).isEqualTo(Answer.Unreachable)
+        assertThat(asked).isEmpty()
+        assertThat(server.requestCount).isEqualTo(0)
+    }
+
     @Test fun `the songs of the playlists saved last come back newest first, without repeats`() = runBlocking {
         val dir = java.nio.file.Files.createTempDirectory("mfy").toFile()
         val store = SavedPlaylists(dir)

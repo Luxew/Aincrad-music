@@ -31,6 +31,7 @@ fun interface QobuzWebCredentials {
 @Singleton
 class QobuzWebCredentialsClient @Inject constructor(
     sharedClient: OkHttpClient,
+    private val config: QobuzConfig,
 ) {
     internal var httpClient: OkHttpClient = sharedClient
     internal var homeUrl: String = HOME
@@ -38,6 +39,7 @@ class QobuzWebCredentialsClient @Inject constructor(
 
     /** Scrape the current (app_id, app_secret), or null if unavailable. */
     suspend fun fetch(): QobuzWebCreds? = withContext(Dispatchers.IO) {
+        if (!config.enabled) return@withContext null
         runCatching {
             val html = get(homeUrl)
             // The home page references several JS chunks; the creds live in one of

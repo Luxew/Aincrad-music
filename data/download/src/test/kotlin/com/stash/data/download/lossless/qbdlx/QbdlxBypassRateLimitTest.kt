@@ -26,7 +26,7 @@ class QbdlxBypassRateLimitTest {
     private val rateLimiter: AggregatorRateLimiter = mockk(relaxUnitFun = true)
     private val prefs: LosslessSourcePreferences = mockk()
 
-    private fun source() = QbdlxQobuzSource(apiClient, router, availability, rateLimiter, prefs)
+    private fun source() = QbdlxQobuzSource(apiClient, router, availability, rateLimiter, prefs, QobuzConfig(enabled = true))
     private val sid = QbdlxQobuzSource.SOURCE_ID
 
     private val notBroken =

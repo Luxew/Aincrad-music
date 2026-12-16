@@ -1,5 +1,122 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 16 de diciembre de 2026 · `feat/foundation-sources-off` (Claude Code)
+
+### Punto de partida
+
+- Con autorización del propietario, el [PR #8](https://github.com/Luxew/Aincrad-music/pull/8) se marcó como listo y se fusionó en `feat/foundation` con «Create a merge commit»: `2e84e31`, padres `b42f4f0` y `338787f`, árbol idéntico a `338787f`.
+- La CI del PR #8, ejecución 25 sobre `338787f`:
+  - Intento 1: `unit` falló por un `429` de Maven Central al descargar `junit:junit:4.13.2` y `kotlinx-coroutines-test:1.10.1`, en `:core:auth:checkDebugUnitTestAarMetadata`, antes de ejecutar ninguna prueba.
+  - Intento 2, relanzado el 16 de diciembre: pasaron los tres trabajos. `unit` tardó 13 min 54 s con `{'tests': 12248, 'failures': 0, 'errors': 0, 'skipped': 11}`, así que esta vez `MornyeKeeperTest` pasó.
+- El repositorio se copió a `Documents/aincrad definitivo/Aincrad-music`. En esa copia, la rama local `feat/foundation-source-isolation` estaba en `bed73d8`, un arreglo de `MornyeKeeperTest` que no se ha subido y que también está en `fix/foundation-mornye-concurrency`. Encima había 34 cambios sin commit, de otra sesión, fechados el 16 de diciembre entre las 14:26 y las 14:28. Apagan yt-dlp, Qobuz directo y los tokens PO de YouTube, pero no tenían entrada en este registro.
+- Esta rama sale de `2e84e31` y lleva esos cambios, revisados y corregidos, sin `bed73d8`. Las dos ramas locales y `bed73d8` siguen intactas. Cierra lo que el paso 4 tenía anotado: las fuentes que AGENTS.md no admite.
+
+### Inventario
+
+| Fuente heredada | Qué hacía | Estado en esta rama |
+|---|---|---|
+| yt-dlp (youtubedl-android, con QuickJS) | Descargas de YouTube y SoundCloud, búsqueda de respaldo en YouTube, reintentos de reproducción, precarga al arrancar y actualización diaria desde GitHub | Apagado con `YtDlpManager.ENABLED = false`. Cada punto de entrada lo comprueba antes de tocar cookies, archivos o red. Las descargas acaban con un error que `DownloadFailureClassifier` da por definitivo y no se reintentan. La búsqueda de respaldo devuelve una lista vacía. La reproducción solo usa InnerTube. La actualización diaria no se programa, y un trabajo que haya quedado de una instalación anterior termina sin hacer nada |
+| Qobuz directo (`qbdlx`) | Catálogo anónimo con el `app_id` del reproductor web, `app_id` y secreto sacados de la web de Qobuz, inicio de sesión con contraseña o token, y URLs FLAC firmadas | Apagado con `QobuzConfig.DEFAULT` (`enabled = false`). No hay ajuste ni preferencia que lo encienda. Home y la búsqueda omiten sus filas sin mostrar «sin conexión». Los álbumes y listas guardados, y las URLs de archivo, lanzan `IllegalStateException` antes de firmar nada. Ajustes oculta el inicio de sesión y el descubrimiento de Qobuz. Una cuenta ya guardada solo se muestra para poder desconectarla, sin usarla ni migrarla |
+| Tokens PO de YouTube (BotGuard en un WebView sin interfaz) | Se firmaban las peticiones de reproducción y las URLs de audio | Apagado. Hilt inyecta `PoTokenMinter.None`, y `BotGuardPoTokenMinter` pasa a ser privado y queda fuera del grafo. Sin generador no hay calentamiento ni consulta de `visitor_id`, y las peticiones de reproducción salen sin `serviceIntegrityDimensions` |
+
+### Cambios
+
+- Lo que traían los cambios sin commit:
+  - `data/download`:
+    - `YtDlpManager`: `ENABLED`, `DISABLED_MESSAGE` y `UpdateResult.Disabled`.
+    - Corte de yt-dlp en `DownloadExecutor`, `SoundCloudDownloads`, `YouTubeSearchExecutor`, `PreviewUrlExtractor` y `YtDlpUpdateWorker`.
+    - `QobuzConfig`, nuevo, se inyecta en `QbdlxApiClient`, `QbdlxCredentialStore`, `QbdlxQobuzSource`, `QobuzLoginClient` y `QobuzWebCredentialsClient`, y `QbdlxModule` lo provee.
+  - `data/ytmusic`: `YTMusicDataModule` provee `PoTokenMinter.None`. `InnerTubeClient` no genera tokens ni pide el `visitor_id` cuando no hay generador.
+  - `feature/home` y `feature/settings`: el descubrimiento de Qobuz en Home, sus filas en Ajustes y sus entradas en la búsqueda de Ajustes dependen de `QobuzConfig`.
+  - Pruebas:
+    - `YtDlpDisabledTest` y `QobuzDisabledTest` son nuevas.
+    - `SoundCloudDownloadsTest`, `QbdlxCredentialStoreTest`, `InnerTubeClientVisitorTest` y `SettingsSearchTargetsTest` ganan casos.
+    - Las demás pruebas de Qobuz y de `DownloadExecutor` construyen sus objetos encendidos, como antes.
+- Lo que corrige esta sesión:
+  - `YtDlpDisabledTest` no compilaba: usaba `Called` sin importarlo.
+  - Stash solo desempaquetaba ffmpeg dentro de `YtDlpManager.initialize()`, y con yt-dlp apagado esa función ya no hacía nada. En una instalación nueva no lo habrían encontrado `LoudnessMeasurer`, `TuningMeasurer`, `MetadataEmbedder`, `WebmAudioRemuxer`, `DashFlacDownloader` ni Mornye. Para eso, ahora:
+    - `initialize()` desempaqueta siempre los paquetes que trae el APK (`unpackBundledPackages`). `FFmpegBridgeImpl` y `MetadataEmbedder` le pasan a ffmpeg las bibliotecas de los paquetes de Python y de ffmpeg, así que se desempaquetan los dos. Desempaquetar es local: no ejecuta yt-dlp ni hace peticiones.
+    - Limpiar cookies y buscar QuickJS sigue ocurriendo solo con yt-dlp encendido.
+    - `StashApplication` llama a `initialize()` en cuanto se asienta el arranque (`StartupSettled`), sin depender de la red. La precarga sigue detrás de `AutomaticNetwork`.
+  - Por eso `YtDlpDisabledTest` ahora comprueba que, con yt-dlp apagado, `initialize()` desempaqueta una sola vez y no hace nada más.
+
+### Verificación
+
+- No se compiló en Windows: la máquina tiene 7,75 GiB. La comprobación es la CI del [PR #10](https://github.com/Luxew/Aincrad-music/pull/10).
+- Ejecución 27 de «Foundation Android», sobre `3b396e2`, con 16 min 53 s en total:
+
+  | Trabajo | Resultado |
+  |---|---|
+  | native | Pasó en 53 s |
+  | debug | Pasó: el APK compila con los interruptores. Siguen los 3 avisos conocidos de alineación de 4 KiB (`libffmpeg`, `libffprobe`, `libpython`) |
+  | unit | Falló: `{'tests': 12260, 'failures': 2, 'errors': 0, 'skipped': 11}`, en 16 min 2 s |
+
+  Los dos fallos estaban en `feature:home` y venían de este cambio: `HomeViewModelTest > discovery rows load for All genre on init` y `onSelectGenre re-fetches rows with that genre id`. Las dos daban por hecho que el descubrimiento de Qobuz en Home estaba encendido. Ahora comprueban lo contrario: aunque la preferencia esté activa y el catálogo tenga filas, Home no muestra ninguna, y ni el arranque ni un chip de género consultan el catálogo. El siguiente commit lanza otra ejecución.
+- Revisado en el código:
+  - Las firmas y constructores que usan las pruebas nuevas existen.
+  - Fuera de `YtDlpManager`, `YoutubeDL.getInstance()` solo se llama en caminos que ya pasan por el interruptor: `DownloadExecutor.runYtDlp`, `PreviewUrlExtractor.extractViaYtDlp` y `YouTubeSearchExecutor.search`.
+  - Todas las funciones públicas de `QbdlxApiClient` pasan por `config`.
+  - `AutomaticNetworkTest` sigue encontrando `ytDlpManager.prewarm()` detrás de su interruptor.
+- No se probó en un dispositivo.
+
+### Pendiente
+
+1. Probarlo en un dispositivo:
+   - en una instalación nueva y sin red, que la medición de volumen y las etiquetas encuentren ffmpeg;
+   - qué pistas se siguen reproduciendo sin yt-dlp ni tokens PO.
+2. Si ffmpeg no necesita las bibliotecas del paquete de Python, dejar de desempaquetar yt-dlp.
+3. youtubedl-android, QuickJS y el código de Qobuz y BotGuard siguen en el APK, apagados. Retirarlos es otra tarea. `libffmpeg` y `libffprobe` vienen del mismo paquete, así que hace falta otro ffmpeg. Esas bibliotecas, junto con `libpython`, son las tres con alineación de 4 KiB.
+4. InnerTube, la API no pública de YouTube Music, se sigue usando para buscar y reproducir, igual que las cookies de YouTube y Spotify de `core/auth`. El propietario debe decidir qué fuentes admite Aincrad.
+5. Firma propia: falta la keystore del propietario.
+
+## 13 de diciembre de 2026 · `feat/foundation-stash-backends` (Claude Code)
+
+### Punto de partida
+
+- Con autorización del propietario, el [PR #7](https://github.com/Luxew/Aincrad-music/pull/7) se marcó como listo y se fusionó en `feat/foundation` con «Create a merge commit»: `b42f4f0`, padres `b31d97f` y `63289f6`, árbol idéntico a `63289f6`. El código era el de `ed4dbf1`, verificado en la ejecución 20. La 21, solo de documentación, seguía en curso.
+- Esta rama sale de `b42f4f0`, en el worktree `../Aincrad-music-isolation`. Cierra lo que el PR #7 dejó pendiente: los servicios de Stash a los que la app llegaba cuando el usuario abría una función de Stash.
+
+### Inventario
+
+| Servicio de Stash | Quién lo llama | Estado en esta rama |
+|---|---|---|
+| Worker de compartir (`stashfm.app`, y `stash-share.rawnaldclark.workers.dev` si el primero no responde) | `ShareApiClient` (mixes y enlaces de canción), `RoomApiClient` y `RoomClient` (Listen Together), `CommunityApiClient`, `StationsApiClient` (Sessions) | Apagado. `ShareConfig.STASH_WORKER_ENABLED = false`: `API_BASE_URLS` queda vacío y cada cliente falla al momento, sin petición. Una build debug puede seguir usando su propio Worker con `share.baseUrl` en `local.properties` |
+| Meta de donaciones (`stashfm.app/goal.json`) | `DonationGoalRepository`, desde la tarjeta de apoyo de Ajustes | Apagada. La instancia de la app recibe una URL vacía y no pregunta nada |
+| «Made for you» (`playlists.stashfm.app`) | `MadeForYouClient` al abrir la pantalla: envía el pase de donante o un id de instalación | Apagado. `PLAYLISTS_BASE_URL` vacío en release, y en debug salvo que `local.properties` nombre otro Worker. `MadeForYouClient` responde `Unreachable` sin construir la petición |
+
+### Cambios
+
+- `core/model/.../share/ShareLinks.kt`: `ShareConfig.STASH_WORKER_ENABLED` y `API_BASE_URLS` vacío con él apagado. `PRODUCTION_BASE_URLS`, `HOSTS` y `BASE_URL` siguen igual, así que los enlaces de Stash se siguen reconociendo y construyendo.
+- `core/data/.../listen/RoomClient.kt`: sin servidores, el bucle se rinde al momento (`Closed(GAVE_UP)`). Antes, `bases[host]` con la lista vacía habría lanzado `IndexOutOfBoundsException`.
+- `core/data/.../madeforyou/MadeForYouClient.kt`: `MadeForYouConfig.enabled`. Sin Worker, `allowance()` y `playlist()` devuelven `Unreachable`. Antes, `Request.Builder().url("/v1/…")` habría lanzado `IllegalArgumentException`.
+- `core/data/.../tipjar/DonationGoalRepository.kt`: `injectedUrl()` vacío con el Worker apagado. `fetch()` ya trataba la URL vacía.
+- `app/build.gradle.kts`: `playlistsReleaseBaseUrl = ""` y el debug sin respaldo hacia Stash. `MadeForYouConfigModule` actualiza su descripción.
+- Pruebas:
+  - `ShareConfigTest` y `ShareLinksTest` cambian lo que esperaban de `API_BASE_URLS`.
+  - `RoomClientTest`, `MadeForYouTest` y `DonationGoalRepositoryTest` ganan un caso cada una: sin servidor no hay petición.
+  - `StashBackendsOffTest`, nueva en `app`, lee `app/build.gradle.kts` y comprueba el interruptor y la URL de la meta.
+
+### Verificación
+
+- [PR #8](https://github.com/Luxew/Aincrad-music/pull/8), ejecución 23 de «Foundation Android», sobre `753534f` (merge de prueba `ebed0a1` en `b42f4f0`). Primera ejecución del PR: caché de Gradle y de Robolectric vacías.
+
+  | Trabajo | Resultado |
+  |---|---|
+  | native | Pasó en 52 s |
+  | debug | Pasó: el APK compila con los interruptores. Siguen los 3 avisos conocidos de alineación de 4 KiB (`libffmpeg`, `libffprobe`, `libpython`) |
+  | unit | Falló en 21 min 4 s: `{'tests': 12248, 'failures': 1, 'errors': 0, 'skipped': 11}`. Las 7 pruebas nuevas suben el total de 12.241 a 12.248 |
+
+- El único fallo es `MornyeKeeperTest > two keeps run at once when the limit allows it`, en `core:mornye` (78 pruebas, 1 fallo; `ComparisonFailureWithFacts` en `MornyeKeeperTest.kt:229`). Esta rama no toca `core:mornye`, y la prueba pasó en la ejecución 20 del PR #7. Espera 200 ms y comprueba que las dos descargas arrancaron a la vez: en un runner lento y con la caché fría, la segunda puede no haber llegado. Se trata como intermitente. Este commit, solo de documentación, vuelve a lanzar la CI sobre el mismo código.
+- No se compiló en Windows: la máquina tiene 7,75 GiB y otra sesión compilaba en local. No se probó en un dispositivo.
+- Revisado en el código: ningún cliente de compartir usa `first()`, `[0]` ni `single()` sobre la lista de servidores. `ShareHttp.exchange` con la lista vacía lanza `IOException("no share host")`, que `shareCall` y `CommunityHttp.call` ya convierten en error. Las pruebas de los clientes fijan su propio `baseUrls` con `MockWebServer`.
+
+### Pendiente
+
+1. La interfaz de Stash sigue ofreciendo compartir, Listen Together, Sessions, Community, «Made for you» y la píldora de donantes: al usarlas, fallan como sin conexión. Ocultarlas encaja con el paso 5 (NerveGear UI), que sustituye esas pantallas.
+2. La hoja de compartir aún puede construir enlaces largos de canción en `stashfm.app/t?…` sin pedir nada al Worker. Quien los abre llega a la web de Stash.
+3. Firma propia: falta la keystore del propietario.
+4. `MornyeKeeperTest > two keeps run at once when the limit allows it` depende del tiempo (`delay(200)` antes de comprobar). Si vuelve a fallar, estabilizarla como las del PR #9: esperar a que ocurra lo que se comprueba, sin plazo fijo.
+
 ## 13 de diciembre de 2026 · `fix/foundation-flaky-tests` (Claude Code)
 
 ### Punto de partida

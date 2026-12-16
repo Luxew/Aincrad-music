@@ -26,6 +26,7 @@ import com.stash.core.data.sync.workers.StashMixRefreshWorker
 import com.stash.core.media.PlayerRepository
 import com.stash.core.model.Playlist
 import com.stash.data.download.lossless.LosslessSourcePreferences
+import com.stash.data.download.lossless.qbdlx.QobuzConfig
 import com.stash.data.download.backfill.MetadataBackfillState
 import com.stash.data.ytmusic.model.AlbumSummary
 import com.stash.data.ytmusic.model.PlaylistSummary
@@ -493,7 +494,7 @@ class HomeViewModel @Inject constructor(
     private val discoveryFlow: Flow<DiscoveryUi> = combine(
         homeDiscoveryPreference.enabled,
         homeSectionsPreference.visibleSections,
-    ) { enabled, sections -> enabled to sections }
+    ) { enabled, sections -> (QobuzConfig.DEFAULT.enabled && enabled) to sections }
         .distinctUntilChanged()
         .flatMapLatest { (qobuzEnabled, sections) ->
             // Each Qobuz row fetches only when its section is actually on

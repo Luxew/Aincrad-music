@@ -14,6 +14,7 @@ import com.stash.core.model.PlaylistType
 import com.stash.core.model.Track
 import com.stash.data.download.backfill.MetadataBackfillState
 import com.stash.data.download.lossless.LosslessSourcePreferences
+import com.stash.data.download.lossless.qbdlx.QobuzConfig
 import com.stash.data.ytmusic.model.AlbumSource
 import com.stash.data.ytmusic.model.AlbumSummary
 import com.google.common.truth.Truth.assertThat
@@ -37,6 +38,7 @@ import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verifyBlocking
+import org.mockito.kotlin.verifyNoInteractions
 
 /**
  * Discovery-reshape contract for [HomeViewModel]: the Discover hero derives
@@ -557,33 +559,30 @@ class HomeViewModelTest {
     }
 
     // ------------------------------------------------------------------
-    // Qobuz discovery rows + genre filter
+    // Qobuz discovery rows: off in Aincrad (QobuzConfig.DEFAULT)
     // ------------------------------------------------------------------
 
     @Test
-    fun `discovery rows load for All genre on init`() = runTest {
+    fun `Qobuz discovery rows stay off even with the preference on and a catalog that has rows`() = runTest {
         val vm = buildVm(discoveryAlbums = listOf(albumSummary("a1")))
 
-        val state = vm.uiState.first { it.newReleases.isNotEmpty() }
+        val state = vm.uiState.first { !it.isLoading }
 
+        assertThat(QobuzConfig.DEFAULT.enabled).isFalse()
+        assertThat(state.qobuzDiscoveryEnabled).isFalse()
+        assertThat(state.newReleases).isEmpty()
         assertThat(state.selectedGenre).isEqualTo("All")
-        assertThat(state.newReleases.single().id).isEqualTo("a1")
     }
 
     @Test
-    fun `onSelectGenre re-fetches rows with that genre id`() = runTest {
-        val repo = mock<HomeDiscoveryRepository> {
-            onBlocking { newReleases(anyOrNull()) } doReturn emptyList()
-            onBlocking { topAlbums(anyOrNull()) } doReturn emptyList()
-            onBlocking { communityPlaylists(anyOrNull()) } doReturn emptyList()
-        }
+    fun `neither the start nor a genre chip asks the catalog while Qobuz is off`() = runTest {
+        val repo = mock<HomeDiscoveryRepository>()
         val vm = buildVm(homeDiscovery = repo)
         vm.uiState.first { !it.isLoading }
 
         vm.onSelectGenre("Pop/Rock")
         runCurrent()
 
-        assertThat(vm.uiState.value.selectedGenre).isEqualTo("Pop/Rock")
-        verifyBlocking(repo) { newReleases(eq(112)) }   // Pop/Rock genre_id
+        verifyNoInteractions(repo)
     }
 }

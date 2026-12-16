@@ -665,6 +665,7 @@ class InnerTubeClient @Inject constructor(
      * without a token, exactly as before tokens existed.
      */
     private suspend fun mintPoTokens(videoId: String): PoTokenPair? {
+        if (poTokenMinter === PoTokenMinter.None) return null
         val session = visitorData ?: return null
         val minting = mintScope.async { runCatching { poTokenMinter.mint(videoId, session) }.getOrNull() }
         return withTimeoutOrNull(MINT_BUDGET_MS) { minting.await() }
@@ -675,6 +676,8 @@ class InnerTubeClient @Inject constructor(
      * `/visitor_id` first when no response has handed one out yet. App start.
      */
     suspend fun warmPoTokens() {
+        // No minter also means no visitor lookup for the warm-up.
+        if (poTokenMinter === PoTokenMinter.None) return
         if (visitorData == null) {
             val variant = InnerTubeVariant.WEB_REMIX
             val body = buildJsonObject { put("context", buildContext(variant)) }

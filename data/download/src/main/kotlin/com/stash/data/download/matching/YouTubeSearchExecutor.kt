@@ -45,6 +45,7 @@ class YouTubeSearchExecutor @Inject constructor(
      */
     suspend fun search(query: String, maxResults: Int = 5): List<YtDlpSearchResult> {
         require(query.isNotBlank()) { "Search query must not be blank" }
+        if (!ytDlpManager.enabled) return emptyList()
         val clampedMax = maxResults.coerceIn(1, 20)
 
         ytDlpManager.initialize()
