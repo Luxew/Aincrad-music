@@ -42,7 +42,16 @@
 
 ### Verificación
 
-- No se compiló en Windows: la máquina tiene 7,75 GiB. La comprobación es la CI del PR #10.
+- No se compiló en Windows: la máquina tiene 7,75 GiB. La comprobación es la CI del [PR #10](https://github.com/Luxew/Aincrad-music/pull/10).
+- Ejecución 27 de «Foundation Android», sobre `3b396e2`, con 16 min 53 s en total:
+
+  | Trabajo | Resultado |
+  |---|---|
+  | native | Pasó en 53 s |
+  | debug | Pasó: el APK compila con los interruptores. Siguen los 3 avisos conocidos de alineación de 4 KiB (`libffmpeg`, `libffprobe`, `libpython`) |
+  | unit | Falló: `{'tests': 12260, 'failures': 2, 'errors': 0, 'skipped': 11}`, en 16 min 2 s |
+
+  Los dos fallos estaban en `feature:home` y venían de este cambio: `HomeViewModelTest > discovery rows load for All genre on init` y `onSelectGenre re-fetches rows with that genre id`. Las dos daban por hecho que el descubrimiento de Qobuz en Home estaba encendido. Ahora comprueban lo contrario: aunque la preferencia esté activa y el catálogo tenga filas, Home no muestra ninguna, y ni el arranque ni un chip de género consultan el catálogo. El siguiente commit lanza otra ejecución.
 - Revisado en el código:
   - Las firmas y constructores que usan las pruebas nuevas existen.
   - Fuera de `YtDlpManager`, `YoutubeDL.getInstance()` solo se llama en caminos que ya pasan por el interruptor: `DownloadExecutor.runYtDlp`, `PreviewUrlExtractor.extractViaYtDlp` y `YouTubeSearchExecutor.search`.
