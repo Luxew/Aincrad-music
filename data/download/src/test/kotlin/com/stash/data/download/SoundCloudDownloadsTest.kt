@@ -23,7 +23,7 @@ class SoundCloudDownloadsTest {
     @get:Rule val temp = TemporaryFolder()
     private val client = mockk<SoundCloudClient>()
     private val tokens = mockk<TokenManager> { coEvery { getSoundCloudToken() } returns "private-token" }
-    private val executor = mockk<DownloadExecutor>()
+    private val executor = mockk<DownloadExecutor> { every { disabled } returns false }
     private val files = mockk<FileOrganizer>()
     private val probe = mockk<AudioDurationExtractor>()
     private val finalizer = mockk<TrackFinalizer>()
@@ -33,6 +33,12 @@ class SoundCloudDownloadsTest {
     private fun metadata(preview: Boolean = false) = SoundCloudTrack("123", "https://soundcloud.com/artist/remix",
         "Remix", "Artist", 180000, null, null, preview, emptyList(), null)
     private fun downloader() = SoundCloudDownloads(client, tokens, executor, files, probe, finalizer, dao, localFiles)
+
+    @Test fun `disabled downloads stop before the account or SoundCloud is queried`() = runTest {
+        every { executor.disabled } returns true
+        assertTrue(downloader().download(track) {} is TrackDownloadResult.Failed)
+        verify { listOf(tokens, client, files, dao) wasNot Called }
+    }
 
     @Test fun `preview never starts yt-dlp`() = runTest {
         coEvery { client.track("123", any()) } returns metadata(true)

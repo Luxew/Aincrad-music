@@ -12,12 +12,13 @@ import org.junit.Test
 class QobuzLoginClientTest {
     private lateinit var server: MockWebServer
     private lateinit var client: QobuzLoginClient
+    private val web = QobuzWebCredentialsClient(OkHttpClient(), QobuzConfig.DEFAULT)
     private val creds = QobuzWebCreds(appId = "712109809", appSecret = "589be88e4538daea11f509d29e4a23b1")
 
     @Before fun setUp() {
         server = MockWebServer(); server.start()
         // Fake web-creds scrape so login classification is tested without a network.
-        client = QobuzLoginClient(OkHttpClient(), QobuzWebCredentialsClient(OkHttpClient())).also {
+        client = QobuzLoginClient(OkHttpClient(), web, QobuzConfig(enabled = true)).also {
             it.baseUrl = server.url("/").toString().trimEnd('/')
             it.fetchCreds = { creds }
         }
@@ -64,7 +65,7 @@ class QobuzLoginClientTest {
     }
 
     @Test fun `a failed web-creds scrape is Error before any login call`() = runTest {
-        val noCreds = QobuzLoginClient(OkHttpClient(), QobuzWebCredentialsClient(OkHttpClient())).also {
+        val noCreds = QobuzLoginClient(OkHttpClient(), web, QobuzConfig(enabled = true)).also {
             it.baseUrl = server.url("/").toString().trimEnd('/')
             it.fetchCreds = { null }
         }

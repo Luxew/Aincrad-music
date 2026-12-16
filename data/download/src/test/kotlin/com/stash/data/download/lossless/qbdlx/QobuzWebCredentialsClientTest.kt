@@ -5,7 +5,7 @@ import okhttp3.OkHttpClient
 import org.junit.Test
 
 class QobuzWebCredentialsClientTest {
-    private val client = QobuzWebCredentialsClient(OkHttpClient())
+    private val client = QobuzWebCredentialsClient(OkHttpClient(), QobuzConfig.DEFAULT)
 
     @Test fun `extracts the app_id and app_secret pair from a bundle`() {
         // Shape lifted from the live open.qobuz.com main.js (2026-08-01).

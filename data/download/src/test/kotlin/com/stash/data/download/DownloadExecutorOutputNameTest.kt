@@ -23,7 +23,7 @@ class DownloadExecutorOutputNameTest {
 
     @get:Rule val tmp = TemporaryFolder()
 
-    private val ytDlpManager: YtDlpManager = mockk(relaxed = true)
+    private val ytDlpManager: YtDlpManager = mockk(relaxed = true) { every { enabled } returns true }
     private val tokenManager: TokenManager = mockk(relaxed = true)
     private val context: Context = mockk(relaxed = true)
     private val remuxer: WebmAudioRemuxer = mockk(relaxed = true)

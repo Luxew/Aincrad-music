@@ -33,6 +33,7 @@ import com.stash.feature.settings.components.SettingsNavRow
 import com.stash.feature.settings.components.SettingsSearchField
 import com.stash.feature.settings.components.SupportBanner
 import com.stash.core.ui.components.bottomChromePadding
+import com.stash.data.download.lossless.qbdlx.QobuzConfig
 import com.stash.feature.settings.addons.title
 
 /**
@@ -103,6 +104,7 @@ fun SettingsHubScreen(
             settingsSearchIndex(context),
             yourStash = onOpenYourStash != null,
             updates = com.stash.core.data.sync.workers.UpdateCheckWorker.RELEASE_CHANNEL_ENABLED,
+            qobuz = QobuzConfig.DEFAULT.enabled,
         )
     }
     val pageTitles = remember(context) {

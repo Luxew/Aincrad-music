@@ -3,9 +3,8 @@ package com.stash.data.ytmusic.di
 import com.stash.core.auth.TokenManager
 import com.stash.core.auth.youtube.YouTubeCookieHelper
 import com.stash.data.ytmusic.InnerTubeClient
-import com.stash.data.ytmusic.potoken.BotGuardPoTokenMinter
-import com.stash.data.ytmusic.potoken.PoTokenMinter
 import com.stash.data.ytmusic.YTMusicApiClient
+import com.stash.data.ytmusic.potoken.PoTokenMinter
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -32,10 +31,10 @@ object YTMusicDataModule {
         poTokenMinter: PoTokenMinter,
     ): InnerTubeClient = InnerTubeClient(okHttpClient, tokenManager, cookieHelper, poTokenMinter)
 
-    /** BotGuard in a headless WebView; every failure is a null token, never an error. */
+    /** Aincrad keeps BotGuard out of the application graph, including on-demand playback. */
     @Provides
     @Singleton
-    fun providePoTokenMinter(impl: BotGuardPoTokenMinter): PoTokenMinter = impl
+    fun providePoTokenMinter(): PoTokenMinter = PoTokenMinter.None
 
     @Provides
     @Singleton

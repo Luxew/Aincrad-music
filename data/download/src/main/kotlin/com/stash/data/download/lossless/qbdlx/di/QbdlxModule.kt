@@ -12,6 +12,7 @@ import com.stash.data.download.lossless.qbdlx.QbdlxQobuzSource
 import com.stash.data.download.lossless.qbdlx.QbdlxSigner
 import com.stash.data.download.lossless.qbdlx.QbdlxSigningResolver
 import com.stash.data.download.lossless.qbdlx.QobuzAlbumFetcherImpl
+import com.stash.data.download.lossless.qbdlx.QobuzConfig
 import com.stash.data.download.lossless.qbdlx.QobuzDiscographyProvider
 import com.stash.data.download.lossless.qbdlx.QobuzWebCredentials
 import com.stash.data.download.lossless.qbdlx.QobuzWebCredentialsClient
@@ -28,21 +29,8 @@ import javax.inject.Singleton
  *
  * Binds [QbdlxQobuzSource] into the `Set<LosslessSource>` multibinding so
  * [com.stash.data.download.lossless.LosslessSourceRegistry] picks it up
- * alongside the other registered sources. The binding is UNCONDITIONAL — the
- * source is always in the registry, and
- * [com.stash.data.download.lossless.LosslessAvailability] decides at resolve
- * time whether there is a credential or relay behind it. Nothing here is gated
- * on a build flag.
- *
- * This module @Provides exactly two things: the stateless [QbdlxSigner], and
- * [QobuzWebCredentials] — the seam over the live Qobuz web-creds scrape, which
- * needs a @Provides because [QobuzWebCredentialsClient] does not implement the
- * interface. No app_id or app_secret is bundled or provided anywhere:
- * catalog calls run tokenless under the web player's own id
- * ([com.stash.data.download.lossless.qbdlx.QbdlxApiClient.catalogAppId]), and a
- * connected account carries the pair it was minted under. Deliberately NOT
- * provided here: `QbdlxApiClient` / [QbdlxCredentialStore] — both have
- * `@Inject` constructors, so a second binding here = duplicate-binding error.
+ * alongside the other registered sources. [QobuzConfig] disables the source
+ * and its clients, including the catalog used outside the source registry.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -74,6 +62,10 @@ abstract class QbdlxModule {
     abstract fun bindQbdlxSigningResolver(impl: QbdlxCredentialStore): QbdlxSigningResolver
 
     companion object {
+        @Provides
+        @Singleton
+        fun provideQobuzConfig(): QobuzConfig = QobuzConfig.DEFAULT
+
         // Stateless: the app_secret is chosen PER REQUEST by the resolver, because
         // it belongs to the connected account, not to the app — a bundled secret
         // would sign a mismatched token wrong and silently serve previews.

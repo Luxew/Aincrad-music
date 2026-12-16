@@ -445,7 +445,8 @@ class PreviewUrlExtractor @Inject constructor(
      */
     suspend fun extractStreamUrl(videoId: String, allowYtDlp: Boolean = true, lowestQuality: Boolean = false): String {
         require(YouTubeVideoId.isValid(videoId)) { "not a YouTube video id" }
-        return coalesce(coalesceKey(videoId, allowYtDlp, lowestQuality)) { doExtract(videoId, allowYtDlp, lowestQuality) }
+        val useYtDlp = allowYtDlp && ytDlpManager.enabled
+        return coalesce(coalesceKey(videoId, useYtDlp, lowestQuality)) { doExtract(videoId, useYtDlp, lowestQuality) }
     }
 
     // The `#fast` suffix is collision-safe: YouTube videoIds are `#`-free
@@ -604,6 +605,7 @@ class PreviewUrlExtractor @Inject constructor(
      */
     suspend fun extractStreamUrlViaYtDlp(videoId: String): String {
         require(YouTubeVideoId.isValid(videoId)) { "not a YouTube video id" }
+        check(ytDlpManager.enabled) { YtDlpManager.DISABLED_MESSAGE }
         return coalesce("$videoId#ytdlp") {
             ytDlpSemaphore.withPermit { extractViaYtDlp(videoId) }
         }

@@ -28,7 +28,7 @@ class QbdlxQobuzSourceTest {
     private val availability: LosslessAvailability = mockk()
     private val rateLimiter: AggregatorRateLimiter = mockk(relaxUnitFun = true)
     private val prefs: LosslessSourcePreferences = mockk()
-    private fun source() = QbdlxQobuzSource(apiClient, router, availability, rateLimiter, prefs)
+    private fun source() = QbdlxQobuzSource(apiClient, router, availability, rateLimiter, prefs, QobuzConfig(enabled = true))
     private val sid = QbdlxQobuzSource.SOURCE_ID
     private val notBroken = RateLimitState(2.0, 0L, isCircuitBroken = false, msUntilUnblock = 0L, recentFailures = 0)
     private val query = TrackQuery(artist = "John Frusciante", title = "Murderers", isrc = "USWB10003085", durationMs = 160_000)

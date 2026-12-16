@@ -28,6 +28,8 @@ class YtDlpUpdateWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        // A job left by an older install must neither start the runtime nor retry.
+        if (!ytDlpManager.enabled) return Result.success()
         ytDlpManager.initialize()
         val result = ytDlpManager.updateYtDlp()
         return when (result) {
@@ -45,6 +47,7 @@ class YtDlpUpdateWorker @AssistedInject constructor(
          * a finished (e.g. FAILED) job is enqueued again.
          */
         suspend fun schedulePeriodicUpdate(context: Context) {
+            if (!YtDlpManager.ENABLED) return
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
@@ -62,7 +65,7 @@ class YtDlpUpdateWorker @AssistedInject constructor(
 
         /**
          * Cancels the daily update, for a build that leaves it off (Aincrad Music Foundation). A job an earlier build
-         * enqueued would otherwise keep downloading yt-dlp every day. A download still freshens it on its own.
+         * enqueued would otherwise keep waking up every day.
          */
         fun cancelPeriodicUpdate(context: Context) {
             WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_WORK_NAME)

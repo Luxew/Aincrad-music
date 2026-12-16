@@ -56,6 +56,8 @@ class DownloadExecutor @Inject constructor(
     private val tokenManager: TokenManager,
     private val webmRemuxer: WebmAudioRemuxer,
 ) {
+    internal val disabled: Boolean get() = !ytDlpManager.enabled
+
     companion object {
         private const val TAG = "StashDL"
 
@@ -139,6 +141,7 @@ class DownloadExecutor @Inject constructor(
         qualityArgs: List<String>,
         onProgress: (Float) -> Unit = {},
     ): DownloadResult = withContext(Dispatchers.IO) {
+        if (disabled) return@withContext DownloadResult.Error(YtDlpManager.DISABLED_MESSAGE)
         // Checked before the freshen, the cookie file and yt-dlp: nothing runs
         // for a name or URL that fails. Neither value is logged.
         val outputTemplate = outputTemplateFor(outputDir, filename)
@@ -220,6 +223,7 @@ class DownloadExecutor @Inject constructor(
         permalink: String, token: String?, outputDir: File, filename: String,
         onProgress: (Float) -> Unit = {},
     ): DownloadResult = withContext(Dispatchers.IO) {
+        if (disabled) return@withContext DownloadResult.Error(YtDlpManager.DISABLED_MESSAGE)
         val link = com.stash.data.soundcloud.SoundCloudLinks.parse(permalink)
         val template = outputTemplateFor(outputDir, filename)
         if (link?.kind != com.stash.data.soundcloud.SoundCloudLink.Kind.TRACK || template == null)

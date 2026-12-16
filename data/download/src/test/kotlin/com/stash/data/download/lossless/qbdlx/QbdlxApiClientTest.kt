@@ -29,6 +29,7 @@ class QbdlxApiClientTest {
             // reads app_id/secret from here (the real store resolves per-token).
             signingResolver = { QbdlxSigning(appId = "798273057", appSecret = "secret") },
             webCreds = webCreds,
+            config = QobuzConfig(enabled = true),
         ).also {
             it.baseUrl = server.url("/").toString().trimEnd('/')
         }

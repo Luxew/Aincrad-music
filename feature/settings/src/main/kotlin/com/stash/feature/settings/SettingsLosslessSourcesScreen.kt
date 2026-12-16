@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stash.core.ui.components.GlassCard
+import com.stash.data.download.lossless.qbdlx.QobuzConfig
 import com.stash.feature.settings.components.LosslessRoutingStatus
 import com.stash.feature.settings.components.SettingsScaffold
 
@@ -102,11 +103,8 @@ fun SettingsLosslessSourcesScreen(
                 // Unlimited for Ko-fi supporters: the claim, or the relay's "supporter" status.
                 SupporterSection()
 
-                // Direct Qobuz — the listener's own account, signed
-                // locally against www.qobuz.com. The warning shows when no
-                // lossless path is configured (`LosslessAvailability
-                // .anySourceConfigured`). No per-source toggle: a stale saved `false` with
-                // no UI to flip it back would kill lossless silently.
+                // Allow a saved account to be disconnected even when sign-in is disabled.
+                if (QobuzConfig.DEFAULT.enabled || qobuzHasLogin) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     // Same gate as the card subtitle.
                     if (qbdlxExpired) {
@@ -118,10 +116,6 @@ fun SettingsLosslessSourcesScreen(
                         )
                     }
 
-                    // -- Bring your own Qobuz account -------------
-                    // The user's own paid subscription: the one
-                    // credential guaranteed to serve FLAC, since we
-                    // mint + sign its token under a matching app_id.
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = stringResource(R.string.settings_qobuz_account_title),
@@ -223,7 +217,7 @@ fun SettingsLosslessSourcesScreen(
                         }
                     }
                 }
-
+                }
             }
         }
         // Advanced: only the debug-build Tidal wire instruments are left here. The add-ons, the

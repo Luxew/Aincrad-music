@@ -36,6 +36,7 @@ class QbdlxApiClient @Inject constructor(
     private val signer: QbdlxSigner,
     private val signingResolver: QbdlxSigningResolver,
     private val webCreds: QobuzWebCredentialsClient,
+    private val config: QobuzConfig,
 ) {
     /**
      * The app_id catalog calls run under, with NO user token. Qobuz's web player
@@ -59,9 +60,19 @@ class QbdlxApiClient @Inject constructor(
     internal var baseUrl: String = ORIGIN
     internal var json: Json = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValues = true }
 
+    // Empty rows let Home and Search keep their local results. IOException would tell Home
+    // the device is offline. A detail or file URL has no meaningful empty result.
+    private suspend fun <T> catalogRows(load: suspend () -> List<T>): List<T> =
+        if (config.enabled) withQobuz(load) else emptyList()
+
+    private suspend fun <T> withQobuz(load: suspend () -> T): T {
+        check(config.enabled) { "Qobuz is disabled in this build" }
+        return withContext(Dispatchers.IO) { load() }
+    }
+
     /** Search the Qobuz catalog. Throws [QbdlxAuthException] on 401, [QbdlxApiException] otherwise. */
     suspend fun search(query: String, limit: Int = 10): List<QbdlxTrack> =
-        withContext(Dispatchers.IO) {
+        catalogRows {
             val url = "$baseUrl/api.json/0.2/catalog/search".toHttpUrl().newBuilder()
                 .addQueryParameter("query", query)
                 .addQueryParameter("type", "tracks")
@@ -73,7 +84,7 @@ class QbdlxApiClient @Inject constructor(
 
     /** Search the Qobuz catalog for artists (read-only metadata). */
     suspend fun searchArtists(query: String, limit: Int = 10): List<QbdlxArtistItem> =
-        withContext(Dispatchers.IO) {
+        catalogRows {
             val url = "$baseUrl/api.json/0.2/catalog/search".toHttpUrl().newBuilder()
                 .addQueryParameter("query", query)
                 .addQueryParameter("type", "artists")
@@ -91,7 +102,7 @@ class QbdlxApiClient @Inject constructor(
      * instead of leaving it to finish on an IO thread.
      */
     suspend fun searchAlbums(query: String, limit: Int = 10): List<QbdlxAlbumItem> =
-        withContext(Dispatchers.IO) {
+        catalogRows {
             val url = "$baseUrl/api.json/0.2/catalog/search".toHttpUrl().newBuilder()
                 .addQueryParameter("query", query)
                 .addQueryParameter("type", "albums")
@@ -108,7 +119,7 @@ class QbdlxApiClient @Inject constructor(
      * the endpoint has no genre filter.
      */
     suspend fun searchPlaylists(query: String, limit: Int = 30, offset: Int = 0): List<QbdlxPlaylistItem> =
-        withContext(Dispatchers.IO) {
+        catalogRows {
             val url = "$baseUrl/api.json/0.2/catalog/search".toHttpUrl().newBuilder()
                 .addQueryParameter("query", query)
                 .addQueryParameter("type", "playlists")
@@ -136,7 +147,7 @@ class QbdlxApiClient @Inject constructor(
         artistAlbums(artistId, limit, newestFirst = true)
 
     private suspend fun artistAlbums(artistId: Long, limit: Int, newestFirst: Boolean): List<QbdlxAlbumItem> =
-        withContext(Dispatchers.IO) {
+        catalogRows {
             val url = "$baseUrl/api.json/0.2/artist/get".toHttpUrl().newBuilder()
                 .addQueryParameter("artist_id", artistId.toString())
                 .addQueryParameter("extra", "albums")
@@ -150,7 +161,7 @@ class QbdlxApiClient @Inject constructor(
 
     /** Fetch an album's detail incl. its tracks (read-only metadata). */
     suspend fun getAlbum(albumId: String): QbdlxAlbumDetailResponse =
-        withContext(Dispatchers.IO) {
+        withQobuz {
             val url = "$baseUrl/api.json/0.2/album/get".toHttpUrl().newBuilder()
                 .addQueryParameter("album_id", albumId)
                 .build()
@@ -163,7 +174,7 @@ class QbdlxApiClient @Inject constructor(
      * GET; [genreId] null = all genres. Reuses the album-list envelope. Read-only.
      */
     suspend fun getFeaturedAlbums(type: String, genreId: Int?, limit: Int = 20): List<QbdlxAlbumItem> =
-        withContext(Dispatchers.IO) {
+        catalogRows {
             val url = "$baseUrl/api.json/0.2/album/getFeatured".toHttpUrl().newBuilder()
                 .addQueryParameter("type", type)
                 .apply { if (genreId != null) addQueryParameter("genre_id", genreId.toString()) }
@@ -183,7 +194,7 @@ class QbdlxApiClient @Inject constructor(
      * actually filter the playlist row.
      */
     suspend fun getFeaturedPlaylists(genreId: Int?, limit: Int = 15, offset: Int = 0): List<QbdlxPlaylistItem> =
-        withContext(Dispatchers.IO) {
+        catalogRows {
             val url = "$baseUrl/api.json/0.2/playlist/getFeatured".toHttpUrl().newBuilder()
                 .addQueryParameter("type", "editor-picks")
                 .apply { if (genreId != null) addQueryParameter("genre_ids", genreId.toString()) }
@@ -196,7 +207,7 @@ class QbdlxApiClient @Inject constructor(
 
     /** Playlist detail incl. its tracks. Unsigned GET (read-only metadata). */
     suspend fun getPlaylist(playlistId: String, limit: Int = 500): QbdlxPlaylistDetailResponse =
-        withContext(Dispatchers.IO) {
+        withQobuz {
             val url = "$baseUrl/api.json/0.2/playlist/get".toHttpUrl().newBuilder()
                 .addQueryParameter("playlist_id", playlistId)
                 .addQueryParameter("extra", "tracks")
@@ -207,7 +218,7 @@ class QbdlxApiClient @Inject constructor(
 
     /** Resolve a track id to a signed FLAC URL, classified. */
     suspend fun getFileUrl(trackId: Long, formatId: Int, token: String): QbdlxResolveResult =
-        withContext(Dispatchers.IO) {
+        withQobuz {
             // Sign with THIS token's own (app_id, app_secret) — the connected
             // account's, stored with it at login. Sign with anything else and Qobuz
             // returns a 30-second preview, not FLAC, so the resolver throws instead
