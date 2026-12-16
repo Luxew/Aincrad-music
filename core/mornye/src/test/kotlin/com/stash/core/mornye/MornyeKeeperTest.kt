@@ -6,12 +6,14 @@ import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertThrows
 import org.junit.Before
@@ -229,10 +231,10 @@ class MornyeKeeperTest {
     @Test fun `two keeps run at once when the limit allows it`() = runBlocking<Unit> {
         val gate = AtomicBoolean(false)
         val running = AtomicInteger()
-        val most = AtomicInteger()
+        val bothStarted = CompletableDeferred<Unit>()
         val backend = FakeMornyeBackend().apply {
             replies["startDownload"] = {
-                most.updateAndGet { maxOf(it, running.incrementAndGet()) }
+                if (running.incrementAndGet() == 2) bothStarted.complete(Unit)
                 status("job${jobs.incrementAndGet()}", finished = false, file = null)
             }
             replies["status"] = { args ->
@@ -242,13 +244,16 @@ class MornyeKeeperTest {
             replies["release"] = { running.decrementAndGet(); "{}" }
         }
         val keeper = keeper(backend, limit = { 2 })
-        val scope = CoroutineScope(Dispatchers.Default)
-        val all = (1..2).map { n -> scope.async { keeper.keep("jio", "t$n", null, File(tmp.newFolder("d$n"), "x.flac")) } }
-        delay(200)
-        assertThat(most.get()).isEqualTo(2)
+        val all = (1..2).map { n ->
+            val destination = File(tmp.newFolder("d$n"), "x.flac")
+            async(Dispatchers.Default) { keeper.keep("jio", "t$n", null, destination) }
+        }
+        // Neither job can finish until both have actually started.
+        withTimeout(15_000) { bothStarted.await() }
+        assertThat(running.get()).isEqualTo(2)
         gate.set(true)
         all.forEach { it.await() }
-        scope.cancel()
+        assertThat(running.get()).isEqualTo(0)
     }
 
     @Test fun `the time limit starts after the slot is taken, not while waiting for it`() = runBlocking<Unit> {
