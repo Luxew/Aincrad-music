@@ -67,8 +67,9 @@ class ShareLinksTest {
         assertThat(ShareLinks.parse("https://www.stashfm.app/m/Kx7Qa2pL")).isNull() // the apex only, like the manifest
     }
 
-    @Test fun `api calls try stashfm-app first, then the old host, and links open from both`() {
-        assertThat(ShareConfig.API_BASE_URLS)
+    @Test fun `Stash's Worker is stashfm-app first, then the old host, and links open from both`() {
+        // Aincrad Music Foundation: API calls no longer go there (ShareConfig.STASH_WORKER_ENABLED, ShareConfigTest).
+        assertThat(ShareConfig.PRODUCTION_BASE_URLS)
             .containsExactly("https://stashfm.app", "https://stash-share.rawnaldclark.workers.dev").inOrder()
         assertThat(ShareConfig.HOSTS).containsExactly("stashfm.app", "stash-share.rawnaldclark.workers.dev")
     }

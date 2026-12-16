@@ -1,5 +1,53 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 13 de diciembre de 2026 · `feat/foundation-stash-backends` (Claude Code)
+
+### Punto de partida
+
+- Con autorización del propietario, el [PR #7](https://github.com/Luxew/Aincrad-music/pull/7) se marcó como listo y se fusionó en `feat/foundation` con «Create a merge commit»: `b42f4f0`, padres `b31d97f` y `63289f6`, árbol idéntico a `63289f6`. El código era el de `ed4dbf1`, verificado en la ejecución 20. La 21, solo de documentación, seguía en curso.
+- Esta rama sale de `b42f4f0`, en el worktree `../Aincrad-music-isolation`. Cierra lo que el PR #7 dejó pendiente: los servicios de Stash a los que la app llegaba cuando el usuario abría una función de Stash.
+
+### Inventario
+
+| Servicio de Stash | Quién lo llama | Estado en esta rama |
+|---|---|---|
+| Worker de compartir (`stashfm.app`, y `stash-share.rawnaldclark.workers.dev` si el primero no responde) | `ShareApiClient` (mixes y enlaces de canción), `RoomApiClient` y `RoomClient` (Listen Together), `CommunityApiClient`, `StationsApiClient` (Sessions) | Apagado. `ShareConfig.STASH_WORKER_ENABLED = false`: `API_BASE_URLS` queda vacío y cada cliente falla al momento, sin petición. Una build debug puede seguir usando su propio Worker con `share.baseUrl` en `local.properties` |
+| Meta de donaciones (`stashfm.app/goal.json`) | `DonationGoalRepository`, desde la tarjeta de apoyo de Ajustes | Apagada. La instancia de la app recibe una URL vacía y no pregunta nada |
+| «Made for you» (`playlists.stashfm.app`) | `MadeForYouClient` al abrir la pantalla: envía el pase de donante o un id de instalación | Apagado. `PLAYLISTS_BASE_URL` vacío en release, y en debug salvo que `local.properties` nombre otro Worker. `MadeForYouClient` responde `Unreachable` sin construir la petición |
+
+### Cambios
+
+- `core/model/.../share/ShareLinks.kt`: `ShareConfig.STASH_WORKER_ENABLED` y `API_BASE_URLS` vacío con él apagado. `PRODUCTION_BASE_URLS`, `HOSTS` y `BASE_URL` siguen igual, así que los enlaces de Stash se siguen reconociendo y construyendo.
+- `core/data/.../listen/RoomClient.kt`: sin servidores, el bucle se rinde al momento (`Closed(GAVE_UP)`). Antes, `bases[host]` con la lista vacía habría lanzado `IndexOutOfBoundsException`.
+- `core/data/.../madeforyou/MadeForYouClient.kt`: `MadeForYouConfig.enabled`. Sin Worker, `allowance()` y `playlist()` devuelven `Unreachable`. Antes, `Request.Builder().url("/v1/…")` habría lanzado `IllegalArgumentException`.
+- `core/data/.../tipjar/DonationGoalRepository.kt`: `injectedUrl()` vacío con el Worker apagado. `fetch()` ya trataba la URL vacía.
+- `app/build.gradle.kts`: `playlistsReleaseBaseUrl = ""` y el debug sin respaldo hacia Stash. `MadeForYouConfigModule` actualiza su descripción.
+- Pruebas:
+  - `ShareConfigTest` y `ShareLinksTest` cambian lo que esperaban de `API_BASE_URLS`.
+  - `RoomClientTest`, `MadeForYouTest` y `DonationGoalRepositoryTest` ganan un caso cada una: sin servidor no hay petición.
+  - `StashBackendsOffTest`, nueva en `app`, lee `app/build.gradle.kts` y comprueba el interruptor y la URL de la meta.
+
+### Verificación
+
+- [PR #8](https://github.com/Luxew/Aincrad-music/pull/8), ejecución 23 de «Foundation Android», sobre `753534f` (merge de prueba `ebed0a1` en `b42f4f0`). Primera ejecución del PR: caché de Gradle y de Robolectric vacías.
+
+  | Trabajo | Resultado |
+  |---|---|
+  | native | Pasó en 52 s |
+  | debug | Pasó: el APK compila con los interruptores. Siguen los 3 avisos conocidos de alineación de 4 KiB (`libffmpeg`, `libffprobe`, `libpython`) |
+  | unit | Falló en 21 min 4 s: `{'tests': 12248, 'failures': 1, 'errors': 0, 'skipped': 11}`. Las 7 pruebas nuevas suben el total de 12.241 a 12.248 |
+
+- El único fallo es `MornyeKeeperTest > two keeps run at once when the limit allows it`, en `core:mornye` (78 pruebas, 1 fallo; `ComparisonFailureWithFacts` en `MornyeKeeperTest.kt:229`). Esta rama no toca `core:mornye`, y la prueba pasó en la ejecución 20 del PR #7. Espera 200 ms y comprueba que las dos descargas arrancaron a la vez: en un runner lento y con la caché fría, la segunda puede no haber llegado. Se trata como intermitente. Este commit, solo de documentación, vuelve a lanzar la CI sobre el mismo código.
+- No se compiló en Windows: la máquina tiene 7,75 GiB y otra sesión compilaba en local. No se probó en un dispositivo.
+- Revisado en el código: ningún cliente de compartir usa `first()`, `[0]` ni `single()` sobre la lista de servidores. `ShareHttp.exchange` con la lista vacía lanza `IOException("no share host")`, que `shareCall` y `CommunityHttp.call` ya convierten en error. Las pruebas de los clientes fijan su propio `baseUrls` con `MockWebServer`.
+
+### Pendiente
+
+1. La interfaz de Stash sigue ofreciendo compartir, Listen Together, Sessions, Community, «Made for you» y la píldora de donantes: al usarlas, fallan como sin conexión. Ocultarlas encaja con el paso 5 (NerveGear UI), que sustituye esas pantallas.
+2. La hoja de compartir aún puede construir enlaces largos de canción en `stashfm.app/t?…` sin pedir nada al Worker. Quien los abre llega a la web de Stash.
+3. Firma propia: falta la keystore del propietario.
+4. `MornyeKeeperTest > two keeps run at once when the limit allows it` depende del tiempo (`delay(200)` antes de comprobar). Si vuelve a fallar, estabilizarla como las del PR #9: esperar a que ocurra lo que se comprueba, sin plazo fijo.
+
 ## 13 de diciembre de 2026 · `feat/foundation-stash-services` (Claude Code)
 
 ### Punto de partida

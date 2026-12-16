@@ -296,4 +296,8 @@ class DonationGoalRepositoryTest {
         assertThat(repo.refreshIfDue()).isTrue()
         assertThat(repo.goal.first()).isNull()
     }
+
+    @Test fun `Aincrad Music's instance has no goal address, so it never asks stashfm-app`() {
+        assertThat(DonationGoalRepository.injectedUrl()).isEmpty()
+    }
 }

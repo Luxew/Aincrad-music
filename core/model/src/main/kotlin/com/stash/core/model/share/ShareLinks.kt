@@ -27,10 +27,19 @@ object ShareConfig {
     @Volatile var apiOverride: String? = null
 
     /**
-     * Where share API calls go, in order: [PRODUCTION_BASE_URLS], or only [apiOverride] when it's set. Each API
-     * client copies this once, when it's made.
+     * Aincrad Music Foundation: false. [PRODUCTION_BASE_URLS] are Stash's own Worker (shared mixes, song links, Listen
+     * Together, Sessions, Community and the donation goal), and Aincrad Music does not use another project's servers.
+     * Off, [API_BASE_URLS] is empty unless a debug build names its own Worker ([apiOverride]): every share client then
+     * fails at once, without a request. Links are still parsed and built on [HOSTS] and [BASE_URL].
      */
-    val API_BASE_URLS: List<String> get() = apiOverride?.let(::listOf) ?: PRODUCTION_BASE_URLS
+    val STASH_WORKER_ENABLED: Boolean = false
+
+    /**
+     * Where share API calls go, in order: only [apiOverride] when it's set, else [PRODUCTION_BASE_URLS] when
+     * [STASH_WORKER_ENABLED], else nowhere. Each API client copies this once, when it's made.
+     */
+    val API_BASE_URLS: List<String>
+        get() = apiOverride?.let(::listOf) ?: if (STASH_WORKER_ENABLED) PRODUCTION_BASE_URLS else emptyList()
 
     /**
      * Hosts whose links open in Stash: stashfm.app, and the workers.dev host older links use. Keep in sync with the
