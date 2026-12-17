@@ -179,8 +179,8 @@
     <string name="settings_language_title">App-Sprache</string>
     <string name="settings_language_system_default">Systemstandard</string>
     <string name="settings_theme_section">Design</string>
-    <string name="settings_theme_dark">Dunkel</string>
-    <string name="settings_theme_light">Hell</string>
+    <string name="settings_theme_dark">Black Swordsman (dunkel)</string>
+    <string name="settings_theme_light">Aincrad Original (hell)</string>
     <string name="settings_display_size_section">Anzeigegröße</string>
     <string name="settings_ui_scale_title">Oberflächen-Skalierung</string>
     <string name="settings_ui_scale_subtitle">Text- und Layoutgröße in der gesamten App</string>

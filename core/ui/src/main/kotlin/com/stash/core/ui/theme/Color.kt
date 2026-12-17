@@ -19,38 +19,45 @@ val StashError = Color(0xFFEF4444)
 val StashWarning = Color(0xFFF59E0B)
 val StashSuccess = Color(0xFF10B981)
 
-// ── Dark theme palette ─────────────────────────────────────────────────────
-val StashBackground = Color(0xFF06060C)
-val StashSurface = Color(0xFF0D0D18)
-val StashElevatedSurface = Color(0xFF1A1A2E)
+// ── Dark theme palette: NerveGear "Black Swordsman" (docs/DESIGN.md) ───────
+//
+// Background, panel and text are DESIGN.md's; the other tiers are derived in the same blue-night hue.
+// Every ground keeps the accent rules of AccentRoles.kt with the headroom Stash's grounds had: the
+// text holds 13:1 or more and the secondary text 6.7:1 or more on every base, so the album wash
+// keeps its full strength.
+val StashBackground = Color(0xFF0B1119)            // DESIGN.md background
+val StashSurface = Color(0xFF19232E)               // DESIGN.md panel
+val StashElevatedSurface = Color(0xFF212C38)       // raised elements, a step above the panel
 
 // ── AMOLED (pure-black dark) ───────────────────────────────────────────────
 // Backgrounds and surfaces go to true #000000 so OLED pixels switch off;
-// only the raised-container tier keeps a dim lift for hierarchy.
-val StashAmoledSurfaceHigh = Color(0xFF14141E)
-val StashTextPrimary = Color(0xFFE8E8F0)
-val StashTextSecondary = Color(0xFFA0A0B8)
-val StashTextTertiary = Color(0xFF606078)
+// only the raised-container tier keeps a dim lift for hierarchy. Off by default in Aincrad Music,
+// so the dark theme shows Black Swordsman (owner's decision, 16 December 2026).
+val StashAmoledSurfaceHigh = Color(0xFF111821)
+val StashTextPrimary = Color(0xFFF2F6FA)           // DESIGN.md text
+val StashTextSecondary = Color(0xFFA8B5C1)
+val StashTextTertiary = Color(0xFF6E7D8B)
 val StashGlassBackground = Color(0x0AFFFFFF)
 val StashGlassBackgroundHover = Color(0x14FFFFFF)
 val StashGlassBorder = Color(0x0FFFFFFF)
 val StashGlassBorderBright = Color(0x24FFFFFF)
 
-// ── Light theme palette (cream / lavender, preserves brand purple) ─────────
+// ── Light theme palette: NerveGear "Aincrad Original" (docs/DESIGN.md) ─────
 //
-// Design goal: not a generic "white background + colored accents" light mode.
-// Instead, a warm cream/lavender base that echoes the dark theme's purple
-// saturation and keeps the premium feel.
-val StashBackgroundLight = Color(0xFFF6F3FF)      // soft lavender-tinted white
-val StashSurfaceLight = Color(0xFFFFFFFF)          // pure white cards stand out
-val StashElevatedSurfaceLight = Color(0xFFEEE7FC)  // subtle purple wash for raised elements
-val StashTextPrimaryLight = Color(0xFF1A0B2E)      // deep aubergine, high contrast
-val StashTextSecondaryLight = Color(0xFF5B4680)    // muted purple-gray for secondary text
-val StashTextTertiaryLight = Color(0xFF8B7AB0)     // lightest tier, for metadata
-val StashGlassBackgroundLight = Color(0x0F7C3AED)  // 6% purple tint on white
-val StashGlassBackgroundHoverLight = Color(0x1A7C3AED)
-val StashGlassBorderLight = Color(0x1F7C3AED)      // 12% purple for subtle borders
-val StashGlassBorderBrightLight = Color(0x337C3AED)
+// Background, panel and text are DESIGN.md's. Its secondary #65727A holds only 4.45:1 on the
+// #F1F3F5 background, under WCAG AA, so the same hue is darkened to #505C64 (6.2:1 there, 5.8:1 on
+// the raised tier). The glass tints are the text colour at low alpha; the border lands on DESIGN.md's
+// #CDD5DB over the background.
+val StashBackgroundLight = Color(0xFFF1F3F5)       // DESIGN.md background
+val StashSurfaceLight = Color(0xFFFFFFFF)          // DESIGN.md panel
+val StashElevatedSurfaceLight = Color(0xFFE8ECEF)  // raised elements, a step below the background
+val StashTextPrimaryLight = Color(0xFF343D43)      // DESIGN.md text
+val StashTextSecondaryLight = Color(0xFF505C64)    // DESIGN.md secondary, darkened for 4.5:1
+val StashTextTertiaryLight = Color(0xFF727E86)     // lightest tier, for metadata
+val StashGlassBackgroundLight = Color(0x0F343D43)  // 6% of the text colour
+val StashGlassBackgroundHoverLight = Color(0x1A343D43)
+val StashGlassBorderLight = Color(0x2B343D43)      // 17%: #CDD5DB-like over the background
+val StashGlassBorderBrightLight = Color(0x40343D43)
 
 @Immutable
 data class StashExtendedColors(

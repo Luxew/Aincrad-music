@@ -54,17 +54,26 @@ import com.stash.feature.settings.components.SettingsValueRow
 import com.stash.feature.settings.components.SettingsRowPadH
 import com.stash.feature.settings.components.SettingsRowPadV
 import com.stash.feature.settings.components.SettingsNavRow
+import com.stash.feature.settings.components.SettingsPickerRow
 import com.stash.feature.settings.components.SettingsScaffold
 import com.stash.feature.settings.components.SettingsSectionLabel
 import com.stash.feature.settings.components.SettingsSegmented
 import com.stash.feature.settings.components.SettingsSliderRow
 import com.stash.feature.settings.components.SettingsToggleRow
-
-/** Theme order in the segmented control. */
-private val ThemeOptions = listOf(ThemeMode.DARK, ThemeMode.LIGHT, ThemeMode.SYSTEM)
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 
 /**
- * Settings > Appearance, one screen: theme (Dark / Light / System, with Pure
+ * Theme order in the picker: NerveGear's Aincrad Original (light, DESIGN.md's main theme), Black
+ * Swordsman (dark), then following the phone's mode, the default.
+ */
+private val ThemeOptions = listOf(ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.SYSTEM)
+
+/**
+ * Settings > Appearance, one screen: theme (Aincrad Original / Black Swordsman / System, with Pure
  * black under it while a dark theme can show), Home layout (its own page) and
  * whether Search shows its mood and genre tiles, display size, the Now Playing
  * backdrop and full art, the tab Stash opens on, and the app's language. Home
@@ -103,16 +112,29 @@ fun SettingsAppearanceScreen(
         SettingsSectionLabel(stringResource(R.string.settings_theme_section))
         val theme = mutableListOf<@Composable () -> Unit>()
         theme += {
-            SegmentedRow(modifier = Modifier.settingsTarget(SettingsKey.THEME)) {
-                SettingsSegmented(
-                    options = listOf(
-                        stringResource(R.string.settings_theme_dark),
-                        stringResource(R.string.settings_theme_light),
-                        stringResource(R.string.settings_theme_system),
-                    ),
-                    selectedIndex = ThemeOptions.indexOf(uiState.themeMode).coerceAtLeast(0),
-                    onSelect = { viewModel.onThemeChanged(ThemeOptions[it]) },
-                )
+            // One row per theme: the NerveGear names with their kind ("Black Swordsman (dark)", owner's
+            // choice of 16 December 2026) don't fit a three-way segmented control on a phone. Each row
+            // is announced as a radio button, selected or not.
+            Column(modifier = Modifier.settingsTarget(SettingsKey.THEME).selectableGroup()) {
+                ThemeOptions.forEach { mode ->
+                    val selected = uiState.themeMode == mode
+                    SettingsPickerRow(
+                        selected = selected,
+                        title = stringResource(
+                            when (mode) {
+                                ThemeMode.LIGHT -> R.string.settings_theme_light
+                                ThemeMode.DARK -> R.string.settings_theme_dark
+                                ThemeMode.SYSTEM -> R.string.settings_theme_system
+                            },
+                        ),
+                        subtitle = if (mode == ThemeMode.SYSTEM) stringResource(R.string.settings_theme_system_subtitle) else null,
+                        onClick = { viewModel.onThemeChanged(mode) },
+                        modifier = Modifier.semantics {
+                            role = Role.RadioButton
+                            this.selected = selected
+                        },
+                    )
+                }
             }
         }
         // AMOLED only ever applies to dark; forced Light has nothing for it to do.

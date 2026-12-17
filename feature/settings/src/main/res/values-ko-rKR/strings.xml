@@ -220,8 +220,8 @@
     <string name="settings_language_title">앱 언어</string>
     <string name="settings_language_system_default">시스템 기본값</string>
     <string name="settings_theme_section">테마</string>
-    <string name="settings_theme_dark">어두운 테마</string>
-    <string name="settings_theme_light">밝은 테마</string>
+    <string name="settings_theme_dark">Black Swordsman (어두운 테마)</string>
+    <string name="settings_theme_light">Aincrad Original (밝은 테마)</string>
     <string name="settings_display_size_section">화면 크기</string>
     <string name="settings_ui_scale_title">UI 배율</string>
     <string name="settings_ui_scale_subtitle">앱 전체의 텍스트 및 레이아웃 크기</string>

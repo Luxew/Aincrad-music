@@ -44,8 +44,8 @@ class ThemeUiScaleTest {
         assertEquals(1.6f, preference.uiScale.first())
     }
 
-    @Test fun `pure black is on until someone turns it off`() = runTest {
-        assertEquals(true, preference.amoledDark.first())
+    @Test fun `pure black is off until someone turns it on, so Black Swordsman shows`() = runTest {
+        assertEquals(false, preference.amoledDark.first())
     }
 
     @Test fun `the synchronous read is the launch snapshot, defaulting to 1`() {

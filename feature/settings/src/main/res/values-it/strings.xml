@@ -490,9 +490,9 @@
     <string name="settings_language_section">Lingua</string>
     <string name="settings_language_system_default">Impostazioni predefinite del sistema</string>
     <string name="settings_theme_section">Tema</string>
-    <string name="settings_theme_dark">Scuro</string>
+    <string name="settings_theme_dark">Black Swordsman (scuro)</string>
     <string name="settings_display_size_section">Dimensioni dello schermo</string>
-    <string name="settings_theme_light">Chiaro</string>
+    <string name="settings_theme_light">Aincrad Original (chiaro)</string>
     <string name="settings_ui_scale_title">Dimensione interfaccia</string>
     <string name="settings_album_colours_title">Colori album</string>
     <string name="settings_album_colours_subtitle">Pulsanti, interruttori e luci assumono il colore della canzone in riproduzione</string>

@@ -383,7 +383,8 @@
     <string name="settings_retry">Retry</string>
 
     <!-- Settings > Appearance -->
-    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_system">Follow system</string>
+    <string name="settings_theme_system_subtitle">Aincrad Original or Black Swordsman, as your phone is in light or dark mode</string>
     <string name="settings_home_section">Home</string>
     <string name="settings_home_mixes_section">Mixes</string>
     <string name="settings_mix_rotation_title">Reshuffle mixes</string>
@@ -400,8 +401,8 @@
     <string name="settings_language_title">App language</string>
     <string name="settings_language_system_default">System default</string>
     <string name="settings_theme_section">Theme</string>
-    <string name="settings_theme_dark">Dark</string>
-    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Black Swordsman (dark)</string>
+    <string name="settings_theme_light">Aincrad Original (light)</string>
     <string name="settings_display_size_section">Display size</string>
     <string name="settings_ui_scale_title">UI scale</string>
     <string name="settings_ui_scale_subtitle">Text and layout size across the app</string>

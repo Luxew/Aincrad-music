@@ -40,7 +40,7 @@ fun SettingsSegmented(
             .alpha(if (enabled) 1f else 0.38f)
             .clip(RoundedCornerShape(12.dp))
             // Theme-aware track: a faint tint of onSurface so the control reads on
-            // both the dark (#06060C) and light (#F6F3FF) backgrounds.
+            // both the dark (#0B1119) and light (#F1F3F5) backgrounds.
             .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
             .padding(4.dp),
     ) {

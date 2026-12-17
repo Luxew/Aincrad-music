@@ -161,7 +161,7 @@ internal fun settingsSearchIndex(s: (Int) -> String): List<SettingsSearchEntry> 
         SettingsSearchEntry(s(R.string.settings_storage_used_label), SettingsPage.LIBRARY, listOf("space", "size"), key = SettingsKey.STORAGE_USED),
         SettingsSearchEntry(s(R.string.settings_cache_limit_title), SettingsPage.LIBRARY, listOf("cache", "clear cache", "storage", "data", "offline", "replay", "streamed songs", "space"), key = SettingsKey.CACHE_LIMIT),
         // Appearance
-        SettingsSearchEntry(s(R.string.settings_theme_section), SettingsPage.APPEARANCE, listOf("dark mode", "light mode", "night", "system"), key = SettingsKey.THEME),
+        SettingsSearchEntry(s(R.string.settings_theme_section), SettingsPage.APPEARANCE, listOf("dark mode", "light mode", "night", "system", "aincrad original", "black swordsman", "nervegear"), key = SettingsKey.THEME),
         SettingsSearchEntry(s(R.string.settings_amoled_title), SettingsPage.APPEARANCE, listOf("oled", "black", "dark"), key = SettingsKey.AMOLED),
         SettingsSearchEntry(s(R.string.settings_album_colours_title), SettingsPage.APPEARANCE, listOf("colour", "color", "accent", "neutral", "dynamic", "album"), key = SettingsKey.ALBUM_COLOURS),
         SettingsSearchEntry(s(R.string.settings_home_layout_section), SettingsPage.HOME_LAYOUT, listOf("sections", "order", "made for you", "radios", "community", "moods", "decades", "your listening"), key = SettingsKey.HOME_LAYOUT),

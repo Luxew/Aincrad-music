@@ -21,11 +21,11 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-/** Base dark fill used as the canvas background. */
-private val ClassicBaseDark = Color(0xFF06060C)
+/** Base dark fill used as the canvas background: Black Swordsman's background. */
+private val ClassicBaseDark = Color(0xFF0B1119)
 
-/** Light-theme base: lavender paper matching the app's light ground. */
-private val ClassicBaseLight = Color(0xFFF4F1FA)
+/** Light-theme base: Aincrad Original's background, matching the app's light ground. */
+private val ClassicBaseLight = Color(0xFFF1F3F5)
 
 /**
  * The "Classic" ambient style (Settings > Appearance > Ambient style): the app's

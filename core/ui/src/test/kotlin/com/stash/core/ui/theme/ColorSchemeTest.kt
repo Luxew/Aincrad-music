@@ -253,7 +253,7 @@ class ColorSchemeTest {
                 assertTrue("$ground $name ${hex(colour)} is cyan", !isCyan(colour))
             }
         }
-        // Light keeps its lavender grounds until phase 2, but its accents are neutral already.
+        // Light (Aincrad Original) has cool-grey grounds; its accents are neutral too.
         for ((name, colour) in StashLightColorScheme.all()) {
             if (name !in accentRoles) continue
             assertTrue("light $name ${hex(colour)} is a colour", hsl(colour)[1] <= 0.08)

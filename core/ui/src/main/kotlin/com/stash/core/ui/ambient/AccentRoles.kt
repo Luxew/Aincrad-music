@@ -42,11 +42,11 @@ import com.stash.core.ui.theme.StashTextSecondaryLight
  * nothing playing and the app with "Album colours: Neutral" are the same black, white and grey.
  */
 
-/** The glass of the mini player and the tab bar on dark (#0d0d18 at 70 %) over the background. */
+/** The glass of the mini player and the tab bar on dark (the panel, #19232e, at 70 %) over the background. */
 private val GlassDark = compositeOver(StashSurface.copy(alpha = 0.70f), StashBackground)
 
-/** Now Playing's light paper (its ambient's base, #f4f1fa). */
-private val NpPaperLight = Color(0xFFF4F1FA)
+/** Now Playing's light paper (its ambient's base): Aincrad Original's background, #f1f3f5. */
+private val NpPaperLight = Color(0xFFF1F3F5)
 
 /**
  * The ground the app is drawn on: the bases its colours must read against, the text that sits on
@@ -97,7 +97,7 @@ enum class Ground(
     ),
     ;
 
-    /** True on the light (cream/lavender) theme: the palette is lifted by [forScheme]. */
+    /** True on the light theme (Aincrad Original): the palette is lifted by [forScheme]. */
     val isLight: Boolean get() = this == LIGHT
 }
 

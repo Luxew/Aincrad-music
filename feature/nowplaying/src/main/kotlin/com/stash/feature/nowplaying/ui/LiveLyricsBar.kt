@@ -61,11 +61,11 @@ internal fun liveBarModeFor(state: LyricsViewState, liveEnabled: Boolean): LiveB
     else -> LiveBarMode.Hidden
 }
 
-/** Near-black scrim base — matches `AmbientBackground.BaseDark`. */
-private val BarBase = Color(0xFF06060C)
+/** Dark scrim base (Black Swordsman's background) — matches `AmbientBackground.BaseDark`. */
+private val BarBase = Color(0xFF0B1119)
 
 /** Light-theme scrim base — matches `AmbientBackground.BaseLight`. */
-private val BarBaseLight = Color(0xFFF4F1FA)
+private val BarBaseLight = Color(0xFFF1F3F5)
 
 /** Light-theme ink for the Static "View lyrics ♪" line. */
 private val BarInkLight = Color(0xFF241C36)

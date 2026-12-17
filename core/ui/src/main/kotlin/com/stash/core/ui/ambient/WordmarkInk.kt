@@ -20,10 +20,10 @@ val WordmarkPlainDark = Color.White
 /** The light wordmark's plain ink (palette.ts WORDMARK.light.plain, the old light wordmark's base fill). */
 val WordmarkPlainLight = Color(0xFF1E0742)
 
-/** The grounds the dark wordmark sits on: the app's background, its surface, and AMOLED black. */
+/** The grounds the dark wordmark sits on: Black Swordsman's background and panel, and AMOLED black. */
 val WordmarkBasesDark = listOf(StashBackground, StashSurface, Color.Black)
 
-/** The grounds the light wordmark sits on: the lavender background and white surfaces. */
+/** The grounds the light wordmark sits on: Aincrad Original's background and its white panels. */
 val WordmarkBasesLight = listOf(StashBackgroundLight, StashSurfaceLight)
 
 /** How far toward the mood colour the wordmark starts (palette.ts `amount`). */

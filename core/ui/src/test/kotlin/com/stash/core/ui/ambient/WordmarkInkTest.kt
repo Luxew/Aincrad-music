@@ -7,7 +7,9 @@ import org.junit.Test
 
 /**
  * Parity with stash-web player/src/lib/ui/palette.ts `wordmarkInk` (the expected hexes were produced by the
- * web code itself, scratchpad pal2.mts / pal3.mts), plus the contrast floor it promises.
+ * web code itself, scratchpad pal2.mts / pal3.mts), plus the contrast floor it promises. Aincrad Music
+ * draws on NerveGear's grounds (Black Swordsman, Aincrad Original), so the three cases that sit on the
+ * contrast edge step one further than on Stash's grounds; their hexes are recomputed with the same rule.
  */
 class WordmarkInkTest {
 
@@ -39,19 +41,21 @@ class WordmarkInkTest {
     }
 
     @Test fun `a mood too dark for the dark bases steps back toward white`() {
-        // 60 % toward navy fails 4.5:1 on the dark bases; 55 % fails too; 50 % holds.
+        // 60 % toward navy fails 4.5:1 on the dark bases, and so do 55 % and 50 % on Black Swordsman's
+        // panel (#19232e); 45 % holds.
         val navy = AmbientPalette.Default.copy(textDark = Color(0xFF000080))
-        assertEquals("#8080c0", hex(wordmarkInk(navy, light = false)))
-        // A mood that already holds at 60 % is used as is.
+        assertEquals("#8c8cc6", hex(wordmarkInk(navy, light = false)))
+        // A darker-grey mood: 60 % fails on the panel by a little, 55 % holds.
         val slate = AmbientPalette.Default.copy(textDark = Color(0xFF303040))
-        assertEquals("#83838c", hex(wordmarkInk(slate, light = false)))
+        assertEquals("#8d8d96", hex(wordmarkInk(slate, light = false)))
     }
 
     @Test fun `a mood too pale for the light bases steps back toward the dark ink`() {
         val pale = AmbientPalette.Default.copy(textLight = Color(0xFFF0F0A0))
         assertEquals("#726468", hex(wordmarkInk(pale, light = true)))
         val white = AmbientPalette.Default.copy(textLight = Color.White)
-        assertEquals("#786a8e", hex(wordmarkInk(white, light = true)))
+        // Aincrad Original's background (#f1f3f5) is a little darker than Stash's lavender: one more step.
+        assertEquals("#6d5e84", hex(wordmarkInk(white, light = true)))
     }
 
     @Test fun `every tint holds 4 point 5 to 1 on every base it sits on`() {
