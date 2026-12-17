@@ -108,6 +108,8 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /*
  * Your Stash with an account (mockup `Account.dc.html`; signed out: the web board's invitation card). Built from the Settings
@@ -661,13 +663,13 @@ internal fun DeleteAccountDialog(busy: Boolean, onDelete: (String) -> Unit, onDi
             }
         },
         confirmButton = {
-            TextButton(
+            NerveGearConfirmButton(
                 onClick = { onDelete(password) },
                 enabled = password.isNotEmpty() && !busy,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                destructive = true,
             ) { Text(stringResource(R.string.account_delete_action)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.settings_cancel)) } },
+        dismissButton = { NerveGearCancelButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.settings_cancel)) } },
     )
 }
 

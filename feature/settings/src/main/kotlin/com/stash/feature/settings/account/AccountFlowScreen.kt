@@ -55,7 +55,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -106,6 +105,8 @@ import com.stash.core.data.weblink.mirror.FirstMergeChoice
 import com.stash.core.data.weblink.mirror.LikesQuestion
 import com.stash.feature.settings.R
 import java.text.NumberFormat
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * The account flow, full screen (design D15; mockups `Main.dc.html` and `SignIn.dc.html`): welcome, the four sign-up steps,
@@ -241,9 +242,9 @@ fun AccountFlowScreen(
             title = { Text(stringResource(R.string.account_sign_in_leaves_link_title), style = MaterialTheme.typography.titleLarge) },
             text = { Text(stringResource(R.string.account_sign_in_leaves_link_body), style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
-                TextButton(onClick = { confirmLeaveLink = false; viewModel.signIn() }) { Text(stringResource(R.string.account_sign_in_action)) }
+                NerveGearConfirmButton(onClick = { confirmLeaveLink = false; viewModel.signIn() }) { Text(stringResource(R.string.account_sign_in_action)) }
             },
-            dismissButton = { TextButton(onClick = { confirmLeaveLink = false }) { Text(stringResource(R.string.settings_cancel)) } },
+            dismissButton = { NerveGearCancelButton(onClick = { confirmLeaveLink = false }) { Text(stringResource(R.string.settings_cancel)) } },
         )
     }
 }

@@ -3,10 +3,11 @@ package com.stash.feature.settings.components
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.stash.feature.settings.R
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * v0.9.52: explicit opt-in ack before enabling like-mirroring for a
@@ -32,10 +33,10 @@ fun LikeMirrorWarningDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.settings_like_mirror_warning_confirm)) }
+            NerveGearConfirmButton(onClick = onConfirm) { Text(stringResource(R.string.settings_like_mirror_warning_confirm)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) }
+            NerveGearCancelButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) }
         },
     )
 }

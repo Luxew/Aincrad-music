@@ -1,13 +1,13 @@
 package com.stash.feature.settings.components
 
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.stash.feature.settings.R
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * Confirms disconnecting a source account (Spotify, YouTube Music) before it
@@ -41,15 +41,15 @@ fun DisconnectAccountDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            NerveGearConfirmButton(
                 onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                destructive = true,
             ) {
                 Text(stringResource(R.string.settings_account_disconnect))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) }
+            NerveGearCancelButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) }
         },
     )
 }

@@ -37,6 +37,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /** A received send being chosen from (the picker), or the line saying what an Add did. */
 sealed interface InboxStep {
@@ -219,7 +221,7 @@ fun InboxStepDialogs(step: InboxStep?, viewModel: InboxViewModel) {
             onDismissRequest = viewModel::cancelOpening,
             containerColor = MaterialTheme.colorScheme.surface,
             text = { Text(stringResource(R.string.settings_inbox_opening_what_sent, st.send.name), style = MaterialTheme.typography.bodyMedium) },
-            confirmButton = { TextButton(onClick = viewModel::cancelOpening) { Text(stringResource(R.string.settings_cancel)) } },
+            confirmButton = { NerveGearCancelButton(onClick = viewModel::cancelOpening) { Text(stringResource(R.string.settings_cancel)) } },
         )
         is InboxStep.Adding -> AlertDialog(
             onDismissRequest = {},
@@ -232,7 +234,7 @@ fun InboxStepDialogs(step: InboxStep?, viewModel: InboxViewModel) {
             containerColor = MaterialTheme.colorScheme.surface,
             shape = MaterialTheme.shapes.large,
             text = { Text(st.text, style = MaterialTheme.typography.bodyMedium) },
-            confirmButton = { TextButton(onClick = viewModel::stepDone) { Text(stringResource(R.string.settings_ok)) } },
+            confirmButton = { NerveGearConfirmButton(onClick = viewModel::stepDone) { Text(stringResource(R.string.settings_ok)) } },
         )
         null -> Unit
     }

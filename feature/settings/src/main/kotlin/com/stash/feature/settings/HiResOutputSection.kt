@@ -6,7 +6,6 @@ import com.stash.feature.settings.components.SettingsKey
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +20,8 @@ import com.stash.core.media.output.SignalQuality
 import com.stash.feature.settings.components.SettingsChoice
 import com.stash.feature.settings.components.SettingsChoiceSheet
 import com.stash.feature.settings.components.SettingsValueRow
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * Audio & Quality > Output > Hi-Res output: one row showing the current mode,
@@ -122,13 +123,13 @@ fun HiResOutputRow(viewModel: HiResOutputViewModel = hiltViewModel()) {
                 Text(stringResource(R.string.settings_hires_bit_perfect_dialog_body))
             },
             confirmButton = {
-                TextButton(onClick = {
+                NerveGearConfirmButton(onClick = {
                     confirmBitPerfect = false
                     viewModel.setMode(HiResOutputMode.BIT_PERFECT)
                 }) { Text(stringResource(R.string.settings_hires_bit_perfect_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmBitPerfect = false }) { Text(stringResource(R.string.settings_cancel)) }
+                NerveGearCancelButton(onClick = { confirmBitPerfect = false }) { Text(stringResource(R.string.settings_cancel)) }
             },
         )
     }

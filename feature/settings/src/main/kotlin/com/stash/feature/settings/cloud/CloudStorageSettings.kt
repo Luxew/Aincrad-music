@@ -33,13 +33,11 @@ import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -82,6 +80,8 @@ import com.stash.feature.settings.components.SettingsToggleRow
 import com.stash.data.cloud.provider.gdrive.GoogleDriveProvider
 import com.stash.data.cloud.upload.UploadStatus
 import com.stash.core.ui.R as UiR
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /** Brand accents, as the Discord card does inline. */
 internal fun accentOf(provider: CloudProvider): Color = when (provider) {
@@ -377,12 +377,12 @@ internal fun CloudDisconnectDialog(p: PendingCloudDisconnect, onConfirm: () -> U
             )
         },
         confirmButton = {
-            TextButton(
+            NerveGearConfirmButton(
                 onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                destructive = true,
             ) { Text(stringResource(R.string.settings_account_disconnect)) }
         },
-        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.settings_cancel)) } },
+        dismissButton = { NerveGearCancelButton(onClick = onCancel) { Text(stringResource(R.string.settings_cancel)) } },
     )
 }
 
@@ -464,15 +464,15 @@ fun CloudFoldersSection(viewModel: CloudStorageViewModel) {
                 )
             },
             confirmButton = {
-                TextButton(
+                NerveGearConfirmButton(
                     onClick = {
                         confirmRemove = null
                         viewModel.removeFolder(id)
                     },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    destructive = true,
                 ) { Text(stringResource(R.string.settings_web_link_action_remove)) }
             },
-            dismissButton = { TextButton(onClick = { confirmRemove = null }) { Text(stringResource(R.string.settings_cancel)) } },
+            dismissButton = { NerveGearCancelButton(onClick = { confirmRemove = null }) { Text(stringResource(R.string.settings_cancel)) } },
         )
     }
     browse?.let { CloudFolderPicker(it, viewModel) }
@@ -631,9 +631,9 @@ private fun CloudFolderPicker(state: CloudBrowseState, viewModel: CloudStorageVi
             }
         },
         confirmButton = {
-            TextButton(onClick = viewModel::pickCurrent, enabled = state.current != null) { Text(stringResource(R.string.settings_cloud_use_this_folder)) }
+            NerveGearConfirmButton(onClick = viewModel::pickCurrent, enabled = state.current != null) { Text(stringResource(R.string.settings_cloud_use_this_folder)) }
         },
-        dismissButton = { TextButton(onClick = viewModel::closeBrowser) { Text(stringResource(R.string.settings_cancel)) } },
+        dismissButton = { NerveGearCancelButton(onClick = viewModel::closeBrowser) { Text(stringResource(R.string.settings_cancel)) } },
     )
 }
 

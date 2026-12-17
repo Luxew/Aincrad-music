@@ -57,6 +57,8 @@ import com.stash.core.ui.components.streaming.StreamingModeChip
 import com.stash.core.ui.components.streaming.StreamingModeSheet
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.sync.components.DownloadManagementRow
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -370,10 +372,10 @@ private fun ClearButton(label: String, onClick: () -> Unit, confirm: String? = n
             title = { Text(stringResource(R.string.sync_downloads_clear_confirm_title, label)) },
             text = { Text(confirm) },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = { asking = false; onClick() }) { Text(label) }
+                NerveGearConfirmButton(onClick = { asking = false; onClick() }) { Text(label) }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { asking = false }) { Text(stringResource(R.string.sync_downloads_keep)) }
+                NerveGearCancelButton(onClick = { asking = false }) { Text(stringResource(R.string.sync_downloads_keep)) }
             },
         )
     }

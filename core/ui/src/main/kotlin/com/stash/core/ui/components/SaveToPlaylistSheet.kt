@@ -22,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import com.stash.core.common.extensions.pluralize
 import java.text.Normalizer
 import java.util.Locale
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * Lightweight model for the playlist picker. Keeps the UI component
@@ -229,7 +230,7 @@ fun CreatePlaylistDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            NerveGearConfirmButton(
                 onClick = { onConfirm(name.trim()) },
                 enabled = name.isNotBlank(),
             ) {
@@ -237,7 +238,7 @@ fun CreatePlaylistDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            NerveGearCancelButton(onClick = onDismiss) {
                 Text("Cancel")
             }
         },

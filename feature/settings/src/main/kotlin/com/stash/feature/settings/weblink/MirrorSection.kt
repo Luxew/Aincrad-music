@@ -62,6 +62,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
 
 /**
  * Settings › Link Stash on the web › Mirror between your devices (spec §2.4): per kind Off / Both ways / Phone → web / Web →
@@ -315,7 +316,7 @@ private fun DirDialog(kind: Kind, current: Dir, onPick: (Dir) -> Unit, onDismiss
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_close)) } },
+        confirmButton = { NerveGearConfirmButton(onClick = onDismiss) { Text(stringResource(R.string.settings_close)) } },
     )
 }
 
@@ -369,7 +370,7 @@ private fun PlaylistChooser(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_done)) } },
+        confirmButton = { NerveGearConfirmButton(onClick = onDismiss) { Text(stringResource(R.string.settings_done)) } },
     )
 }
 
@@ -432,11 +433,11 @@ private fun FirstMergeDialog(q: LikesQuestion, onAnswer: (FirstMergeChoice) -> U
         },
         confirmButton = {
             val removes = (choice == FirstMergeChoice.THEIRS && removesHere > 0) || (choice == FirstMergeChoice.MINE && removesThere > 0)
-            TextButton(
+            NerveGearConfirmButton(
                 onClick = {
                     if (removes && !confirming) confirming = true else onAnswer(choice)
                 },
-                colors = if (confirming) ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error) else ButtonDefaults.textButtonColors(),
+                destructive = confirming,
             ) { Text(if (confirming) stringResource(R.string.settings_mirror_merge_yes_remove) else stringResource(R.string.settings_mirror_merge_turn_on)) }
         },
     )

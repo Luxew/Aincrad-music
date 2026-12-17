@@ -20,6 +20,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.stash.core.data.youtube.YouTubeScrobblerHealth
 import com.stash.feature.settings.R
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * "Add plays to your YouTube Music history", inside the YouTube Music card.
@@ -131,12 +133,12 @@ private fun FirstEnableConfirmDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            NerveGearCancelButton(onClick = onDismiss) {
                 Text(stringResource(R.string.settings_cancel))
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            NerveGearConfirmButton(onClick = onConfirm) {
                 Text(stringResource(R.string.settings_enable))
             }
         },

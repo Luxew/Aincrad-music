@@ -27,13 +27,14 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -53,8 +54,23 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 import kotlin.math.roundToInt
 
-/** Height of the track bar in dp. */
-private val TrackHeight = 4.dp
+/** Height of the track bar in dp: 8, for the HP gauge's frame and tenths to read (it was Stash's 4). */
+private val TrackHeight = 8.dp
+
+/** The gauge's marks: tenths of the song. */
+private const val HP_SEGMENTS = 10
+
+/**
+ * The HP gauge's outline: square on the left, cut at a slant on the right (the right end leans back by the bar's
+ * height), a shape of NerveGear's own rather than any game's.
+ */
+private fun hpFrame(width: Float, top: Float, height: Float): Path = Path().apply {
+    moveTo(0f, top)
+    lineTo(width, top)
+    lineTo((width - height).coerceAtLeast(0f), top + height)
+    lineTo(0f, top + height)
+    close()
+}
 
 /** Additional touch target padding above/below the bar. */
 private val TouchPadding = 12.dp
@@ -71,10 +87,10 @@ private const val GLOW_RADIUS = 14f
 /**
  * A custom glowing progress bar with drag-to-seek support.
  *
- * Renders a gradient-filled track with round caps, a semi-transparent glow
- * at the playhead position, and an optional thumb that appears while the
- * user is dragging, with the target time in a bubble above it. Elapsed and
- * remaining time labels sit below the bar.
+ * Renders NerveGear's HP-style gauge (a framed, slant-ended track marked in tenths, filled
+ * with a gradient of the album's colour), a semi-transparent glow at the playhead, and an
+ * optional thumb that appears while the user is dragging, with the target time in a bubble
+ * above it. Elapsed and remaining time labels sit below the bar.
  *
  * @param progress    Current playback progress as a fraction in `[0f, 1f]` (a lambda, read
  *                    inside this composable so the position tick recomposes only the bar).
@@ -211,32 +227,44 @@ fun GlowingProgressBar(
             val barY = size.height / 2f
             val barHeight = TrackHeight.toPx()
             val barWidth = size.width
+            val top = barY - barHeight / 2f
+
+            // NerveGear's HP-style gauge (DESIGN.md): a framed bar cut at a slant on the right, marked in
+            // tenths. It measures the song, not health, so it keeps the album's colour at every length.
+            val frame = hpFrame(barWidth, top, barHeight)
 
             // --- Background track ---
-            drawRoundRect(
-                color = ink.copy(alpha = 0.15f),
-                topLeft = Offset(0f, barY - barHeight / 2f),
-                size = Size(barWidth, barHeight),
-                cornerRadius = CornerRadius(barHeight / 2f),
-            )
+            drawPath(frame, color = ink.copy(alpha = 0.12f))
 
-            // --- Filled (elapsed) track with gradient ---
+            // --- Filled (elapsed) track with gradient, cut to the frame ---
             val filledWidth = barWidth * displayProgress
-            if (filledWidth > 0f) {
-                drawRoundRect(
-                    brush = Brush.horizontalGradient(
-                        colors = listOf(
-                            accent.copy(alpha = 0.6f),
-                            accent,
+            clipPath(frame) {
+                if (filledWidth > 0f) {
+                    drawRect(
+                        brush = Brush.horizontalGradient(
+                            colors = listOf(
+                                accent.copy(alpha = 0.6f),
+                                accent,
+                            ),
+                            startX = 0f,
+                            endX = filledWidth,
                         ),
-                        startX = 0f,
-                        endX = filledWidth,
-                    ),
-                    topLeft = Offset(0f, barY - barHeight / 2f),
-                    size = Size(filledWidth, barHeight),
-                    cornerRadius = CornerRadius(barHeight / 2f),
-                )
+                        topLeft = Offset(0f, top),
+                        size = Size(filledWidth, barHeight),
+                    )
+                }
+                // The tenths, faint enough not to read as gaps in the fill.
+                for (tenth in 1 until HP_SEGMENTS) {
+                    val x = barWidth * tenth / HP_SEGMENTS
+                    drawLine(
+                        color = ink.copy(alpha = 0.22f),
+                        start = Offset(x, top),
+                        end = Offset(x, top + barHeight),
+                        strokeWidth = 1.dp.toPx(),
+                    )
+                }
             }
+            drawPath(frame, color = ink.copy(alpha = 0.4f), style = Stroke(width = 1.dp.toPx()))
 
             // --- Glow at playhead ---
             val playheadX = filledWidth.coerceIn(0f, barWidth)

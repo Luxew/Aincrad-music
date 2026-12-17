@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.stash.core.data.db.entity.ScanFolderEntity
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /** The folders "On this device" scans: add, remove, rescan. */
 @Composable
@@ -58,12 +60,12 @@ internal fun FoldersDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onAddFolder) {
+            NerveGearConfirmButton(onClick = onAddFolder) {
                 Icon(Icons.Filled.CreateNewFolder, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
                 Text("Add folder")
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+        dismissButton = { NerveGearCancelButton(onClick = onDismiss) { Text("Done") } },
     )
 }

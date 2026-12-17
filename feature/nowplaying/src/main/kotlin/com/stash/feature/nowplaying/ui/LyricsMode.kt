@@ -88,6 +88,7 @@ import com.stash.core.ui.theme.SpaceGrotesk
 import com.stash.feature.nowplaying.R
 import java.util.Locale
 import kotlin.math.roundToLong
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
 
 /*
  * Now Playing's lyrics mode (direction A, 2026-10-11): the lyrics take the art's place on the
@@ -706,7 +707,7 @@ private fun OffsetAdjustDialog(
                 }) { Text("Reset to 0") }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+        confirmButton = { NerveGearConfirmButton(onClick = onDismiss) { Text("Done") } },
     )
 }
 

@@ -58,6 +58,8 @@ import com.stash.feature.settings.components.SettingsNavRow
 import com.stash.feature.settings.components.SettingsScaffold
 import com.stash.feature.settings.components.SettingsSectionLabel
 import com.stash.feature.settings.components.SettingsToggleRow
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * One radio choice of the import dialog (issue #235).
@@ -487,7 +489,7 @@ fun SettingsLibraryStorageScreen(
                 confirmButton = {
                     if (databaseBackupState is DatabaseBackupState.Success ||
                         databaseBackupState is DatabaseBackupState.Error) {
-                        TextButton(onClick = viewModel::onDismissDatabaseBackupStatus) {
+                        NerveGearConfirmButton(onClick = viewModel::onDismissDatabaseBackupStatus) {
                             Text(stringResource(R.string.settings_backup_status_ok))
                         }
                     }
@@ -547,7 +549,7 @@ fun SettingsLibraryStorageScreen(
                     }
                 },
                 confirmButton = {
-                    TextButton(
+                    NerveGearConfirmButton(
                         onClick = {
                             exportScopeName = selected.name
                             showExportScopeDialog = false
@@ -556,7 +558,7 @@ fun SettingsLibraryStorageScreen(
                     ) { Text(stringResource(R.string.settings_backup_export_choose_file_button)) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showExportScopeDialog = false }) { Text(stringResource(R.string.settings_cancel)) }
+                    NerveGearCancelButton(onClick = { showExportScopeDialog = false }) { Text(stringResource(R.string.settings_cancel)) }
                 },
             )
         }
@@ -634,7 +636,7 @@ fun SettingsLibraryStorageScreen(
                     }
                 },
                 confirmButton = {
-                    TextButton(
+                    NerveGearConfirmButton(
                         onClick = {
                             viewModel.onConfirmImportDatabase(selectedScope) { restoredUri ->
                                 pendingLibStoragePickerIntent = LibStoragePickerIntent.SetAndRestart
@@ -647,19 +649,13 @@ fun SettingsLibraryStorageScreen(
                                 }
                             }
                         },
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = if (option.destructive) {
-                                MaterialTheme.colorScheme.error
-                            } else {
-                                MaterialTheme.colorScheme.primary
-                            },
-                        ),
+                        destructive = option.destructive,
                     ) {
                         Text(stringResource(option.confirmLabelRes))
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = viewModel::onCancelImportDatabase) {
+                    NerveGearCancelButton(onClick = viewModel::onCancelImportDatabase) {
                         Text(stringResource(R.string.settings_cancel))
                     }
                 },

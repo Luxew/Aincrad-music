@@ -25,6 +25,8 @@ import com.stash.core.data.weblink.inbox.SendTarget
 import com.stash.feature.settings.weblink.LibraryPickerSheet
 import com.stash.feature.settings.weblink.PickerAction
 import com.stash.feature.settings.weblink.PickerHistory
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * The export picker (link-sync spec §2.3) and what follows it: Save as file (the system file picker, then the file), or Send to
@@ -95,7 +97,7 @@ private fun TargetChooser(targets: List<SendTarget>, onPick: (SendTarget) -> Uni
                 for (t in targets) TextButton(onClick = { onPick(t) }) { Text(t.name) }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) } },
+        confirmButton = { NerveGearCancelButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) } },
     )
 }
 
@@ -128,7 +130,7 @@ fun WebLibraryImportSheets(vm: WebLibraryImportViewModel) {
             shape = MaterialTheme.shapes.large,
             title = { Text(stringResource(R.string.web_library_import_done_title), style = MaterialTheme.typography.titleLarge) },
             text = { Text(WebLibraryImportViewModel.resultText(s.result, resources), style = MaterialTheme.typography.bodyMedium) },
-            confirmButton = { TextButton(onClick = vm::dismiss) { Text(stringResource(R.string.web_library_export_ok)) } },
+            confirmButton = { NerveGearConfirmButton(onClick = vm::dismiss) { Text(stringResource(R.string.web_library_export_ok)) } },
         )
         is WebLibraryImportState.Failed -> AlertDialog(
             onDismissRequest = vm::dismiss,
@@ -136,7 +138,7 @@ fun WebLibraryImportSheets(vm: WebLibraryImportViewModel) {
             shape = MaterialTheme.shapes.large,
             title = { Text(stringResource(R.string.web_library_import_failed_title), style = MaterialTheme.typography.titleLarge) },
             text = { Text(s.message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) },
-            confirmButton = { TextButton(onClick = vm::dismiss) { Text(stringResource(R.string.web_library_export_ok)) } },
+            confirmButton = { NerveGearConfirmButton(onClick = vm::dismiss) { Text(stringResource(R.string.web_library_export_ok)) } },
         )
     }
 }
@@ -211,7 +213,7 @@ internal fun WebLibraryExportDialog(state: WebLibraryExportState, onDismiss: () 
         },
         confirmButton = {
             if (state !is WebLibraryExportState.Working) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.web_library_export_ok)) }
+                NerveGearConfirmButton(onClick = onDismiss) { Text(stringResource(R.string.web_library_export_ok)) }
             }
         },
     )

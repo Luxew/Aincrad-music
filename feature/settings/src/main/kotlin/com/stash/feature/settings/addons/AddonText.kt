@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,6 +35,8 @@ import com.stash.core.ui.theme.StashTheme
 import com.stash.data.download.lossless.addon.AddonLinks
 import com.stash.data.download.lossless.addon.AddonOverview
 import com.stash.feature.settings.R
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 // The words of Settings › Add-ons (add-ons plan phase 4 §2.1, §2.7, §2.9). The data layer hands over
 // reasons and states, never text: every sentence a user reads about an add-on is picked here, from
@@ -256,12 +256,12 @@ internal fun RemoveAddonDialog(row: AddonOverview.Row, title: String, onConfirm:
             )
         },
         confirmButton = {
-            TextButton(onClick = onConfirm, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+            NerveGearConfirmButton(onClick = onConfirm, destructive = true) {
                 Text(action)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_addons_cancel)) }
+            NerveGearCancelButton(onClick = onDismiss) { Text(stringResource(R.string.settings_addons_cancel)) }
         },
     )
 }

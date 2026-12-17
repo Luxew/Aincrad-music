@@ -74,6 +74,8 @@ import com.stash.feature.community.R
 import com.stash.feature.community.RowSkeleton
 import com.stash.feature.community.StateCard
 import java.time.ZoneId
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * Your station (UX spec 2026-11-20 §3, the Your station mockup): its face, name, followers and votes; its link,
@@ -179,9 +181,9 @@ fun YourStationScreen(
             title = { Text(stringResource(R.string.station_delete_title)) },
             text = { Text(stringResource(if (onAir) R.string.station_delete_body_live else R.string.station_delete_body)) },
             confirmButton = {
-                TextButton(onClick = viewModel::delete) { Text(stringResource(R.string.station_delete_confirm), color = MaterialTheme.colorScheme.error) }
+                NerveGearConfirmButton(onClick = viewModel::delete, destructive = true) { Text(stringResource(R.string.station_delete_confirm)) }
             },
-            dismissButton = { TextButton(onClick = viewModel::cancelDelete) { Text(stringResource(R.string.station_cancel)) } },
+            dismissButton = { NerveGearCancelButton(onClick = viewModel::cancelDelete) { Text(stringResource(R.string.station_cancel)) } },
         )
     }
 }
@@ -409,7 +411,7 @@ private fun EditDialog(
                 modifier = Modifier.fillMaxWidth(),
             )
         },
-        confirmButton = { TextButton(onClick = { onSave(text) }, enabled = ok) { Text(stringResource(R.string.station_save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.station_cancel)) } },
+        confirmButton = { NerveGearConfirmButton(onClick = { onSave(text) }, enabled = ok) { Text(stringResource(R.string.station_save)) } },
+        dismissButton = { NerveGearCancelButton(onClick = onDismiss) { Text(stringResource(R.string.station_cancel)) } },
     )
 }

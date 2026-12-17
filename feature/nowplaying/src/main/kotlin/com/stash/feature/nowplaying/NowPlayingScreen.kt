@@ -134,6 +134,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.toSize
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * Full-screen Now Playing screen with premium visual design.
@@ -809,13 +811,13 @@ fun NowPlayingScreen(
                 Text(if (others == 1) "The person listening with you will be dropped." else "The $others people listening with you will be dropped.")
             },
             confirmButton = {
-                androidx.compose.material3.TextButton(
+                NerveGearConfirmButton(
                     onClick = { together.end(); confirmEndTogether = false },
-                    colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    destructive = true,
                 ) { Text("End") }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { confirmEndTogether = false }) { Text("Cancel") }
+                NerveGearCancelButton(onClick = { confirmEndTogether = false }) { Text("Cancel") }
             },
         )
     }
@@ -827,10 +829,10 @@ fun NowPlayingScreen(
             title = { Text("Leave the session?") },
             text = { Text("$nextHost will host, and the music keeps playing for everyone else.") },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = { together.leave(); confirmLeaveTogether = false }) { Text("Leave") }
+                NerveGearConfirmButton(onClick = { together.leave(); confirmLeaveTogether = false }) { Text("Leave") }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { confirmLeaveTogether = false }) { Text("Cancel") }
+                NerveGearCancelButton(onClick = { confirmLeaveTogether = false }) { Text("Cancel") }
             },
         )
     }
@@ -1002,20 +1004,18 @@ fun NowPlayingScreen(
                 )
             },
             confirmButton = {
-                androidx.compose.material3.TextButton(
+                NerveGearConfirmButton(
                     onClick = {
                         viewModel.deleteCurrentTrack(alsoBlock = pendingBlock)
                         pendingWrongMatchDelete = null
-                    },
-                ) {
+                    }, destructive = true) {
                     androidx.compose.material3.Text(
                         if (pendingBlock) "Delete & Block" else "Delete",
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.error,
                     )
                 }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { pendingWrongMatchDelete = null }) {
+                NerveGearCancelButton(onClick = { pendingWrongMatchDelete = null }) {
                     androidx.compose.material3.Text("Cancel")
                 }
             },
@@ -1093,7 +1093,7 @@ fun NowPlayingScreen(
                 }
             },
             confirmButton = {
-                androidx.compose.material3.TextButton(
+                NerveGearCancelButton(
                     onClick = { showWrongMatchDialog = false },
                 ) {
                     androidx.compose.material3.Text("Cancel")
@@ -2507,7 +2507,7 @@ private fun CustomSleepTimerDialog(
             )
         },
         confirmButton = {
-            androidx.compose.material3.TextButton(
+            NerveGearConfirmButton(
                 onClick = { parsedMinutes?.let(onConfirm) },
                 enabled = parsedMinutes != null && parsedMinutes > 0,
             ) {
@@ -2515,7 +2515,7 @@ private fun CustomSleepTimerDialog(
             }
         },
         dismissButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Cancel") }
+            NerveGearCancelButton(onClick = onDismiss) { Text("Cancel") }
         },
     )
 }
@@ -2763,12 +2763,12 @@ private fun CustomTuningDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = { value?.let(onConfirm) }, enabled = value != null) {
+            NerveGearConfirmButton(onClick = { value?.let(onConfirm) }, enabled = value != null) {
                 Text(androidx.compose.ui.res.stringResource(R.string.np_tuning_set))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(R.string.np_tuning_cancel)) }
+            NerveGearCancelButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(R.string.np_tuning_cancel)) }
         },
     )
 }
@@ -2806,9 +2806,9 @@ private fun CustomSpeedDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = { parsed?.let(onConfirm) }, enabled = valid) { Text("Set") }
+            NerveGearConfirmButton(onClick = { parsed?.let(onConfirm) }, enabled = valid) { Text("Set") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { NerveGearCancelButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
 

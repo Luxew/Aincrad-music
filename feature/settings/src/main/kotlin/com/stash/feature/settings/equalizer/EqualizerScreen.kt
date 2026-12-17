@@ -38,7 +38,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -68,6 +67,8 @@ import com.stash.core.media.equalizer.NamedPreset
 import com.stash.core.ui.components.GlassCard
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.settings.R
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /** Frequency labels for the 5 EQ bands: 60 Hz, 230 Hz, 910 Hz, 3.6 kHz, 14 kHz. */
 private val BAND_LABELS = listOf("60", "230", "910", "3.6k", "14k")
@@ -655,7 +656,7 @@ fun CreatePresetDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            NerveGearConfirmButton(
                 onClick = { if (name.isNotBlank()) onConfirm(name.trim()) },
                 enabled = name.isNotBlank(),
             ) {
@@ -663,7 +664,7 @@ fun CreatePresetDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            NerveGearCancelButton(onClick = onDismiss) {
                 Text(stringResource(R.string.settings_cancel))
             }
         },

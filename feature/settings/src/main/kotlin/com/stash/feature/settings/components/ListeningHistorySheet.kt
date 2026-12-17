@@ -22,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -50,6 +49,8 @@ import com.stash.feature.settings.R
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /** What a clear asks to confirm: everything, or the days [fromDay]..[toDay]. */
 private sealed interface ClearRequest {
@@ -198,8 +199,9 @@ fun ListeningHistorySheet(
                 Text(body)
             },
             confirmButton = {
-                TextButton(
+                NerveGearConfirmButton(
                     enabled = n > 0,
+                    destructive = true,
                     onClick = {
                         when (request) {
                             ClearRequest.Everything -> viewModel.clearAll()
@@ -207,9 +209,9 @@ fun ListeningHistorySheet(
                         }
                         confirm = null
                     },
-                ) { Text(stringResource(R.string.settings_listening_history_confirm_clear_button), color = if (n > 0) MaterialTheme.colorScheme.error else Color.Unspecified) }
+                ) { Text(stringResource(R.string.settings_listening_history_confirm_clear_button)) }
             },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.settings_cancel)) } },
+            dismissButton = { NerveGearCancelButton(onClick = { confirm = null }) { Text(stringResource(R.string.settings_cancel)) } },
         )
     }
 }
@@ -243,11 +245,11 @@ private fun ClearRangePicker(
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(enabled = start != null, onClick = { if (start != null && end != null) onPicked(start, end) }) {
+            NerveGearConfirmButton(enabled = start != null, onClick = { if (start != null && end != null) onPicked(start, end) }) {
                 Text(stringResource(R.string.settings_listening_history_picker_next))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) } },
+        dismissButton = { NerveGearCancelButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) } },
     ) {
         DateRangePicker(
             state = state,

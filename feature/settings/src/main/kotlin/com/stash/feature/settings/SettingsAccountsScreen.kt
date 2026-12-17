@@ -10,7 +10,6 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +41,8 @@ import com.stash.feature.settings.spotify.SpotifyNoticeDialog
 import com.stash.feature.settings.spotify.SpotifyOtherAccountCards
 import com.stash.feature.settings.spotify.SpotifyOtherAccountsOverlays
 import com.stash.feature.settings.spotify.otherAccountErrorText
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * Settings > Accounts & Sync. One card per account, each carrying its own
@@ -189,7 +190,7 @@ fun SettingsAccountsScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = viewModel::onDismissSpotifyAccountMismatch) {
+                NerveGearConfirmButton(onClick = viewModel::onDismissSpotifyAccountMismatch) {
                     Text(stringResource(R.string.settings_ok))
                 }
             },
@@ -268,7 +269,7 @@ fun SettingsAccountsScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = viewModel::onDismissYouTubeError) {
+                NerveGearConfirmButton(onClick = viewModel::onDismissYouTubeError) {
                     Text(stringResource(R.string.settings_ok))
                 }
             },
@@ -480,13 +481,13 @@ fun SettingsAccountsScreen(
                     )
                 },
                 confirmButton = {
-                    TextButton(onClick = {
+                    NerveGearConfirmButton(onClick = {
                         showDiscordRisk = false
                         viewModel.onConnectDiscord()
                     }) { Text(stringResource(R.string.settings_discord_risk_connect)) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showDiscordRisk = false }) { Text(stringResource(R.string.settings_cancel)) }
+                    NerveGearCancelButton(onClick = { showDiscordRisk = false }) { Text(stringResource(R.string.settings_cancel)) }
                 },
             )
         }

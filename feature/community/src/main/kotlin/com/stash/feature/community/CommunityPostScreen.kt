@@ -44,7 +44,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -73,6 +72,8 @@ import com.stash.core.ui.ambient.LocalAlbumChrome
 import com.stash.core.ui.components.LocalAppSnackbar
 import com.stash.core.ui.components.VotePill
 import com.stash.core.ui.components.bottomChromePadding
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * One post (spec 2026-09-26 §3), with a header like a Library playlist's: the cover full width, fading into
@@ -140,7 +141,7 @@ fun CommunityPostScreen(
                 Text(stringResource(if (countsToday) R.string.community_take_down_body_today else R.string.community_take_down_body))
             },
             confirmButton = {
-                TextButton(onClick = {
+                NerveGearConfirmButton(onClick = {
                     confirmTakeDown = false
                     viewModel.takeDown {
                         // On the app's snackbar, so it stays up over the screen Back lands on (a toast outside the scaffold).
@@ -149,7 +150,7 @@ fun CommunityPostScreen(
                     }
                 }) { Text(stringResource(R.string.community_take_down)) }
             },
-            dismissButton = { TextButton(onClick = { confirmTakeDown = false }) { Text(stringResource(R.string.community_cancel)) } },
+            dismissButton = { NerveGearCancelButton(onClick = { confirmTakeDown = false }) { Text(stringResource(R.string.community_cancel)) } },
         )
     }
 }

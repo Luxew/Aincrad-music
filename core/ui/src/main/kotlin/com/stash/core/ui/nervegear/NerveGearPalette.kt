@@ -22,11 +22,18 @@ object NerveGearPalette {
     val Cancel = Color(0xFFB72559)
 
     /**
-     * The menu's circles. Not in DESIGN.md's list: an inactive grey dark enough for a white glyph on it (4.8:1), and a
-     * deeper gold for the selected ring on the light theme, where #EAA600 on white is only 2:1.
+     * The menu's circles. Not in DESIGN.md's list: the inactive grey of the dark theme, dark enough for a white glyph on
+     * it (4.8:1; the light theme uses [Charcoal]), and a deeper gold for the selected ring on the light theme, where
+     * #EAA600 on white is only 2:1.
      */
     val IconInactive = Color(0xFF6B757C)
     val GoldDeep = Color(0xFFB37F00)
+
+    /**
+     * The confirm buttons' fill. White on [Confirm] is 4.48:1, just under WCAG AA for their label; the same blue a step
+     * darker reaches 5.26:1. The magenta [Cancel] already gives 6.1:1.
+     */
+    val ConfirmFill = Color(0xFF24739A)
 
     // Start-up diagnostics. DESIGN.md gives "verde menta" no value: this mint is provisional.
     val DiagnosticCyan = Color(0xFF00A9D7)

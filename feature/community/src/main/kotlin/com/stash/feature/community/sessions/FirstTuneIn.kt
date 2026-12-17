@@ -20,6 +20,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.stash.feature.community.R
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * Before the first tune-in ever (Sessions step 2): one line, "Everyone in a session sees your name: Rawn", with
@@ -58,8 +60,8 @@ internal fun FirstTuneIn(name: String?, onTuneIn: (String) -> Unit, onDismiss: (
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onTuneIn(typed) }) { Text(stringResource(R.string.sessions_tune_in)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.station_cancel)) } },
+        confirmButton = { NerveGearConfirmButton(onClick = { onTuneIn(typed) }) { Text(stringResource(R.string.sessions_tune_in)) } },
+        dismissButton = { NerveGearCancelButton(onClick = onDismiss) { Text(stringResource(R.string.station_cancel)) } },
     )
 }
 

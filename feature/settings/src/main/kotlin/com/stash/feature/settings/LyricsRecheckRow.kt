@@ -33,6 +33,8 @@ import com.stash.feature.settings.components.SettingsRowPadH
 import com.stash.feature.settings.components.SettingsRowPadV
 import java.text.SimpleDateFormat
 import java.util.Date
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * "Re-check library for word-synced lyrics" (Settings → Playback → Lyrics). The only way the app
@@ -96,10 +98,10 @@ internal fun LyricsRecheckRow(
                 )
             },
             dismissButton = {
-                TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.settings_cancel)) }
+                NerveGearCancelButton(onClick = { confirming = false }) { Text(stringResource(R.string.settings_cancel)) }
             },
             confirmButton = {
-                TextButton(
+                NerveGearConfirmButton(
                     onClick = {
                         confirming = false
                         onStart()

@@ -24,7 +24,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +58,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /** The Last.fm part's way to its service ([RecordLastfm]) and the Spotify import it waits for. */
 @HiltViewModel
@@ -271,7 +272,7 @@ private fun RemoveDialog(viewModel: RecordLastfmViewModel, working: Boolean, onD
         title = { Text(stringResource(R.string.record_lastfm_remove_title), modifier = Modifier.semantics { heading() }) },
         text = { Text(stringResource(R.string.record_lastfm_remove_body)) },
         confirmButton = {
-            TextButton(
+            NerveGearConfirmButton(
                 enabled = !removing && !working,
                 onClick = {
                     removing = true
@@ -288,16 +289,14 @@ private fun RemoveDialog(viewModel: RecordLastfmViewModel, working: Boolean, onD
                         Toast.makeText(context, note, Toast.LENGTH_SHORT).show()
                         if (note == R.string.record_lastfm_removed) onDone()
                     }
-                },
-            ) {
+                }, destructive = true) {
                 Text(
                     stringResource(if (removing) R.string.record_lastfm_removing else R.string.record_lastfm_remove_confirm),
-                    color = MaterialTheme.colorScheme.error,
                 )
             }
         },
         dismissButton = {
-            TextButton(enabled = !removing, onClick = onDone) { Text(stringResource(R.string.record_lastfm_cancel)) }
+            NerveGearCancelButton(enabled = !removing, onClick = onDone) { Text(stringResource(R.string.record_lastfm_cancel)) }
         },
     )
 }
