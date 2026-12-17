@@ -1,5 +1,44 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 17 de diciembre de 2026 · `docs/foundation-mornye-keeper-cause` (Claude Code)
+
+### Punto de partida
+
+- Rama desde `4acbb6d` (fusión del PR #14). Solo cambia este registro.
+- Este registro atribuye el fallo de `MornyeKeeperTest` › «two keeps run at once when the limit allows it» de la ejecución 23 (PR #8) a la espera fija de 200 ms: en un runner lento, la segunda descarga no habría llegado a tiempo. Lo dicen la sección del PR #8 (13 de diciembre) y la puesta al día del PR #9 (16 de diciembre).
+- La traza completa dice otra cosa. Está en el paso «Count JUnit results» del trabajo `unit` 151336993403: `expected: 2` / `but was : 3`, en `MornyeKeeperTest.kt:248`. La línea 229 que citaba el resumen de Gradle es la cabecera del método. La prueba no vio menos arranques de los esperados: contó uno de más.
+
+### Causa real
+
+- El `startDownload` falso de la prueba contaba los arranques así: `most.updateAndGet { maxOf(it, running.incrementAndGet()) }`.
+- `AtomicInteger.updateAndGet` vuelve a aplicar la función si otro hilo cambia el valor entre la lectura y la escritura. Por eso la documentación del JDK pide que no tenga efectos secundarios.
+- Si las dos descargas arrancan en el mismo instante, que es justo lo que busca la prueba, la que reintenta incrementa `running` dos veces. Arrancaron 2 descargas y el contador dijo 3.
+- Es un defecto de la prueba. `MornyeKeeper` no cambia.
+
+### Comprobación
+
+- Experimento en un archivo temporal de `:core:mornye`, sin commit y ya borrado:
+
+  | Caso | Cuerpo antiguo | Cuerpo de `039dc96` |
+  |---|---|---|
+  | El primer arranque espera, dentro de la función, a que el segundo actualice `most` | Falla con `expected: 2` / `but was : 3`, el mensaje de la CI. `startDownload` se llamó 2 veces | Pasa |
+  | Apertura del motor 300 ms más lenta (la hipótesis del registro) | Falla con `but was : 0`, que no es el mensaje de la CI | Pasa |
+
+- Sin ninguna pausa, con dos hilos soltados a la vez por un `CyclicBarrier` en 20.000 rondas, el contador antiguo dio un valor distinto de 2 en 11 rondas. Un `incrementAndGet` simple, en ninguna.
+- `039dc96` (selección de `bed73d8`, ya en `feat/foundation` por el PR #9) elimina la causa sin decirlo:
+  - Cuenta cada arranque una vez: `if (running.incrementAndGet() == 2) bothStarted.complete(Unit)`.
+  - Espera, con un máximo de 15 s, a que arranquen las dos.
+  - Cambia la aserción de `most` a `running` y añade otra al final: `running` vuelve a 0.
+- Repetición en Windows del `MornyeKeeperTest` fusionado (en `b3e5ddd`), solo `:core:mornye`, con `--rerun`: 5 ejecuciones de 21 pruebas, 0 fallos. La prueba afectada tarda entre 0,025 y 0,038 s.
+
+### Verificación
+
+- Solo cambia este registro. La CI ignora `docs/**` y `*.md`, así que este PR no lanza ninguna ejecución.
+
+### Pendiente
+
+- `PreviewUrlExtractorTest` (`data:download`, líneas 134, 157 y 431) usa el mismo patrón: `updateAndGet { m -> maxOf(m, cur.incrementAndGet()) }`. Ahí no falla, porque `raceForTest` ejecuta los ganchos en el contexto de `runTest`, en un solo hilo, y `updateAndGet` nunca reintenta. Habría que cambiarlo si esas pruebas pasan a `Dispatchers.IO` o `Default`.
+
 ## 16 de diciembre de 2026 · `feat/nervegear-themes` (Claude Code)
 
 ### Punto de partida
@@ -170,7 +209,7 @@ Sin InnerTube ni esas cuentas quedaban los archivos del dispositivo (la pestaña
   - **Fallo.** `repo.cached(query(0L))!!` dio `null` justo después de `resolveTransient`.
   - **Causa, en la app.** `LyricsRepository.sharedWalk` guardaba la respuesta en memoria desde un `invokeOnCompletion`. En kotlinx.coroutines, el `Deferred` consta como terminado antes de que corran sus manejadores, y `await()` puede devolver el resultado en ese hueco sin suspenderse. Si las fuentes responden al instante, quien pregunta lee la memoria antes de que el manejador, en un hilo de `Dispatchers.IO`, la escriba. Unas ocho pruebas de la clase dan por hecho que la respuesta ya está guardada al volver. En la app el efecto es pequeño: una pantalla que vuelve a preguntar enseguida puede repetir la búsqueda en la red.
   - **Corrección (`8fe22a4`).** La propia búsqueda guarda su respuesta, con el mismo control de `generation`, antes de devolverla. El manejador solo retira la entrada de `inFlight`. Las pruebas no cambian.
-- `MornyeKeeperTest` › «two keeps run at once when the limit allows it»: entra `bed73d8`, de otra sesión del 16 de diciembre que no lo había subido, como `039dc96`. Ya no espera 200 ms fijos: espera, con un máximo de 15 s, a que las dos descargas hayan arrancado, y al final comprueba que se liberaron las dos.
+- `MornyeKeeperTest` › «two keeps run at once when the limit allows it»: entra `bed73d8`, de otra sesión del 16 de diciembre que no lo había subido, como `039dc96`. Ya no espera 200 ms fijos: espera, con un máximo de 15 s, a que las dos descargas hayan arrancado, y al final comprueba que se liberaron las dos. *(17 de diciembre: también deja de contar dentro de `updateAndGet`, que era la causa real; ver la sección de ese día.)*
 
 ### Verificación
 
@@ -292,7 +331,7 @@ Sin InnerTube ni esas cuentas quedaban los archivos del dispositivo (la pestaña
   | debug | Pasó: el APK compila con los interruptores. Siguen los 3 avisos conocidos de alineación de 4 KiB (`libffmpeg`, `libffprobe`, `libpython`) |
   | unit | Falló en 21 min 4 s: `{'tests': 12248, 'failures': 1, 'errors': 0, 'skipped': 11}`. Las 7 pruebas nuevas suben el total de 12.241 a 12.248 |
 
-- El único fallo es `MornyeKeeperTest > two keeps run at once when the limit allows it`, en `core:mornye` (78 pruebas, 1 fallo; `ComparisonFailureWithFacts` en `MornyeKeeperTest.kt:229`). Esta rama no toca `core:mornye`, y la prueba pasó en la ejecución 20 del PR #7. Espera 200 ms y comprueba que las dos descargas arrancaron a la vez: en un runner lento y con la caché fría, la segunda puede no haber llegado. Se trata como intermitente. Este commit, solo de documentación, vuelve a lanzar la CI sobre el mismo código.
+- El único fallo es `MornyeKeeperTest > two keeps run at once when the limit allows it`, en `core:mornye` (78 pruebas, 1 fallo; `ComparisonFailureWithFacts` en `MornyeKeeperTest.kt:229`). Esta rama no toca `core:mornye`, y la prueba pasó en la ejecución 20 del PR #7. Espera 200 ms y comprueba que las dos descargas arrancaron a la vez: en un runner lento y con la caché fría, la segunda puede no haber llegado. Se trata como intermitente. Este commit, solo de documentación, vuelve a lanzar la CI sobre el mismo código. *(17 de diciembre: la traza completa dice `but was : 3`, un arranque contado dos veces, no la falta de tiempo; ver la sección de ese día.)*
 - No se compiló en Windows: la máquina tiene 7,75 GiB y otra sesión compilaba en local. No se probó en un dispositivo.
 - Revisado en el código: ningún cliente de compartir usa `first()`, `[0]` ni `single()` sobre la lista de servidores. `ShareHttp.exchange` con la lista vacía lanza `IOException("no share host")`, que `shareCall` y `CommunityHttp.call` ya convierten en error. Las pruebas de los clientes fijan su propio `baseUrls` con `MockWebServer`.
 
@@ -301,7 +340,7 @@ Sin InnerTube ni esas cuentas quedaban los archivos del dispositivo (la pestaña
 1. La interfaz de Stash sigue ofreciendo compartir, Listen Together, Sessions, Community, «Made for you» y la píldora de donantes: al usarlas, fallan como sin conexión. Ocultarlas encaja con el paso 5 (NerveGear UI), que sustituye esas pantallas.
 2. La hoja de compartir aún puede construir enlaces largos de canción en `stashfm.app/t?…` sin pedir nada al Worker. Quien los abre llega a la web de Stash.
 3. Firma propia: falta la keystore del propietario.
-4. `MornyeKeeperTest > two keeps run at once when the limit allows it` depende del tiempo (`delay(200)` antes de comprobar). Si vuelve a fallar, estabilizarla como las del PR #9: esperar a que ocurra lo que se comprueba, sin plazo fijo.
+4. `MornyeKeeperTest > two keeps run at once when the limit allows it` depende del tiempo (`delay(200)` antes de comprobar). Si vuelve a fallar, estabilizarla como las del PR #9: esperar a que ocurra lo que se comprueba, sin plazo fijo. *(Hecho en el PR #9 con `039dc96`; la causa real, en la sección del 17 de diciembre.)*
 
 ## 13 de diciembre de 2026 · `fix/foundation-flaky-tests` (Claude Code)
 
