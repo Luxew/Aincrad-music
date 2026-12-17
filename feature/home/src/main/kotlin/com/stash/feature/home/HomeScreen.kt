@@ -188,6 +188,8 @@ fun HomeScreen(
     onReportIssue: () -> Unit = {},
     onOpenHomeLayout: () -> Unit = {},
     onShareMix: (Long) -> Unit = {},
+    /** Explore's search field, under the title row: opens Search. Null shows none. */
+    onOpenSearch: (() -> Unit)? = null,
     /** Community's section, from feature/community; the app fills it (spec 2026-09-26 §3). */
     communitySection: @Composable () -> Unit = {},
     /** "Your listening", from feature/listening; renders nothing until there's a listen. */
@@ -455,6 +457,18 @@ fun HomeScreen(
                         )
                     }
                 }
+            }
+        }
+
+        // ── Explore's search ─────────────────────────────────────────
+        // Aincrad Music's Explore is this feed with Search over it (owner, 17 December 2026): a field-like
+        // button that opens Search, where typing happens.
+        if (onOpenSearch != null) {
+            item {
+                ExploreSearchButton(
+                    onClick = onOpenSearch,
+                    modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp),
+                )
             }
         }
 

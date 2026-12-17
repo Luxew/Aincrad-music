@@ -244,7 +244,11 @@ fun withCommunityFirst(order: List<HomeSection>): List<HomeSection> {
     }
 }
 
-/** The tab a plain cold launch opens on (#428). Missing or unknown stored values read as [HOME]. */
+/**
+ * The section a plain cold launch opens on (#428). Aincrad Music opens on Inventory, [LIBRARY], where Link Start enters
+ * (owner's decision, 17 December 2026); [HOME] is Explore. [SEARCH] is no longer offered and opens Explore. Missing or
+ * unknown stored values read as [LIBRARY].
+ */
 enum class StartTab { HOME, LIBRARY, SEARCH }
 
 /** Dedicated DataStore for Home section order + visibility. Internal so tests can clear it. */
@@ -309,7 +313,7 @@ class HomeSectionsPreference @Inject constructor(
     // splash ~0.4 s longer on every cold start (Pixel 5, debug).
     private val launchPrefs = context.getSharedPreferences(START_TAB_PREFS, Context.MODE_PRIVATE)
     private val startTabState = MutableStateFlow(
-        StartTab.entries.firstOrNull { it.name == launchPrefs.getString(START_TAB_KEY, null) } ?: StartTab.HOME,
+        StartTab.entries.firstOrNull { it.name == launchPrefs.getString(START_TAB_KEY, null) } ?: StartTab.LIBRARY,
     )
 
     /** Settings > Appearance > Open Stash on (#428). */

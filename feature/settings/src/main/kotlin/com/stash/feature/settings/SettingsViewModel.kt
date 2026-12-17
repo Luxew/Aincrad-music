@@ -1830,6 +1830,17 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { themePreference.setAlbumColours(mode) }
     }
 
+    /** Settings › Appearance › Menu names: the NerveGear menu's fantasy names, on unless turned off. */
+    val fantasyMenuNames: StateFlow<Boolean> = themePreference.fantasyMenuNames.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        true,
+    )
+
+    fun onFantasyMenuNamesChanged(enabled: Boolean) {
+        viewModelScope.launch { themePreference.setFantasyMenuNames(enabled) }
+    }
+
     /**
      * App-wide UI scale (Settings › Appearance › Display size). Seeded with the scale the app is
      * laid out at, read synchronously, so the label doesn't show 1.00x for a frame before the
@@ -2013,7 +2024,7 @@ class SettingsViewModel @Inject constructor(
     val startTab: StateFlow<StartTab> = homeSectionsPreference.startTab.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
-        StartTab.HOME,
+        StartTab.LIBRARY,
     )
 
     fun onStartTabChanged(tab: StartTab) {

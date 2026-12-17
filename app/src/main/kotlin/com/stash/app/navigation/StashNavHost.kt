@@ -138,7 +138,17 @@ private fun NavHostController.openSettingsPage(route: Any) {
     navigate(route)
 }
 
-/** Both ends of the move are bottom-bar tabs: a tab switch, not a page opening. */
+/**
+ * Where a Settings page keeps its view model: on the Settings hub's entry, shared by every page under it. Skills opens
+ * Playback and Audio & Quality with no hub below them; there the Skills entry holds it, and failing both the page's
+ * own entry, so the lookup never throws.
+ */
+private fun NavHostController.settingsOwner(entry: NavBackStackEntry): NavBackStackEntry =
+    runCatching { getBackStackEntry(SettingsRoute) }
+        .recoverCatching { getBackStackEntry(SkillsRoute) }
+        .getOrDefault(entry)
+
+/** Both ends of the move are NerveGear menu sections: a section switch, not a page opening. */
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch(): Boolean {
     fun NavBackStackEntry.isTab() = TopLevelDestination.entries.any { destination.hasRoute(it.route::class) }
     return initialState.isTab() && targetState.isTab()
@@ -199,9 +209,11 @@ private fun StashNavGraph(
                 // top, which would swallow the tap and fire the jump on a later
                 // Back). No-op when the restored stack is just Library root.
                 onNavigateToLibrary = {
-                    onNavigateToTab(TopLevelDestination.LIBRARY)
+                    onNavigateToTab(TopLevelDestination.INVENTORY)
                     navController.popBackStack(LibraryRoute, inclusive = false)
                 },
+                // Explore is Home's feed with Search over it (owner, 17 December 2026): Search opens as a page of it.
+                onOpenSearch = { navController.navigate(SearchRoute) { launchSingleTop = true } },
                 // Qobuz discovery album/playlist taps → the shared album-detail
                 // screen (playlists ride the same route via QOBUZ_PLAYLIST source).
                 onNavigateToAlbum = { album ->
@@ -249,32 +261,50 @@ private fun StashNavGraph(
                         onOpenStation = { id -> navController.navigate(StationRoute(id)) },
                     )
                 },
+                // Your listening, Your record and its mixes are Status's now (owner, 17 December 2026): Home leaves them out.
+            )
+        }
+        composable<StatusRoute> { statusEntry ->
+            StatusSectionScreen(
+                onOpenHistory = { navController.navigate(ListeningHistoryRoute()) { launchSingleTop = true } },
+                onOpenStats = { navController.navigate(YourListeningRoute()) { launchSingleTop = true } },
+                yourRecordSection = {
+                    // A double tap opens one record, not two
+                    YourRecordSection(onOpen = { navController.openRecord() })
+                },
                 yourListeningSection = {
                     YourListeningSection(
                         onOpenHistory = { navController.navigate(ListeningHistoryRoute()) },
                         onOpenStats = { range -> navController.navigate(YourListeningRoute(range)) },
                         onOpenTop = { kind, range -> navController.navigate(TopRoute(kind, range)) },
                         onOpenRecap = { kind, year, month ->
-                    // A double tap opens one story, not two (the second's cleanup would end the first's music).
-                    navController.navigate(RecapRoute(kind, year, month)) { launchSingleTop = true }
-                },
+                            // A double tap opens one story, not two (the second's cleanup would end the first's music).
+                            navController.navigate(RecapRoute(kind, year, month)) { launchSingleTop = true }
+                        },
                         // The card that plays now: a tap opens Now Playing rather than starting it over.
                         onOpenNowPlaying = { playerSheet?.expand() },
                     )
                 },
-                yourRecordSection = {
-                    // A double tap opens one record, not two
-                    YourRecordSection(onOpen = { navController.openRecord() })
-                },
                 recordMixesSection = {
                     RecordMixesSection(
-                        // Only from Home itself: two quick taps on two cards open one page (a single-top second would take over
-                        // the first page's entry, its view model and mix with it)
-                        onOpenMix = { id -> if (navController.currentBackStackEntry === homeEntry) navController.navigate(RecordMixRoute(id)) },
+                        // Only from Status itself: two quick taps on two cards open one page (a single-top second would
+                        // take over the first page's entry, its view model and mix with it)
+                        onOpenMix = { id -> if (navController.currentBackStackEntry === statusEntry) navController.navigate(RecordMixRoute(id)) },
                         onShowAll = { navController.openRecord(mixes = true) },
                     )
                 },
             )
+        }
+        composable<SkillsRoute> {
+            // Playback and Audio & Quality find their view model on this entry when Settings isn't below them.
+            SkillsSectionScreen(
+                onOpenEqualizer = { navController.navigate(EqualizerRoute) { launchSingleTop = true } },
+                onOpenTransitions = { navController.navigate(SettingsPlaybackRoute) { launchSingleTop = true } },
+                onOpenQuality = { navController.navigate(SettingsAudioQualityRoute) { launchSingleTop = true } },
+            )
+        }
+        composable<PartyRoute> {
+            PartySectionScreen()
         }
         composable<PlaylistBrowseRoute> {
             PlaylistBrowseScreen(
@@ -353,10 +383,19 @@ private fun StashNavGraph(
                     )
                 },
                 onSelectionModeChanged = onSelectionModeChanged,
-                // The empty library's buttons: real tab switches (Back and the tab bar behave
-                // as if tapped), and Accounts the way Sync's Re-authenticate opens it.
-                onNavigateToSync = { onNavigateToTab(TopLevelDestination.SYNC) },
-                onNavigateToSearch = { onNavigateToTab(TopLevelDestination.SEARCH) },
+                // The empty library's buttons: real section switches (Back and the menu behave as if
+                // tapped), then the page in that section: Sync in System, Search in Explore. Accounts
+                // opens the way Sync's Re-authenticate opens it.
+                onNavigateToSync = {
+                    onNavigateToTab(TopLevelDestination.SYSTEM)
+                    navController.popBackStack(SettingsRoute, inclusive = false)
+                    navController.navigate(SyncRoute) { launchSingleTop = true }
+                },
+                onNavigateToSearch = {
+                    onNavigateToTab(TopLevelDestination.EXPLORE)
+                    navController.popBackStack(HomeRoute, inclusive = false)
+                    navController.navigate(SearchRoute) { launchSingleTop = true }
+                },
                 onOpenLink = { navController.openMusicLink(it) },
                 onOpenPlaylistFile = { navController.navigate(PlaylistFileRoute(it)) },
                 onNavigateToAccounts = {
@@ -456,6 +495,8 @@ private fun StashNavGraph(
         composable<SettingsRoute> {
             val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
             SettingsHubScreen(
+                // System is Settings with Sync in it (owner, 17 December 2026): Sync is a page of it, not a tab.
+                onOpenSync = { navController.navigate(SyncRoute) { launchSingleTop = true } },
                 onOpenPlayback = { navController.navigate(SettingsPlaybackRoute) },
                 onOpenAudioQuality = { navController.navigate(SettingsAudioQualityRoute) },
                 onOpenAccounts = { navController.navigate(SettingsAccountsRoute()) },
@@ -490,7 +531,7 @@ private fun StashNavGraph(
         }
 
         composable<SettingsPlaybackRoute> { backStackEntry ->
-            val settingsEntry = remember(backStackEntry) { navController.getBackStackEntry(SettingsRoute) }
+            val settingsEntry = remember(backStackEntry) { navController.settingsOwner(backStackEntry) }
             val viewModel: com.stash.feature.settings.SettingsViewModel =
                 androidx.hilt.navigation.compose.hiltViewModel(settingsEntry)
             com.stash.feature.settings.SettingsPlaybackScreen(
@@ -499,7 +540,7 @@ private fun StashNavGraph(
             )
         }
         composable<SettingsAudioQualityRoute> { backStackEntry ->
-            val settingsEntry = remember(backStackEntry) { navController.getBackStackEntry(SettingsRoute) }
+            val settingsEntry = remember(backStackEntry) { navController.settingsOwner(backStackEntry) }
             val viewModel: com.stash.feature.settings.SettingsViewModel =
                 androidx.hilt.navigation.compose.hiltViewModel(settingsEntry)
             com.stash.feature.settings.SettingsAudioQualityScreen(
@@ -510,7 +551,7 @@ private fun StashNavGraph(
             )
         }
         composable<SettingsLosslessSourcesRoute> { backStackEntry ->
-            val settingsEntry = remember(backStackEntry) { navController.getBackStackEntry(SettingsRoute) }
+            val settingsEntry = remember(backStackEntry) { navController.settingsOwner(backStackEntry) }
             val viewModel: com.stash.feature.settings.SettingsViewModel =
                 androidx.hilt.navigation.compose.hiltViewModel(settingsEntry)
             com.stash.feature.settings.SettingsLosslessSourcesScreen(
@@ -572,7 +613,7 @@ private fun StashNavGraph(
             // Its Spotify / YouTube Music / Discord sign-in WebViews replace the whole screen, and
             // their pages pin buttons to the bottom (Google's Next): kept above the chrome.
             AboveChrome {
-                val settingsEntry = remember(backStackEntry) { navController.getBackStackEntry(SettingsRoute) }
+                val settingsEntry = remember(backStackEntry) { navController.settingsOwner(backStackEntry) }
                 val viewModel: com.stash.feature.settings.SettingsViewModel =
                     androidx.hilt.navigation.compose.hiltViewModel(settingsEntry)
                 com.stash.feature.settings.SettingsAccountsScreen(
@@ -583,7 +624,7 @@ private fun StashNavGraph(
             }
         }
         composable<SettingsLibraryStorageRoute> { backStackEntry ->
-            val settingsEntry = remember(backStackEntry) { navController.getBackStackEntry(SettingsRoute) }
+            val settingsEntry = remember(backStackEntry) { navController.settingsOwner(backStackEntry) }
             val viewModel: com.stash.feature.settings.SettingsViewModel =
                 androidx.hilt.navigation.compose.hiltViewModel(settingsEntry)
             com.stash.feature.settings.SettingsLibraryStorageScreen(
@@ -634,7 +675,7 @@ private fun StashNavGraph(
             )
         }
         composable<SettingsAppearanceRoute> { backStackEntry ->
-            val settingsEntry = remember(backStackEntry) { navController.getBackStackEntry(SettingsRoute) }
+            val settingsEntry = remember(backStackEntry) { navController.settingsOwner(backStackEntry) }
             val viewModel: com.stash.feature.settings.SettingsViewModel =
                 androidx.hilt.navigation.compose.hiltViewModel(settingsEntry)
             com.stash.feature.settings.SettingsAppearanceScreen(
@@ -653,7 +694,7 @@ private fun StashNavGraph(
             )
         }
         composable<SettingsAboutRoute> { backStackEntry ->
-            val settingsEntry = remember(backStackEntry) { navController.getBackStackEntry(SettingsRoute) }
+            val settingsEntry = remember(backStackEntry) { navController.settingsOwner(backStackEntry) }
             val viewModel: com.stash.feature.settings.SettingsViewModel =
                 androidx.hilt.navigation.compose.hiltViewModel(settingsEntry)
             com.stash.feature.settings.SettingsAboutScreen(
