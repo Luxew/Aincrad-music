@@ -21,7 +21,6 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
@@ -616,7 +615,6 @@ class LyricsRepository @Inject constructor(
      * joins a walk already in flight for the same song. A failed walk is not remembered, so the
      * next ask tries again.
      */
-    @OptIn(ExperimentalCoroutinesApi::class) // Deferred.getCompleted, read only once complete
     private suspend fun sharedWalk(query: LyricsQuery, fresh: Boolean): WalkOutcome {
         val key = memoryKey(query)
         // A background walk (long timeouts, a retry) and an interactive one don't share a flight:
@@ -626,17 +624,22 @@ class LyricsRepository @Inject constructor(
             if (!fresh) remembered(key)?.let { return WalkOutcome(it.result, it.appleCleanMiss, it.degraded) }
             inFlight[flightKey] ?: run {
                 val startedIn = generation
-                walkScope.async(start = CoroutineStart.LAZY) { walkSourcesNotingApple(query) }.also { deferred ->
-                    // Registered before the walk starts, so even an instant answer is filed correctly.
-                    inFlight[flightKey] = deferred
-                    deferred.invokeOnCompletion { failure ->
+                walkScope.async(start = CoroutineStart.LAZY) {
+                    walkSourcesNotingApple(query).also { o ->
+                        // Filed by the walk itself, before its Deferred completes: await() hands the
+                        // answer back as soon as it does, before any completion handler has run, so an
+                        // answer filed there could still be missing when the asker reads the memory.
                         synchronized(walkLock) {
-                            if (inFlight[flightKey] === deferred) inFlight.remove(flightKey)
-                            if (failure == null && startedIn == generation) {
-                                val o = deferred.getCompleted()
+                            if (startedIn == generation) {
                                 recent[key] = CachedLyrics(o.result, o.appleCleanMiss, o.degraded, clock.now())
                             }
                         }
+                    }
+                }.also { deferred ->
+                    // Registered before the walk starts, so askers that come while it runs join it.
+                    inFlight[flightKey] = deferred
+                    deferred.invokeOnCompletion {
+                        synchronized(walkLock) { if (inFlight[flightKey] === deferred) inFlight.remove(flightKey) }
                     }
                 }
             }

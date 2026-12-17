@@ -159,16 +159,28 @@ class ResolvedManifestCrossfadeTest {
         val spare = player()
         val engine = CrossfadeEngine(context, ArrayDeque(listOf(master, spare))::removeFirst, backgroundScope)
             .also { it.initialize() }
-        val next = nextSongResolvedAhead(master, tidalManifest(2))
+        // The player reads ahead into song 2 as soon as song 1 is buffered: its slot shows the manifest
+        // with song 1 still at its start.
+        master.setMediaItems((1L..3L).map(::song))
+        master.prepare()
+        RobolectricUtil.runMainLooperUntil { master.getMediaItemAt(1).localConfiguration?.uri?.toString() == tidalManifest(2) }
+        val next = master.getMediaItemAt(master.nextMediaItemIndex)
 
         // StashPlaybackService.evaluateCrossfade: the spare is primed on the next slot, and the fade fired,
         // only when the gate calls that slot resolved.
-        var swapped: ExoPlayer? = null
-        if (isResolvedForCrossfade(next) { false }) {
+        val fades = isResolvedForCrossfade(next) { false }
+        if (fades) {
             engine.prepareNext(next)
             TestPlayerRunHelper.run(spare).untilState(Player.STATE_READY)
-            engine.performTransition(fadeMs = 5_000L) { swapped = it }
         }
+        // Media3 1.9.2: playUntilPosition leaves the master playing, its playback thread held at 14 s
+        // until the next Media3 wait lets it go. With the slot's wait and the spare's after it, song 1
+        // could run out meanwhile and the master move on into song 2 by itself: the fade then found
+        // its next song gone and handed back, with no swap. So every wait comes first, as in
+        // CrossfadeEngineRunOutTest, and the fade starts with the master still held at 14 s.
+        TestPlayerRunHelper.playUntilPosition(master, 0, 14_000)
+        var swapped: ExoPlayer? = null
+        if (fades) engine.performTransition(fadeMs = 5_000L) { swapped = it }
         runCurrent()
         val twoAt = spare.currentPosition
         advanceTimeBy(10_000)

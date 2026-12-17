@@ -1,5 +1,43 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 16 de diciembre de 2026 · `fix/foundation-flaky-tests`, puesta al día (Claude Code)
+
+### Punto de partida
+
+- [PR #10](https://github.com/Luxew/Aincrad-music/pull/10), ejecución 28 de «Foundation Android», sobre `c9a0e3c`, con 18 min 40 s en total. Pasaron los tres trabajos:
+  - native, en 51 s;
+  - debug, con los 3 avisos conocidos de alineación de 4 KiB;
+  - unit, en 17 min 23 s, con `{'tests': 12260, 'failures': 0, 'errors': 0, 'skipped': 11}`.
+- Con autorización del propietario, el PR #10 se marcó como listo y se fusionó en `feat/foundation` con «Create a merge commit»: `4b700d4`, padres `2e84e31` y `c9a0e3c`, árbol idéntico a `c9a0e3c`.
+- [PR #9](https://github.com/Luxew/Aincrad-music/pull/9) (`fix/foundation-flaky-tests`, `8e9a650` sobre `b42f4f0`), ejecución 24:
+  - Intento 1, el 13 de diciembre: `unit` acabó con 2.841 fallos de 12.241 pruebas. No se leyó la traza; el segundo intento lo deja atrás.
+  - Intento 2, relanzado el 16 de diciembre: `unit` falló con `{'tests': 12241, 'failures': 1, 'errors': 0, 'skipped': 11}`. El fallo es `LyricsRepositoryCacheTest > a definitive miss across every source is remembered`, un `NullPointerException`, en una prueba que el PR no toca. Las dos que arregla pasaron.
+  - Además, el PR chocaba con la base en `AGENTS.md` y en este registro, que los PR #8 y #10 también cambian.
+- La rama local `fix/foundation-flaky-tests` la tiene ocupada el worktree `.claude/worktrees/festive-gould-b4c782` de la otra copia (`Documents/Aincrad-music`). La puesta al día se hizo en `fix/foundation-flaky-tests-sync`, que sale de `8e9a650`, y se sube a `fix/foundation-flaky-tests` sin forzar.
+
+### Cambios
+
+- `368b825` fusiona `feat/foundation` (`4b700d4`). `AGENTS.md` se queda con la sección de progreso de la base. Este registro conserva las secciones de los dos lados, de la más reciente a la más antigua.
+- `LyricsRepositoryCacheTest` › «a definitive miss across every source is remembered»:
+  - **Fallo.** `repo.cached(query(0L))!!` dio `null` justo después de `resolveTransient`.
+  - **Causa, en la app.** `LyricsRepository.sharedWalk` guardaba la respuesta en memoria desde un `invokeOnCompletion`. En kotlinx.coroutines, el `Deferred` consta como terminado antes de que corran sus manejadores, y `await()` puede devolver el resultado en ese hueco sin suspenderse. Si las fuentes responden al instante, quien pregunta lee la memoria antes de que el manejador, en un hilo de `Dispatchers.IO`, la escriba. Unas ocho pruebas de la clase dan por hecho que la respuesta ya está guardada al volver. En la app el efecto es pequeño: una pantalla que vuelve a preguntar enseguida puede repetir la búsqueda en la red.
+  - **Corrección (`8fe22a4`).** La propia búsqueda guarda su respuesta, con el mismo control de `generation`, antes de devolverla. El manejador solo retira la entrada de `inFlight`. Las pruebas no cambian.
+- `MornyeKeeperTest` › «two keeps run at once when the limit allows it»: entra `bed73d8`, de otra sesión del 16 de diciembre que no lo había subido, como `039dc96`. Ya no espera 200 ms fijos: espera, con un máximo de 15 s, a que las dos descargas hayan arrancado, y al final comprueba que se liberaron las dos.
+
+### Verificación
+
+- No se compiló en Windows: la máquina tiene 7,75 GiB. La comprobación es la CI del PR #9.
+- Revisado en el código:
+  - Un fallo de las fuentes sale de `walkSourcesNotingApple` antes de guardar nada, así que sigue sin recordarse.
+  - Al cambiar la preferencia de letras (`generation++`, `recent.clear()`, `inFlight.clear()`), las búsquedas que ya estaban en marcha siguen sin guardarse.
+  - Los imports que `bed73d8` deja de usar en esa prueba (`CoroutineScope`, `cancel`, `delay`) se siguen usando en otras de la clase.
+
+### Pendiente
+
+1. Ver la CI del PR #9 y, si pasa, fusionarlo cuando lo autorice el propietario.
+2. Sigue lo pendiente de la sección del 13 de diciembre sobre esta rama: `CrossfadeEngineTuningTest` y `ResolveFirstMediaSourcePlayerTest` comparten la premisa que hacía fallar a `ResolvedManifestCrossfadeTest`.
+3. La rama local `fix/foundation-flaky-tests` del worktree de la otra copia se queda en `8e9a650`.
+
 ## 16 de diciembre de 2026 · `feat/foundation-sources-off` (Claude Code)
 
 ### Punto de partida
@@ -116,6 +154,52 @@
 2. La hoja de compartir aún puede construir enlaces largos de canción en `stashfm.app/t?…` sin pedir nada al Worker. Quien los abre llega a la web de Stash.
 3. Firma propia: falta la keystore del propietario.
 4. `MornyeKeeperTest > two keeps run at once when the limit allows it` depende del tiempo (`delay(200)` antes de comprobar). Si vuelve a fallar, estabilizarla como las del PR #9: esperar a que ocurra lo que se comprueba, sin plazo fijo.
+
+## 13 de diciembre de 2026 · `fix/foundation-flaky-tests` (Claude Code)
+
+### Punto de partida
+
+- Rama desde `b42f4f0` (fusión del PR #7), en el worktree `.claude/worktrees/festive-gould-b4c782`. Se empezó sobre `d0c0665` y se rebasó antes de publicar. Los PR #6 y #7 no tocan `:core:media` ni `:data:cloud`.
+- Encargo: explicar y estabilizar las dos pruebas heredadas de Stash que fallaron en las ejecuciones 12 y 13 con código que pasó en la 10, la 11, la 15 y la 16.
+- Las trazas completas se leyeron en el paso «Count JUnit results» de cada ejecución.
+
+### `CloudUploadsTest` › «removing another account never starts a surprise upload of what was saved to it»
+
+- **Fallo.** Ejecución 13 (`41f689a`): `expected: 1 but was: 2` en `assertThat(runner.kicks).isEqualTo(kicks)`, la línea 250 de entonces.
+- **Causa.** `CloudUploads.start()` lanza el vigilante en `Dispatchers.IO`. Antes de vigilar el interruptor de copia, hace una primera pasada que retoma la cola: si `countQueuedUploads` da más de 0, llama a `kick()`. La prueba llamaba a `start()` y enseguida guardaba una canción en la segunda cuenta. Entre `save` y `finishUpload` esa fila está en `QUEUED`. Si el recuento de la primera pasada caía en ese hueco, el vigilante arrancaba una subida desde su propio hilo, y ese arranque podía llegar después de que la prueba contara `kicks`. No viene de quitar la cuenta: tras quitarla, la canción queda en `EXISTING` en la cuenta de la copia, como comprueban las aserciones anteriores, que pasaron.
+- **Defecto de la prueba, no de la app.** En la app `start()` se llama una vez al arrancar, antes de que el usuario guarde nada, y retomar la cola al arrancar es lo esperado.
+- **Corrección.** `watcherAwake()` espera, con tiempo real y un máximo de 15 s, a que el vigilante se suscriba a `backupAccountId` (`subscriptionCount > 0`). Eso pasa justo al acabar su primera pasada. La prueba lo llama tras `start()`, antes de guardar nada. Las aserciones no cambian.
+- **Comprobación con un experimento temporal, que no está en el commit.** Primero, con el orden antiguo, se forzó la primera pasada entre `save` y `finishUpload` y se retuvieron 500 ms los arranques que no venían del hilo de la prueba. Falló con el mismo `expected: 1 but was: 2`, con 1 arranque desde el vigilante. Después, con el orden nuevo y la misma retención, hubo 0 arranques desde el vigilante y pasó.
+
+### `ResolvedManifestCrossfadeTest` › «the fade into it starts, and the next song plays on from where the fade had it»
+
+- **Fallo.** Ejecución 12 (`24948eb`). La traza completa señala la línea 179, no la 156. La 156 es donde se declara la prueba con `runTest`. Allí estaba `assertThat(swapped).isSameInstanceAs(spare)`, con `but was: null`: el fundido no llegó a intercambiar los reproductores.
+- **Causa.** En Media3 1.9.2, `TestPlayerRunHelper.playUntilPosition` no pausa el reproductor ([`untilPosition`](https://github.com/androidx/media/blob/1.9.2/libraries/test_utils_robolectric/src/main/java/androidx/media3/test/utils/robolectric/TestPlayerRunHelper.java#L509-L541)): deja `playWhenReady` en `true` y retiene su hilo de reproducción en esa posición hasta la siguiente espera de Media3. [`RobolectricUtil.runLooperUntil`](https://github.com/androidx/media/blob/1.9.2/libraries/test_utils_robolectric/src/main/java/androidx/media3/test/utils/robolectric/RobolectricUtil.java#L213) lo suelta al empezar. La prueba llevaba la canción 1 al segundo 14. Después esperaba a que el hueco 2 mostrara el manifiesto y a que el reproductor de reserva estuviera `READY`. La primera de esas esperas soltaba al principal, que seguía sonando con un `FakeClock` que avanza solo. Si la canción 1, de 20 s, se acababa antes de `performTransition`, el principal pasaba solo a la canción 2. Entonces el fundido veía que su siguiente canción ya no era la del reproductor de reserva (`incomingIndexIn` nulo) y lo devolvía al saliente (`handBackToOutgoing`), sin intercambio. Que ocurra depende de cuánto avance el hilo de reproducción frente al de la prueba.
+- **Es el defecto que `2b6eb9bdb` corrigió en `CrossfadeEngineRunOutTest`.** El motor se comporta bien: devolver el fundido cuando la cola ya no coincide es lo que debe hacer.
+- **Corrección.** La prueba prepara la cola y espera al manifiesto con la canción 1 al principio. El reproductor lee por adelantado la canción 2 en cuanto tiene cargada la 1. Luego prepara el reproductor de reserva. Solo entonces lleva el principal al segundo 14 con `playUntilPosition` y lanza el fundido, sin otra espera de Media3 entre medias. Las otras pruebas de la clase y todas las aserciones quedan igual.
+- **Comprobación con un experimento temporal, que no está en el commit.** Con el montaje antiguo, la prueba se detuvo 1,5 s tras la espera del manifiesto. El principal seguía sonando (`playWhenReady=true`, 13.990 ms). En una ejecución llegó al final de la canción 1 sin que el cambio llegara al hilo principal, y el fundido salió bien. En otra, cuando el reproductor de reserva estuvo listo ya iba por la canción 2 (`onMediaItemTransition` automático). Esa ejecución falló con el mensaje de la CI: `expected specific instance: ExoPlayerImpl@… but was: null`. Con el montaje nuevo y dos pausas de 1,5 s, el fundido empezó las dos veces con el principal retenido en 13.990 ms y pasó.
+
+### Verificación local
+
+En Windows, con el toolchain de `%LOCALAPPDATA%\Aincrad\toolchains` (sección del 13 de diciembre sobre `feat/foundation`, más abajo) y un módulo cada vez, sobre el commit de la corrección:
+
+```bash
+bash gradlew :data:cloud:testDebugUnitTest --tests 'com.stash.data.cloud.upload.CloudUploadsTest' --rerun --no-daemon --max-workers=2 --no-parallel --console=plain -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8'
+bash gradlew :core:media:testDebugUnitTest --tests 'com.stash.core.media.streaming.ResolvedManifestCrossfadeTest' --rerun --no-daemon --max-workers=2 --no-parallel --console=plain -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8'
+```
+
+| Clase | Ejecuciones | Resultado de cada una | La prueba corregida |
+|---|---|---|---|
+| `CloudUploadsTest` | 5 | 44 pruebas, 0 fallos, 0 errores, 0 omitidas | Pasó las 5, en unos 7 s |
+| `ResolvedManifestCrossfadeTest` | 5 | 4 pruebas, 0 fallos, 0 errores, 0 omitidas | Pasó las 5, en 0,8-1,3 s |
+
+- La primera compilación de cada módulo tardó unos 15 min. Con `--rerun`, cada repetición tardó entre 1,5 y 7 min.
+- **Sin comprobar.** No se ejecutó la suite completa en Windows, solo estas dos clases. Cinco ejecuciones sin fallos no demuestran que no falle nunca. Lo que lo respalda es que los experimentos reprodujeron cada fallo y que el orden nuevo elimina el hueco.
+
+### Pendiente
+
+1. Ver la CI del PR y, si pasa, fusionar con «Create a merge commit» cuando lo autorice el propietario.
+2. `CrossfadeEngineTuningTest` y `ResolveFirstMediaSourcePlayerTest` también esperan después de `playUntilPosition`. No han fallado, y sus aserciones admiten que el reproductor avance un poco, pero tienen la misma premisa: creen que el reproductor queda quieto.
 
 ## 13 de diciembre de 2026 · `feat/foundation-stash-services` (Claude Code)
 
