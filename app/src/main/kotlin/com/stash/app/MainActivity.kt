@@ -270,6 +270,8 @@ class MainActivity : AppCompatActivity() {
             var linkStart by rememberSaveable { mutableStateOf(linkStartOnLaunch) }
             val themeMode by themeModeFlow.collectAsState(initial = initialThemeMode)
             val amoledDark by themePreference.amoledDark.collectAsState(initial = initialAmoledDark)
+            // Settings › Appearance › Menu names: fantasy names until the DataStore says otherwise.
+            val fantasyMenuNames by themePreference.fantasyMenuNames.collectAsState(initial = true)
             LaunchedEffect(themeMode, amoledDark) {
                 themeSnapshot.edit()
                     .putString(KEY_THEME_MODE, themeMode.name)
@@ -337,6 +339,7 @@ class MainActivity : AppCompatActivity() {
                             pendingDeepLink = pendingDeepLink.value,
                             onDeepLinkConsumed = { pendingDeepLink.value = null },
                             startTab = startTab,
+                            fantasyMenuNames = fantasyMenuNames,
                             losslessNotices = losslessQuota.noticeEvents,
                             tidyNotices = duplicateCleanupState.pendingNotice,
                             onTidyNoticeShown = duplicateCleanupState::noticeShown,

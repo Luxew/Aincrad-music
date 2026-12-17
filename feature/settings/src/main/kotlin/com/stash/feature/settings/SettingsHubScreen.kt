@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,6 +53,8 @@ import com.stash.feature.settings.addons.title
  */
 @Composable
 fun SettingsHubScreen(
+    /** Aincrad Music's System section: Sync, first, as a page of it (owner, 17 December 2026). Null shows no row. */
+    onOpenSync: (() -> Unit)? = null,
     onOpenPlayback: () -> Unit,
     onOpenAudioQuality: () -> Unit,
     onOpenAccounts: () -> Unit,
@@ -213,6 +216,20 @@ fun SettingsHubScreen(
                 )
             }
             return@Column
+        }
+        if (onOpenSync != null) {
+            SettingsGroupCard(
+                rows = listOf(
+                    {
+                        SettingsNavRow(
+                            title = stringResource(R.string.settings_system_sync_title),
+                            subtitle = stringResource(R.string.settings_system_sync_subtitle),
+                            leadingIcon = Icons.Rounded.Sync,
+                            onClick = onOpenSync,
+                        )
+                    },
+                ),
+            )
         }
         SettingsGroupCard(
             rows = listOf(

@@ -449,9 +449,17 @@
     <string name="settings_full_art_pan_fast">Fast</string>
     <string name="settings_ambient_style_soft_glow">Soft glow</string>
     <string name="settings_ambient_style_classic">Classic</string>
-    <string name="settings_open_stash_on_section">Open Stash on</string>
-    <string name="settings_start_tab_home">Home</string>
+    <string name="settings_open_stash_on_section">Open Aincrad Music on</string>
+    <string name="settings_start_tab_home">Explore</string>
     <string name="settings_start_tab_library">Library</string>
+    <!-- The NerveGear menu's fantasy names, as the menu shows them: never translated. -->
+    <string name="settings_start_tab_inventory_fantasy" translatable="false">Inventory</string>
+    <string name="settings_start_tab_explore_fantasy" translatable="false">Explore</string>
+    <string name="settings_fantasy_menu_names_title">Fantasy menu names</string>
+    <string name="settings_fantasy_menu_names_subtitle">Status, Inventory, Explore, Skills, Party, System. Off: Profile, Library, Explore, Sound, Group, System</string>
+    <!-- System's first row: Sync, a page of System rather than a tab of its own. -->
+    <string name="settings_system_sync_title">Sync</string>
+    <string name="settings_system_sync_subtitle">Your Spotify and YouTube Music playlists, and downloads</string>
     <string name="settings_start_tab_search">Search</string>
     <!-- Settings > Appearance > Search: whether Search shows the Moods & moments and Genres tiles before you type. -->
     <string name="settings_search_section">Search</string>

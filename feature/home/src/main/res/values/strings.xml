@@ -126,4 +126,6 @@
     <string name="home_album_add_failed">Couldn\'t add album to queue</string>
     <string name="home_album_load_failed">Couldn\'t load this album</string>
     <string name="home_album_no_artist">Couldn\'t find this album\'s artist</string>
+    <!-- Explore's field-like button that opens Search. -->
+    <string name="home_explore_search_hint">Search songs, artists and albums</string>
 </resources>

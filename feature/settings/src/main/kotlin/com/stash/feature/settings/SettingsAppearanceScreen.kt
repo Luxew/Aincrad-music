@@ -104,6 +104,7 @@ fun SettingsAppearanceScreen(
     val fullArtBlend by viewModel.fullArtBlend.collectAsStateWithLifecycle()
     val albumColours by viewModel.albumColours.collectAsStateWithLifecycle()
     val searchBrowseOn by viewModel.searchBrowseOn.collectAsStateWithLifecycle()
+    val fantasyMenuNames by viewModel.fantasyMenuNames.collectAsStateWithLifecycle()
     var titleButtonSheet by rememberSaveable { mutableStateOf(false) }
     // As the display size: the slider moves a draft, stored once on release.
     var draftZoom by remember(fullArtZoom) { mutableFloatStateOf(fullArtZoom) }
@@ -163,6 +164,15 @@ fun SettingsAppearanceScreen(
                 ), // AlbumColourMode order
                 selectedIndex = albumColoursMode.ordinal,
                 onSelect = { viewModel.onAlbumColoursChanged(AlbumColourMode.entries[it]) },
+            )
+        }
+        // The NerveGear menu's names (owner, 17 December 2026): fantasy by default, conventional in the app's language.
+        theme += {
+            SettingsToggleRow(
+                title = stringResource(R.string.settings_fantasy_menu_names_title),
+                subtitle = stringResource(R.string.settings_fantasy_menu_names_subtitle),
+                checked = fantasyMenuNames,
+                onCheckedChange = viewModel::onFantasyMenuNamesChanged,
             )
         }
         SettingsGroupCard(rows = theme)
@@ -351,15 +361,24 @@ fun SettingsAppearanceScreen(
         SettingsGroupCard(
             rows = listOf(
                 {
+                    // Inventory or Explore, named as the menu names them. Search is a page of Explore now: a
+                    // stored Search opens, and shows as, Explore.
+                    val startChoices = listOf(StartTab.LIBRARY, StartTab.HOME)
                     SegmentedRow(modifier = Modifier.settingsTarget(SettingsKey.OPEN_STASH_ON)) {
                         SettingsSegmented(
-                            options = listOf(
-                                stringResource(R.string.settings_start_tab_home),
-                                stringResource(R.string.settings_start_tab_library),
-                                stringResource(R.string.settings_start_tab_search),
-                            ), // StartTab order
-                            selectedIndex = startTab.ordinal,
-                            onSelect = { viewModel.onStartTabChanged(StartTab.entries[it]) },
+                            options = if (fantasyMenuNames) {
+                                listOf(
+                                    stringResource(R.string.settings_start_tab_inventory_fantasy),
+                                    stringResource(R.string.settings_start_tab_explore_fantasy),
+                                )
+                            } else {
+                                listOf(
+                                    stringResource(R.string.settings_start_tab_library),
+                                    stringResource(R.string.settings_start_tab_home),
+                                )
+                            },
+                            selectedIndex = startChoices.indexOf(if (startTab == StartTab.SEARCH) StartTab.HOME else startTab),
+                            onSelect = { viewModel.onStartTabChanged(startChoices[it]) },
                         )
                     }
                 },

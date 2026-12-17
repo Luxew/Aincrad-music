@@ -21,6 +21,13 @@ object NerveGearPalette {
     val Confirm = Color(0xFF287FA8)
     val Cancel = Color(0xFFB72559)
 
+    /**
+     * The menu's circles. Not in DESIGN.md's list: an inactive grey dark enough for a white glyph on it (4.8:1), and a
+     * deeper gold for the selected ring on the light theme, where #EAA600 on white is only 2:1.
+     */
+    val IconInactive = Color(0xFF6B757C)
+    val GoldDeep = Color(0xFFB37F00)
+
     // Start-up diagnostics. DESIGN.md gives "verde menta" no value: this mint is provisional.
     val DiagnosticCyan = Color(0xFF00A9D7)
     val DiagnosticIce = Color(0xFFA4E9F1)

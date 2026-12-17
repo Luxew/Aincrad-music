@@ -3,17 +3,38 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
-import com.stash.core.ui.icons.StashNavIcons
+import com.stash.app.R
+import com.stash.core.ui.nervegear.NerveGearIcons
 import kotlinx.serialization.Serializable
 
-enum class TopLevelDestination(val selectedIcon: ImageVector, val unselectedIcon: ImageVector, @StringRes val label: Int, val route: Any) {
-    // One Iconsax "Broken" glyph per tab for both states, as in Namida; the bar tints it.
-    HOME(StashNavIcons.Home, StashNavIcons.Home, com.stash.app.R.string.nav_home, HomeRoute),
-    LIBRARY(StashNavIcons.Library, StashNavIcons.Library, com.stash.app.R.string.nav_library, LibraryRoute),
-    SEARCH(StashNavIcons.Search, StashNavIcons.Search, com.stash.app.R.string.nav_search, SearchRoute),
-    SYNC(StashNavIcons.Sync, StashNavIcons.Sync, com.stash.app.R.string.nav_sync, SyncRoute),
-    SETTINGS(StashNavIcons.Settings, StashNavIcons.Settings, com.stash.app.R.string.nav_settings, SettingsRoute),
+/**
+ * The NerveGear menu's six sections (DESIGN.md, owner's decisions of 17 December 2026), in the menu's order. Each has a
+ * fantasy name, the default, kept in English in every language, and a conventional one in the app's language
+ * (Settings › Appearance › Menu names). Explore is Home's feed with Search over it; System is Settings with Sync.
+ */
+enum class TopLevelDestination(
+    val icon: ImageVector,
+    @StringRes val fantasyLabel: Int,
+    @StringRes val conventionalLabel: Int,
+    val route: Any,
+) {
+    STATUS(NerveGearIcons.Status, R.string.nav_status_fantasy, R.string.nav_status, StatusRoute),
+    INVENTORY(NerveGearIcons.Inventory, R.string.nav_inventory_fantasy, R.string.nav_inventory, LibraryRoute),
+    EXPLORE(NerveGearIcons.Explore, R.string.nav_explore_fantasy, R.string.nav_explore, HomeRoute),
+    SKILLS(NerveGearIcons.Skills, R.string.nav_skills_fantasy, R.string.nav_skills, SkillsRoute),
+    PARTY(NerveGearIcons.Party, R.string.nav_party_fantasy, R.string.nav_party, PartyRoute),
+    SYSTEM(NerveGearIcons.System, R.string.nav_system_fantasy, R.string.nav_system, SettingsRoute),
+    ;
+
+    @StringRes fun label(fantasy: Boolean): Int = if (fantasy) fantasyLabel else conventionalLabel
 }
+
+/** Status: your listening, its history and your record. */
+@Serializable data object StatusRoute
+/** Skills: the equalizer, transitions (Playback) and Audio & Quality. */
+@Serializable data object SkillsRoute
+/** Party: sessions and devices, planned for v0.4; until then an honest empty screen. */
+@Serializable data object PartyRoute
 
 @Serializable data object HomeRoute
 @Serializable data object LibraryRoute

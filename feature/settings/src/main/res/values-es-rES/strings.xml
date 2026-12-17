@@ -199,9 +199,13 @@
     <string name="settings_cycle_album_art_subtitle">Muestra poco a poco la contraportada y las páginas internas del álbum, cuando las tenga</string>
     <string name="settings_ambient_style_soft_glow">Resplandor suave</string>
     <string name="settings_ambient_style_classic">Clásico</string>
-    <string name="settings_open_stash_on_section">Abrir Stash en</string>
-    <string name="settings_start_tab_home">Inicio</string>
+    <string name="settings_open_stash_on_section">Abrir Aincrad Music en</string>
+    <string name="settings_start_tab_home">Explorar</string>
     <string name="settings_start_tab_library">Biblioteca</string>
+    <string name="settings_fantasy_menu_names_title">Nombres de fantasía en el menú</string>
+    <string name="settings_fantasy_menu_names_subtitle">Status, Inventory, Explore, Skills, Party, System. Desactivado: Perfil, Biblioteca, Explorar, Sonido, Grupo, Sistema</string>
+    <string name="settings_system_sync_title">Sincronización</string>
+    <string name="settings_system_sync_subtitle">Tus playlists de Spotify y YouTube Music, y las descargas</string>
     <string name="settings_start_tab_search">Buscar</string>
     <string name="settings_home_layout_section">Diseño de Inicio</string>
     <string name="settings_home_layout_desc">Arrastra las secciones de Inicio al orden que prefieras u oculta las que no uses.</string>

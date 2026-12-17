@@ -1,5 +1,62 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 17 de diciembre de 2026 · `feat/nervegear-navigation` (Claude Code)
+
+### Punto de partida
+
+- [PR #14](https://github.com/Luxew/Aincrad-music/pull/14) (temas NerveGear): CI de la ejecución 36 en verde sobre `1561aba`. Se fusionó en `feat/foundation` con «Create a merge commit»: `4acbb6d`. Esta rama sale de `4acbb6d`.
+- El propietario pidió terminar el paso 5 y, al final, generar un APK.
+
+### Decisiones del propietario (17 de diciembre)
+
+- Reparto de las pantallas de Stash en las seis secciones:
+  - Status: tu escucha, el historial y los resúmenes.
+  - Inventory: la Biblioteca. Link Start entra aquí.
+  - Explore: Buscar, más las mezclas y el descubrimiento de Home.
+  - Skills: ecualizador, transiciones y calidad.
+  - Party: una pantalla vacía y honesta hasta v0.4.
+  - System: Sincronización y Ajustes.
+- Nombres del menú: de fantasía por defecto (Status, Inventory, Explore, Skills, Party, System), sin traducir. Un interruptor en Ajustes > Apariencia los cambia por los convencionales, traducidos: Perfil, Biblioteca, Explorar, Sonido, Grupo y Sistema.
+- Fusiones: Claude puede fusionar cada PR del paso 5 con «Create a merge commit» si la CI pasa. Si falla, se corrige antes.
+- APK: la CI sube el APK debug como artefacto durante unos 7 días. El propietario acepta que cualquiera con sesión en GitHub pueda descargarlo, como excepción a «no publicar APK hasta la revisión de seguridad». No es una release.
+
+### Cambios
+
+- La barra inferior de cinco pestañas de Stash (`StashNavigationBar.kt`, borrado) pasa a ser el menú vertical NerveGear (`NerveGearRail`), a la izquierda de la página:
+  - Mide 64 dp de ancho, dentro de los 56–64 dp de DESIGN.md, y tiene un botón circular por sección. La página ocupa el resto.
+  - Se pliega en una tira de 28 dp que entera es el botón para abrirlo. La sección se marca también en las páginas de dentro (una playlist de Inventory, Buscar en Explore).
+  - Se desplaza si no caben los seis (móvil en horizontal). No sale con la selección múltiple ni en las pantallas completas (Tu registro, Recap, cuenta).
+  - El mini-player sigue fijo abajo, ahora sobre el margen de la barra del sistema.
+- Iconos propios en `core:ui` (`NerveGearIcons`), dibujados con círculos, curvas y polígonos en una cuadrícula de 24: persona, cofre, brújula, faders, dos personas y engranaje. No se calcó la lámina de referencia.
+- `NerveGearMenuButton`:
+  - Círculo gris `#6B757C` con el glifo blanco (4,8:1) cuando está inactivo. Cuando está seleccionado, círculo dorado `#EAA600` con el glifo carbón, un segundo anillo y la etiqueta en negrita.
+  - La selección no depende solo del color: está el anillo, la negrita y el estado de pestaña seleccionada para TalkBack.
+  - En tema claro el anillo va en `#B37F00`, porque `#EAA600` sobre blanco da 2:1.
+  - Mide 48 dp. La selección tarda 200 ms, y nada con «Quitar animaciones».
+- Secciones (`TopLevelDestination`):
+  - Status: página nueva con «Historial de escucha» y «Tu escucha» siempre a mano. Debajo, las tarjetas de Tu escucha, Tu registro y las mezclas del registro, que salen de Home.
+  - Inventory: la Biblioteca.
+  - Explore: Home, con un botón con aspecto de campo de búsqueda que abre Buscar.
+  - Skills: página nueva con Ecualizador, Transiciones y reproducción (la página Reproducción, donde está el crossfade) y Calidad de audio.
+  - Party: dice que no está disponible y que está prevista para la versión 0.4. No tiene botones.
+  - System: Ajustes, con una fila «Sincronización» arriba. Sync deja de ser pestaña y pasa a ser una página de System.
+- Inicio en Inventory: `StartTab` por defecto pasa de `HOME` a `LIBRARY`. «Abrir Aincrad Music en» ofrece Inventory o Explore. Un «Buscar» ya guardado abre Explore. Prueba `HomeSectionsStartTabTest` ajustada al nuevo valor por defecto.
+- Ajuste nuevo `fantasyMenuNames` en `ThemePreference`, encendido por defecto, en Apariencia > Tema. `MainActivity` lo pasa al scaffold, y el menú y las páginas de sección lo leen de `LocalFantasyMenuNames`.
+- Las páginas de Ajustes que comparten el ViewModel del hub lo buscaban con `getBackStackEntry(SettingsRoute)`, que falla si Ajustes no está debajo. Desde Skills no lo está, así que ahora lo buscan en Ajustes, después en Skills y, si no, en su propia entrada (`settingsOwner`).
+- Los botones de la biblioteca vacía («Sincronizar» y «Buscar») cambian de sección y abren la página, como antes cambiaban de pestaña.
+- Textos en inglés y español. Los nombres de fantasía son `translatable="false"`.
+
+### Verificación
+
+- Windows, con `--no-daemon` y un módulo detrás de otro, compilan sin errores `:core:data`, `:core:ui`, `:feature:home`, `:feature:settings` y `:app` (`compileDebugKotlin`): 7 min 40 s los dos primeros y 17 min 43 s los demás. Los avisos de anotación en `TopLevelDestination` ya salían con el enum de Stash.
+- `HomeSectionsStartTabTest`: 2 pruebas, 0 fallos. `SettingsViewModelTest`: 35 pruebas, 0 fallos.
+- El resto de pruebas y el APK, en la CI del PR.
+
+### Pendiente
+
+- Ajustes > Diseño de Inicio aún lista Tu escucha, Tu registro y las mezclas del registro, que ya no salen en Home.
+- Nadie ha visto el menú en un móvil: ancho real en pantallas estrechas, TalkBack, texto grande (una etiqueta larga se corta con puntos suspensivos) y el modo horizontal.
+
 ## 16 de diciembre de 2026 · `feat/nervegear-themes` (Claude Code)
 
 ### Punto de partida

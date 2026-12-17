@@ -2,6 +2,8 @@ package com.stash.app.navigation
 
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.Column
@@ -108,16 +110,27 @@ import dev.chrisbanes.haze.rememberHazeState
 fun StashScaffold(
     pendingDeepLink: String? = null,
     onDeepLinkConsumed: () -> Unit = {},
-    startTab: StartTab = StartTab.HOME,
+    startTab: StartTab = StartTab.LIBRARY,
     losslessNotices: Flow<LosslessQuotaNotice> = emptyFlow(),
     tidyNotices: Flow<Int?> = emptyFlow(),
     onTidyNoticeShown: suspend () -> Unit = {},
     clipNotices: Flow<Int?> = emptyFlow(),
     onClipNoticeShown: suspend () -> Unit = {},
+    /** Settings › Appearance › Menu names: the NerveGear menu's fantasy names, or conventional ones. */
+    fantasyMenuNames: Boolean = true,
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    // The section the page belongs to: the top-most section root on the back stack, so the menu keeps it lit on the
+    // section's own pages too (a playlist from Inventory, Search in Explore).
+    val currentTab = remember(navBackStackEntry) {
+        navController.currentBackStack.value.asReversed().firstNotNullOfOrNull { entry ->
+            TopLevelDestination.entries.firstOrNull { entry.destination.hasRoute(it.route::class) }
+        }
+    }
+    // The NerveGear menu open beside the page, or folded into a strip (DESIGN.md: it may fold on a small screen).
+    var railExpanded by rememberSaveable { mutableStateOf(true) }
     // The Recap story and Your record are full screen: no mini player, no tab bar, drawn under the status bar.
     // So is the account flow (sign up, sign in): the listener's covers, edge to edge.
     val immersive = navBackStackEntry?.destination?.let { it.hasRoute<RecapRoute>() || it.hasRoute<YourRecordRoute>() || it.hasRoute<AccountRoute>() } == true
@@ -313,8 +326,8 @@ fun StashScaffold(
                 )
                 if (result == SnackbarResult.ActionPerformed) {
                     // The supporter unlock is on Lossless sources, which reads its view model
-                    // from Settings' entry: Settings first, then Audio & Quality so Back lands there.
-                    navigateToTab(TopLevelDestination.SETTINGS)
+                    // from Settings' entry: Settings (System) first, then Audio & Quality so Back lands there.
+                    navigateToTab(TopLevelDestination.SYSTEM)
                     navController.navigate(SettingsAudioQualityRoute) { launchSingleTop = true }
                     navController.navigate(SettingsLosslessSourcesRoute) { launchSingleTop = true }
                 }
@@ -456,24 +469,9 @@ fun StashScaffold(
                         )
                     }
 
-                    // The tab bar slides away as the player opens (gone by 60 %) and comes back as
-                    // it closes: a layer move with the finger, never a re-layout. It fades out faster
-                    // than it slides (gone by 12 %), so it never shows through the system's 3-button
-                    // bar on its way down.
-                    if (miniOverRecord) {
-                        // No tab bar on the record: the mini player sits on the system bar's inset
-                        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
-                    } else {
-                        StashNavigationBar(
-                            currentRoute = currentRoute,
-                            onNavigate = ::navigateToTab,
-                            modifier = Modifier.graphicsLayer {
-                                val p = playerSheet.progress
-                                translationY = size.height * PlayerSheetMath.tabBarHide(p)
-                                alpha = PlayerSheetMath.tabBarAlpha(p)
-                            },
-                        )
-                    }
+                    // No tab bar under it any more: the sections are the NerveGear menu beside the page
+                    // (DESIGN.md), and the mini player sits on the system bar's inset.
+                    Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
                 }
             }
         },
@@ -523,19 +521,44 @@ fun StashScaffold(
                 }
                 .hazeSource(hazeState),
         ) {
-        StashNavHost(
-            navController = navController,
-            modifier = Modifier.fillMaxSize(),
-            onSelectionModeChanged = { selectionActive = it },
-            onRecordMixesShown = { recordMixesShown = it },
-            onNavigateToTab = ::navigateToTab,
-            startDestination = when (startTab) {
-                StartTab.HOME -> HomeRoute
-                StartTab.LIBRARY -> LibraryRoute
-                StartTab.SEARCH -> SearchRoute
-            },
-            posting = communityPosting,
-        )
+        // The NerveGear menu beside the page, the page keeping the rest of the width. Not while a screen is selecting
+        // (its own bar owns the screen) nor on the full-screen record, Recap and account flow. It stops above the
+        // bottom chrome, and below the status bar on a page drawn under it.
+        CompositionLocalProvider(LocalFantasyMenuNames provides fantasyMenuNames) {
+        Row(Modifier.fillMaxSize()) {
+            if (!selectionActive && !immersive) {
+                NerveGearRail(
+                    currentTab = currentTab,
+                    expanded = railExpanded,
+                    onExpandedChange = { railExpanded = it },
+                    onNavigate = ::navigateToTab,
+                    modifier = Modifier.padding(
+                        top = if (bleedTop) innerPadding.calculateTopPadding() else 0.dp,
+                        bottom = bottomChrome,
+                    ),
+                )
+            }
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+            ) {
+                StashNavHost(
+                    navController = navController,
+                    modifier = Modifier.fillMaxSize(),
+                    onSelectionModeChanged = { selectionActive = it },
+                    onRecordMixesShown = { recordMixesShown = it },
+                    onNavigateToTab = ::navigateToTab,
+                    // Inventory unless Open Aincrad Music on says Explore; Search is a page of Explore now.
+                    startDestination = when (startTab) {
+                        StartTab.LIBRARY -> LibraryRoute
+                        StartTab.HOME, StartTab.SEARCH -> HomeRoute
+                    },
+                    posting = communityPosting,
+                )
+            }
+        }
+        }
         }
         }
     }

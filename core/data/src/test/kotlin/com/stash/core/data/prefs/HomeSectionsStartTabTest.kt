@@ -10,7 +10,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** Settings > Appearance > Open Stash on (#428). */
+/** Settings > Appearance > Open Stash on (#428); Aincrad Music opens on Inventory until set (17 December 2026). */
 @RunWith(RobolectricTestRunner::class)
 class HomeSectionsStartTabTest {
     private lateinit var context: Context
@@ -20,22 +20,22 @@ class HomeSectionsStartTabTest {
         context.getSharedPreferences(HomeSectionsPreference.START_TAB_PREFS, Context.MODE_PRIVATE).edit().clear().commit()
     }
 
-    @Test fun `Home until set, then what was set`() = runTest {
+    @Test fun `Inventory until set, then what was set`() = runTest {
         val pref = HomeSectionsPreference(context)
-        assertEquals(StartTab.HOME, pref.startTab.first())
-
-        pref.setStartTab(StartTab.LIBRARY)
         assertEquals(StartTab.LIBRARY, pref.startTab.first())
+
+        pref.setStartTab(StartTab.HOME)
+        assertEquals(StartTab.HOME, pref.startTab.first())
 
         pref.setStartTab(StartTab.SEARCH)
         // A fresh instance (the next launch) reads it synchronously.
         assertEquals(StartTab.SEARCH, HomeSectionsPreference(context).startTabNow)
     }
 
-    @Test fun `an unknown stored value reads as Home`() = runTest {
+    @Test fun `an unknown stored value reads as Inventory`() = runTest {
         context.getSharedPreferences(HomeSectionsPreference.START_TAB_PREFS, Context.MODE_PRIVATE).edit()
             .putString(HomeSectionsPreference.START_TAB_KEY, "SYNC").commit()
-        assertEquals(StartTab.HOME, HomeSectionsPreference(context).startTab.first())
-        assertEquals(StartTab.HOME, HomeSectionsPreference(context).startTabNow)
+        assertEquals(StartTab.LIBRARY, HomeSectionsPreference(context).startTab.first())
+        assertEquals(StartTab.LIBRARY, HomeSectionsPreference(context).startTabNow)
     }
 }

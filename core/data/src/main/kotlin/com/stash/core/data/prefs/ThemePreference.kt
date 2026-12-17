@@ -53,4 +53,14 @@ interface ThemePreference {
 
     /** Persists the UI scale, clamped to the range and snapped to the 0.05 grid. */
     suspend fun setUiScale(scale: Float)
+
+    /**
+     * Settings › Appearance › Menu names: whether the NerveGear menu shows its fantasy names (Status, Inventory,
+     * Explore, Skills, Party, System), the default, or conventional ones in the app's language (owner's decision,
+     * 17 December 2026).
+     */
+    val fantasyMenuNames: Flow<Boolean>
+
+    /** Persists the Menu names choice. */
+    suspend fun setFantasyMenuNames(enabled: Boolean)
 }

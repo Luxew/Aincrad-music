@@ -103,4 +103,18 @@ class ThemePreferencesManager @Inject constructor(
             prefs[uiScaleKey] = UiScale.snap(scale)
         }
     }
+
+    private val fantasyMenuNamesKey = booleanPreferencesKey("fantasy_menu_names")
+
+    /** Emits the Menu names choice, fantasy names unless turned off; deduped (theme writes re-emit). */
+    override val fantasyMenuNames: Flow<Boolean> = context.themeDataStore.data.map { prefs ->
+        prefs[fantasyMenuNamesKey] ?: true
+    }.distinctUntilChanged()
+
+    /** Persists the Menu names choice. */
+    override suspend fun setFantasyMenuNames(enabled: Boolean) {
+        context.themeDataStore.edit { prefs ->
+            prefs[fantasyMenuNamesKey] = enabled
+        }
+    }
 }
