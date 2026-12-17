@@ -1,5 +1,42 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 16 de diciembre de 2026 · `feat/nervegear-link-start` (Claude Code)
+
+### Punto de partida
+
+- [PR #12](https://github.com/Luxew/Aincrad-music/pull/12) (keystore propia): solo documentación, sin CI. Con autorización del propietario se fusionó en `feat/foundation` con «Create a merge commit»: `df87d1c`, padres `3780317` y `675fccc`, árbol idéntico a `675fccc`. Con él se cerró el paso 4.
+- El propietario pidió empezar el paso 5. Primer corte elegido: Link Start, porque DESIGN.md lo especifica entero y no toca ninguna pantalla de Stash. Esta rama sale de `df87d1c`.
+
+### Cambios
+
+- `core/ui/.../nervegear/NerveGearPalette.kt`: los colores de DESIGN.md (Aincrad Original, Black Swordsman y diagnósticos). DESIGN.md no da valor al verde menta: `#8FE3C6` es provisional.
+- `core/ui/.../nervegear/LinkStartTimeline.kt`: la línea de tiempo, en Kotlin puro.
+  - Estándar, 3,3 s: visor 0,5 s; fundido a blanco 0,4 s; prismas 0,65 s; diagnósticos 0,65 s; bienvenida 0,6 s; túnel 0,5 s.
+  - Reducido, 0,7 s: solo la bienvenida.
+  - Ni la etapa de idioma y perfil ni el modo cinematográfico de 22,55 s están hechos.
+- `core/ui/.../nervegear/LinkStart.kt`: el composable, dibujado en Canvas y sin recursos del anime.
+  - Cada frame se calcula con `withFrameMillis`; el composable solo se recompone al cambiar de etapa, y lo demás se lee en las fases de dibujo y de capa.
+  - Lo terminan, una sola vez, el final de la secuencia, «Saltar» (botón de 48 dp como mínimo, sobre los márgenes del sistema) o un toque en cualquier parte.
+  - Con «Quitar animaciones» (`rememberReducedMotion`) usa el modo reducido, que se dibuja sobre el fondo del tema de la app. Bajo Ahorro de batería no se reduce, igual que las demás transiciones de un solo disparo de Stash.
+  - Los anillos de diagnóstico no llevan textos de estado: DESIGN.md prohíbe inventar OK.
+  - Los títulos («LINK START», «WELCOME TO AINCRAD MUSIC», «AINCRAD MUSIC») son marca y no se traducen.
+- `core/ui/src/main/res`: «Skip» y «Link Start intro» (TalkBack) en `values`, y «Saltar» e «Introducción Link Start» en un `values-es` nuevo, que cubre todas las variantes de español. El resto de `core:ui` no tiene español: si se activa lint, `MissingTranslation` lo señalará.
+- `app/.../MainActivity.kt`: Link Start va sobre `StashScaffold` cuando la actividad se crea desde el lanzador (`ACTION_MAIN` + `CATEGORY_LAUNCHER`), sin estado guardado y sin venir de Recientes. Los enlaces, la notificación multimedia y lo compartido entran directos. Atrás lo salta. El scaffold va en un `Box(propagateMinConstraints = true)` para conservar el tamaño exacto que tenía como raíz.
+- Pruebas nuevas:
+  - `LinkStartTimelineTest` (JVM): orden y duración de las etapas, fotogramas, opacidades y títulos sin «OK».
+  - `LinkStartTest` (Robolectric, con el reloj movido a mano): termina sola y una vez; el modo reducido acaba en menos de 1 s; «Saltar» y un toque la terminan al momento; el botón mide al menos 48 dp y TalkBack tiene la descripción.
+
+### Verificación
+
+- No se compiló en Windows: falta Rust, cargo-ndk y libclang para el APK completo, y la máquina tiene 7,75 GiB de RAM. La compilación y las pruebas quedan para la CI del PR.
+- Link Start no se ha visto en un dispositivo: falta comprobar el aspecto, la fluidez, la batería, TalkBack y el escalado de texto.
+
+### Pendiente
+
+1. CI del PR y fusión, si el propietario la autoriza.
+2. Que el propietario decida cómo se reparten las pantallas de Stash (Home, Library, Search, Sync, Settings) entre Status, Inventory, Explore, Skills, Party y System, y si se ven los nombres de fantasía o los convencionales.
+3. Los temas Aincrad Original y Black Swordsman sobre `StashTheme`; después, los iconos propios, la barra tipo HP, los diálogos NerveGear, el modo cinematográfico con su ajuste, y quitar las pantallas de Stash apagadas.
+
 ## 16 de diciembre de 2026 · `chore/foundation-release-signing` (Claude Code)
 
 ### Punto de partida

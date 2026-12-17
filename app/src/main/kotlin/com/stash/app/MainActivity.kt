@@ -11,15 +11,20 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.Lifecycle
@@ -41,6 +46,7 @@ import com.stash.core.media.listen.ListenTogetherController
 import com.stash.core.media.listen.ListenTogetherState
 import com.stash.core.ui.components.LocalCreateTrackLink
 import com.stash.core.ui.components.LocalListenTogetherRole
+import com.stash.core.ui.nervegear.LinkStart
 import com.stash.core.ui.theme.LocalUiScaleMax
 import com.stash.core.ui.theme.StashTheme
 import com.stash.data.download.files.LocalImportCoordinator
@@ -252,7 +258,15 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // Link Start (docs/DESIGN.md): once per cold launch from the launcher, over the app as it loads underneath. Not on a
+        // restore, a Recents relaunch, a deep link, the media notification or a share: those open where they were going.
+        val linkStartOnLaunch = savedInstanceState == null &&
+            intent?.action == Intent.ACTION_MAIN &&
+            intent?.hasCategory(Intent.CATEGORY_LAUNCHER) == true &&
+            (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0
+
         setContent {
+            var linkStart by rememberSaveable { mutableStateOf(linkStartOnLaunch) }
             val themeMode by themeModeFlow.collectAsState(initial = initialThemeMode)
             val amoledDark by themePreference.amoledDark.collectAsState(initial = initialAmoledDark)
             LaunchedEffect(themeMode, amoledDark) {
@@ -316,16 +330,24 @@ class MainActivity : AppCompatActivity() {
                     com.stash.core.ui.components.LocalListenTogetherHostName provides hostName,
                     LocalCreateTrackLink provides createTrackLink,
                 ) {
-                    StashScaffold(
-                        pendingDeepLink = pendingDeepLink.value,
-                        onDeepLinkConsumed = { pendingDeepLink.value = null },
-                        startTab = startTab,
-                        losslessNotices = losslessQuota.noticeEvents,
-                        tidyNotices = duplicateCleanupState.pendingNotice,
-                        onTidyNoticeShown = duplicateCleanupState::noticeShown,
-                        clipNotices = existingClipCheckState.pendingNotice,
-                        onClipNoticeShown = existingClipCheckState::noticeShown,
-                    )
+                    // The scaffold keeps the window's exact size (propagateMinConstraints), as it had as the root.
+                    Box(Modifier.fillMaxSize(), propagateMinConstraints = true) {
+                        StashScaffold(
+                            pendingDeepLink = pendingDeepLink.value,
+                            onDeepLinkConsumed = { pendingDeepLink.value = null },
+                            startTab = startTab,
+                            losslessNotices = losslessQuota.noticeEvents,
+                            tidyNotices = duplicateCleanupState.pendingNotice,
+                            onTidyNoticeShown = duplicateCleanupState::noticeShown,
+                            clipNotices = existingClipCheckState.pendingNotice,
+                            onClipNoticeShown = existingClipCheckState::noticeShown,
+                        )
+                        if (linkStart) {
+                            // Back skips the intro rather than leaving the app behind it.
+                            BackHandler { linkStart = false }
+                            LinkStart(onFinished = { linkStart = false })
+                        }
+                    }
                 }
             }
         }

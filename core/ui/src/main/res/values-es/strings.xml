@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Link Start (docs/DESIGN.md). The rest of core:ui has no Spanish yet. -->
+    <string name="link_start_skip">Saltar</string>
+    <string name="link_start_description">Introducción Link Start</string>
+</resources>
