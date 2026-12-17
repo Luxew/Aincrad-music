@@ -211,5 +211,5 @@ fun DiagnosticsPreviewScreen(
     }
 }
 
-/** Same page Home's "Report an issue" opened directly before the preview sat in front of it. */
-private const val ISSUE_TRACKER_URL = "https://github.com/rawnaldclark/Stash/issues/new"
+/** Aincrad Music's own tracker: a report from this app is about this app, not about Stash. */
+private const val ISSUE_TRACKER_URL = "https://github.com/Luxew/Aincrad-music/issues/new"

@@ -2,6 +2,7 @@ package com.stash.feature.settings
 
 import com.stash.core.data.prefs.HomeSection
 import com.stash.core.data.prefs.effectiveHomeSectionOrder
+import com.stash.core.data.prefs.movedHomeSectionOrder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -47,5 +48,29 @@ class HomeLayoutEntriesTest {
     @Test fun `an order without the mixes shows none under the card`() {
         val entries = homeLayoutEntries(HomeSection.entries - HomeSection.RECORD_MIXES)
         assertNull(entries.single { it.section == HomeSection.YOUR_RECORD }.under)
+    }
+
+    // ── Aincrad Music: the editor lists only what Explore shows ──
+
+    @Test fun `the editor leaves out Stash's server sections and Status's own`() {
+        val listed = homeLayoutOrder(effectiveHomeSectionOrder(emptyList(), promoted = true))
+        assertTrue(listed.none { it in SectionsNotOnExplore })
+        assertEquals(HomeSection.entries.size - SectionsNotOnExplore.size, listed.size)
+        assertEquals(HomeSection.DISCOVER, listed.first())
+    }
+
+    @Test fun `a row dropped on another lands next to it in the stored order, past the hidden sections`() {
+        // Your playlists, Made for you (hidden), Radios: Radios moved up one row on screen goes above Your playlists.
+        val stored = listOf(HomeSection.DISCOVER, HomeSection.YOUR_PLAYLISTS, HomeSection.MADE_FOR_YOU, HomeSection.RADIOS)
+        val up = movedHomeSectionOrder(stored, HomeSection.RADIOS, storedHomeSectionIndex(stored, HomeSection.YOUR_PLAYLISTS)!!)!!
+        assertEquals(listOf(HomeSection.DISCOVER, HomeSection.RADIOS, HomeSection.YOUR_PLAYLISTS), homeLayoutOrder(up))
+        // And back down: Radios dropped on Your playlists' row goes just below it.
+        val down = movedHomeSectionOrder(up, HomeSection.RADIOS, storedHomeSectionIndex(up, HomeSection.YOUR_PLAYLISTS)!!)!!
+        assertEquals(listOf(HomeSection.DISCOVER, HomeSection.YOUR_PLAYLISTS, HomeSection.RADIOS), homeLayoutOrder(down))
+        assertTrue(HomeSection.MADE_FOR_YOU in down)
+    }
+
+    @Test fun `a target that isn't stored gives no move`() {
+        assertNull(storedHomeSectionIndex(listOf(HomeSection.DISCOVER), HomeSection.RADIOS))
     }
 }

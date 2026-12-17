@@ -51,10 +51,32 @@ import com.stash.feature.settings.components.SettingsScaffold
 import com.stash.feature.settings.components.SettingsToggleRow
 import com.stash.feature.settings.components.settingsDivider
 
-/** How many of Home's sections are showing (Community has its own switch, not the hidden set). */
-internal fun SettingsUiState.homeSectionsShown(): Int = homeSectionOrder.count { section ->
-    if (section == HomeSection.COMMUNITY) communityOn else section !in homeSectionsHidden
-}
+/** How many of the editor's sections are showing ([homeLayoutOrder]: Explore's own, none of them Community). */
+internal fun SettingsUiState.homeSectionsShown(): Int = homeLayoutOrder(homeSectionOrder).count { it !in homeSectionsHidden }
+
+/**
+ * The sections Aincrad Music's Explore never shows, so the editor leaves them out: Made for you and Community need Stash's
+ * servers, which are off (PR #8), and Your listening, Your record and its mixes are Status's (owner, 17 December 2026).
+ * The stored order keeps them, in place.
+ */
+internal val SectionsNotOnExplore: Set<HomeSection> = setOf(
+    HomeSection.MADE_FOR_YOU,
+    HomeSection.COMMUNITY,
+    HomeSection.YOUR_LISTENING,
+    HomeSection.YOUR_RECORD,
+    HomeSection.RECORD_MIXES,
+)
+
+/** [order] as the editor lists it: without [SectionsNotOnExplore]. */
+internal fun homeLayoutOrder(order: List<HomeSection>): List<HomeSection> = order.filter { it !in SectionsNotOnExplore }
+
+/**
+ * Where a section dropped on [target]'s row of the editor goes in the whole stored [order], counted the way the store
+ * counts (RECORD_MIXES rides with its card). Taking it there puts it just before [target] from below and just after it
+ * from above, as on screen, whatever hidden sections sit between. Null when [target] isn't in [order].
+ */
+internal fun storedHomeSectionIndex(order: List<HomeSection>, target: HomeSection): Int? =
+    order.filter { it != HomeSection.RECORD_MIXES }.indexOf(target).takeIf { it >= 0 }
 
 /**
  * One movable entry of the Home layout editor: [section], whether it can go up or down a place (TalkBack's Move up / Move
@@ -116,12 +138,17 @@ fun SettingsHomeLayoutScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
         )
-        val order = uiState.homeSectionOrder
+        val stored = uiState.homeSectionOrder
+        val order = homeLayoutOrder(stored)
+        // A row taken to where [target]'s row is, as a move in the stored order.
+        val dropOn: (HomeSection, HomeSection?) -> Unit = { section, target ->
+            target?.let { storedHomeSectionIndex(stored, it) }?.let { viewModel.onHomeSectionDropped(section, it) }
+        }
         // Dragged by the handle like a song in the queue; the drop saves the order once, as one move.
         val reorder = rememberReorderableColumnState(
             keys = homeLayoutEntries(order).map { it.section },
             scrollState = scrollState,
-            onMove = viewModel::onHomeSectionDropped,
+            onMove = { section, to -> dropOn(section, order.getOrNull(to)) },
         )
         // The rows as shown, a drag's moves included, with the record's mixes under the card when the order has them.
         val entries = homeLayoutEntries(
@@ -162,8 +189,8 @@ fun SettingsHomeLayoutScreen(
                                         held = held,
                                         canMoveUp = entry.canMoveUp && !reorder.isDragging,
                                         canMoveDown = entry.canMoveDown && !reorder.isDragging,
-                                        onMoveUp = { viewModel.onHomeSectionMoved(section, up = true) },
-                                        onMoveDown = { viewModel.onHomeSectionMoved(section, up = false) },
+                                        onMoveUp = { dropOn(section, order.getOrNull(order.indexOf(section) - 1)) },
+                                        onMoveDown = { dropOn(section, order.getOrNull(order.indexOf(section) + 1)) },
                                         onShownChange = { shown ->
                                             if (community) viewModel.onCommunityOnChanged(shown) else viewModel.onHomeSectionHiddenChanged(section, hide = !shown)
                                         },

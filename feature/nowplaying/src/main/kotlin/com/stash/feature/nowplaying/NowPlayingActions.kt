@@ -69,8 +69,8 @@ internal val CLOUD_HIDDEN: Set<NowPlayingAction> = setOf(NowPlayingAction.FLAG_W
  * menu had before pins: no Radio, Queue or Speed in a room; no Speed while casting; Post to
  * Community only while Community is on; Cast exactly where its automatic button showed (a
  * phone that can Cast, outside a Listen Together room: the two exclude each other). Go live only
- * while Sessions is on, and from outside a room or on the air (there it reads "On the air"); a
- * session has its own room, so Listen together's sheet isn't offered in one.
+ * while Sessions is on, and from outside a room or on the air (there it reads "On the air"). Listen together never:
+ * its rooms live on Stash's share Worker, which Aincrad Music turned off (PR #8), so it could only fail.
  */
 internal fun isActionAvailable(action: NowPlayingAction, ctx: ActionContext): Boolean = when {
     ctx.isPreview && action == NowPlayingAction.DOWNLOAD -> false
@@ -85,7 +85,7 @@ private fun isActionAvailableForAnySong(action: NowPlayingAction, ctx: ActionCon
     NowPlayingAction.RADIO, NowPlayingAction.QUEUE -> !ctx.inRoom
     NowPlayingAction.PLAYBACK_SPEED -> !ctx.inRoom && !ctx.casting
     NowPlayingAction.POST_TO_COMMUNITY -> ctx.communityAvailable
-    NowPlayingAction.LISTEN_TOGETHER -> !ctx.inSession
+    NowPlayingAction.LISTEN_TOGETHER -> false
     NowPlayingAction.GO_LIVE -> ctx.sessionsOn && (!ctx.inRoom || ctx.hostingSession)
     NowPlayingAction.STREAM_QUALITY -> ctx.streams && !ctx.onBrowser
     else -> true
@@ -191,6 +191,8 @@ internal fun editableActions(pins: Set<NowPlayingAction>, ctx: ActionContext): L
         it in pins || when (it) {
             NowPlayingAction.POST_TO_COMMUNITY -> ctx.communityAvailable
             NowPlayingAction.GO_LIVE -> ctx.sessionsOn
+            // Off in Aincrad Music (see isActionAvailable); listed only while still pinned, so it can be unpinned.
+            NowPlayingAction.LISTEN_TOGETHER -> false
             NowPlayingAction.CAST -> ctx.castSupported || ctx.hasBrowser
             else -> true
         }

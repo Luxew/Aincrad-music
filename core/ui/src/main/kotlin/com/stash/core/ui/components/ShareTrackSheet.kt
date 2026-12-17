@@ -22,11 +22,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +35,6 @@ import com.stash.core.model.share.SharedTrack
 import com.stash.core.model.share.toSharedTrackWithArt
 import com.stash.core.ui.theme.StashTheme
 import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -68,9 +62,6 @@ fun ShareTrackSheet(
     val artist = track.artist
     val spotifyUrl = spotifyShareUrl(track.spotifyUri)
     val youtubeUrl = youtubeShareUrl(track.youtubeId)
-    val createLink = LocalCreateTrackLink.current
-    val scope = rememberCoroutineScope()
-    var linking by remember { mutableStateOf(false) }
 
     fun send(text: String) {
         val intent = Intent(Intent.ACTION_SEND).apply {
@@ -110,22 +101,8 @@ fun ShareTrackSheet(
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-        ShareRow(
-            label = "Stash link",
-            tint = MaterialTheme.colorScheme.primary,
-            busy = linking,
-            onClick = {
-                linking = true
-                // Closing the sheet mid-wait cancels this with it, and nothing is shared.
-                scope.launch {
-                    try {
-                        send("$artist — $title\n${stashSongLink(track, createLink)}")
-                    } finally {
-                        linking = false
-                    }
-                }
-            },
-        )
+        // No "Stash link": it made a stashfm.app link on Stash's share Worker, which Aincrad Music turned off (PR #7),
+        // and the page offers Stash, not this app.
         if (spotifyUrl != null) {
             ShareRow(
                 label = "Spotify link",

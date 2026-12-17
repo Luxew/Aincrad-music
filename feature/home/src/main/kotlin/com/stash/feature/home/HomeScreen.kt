@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -64,12 +65,9 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.RemoveCircleOutline
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -101,19 +99,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.foundation.layout.aspectRatio
 import com.stash.core.ui.ambient.LocalAlbumChrome
 import com.stash.core.ui.ambient.LocalThemeAccent
 import com.stash.core.ui.ambient.albumGlow
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -187,11 +180,8 @@ fun HomeScreen(
     onSeeAllMixes: (MixRail) -> Unit = {},
     onReportIssue: () -> Unit = {},
     onOpenHomeLayout: () -> Unit = {},
-    onShareMix: (Long) -> Unit = {},
     /** Explore's search field, under the title row: opens Search. Null shows none. */
     onOpenSearch: (() -> Unit)? = null,
-    /** Community's section, from feature/community; the app fills it (spec 2026-09-26 §3). */
-    communitySection: @Composable () -> Unit = {},
     /** "Your listening", from feature/listening; renders nothing until there's a listen. */
     yourListeningSection: @Composable () -> Unit = {},
     /** "Your record", from feature/record: the way into the record, or its invitation. */
@@ -283,35 +273,7 @@ fun HomeScreen(
         // Edge to edge under the glass mini player + tab bar: they blur the feed as it scrolls by.
         contentPadding = PaddingValues(bottom = bottomChromePadding(120.dp)),
     ) {
-        // ── Supporter pill (full row) ─────────────────────────────────
-        // v0.9.13: live data from TipJarRepository. Tap → ko-fi.
-        item {
-            val tipJar = uiState.tipJar
-            val pillSupporters = remember(tipJar) {
-                val live = tipJar.supporters.map {
-                    Supporter(name = it.name, amount = "$${it.amountUsd}", message = it.message)
-                }
-                // Legacy donors pre-date the Ko-fi webhook and exist nowhere
-                // in the Worker's KV — they always ride the tape (deduped in
-                // case they ever re-donate through the live pipeline).
-                val liveNames = live.map { it.name.lowercase() }.toSet()
-                live + LEGACY_SUPPORTERS.filter { it.name.lowercase() !in liveNames }
-            }
-            // Edge-to-edge: the ticker runs the full screen width, no card
-            // chrome — maximum runway for the scrolling messages.
-            SupporterTicker(
-                supporters = pillSupporters,
-                remoteAnnouncements = tipJar.announcements,
-                remoteEvery = tipJar.every,
-                // Above the wordmark (owner, 2026-10-22): the title row's own padding spaces it.
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-
-        // ── App title row: wordmark + social icons ────────────────────
-        // v0.9.13: empty space to the right of the wordmark holds quick
-        // links to the project (GitHub, X). Supporter pill moves back
-        // to its own full-width row below.
+        // ── App title row: the app's name, the streaming mode and the report-an-issue menu ──
         item {
             Row(
                 modifier = Modifier
@@ -319,20 +281,16 @@ fun HomeScreen(
                     .padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // One ink (owner, 2026-10-11): white on dark / aubergine on light, and while a song
-                // plays the contrast-checked tint of its mood colour, crossfading over 800 ms. Read
-                // at draw time, so the crossfade redraws the wordmark without recomposing the feed.
-                val wordmark = painterResource(id = com.stash.core.ui.R.drawable.wordmark_stash)
+                // The app's name in place of Stash's wordmark, in the same ink: white on dark, dark on light, and the
+                // contrast-checked tint of the song's colour while one plays.
                 val chrome = LocalAlbumChrome.current
-                val wordmarkDesc = stringResource(R.string.home_cd_wordmark)
-                Spacer(
-                    modifier = Modifier
-                        .height(37.dp)
-                        .aspectRatio(wordmark.intrinsicSize.width / wordmark.intrinsicSize.height)
-                        .semantics { contentDescription = wordmarkDesc }
-                        .drawBehind {
-                            with(wordmark) { draw(size, colorFilter = ColorFilter.tint(chrome.wordmark)) }
-                        },
+                Text(
+                    text = "Aincrad Music",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = chrome.wordmark,
+                    maxLines = 1,
+                    modifier = Modifier.semantics { heading() },
                 )
                 Spacer(modifier = Modifier.weight(1f))
 
@@ -344,21 +302,6 @@ fun HomeScreen(
                     streamingEnabled = streamingEnabled,
                     onClick = { showStreamingSheet = true },
                 )
-
-                val socialUriHandler = LocalUriHandler.current
-                androidx.compose.material3.IconButton(
-                    onClick = { socialUriHandler.openUri(STASH_DISCORD_URL) },
-                    modifier = Modifier.size(40.dp),
-                ) {
-                    androidx.compose.material3.Icon(
-                        painter = androidx.compose.ui.res.painterResource(
-                            id = com.stash.core.ui.R.drawable.ic_brand_discord,
-                        ),
-                        contentDescription = stringResource(R.string.home_cd_discord),
-                        tint = androidx.compose.ui.graphics.Color(0xFF5865F2),
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
 
                 var showHelpMenu by remember { mutableStateOf(false) }
                 Box {
@@ -405,54 +348,6 @@ fun HomeScreen(
                                 // the GitHub link at its foot — a bug filed with the
                                 // report attached is one nobody has to ask about.
                                 onReportIssue()
-                            },
-                        )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        DropdownMenuItem(
-                            text = {
-                                Column {
-                                    Text(
-                                        text = stringResource(R.string.home_help_translate),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.home_help_translate_desc),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Filled.Language,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            },
-                            onClick = {
-                                showHelpMenu = false
-                                runCatching { socialUriHandler.openUri(STASH_WEBSITE_URL) }
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    text = stringResource(R.string.home_request_translator_access),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            },
-                            onClick = {
-                                showHelpMenu = false
-                                runCatching { socialUriHandler.openUri(STASH_TRANSLATE_ACCESS_FORM_URL) }
                             },
                         )
                     }
@@ -721,24 +616,9 @@ fun HomeScreen(
                         )
                     }
                 }
-                HomeSection.MADE_FOR_YOU -> if (uiState.madeForYou.isNotEmpty()) {
-                    item(key = "section_made_for_you") {
-                        CardRail(
-                            title = stringResource(R.string.home_section_made_for_you),
-                            actionText = stringResource(R.string.home_see_all),
-                            onActionClick = { onSeeAllMixes(MixRail.MADE_FOR_YOU) },
-                        ) {
-                            items(uiState.madeForYou.railCut(HOME_RAIL_LIMIT), key = { it.id }) { m ->
-                                MixRailCard(
-                                    title = m.title, artUrl = m.artUrl, source = m.source, sourceId = m.sourceId,
-                                    buildState = m.buildState, onClick = { openMix(m.id) },
-                                    onLongPress = { actionSheetMixId = m.id },
-                                    favorite = m.pinnedToHomeAt != null,
-                                )
-                            }
-                        }
-                    }
-                }
+                // Stash's Made for you and Community need its servers, which Aincrad Music turned off (PR #8): Home shows
+                // neither, whatever the stored layout says.
+                HomeSection.MADE_FOR_YOU, HomeSection.COMMUNITY -> Unit
                 HomeSection.RADIOS -> if (uiState.radios.isNotEmpty()) {
                     item(key = "section_radios") {
                         CardRail(
@@ -775,7 +655,6 @@ fun HomeScreen(
                         }
                     }
                 }
-                HomeSection.COMMUNITY -> item(key = "section_community") { communitySection() }
                 HomeSection.YOUR_LISTENING -> item(key = "section_your_listening") { yourListeningSection() }
                 HomeSection.YOUR_RECORD -> item(key = "section_your_record") { yourRecordSection() }
                 HomeSection.RECORD_MIXES -> item(key = "section_record_mixes") { recordMixesSection() }
@@ -942,14 +821,6 @@ fun HomeScreen(
                     label = stringResource(R.string.home_action_open),
                     onClick = {
                         openMix(id)
-                        actionSheetMixId = null
-                    },
-                )
-                MixActionRow(
-                    icon = Icons.Default.Share,
-                    label = stringResource(R.string.home_action_share_mix),
-                    onClick = {
-                        onShareMix(id)
                         actionSheetMixId = null
                     },
                 )
@@ -1229,192 +1100,6 @@ private fun LosslessOfflineBanner(
                     contentDescription = stringResource(R.string.home_cd_dismiss_lossless_offline_banner),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
-                )
-            }
-        }
-    }
-}
-
-// ── Supporter pill ───────────────────────────────────────────────────────
-
-private data class Supporter(
-    val name: String,
-    val amount: String,
-    val message: String,
-)
-
-// v0.9.13: report-an-issue link shown as a wrench icon next to the
-// wordmark on Home. Tap → GitHub new-issue form so users can file
-// bugs without leaving the project. Edit when the repo URL changes.
-
-// v0.9.38+: Discord invite shown as a chat-bubble icon (blurple-tinted)
-// to the left of the wrench. Tap → opens the invite in the default
-// browser. Edit when the invite rotates.
-private const val STASH_DISCORD_URL = "https://discord.gg/vcbjEby5PC"
-
-// Translation project on Weblate. Tap → Weblate project page.
-private const val STASH_WEBSITE_URL = "https://weblate.paraliyzed.net/projects/stash-music-app/"
-
-// Form to request translator access on Weblate.
-private const val STASH_TRANSLATE_ACCESS_FORM_URL =
-    "https://docs.google.com/forms/d/e/1FAIpQLSexDpqAvK82QlYYpC8J0ukwVXkzOQSjC8V10SPVbj1ug0ojow/viewform"
-
-private val LEGACY_SUPPORTERS = listOf(
-    Supporter(
-        name = "Cedric",
-        amount = "$10",
-        message = "Just downloaded Stash to replace Spotify. This is amazing bro. Thanks for your work.",
-    ),
-    Supporter(
-        name = "Slowcab",
-        amount = "$5",
-        message = "Amazing work! Keep sticking it to the man!",
-    ),
-    Supporter(
-        name = "RucaNebas",
-        amount = "$5",
-        message = "Awesome application! I hope continuous improvement and support",
-    ),
-)
-
-/**
- * Tape speed: 31 dp/s at first, 15 % quicker (owner, 2026-10-22), then 10 % quicker again
- * (owner, 2026-11-02: "+10 %" meant speed, not size; about 39.2 dp/s).
- */
-private val TickerSpeedPerSec = 31.dp * 1.15f * 1.1f
-
-/**
- * Tip-jar ticker — dublab-style community marquee.
- *
- * One slim strip, ALL supporters flowing through it as a continuous
- * horizontal scroll (name · amount, then their message, ✦-separated) —
- * grassroots radio-station energy instead of a rotating card. Tap
- * anywhere opens ko-fi; goal/progress tracking lives there.
- */
-@Composable
-private fun SupporterTicker(
-    supporters: List<Supporter>,
-    remoteAnnouncements: List<com.stash.core.data.tipjar.TickerAnnouncement>?,
-    remoteEvery: Int?,
-    modifier: Modifier = Modifier,
-) {
-    if (supporters.isEmpty()) return
-    val uriHandler = LocalUriHandler.current
-    val extendedColors = StashTheme.extendedColors
-
-    val ink = MaterialTheme.colorScheme.onSurface
-    val dim = MaterialTheme.colorScheme.onSurfaceVariant
-
-    // Supporters woven with station announcements (mission line, a nudge
-    // to buy music from artists) so the wire carries variety, not just gratitude.
-    // Separator: a dimmed interpunct — no color pop, so the
-    // strip stays quiet inside the app's palette.
-    // Announcements come from the tip jar Worker (changed without an update); the built-in lines
-    // are the fallback while it has sent none (old Worker, nothing fetched yet).
-    val builtIn = listOf(
-        stringResource(R.string.home_ticker_announcement_1),
-        stringResource(R.string.home_ticker_announcement_2),
-    )
-    val line = remember(supporters, ink, dim, builtIn, remoteAnnouncements, remoteEvery) {
-        val lines = resolveTickerLines(
-            remote = remoteAnnouncements,
-            remoteEvery = remoteEvery,
-            builtIn = builtIn,
-            today = java.time.LocalDate.now().toString(),
-        )
-        val segments = buildTickerSegments(
-            shoutouts = supporters.map { TickerSegment.Shoutout(it.name, it.amount, it.message) },
-            announcements = lines.texts,
-            every = lines.every,
-        )
-        buildAnnotatedString {
-            segments.forEach { seg ->
-                when (seg) {
-                    is TickerSegment.Shoutout -> {
-                        withStyle(SpanStyle(color = ink, fontWeight = FontWeight.SemiBold)) {
-                            append("${seg.name} · ${seg.amount}")
-                        }
-                        if (seg.message.isNotBlank()) {
-                            withStyle(SpanStyle(color = dim, fontStyle = FontStyle.Italic)) {
-                                append("  “${seg.message}”")
-                            }
-                        }
-                    }
-                    is TickerSegment.Announcement -> {
-                        // Station voice: quiet by design — muted ink, regular
-                        // weight (names are bold, quotes italic; this murmurs).
-                        withStyle(SpanStyle(color = dim)) {
-                            append(seg.text)
-                        }
-                    }
-                }
-                // Entry separator: the app's own interpunct, dimmed — no
-                // color pop, just a quiet beat of air between voices.
-                withStyle(SpanStyle(color = dim.copy(alpha = 0.5f))) { append("    ·    ") }
-            }
-        }
-    }
-
-    // Wall-clock marquee: offset is a pure function of elapsed-since-epoch
-    // (see marqueeOffsetPx), so the tape RESUMES mid-flow after the item
-    // leaves and re-enters composition. basicMarquee restarted from zero on
-    // every return to the top of Home — which is why announcements deep in
-    // the tape were never seen. rememberSaveable pins the epoch across
-    // lazy-item disposal.
-    val epochMs = rememberSaveable { System.currentTimeMillis() }
-    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    // Runs only while Home is in front: under the open player the tape holds still, and being
-    // wall-clock it picks up mid-flow when the player closes. With motion still (Remove
-    // animations, or Battery Saver) it holds too: the endless tape is a frame every refresh.
-    val tapeActive = com.stash.core.ui.components.rememberPageActive() &&
-        !com.stash.core.ui.ambient.rememberLoopsStill()
-    LaunchedEffect(tapeActive) {
-        if (!tapeActive) return@LaunchedEffect
-        while (true) {
-            withFrameMillis { nowMs = System.currentTimeMillis() }
-        }
-    }
-    val velocityPxPerSec = with(LocalDensity.current) { TickerSpeedPerSec.toPx() }
-    var tapeWidthPx by remember { mutableIntStateOf(0) }
-
-    // Full-bleed strip: no card, no border, no leading icon — every pixel
-    // of width belongs to the tape.
-    Surface(
-        modifier = modifier.clickable { uriHandler.openUri("https://ko-fi.com/rawnald") },
-        // AMOLED: the glass tint would keep the strip's pixels lit — let the
-        // pure-black ground show through instead.
-        color = if (com.stash.core.ui.theme.LocalIsAmoledTheme.current) {
-            Color.Transparent
-        } else {
-            extendedColors.glassBackground
-        },
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 10.dp)
-                .clipToBounds(),
-        ) {
-            Row(
-                modifier = Modifier
-                    .wrapContentWidth(align = Alignment.Start, unbounded = true)
-                    .graphicsLayer {
-                        translationX = -marqueeOffsetPx(nowMs - epochMs, velocityPxPerSec, tapeWidthPx)
-                    },
-            ) {
-                Text(
-                    text = line,
-                    style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1,
-                    softWrap = false,
-                    modifier = Modifier.onSizeChanged { tapeWidthPx = it.width },
-                )
-                // Second copy of the tape for a seamless wrap.
-                Text(
-                    text = line,
-                    style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1,
-                    softWrap = false,
                 )
             }
         }

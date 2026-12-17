@@ -1,5 +1,44 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 17 de diciembre de 2026 · `feat/remove-stash-entry-points` (Claude Code)
+
+### Punto de partida
+
+- [PR #18](https://github.com/Luxew/Aincrad-music/pull/18) (ajuste Link Start y modo cinematográfico): la ejecución 42 de la CI pasó en verde. `debug` compiló el APK en 12 min 54 s, `unit` pasó en 15 min 58 s y `native` en 1 min 1 s. Con la autorización del propietario para el paso 5, se fusionó en `feat/foundation` con «Create a merge commit»: `3c56c83`, con padres `07c5782` y `418c377`, y árbol idéntico a `418c377`.
+- Esta rama sale de `418c377`, que tiene el mismo árbol que `3c56c83`.
+- Es el último corte del paso 5: quita de la interfaz lo que Stash ofrecía y Aincrad Music apagó en los PR #4, #7 y #8, que al usarlo fallaba como sin conexión, y los enlaces que llevaban a la comunidad de Stash. Añade también el APK debug como artefacto de la CI, como decidió el propietario.
+
+### Cambios
+
+- Explore (el Home de Stash):
+  - Sin la cinta de donantes: la de Ko-fi, apagada en el PR #7, y los tres donantes antiguos de Stash escritos en el código.
+  - El nombre «Aincrad Music» sustituye al logotipo de Stash, con la misma tinta (la del color del álbum mientras suena una canción) y anunciado como encabezado.
+  - Sin el botón de Discord de Stash. El menú de ayuda pierde «Traducir» (el Weblate de Stash) y el formulario de acceso de traductor; queda «Informar de un problema».
+  - Sin las secciones «Made for you» y Community, aunque el orden guardado las tenga: necesitan los servidores de Stash (PR #8). La app ya no pasa la sección de Community a Explore.
+  - El menú de una mezcla pierde «Compartir».
+- Biblioteca: sin «Share mix» en el menú de una lista ni el botón de compartir en su cabecera. La hoja de compartir mezclas ya no se abre desde ningún sitio.
+- Compartir una canción: sin «Stash link», que creaba un enlace `stashfm.app` en el Worker de Stash (apagado en el PR #7) y cuya página ofrecía Stash. Quedan Spotify, YouTube Music y el texto «Artista — Título».
+- Reproductor: «Listen together» ya no aparece en la fila ni en ⋮, porque sus salas viven en el Worker de Stash (PR #8). Si estaba fijado, el editor de la fila aún lo lista para poder quitarlo.
+- Ajustes › Apariencia › Diseño de Home: lista solo las secciones de Explore. Faltan «Made for you» y Community (servidores de Stash) y «Tu escucha», «Tu registro» y sus mezclas, que son de Status desde el PR #16. El orden guardado las conserva en su sitio. Arrastrar o mover una fila la deja junto a la fila de destino en el orden guardado, haya o no secciones ocultas entre medias. El resumen («N de M») cuenta solo las de la lista.
+- «Abrir una incidencia en GitHub», tras la vista previa del diagnóstico, abre el gestor de Aincrad Music (`Luxew/Aincrad-music`) en lugar del de Stash.
+- CI: el trabajo `debug` sube el APK como artefacto `aincrad-music-debug-apk`, guardado 7 días, con `actions/upload-artifact` v7.0.2 fijado por commit (`cf430e0`) como las demás acciones. Solo se sube si el APK pasa las comprobaciones de alineación. Es la compilación debug con la clave debug, no una release, y las bibliotecas de 4 KiB siguen bloqueando la distribución.
+
+### Sin tocar
+
+- Las rutas y pantallas de Community, Sessions, estaciones, mezclas compartidas y Listen Together siguen en el código. Ya no hay botón que lleve a ellas, salvo un enlace externo o una sección guardada que la app ya no muestra.
+- `stashSongLink`, `LocalCreateTrackLink` y la hoja de compartir mezclas siguen en el código, con sus pruebas, sin que nada los use en pantalla.
+- El User-Agent `Stash/1.0` de MusicBrainz, Cover Art Archive, Discogs y LRCLIB, y la pantalla Acerca de, que acredita a Stash. Son trabajo aparte. La comprobación de actualizaciones, que apunta a las versiones de Stash, ya estaba apagada (`RELEASE_CHANNEL_ENABLED = false`): no pone nada en cola.
+
+### Verificación
+
+- Windows, con `--no-daemon`: `:feature:home`, `:feature:library`, `:feature:nowplaying`, `:feature:settings`, `:core:ui` y `:app` compilan sin errores (`compileDebugKotlin`). Un primer intento falló en una prueba que daba por hecho que una canción de la biblioteca ofrece todo lo que un archivo de All Songs oculta, «Listen together» incluido; ya no es así y la prueba lo dice. El segundo pasó en 9 min 7 s.
+- `NowPlayingActionsTest` 36 de 36: «Listen together» nunca aparece, y el editor solo lo lista si sigue fijado. `HomeLayoutEntriesTest` 7 de 7, con tres nuevas: el editor deja fuera las cinco secciones, una fila soltada sobre otra queda junto a ella en el orden guardado aunque haya secciones ocultas entre medias, y un destino que no está guardado no mueve nada. `ShareLinksTest` 9 de 9.
+- El resto de pruebas, el APK y el artefacto quedan para la CI.
+
+### Pendiente
+
+- Verlo en un móvil: Explore sin la cinta ni el logotipo, el menú ⋮ del reproductor y el editor del diseño de Home al arrastrar.
+
 ## 17 de diciembre de 2026 · `feat/nervegear-link-start-modes` (Claude Code)
 
 ### Punto de partida
