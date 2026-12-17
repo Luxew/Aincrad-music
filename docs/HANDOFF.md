@@ -1,5 +1,12 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 17 de diciembre de 2026 · cierre del paso 5 (Claude Code)
+
+- [PR #19](https://github.com/Luxew/Aincrad-music/pull/19) (quitar las entradas de Stash apagadas y subir el APK debug): la [ejecución 44](https://github.com/Luxew/Aincrad-music/actions/runs/50083818317) de la CI pasó en verde. `native` tardó 1 min 10 s, `debug` 13 min 49 s y `unit` 16 min 44 s. Con la autorización del propietario para el paso 5, se fusionó en `feat/foundation` con «Create a merge commit»: `b02c3b7`, con padres `3c56c83` y `2d166af`, y árbol idéntico a `2d166af`.
+- Primer artefacto: `aincrad-music-debug-apk`, de 188,6 MB, en la ejecución 44, que caduca el 24 de diciembre de 2026 a las 15:19 UTC. Su contenido es el APK debug compilado con el mismo árbol que `b02c3b7`, firmado con la clave debug. Solo pueden descargarlo cuentas con sesión en GitHub.
+- Con esto el paso 5 queda hecho en CI. Nada de lo que trae se ha visto en un móvil.
+- Este PR solo toca la documentación. La CI no corre con cambios en `**/*.md` ni en `docs/**`.
+
 ## 17 de diciembre de 2026 · `feat/remove-stash-entry-points` (Claude Code)
 
 ### Punto de partida
