@@ -63,4 +63,19 @@ interface ThemePreference {
 
     /** Persists the Menu names choice. */
     suspend fun setFantasyMenuNames(enabled: Boolean)
+
+    /**
+     * Settings › Appearance › Link Start: whether a cold launch from the launcher plays the intro, and which one
+     * ([LinkStartSetting]). The standard one unless changed. "Remove animations" still shortens it to a fade.
+     */
+    val linkStart: Flow<LinkStartSetting>
+
+    /** Persists the Link Start choice. */
+    suspend fun setLinkStart(setting: LinkStartSetting)
 }
+
+/**
+ * How Link Start plays at a cold launch (docs/DESIGN.md): [OFF], the [STANDARD] 2–4 s sequence, or the
+ * [CINEMATIC] one of about 22.5 s. Skip is always there.
+ */
+enum class LinkStartSetting { OFF, STANDARD, CINEMATIC }

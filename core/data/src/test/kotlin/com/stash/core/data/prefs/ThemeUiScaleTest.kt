@@ -73,4 +73,22 @@ class ThemeUiScaleTest {
         preference.setAlbumColours(AlbumColourMode.FOLLOW_SONG)
         assertEquals(AlbumColourMode.FOLLOW_SONG, preference.albumColours.first())
     }
+
+    @Test fun `Link Start is the standard intro until someone picks another`() = runTest {
+        assertEquals(LinkStartSetting.STANDARD, preference.linkStart.first())
+        preference.setLinkStart(LinkStartSetting.CINEMATIC)
+        assertEquals(LinkStartSetting.CINEMATIC, preference.linkStart.first())
+        preference.setLinkStart(LinkStartSetting.OFF)
+        assertEquals(LinkStartSetting.OFF, preference.linkStart.first())
+        // Put the default back for whichever test runs next (one DataStore per process).
+        preference.setLinkStart(LinkStartSetting.STANDARD)
+        assertEquals(LinkStartSetting.STANDARD, preference.linkStart.first())
+    }
+
+    @Test fun `a missing or unknown Link Start value reads as the standard intro`() {
+        assertEquals(LinkStartSetting.STANDARD, linkStartSettingOf(null))
+        assertEquals(LinkStartSetting.STANDARD, linkStartSettingOf("LONG"))
+        assertEquals(LinkStartSetting.OFF, linkStartSettingOf("OFF"))
+        assertEquals(LinkStartSetting.CINEMATIC, linkStartSettingOf("CINEMATIC"))
+    }
 }

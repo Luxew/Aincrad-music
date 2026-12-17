@@ -3,4 +3,8 @@
     <!-- Link Start (docs/DESIGN.md). The rest of core:ui has no Spanish yet. -->
     <string name="link_start_skip">Saltar</string>
     <string name="link_start_description">Introducción Link Start</string>
+    <string name="link_start_language">Idioma</string>
+    <string name="link_start_session">Sesión</string>
+    <string name="link_start_session_local">Local, en este dispositivo</string>
+    <string name="link_start_profile">Perfil</string>
 </resources>

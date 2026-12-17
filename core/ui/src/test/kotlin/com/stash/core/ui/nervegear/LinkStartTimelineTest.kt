@@ -23,6 +23,37 @@ class LinkStartTimelineTest {
         assertThat(standardTotal).isAtMost(4_000L)
     }
 
+    @Test fun `the cinematic sequence follows DESIGN's table to the millisecond`() {
+        val spans = LinkStartTimeline.spans(LinkStartMode.CINEMATIC)
+        assertThat(spans.map { Triple(it.stage, it.startMs, it.endMs) }).containsExactly(
+            Triple(LinkStartStage.VISOR, 0L, 4_000L),
+            Triple(LinkStartStage.WHITEOUT, 4_000L, 6_000L),
+            Triple(LinkStartStage.PRISM, 6_000L, 9_000L),
+            Triple(LinkStartStage.DIAGNOSTICS, 9_000L, 13_000L),
+            Triple(LinkStartStage.SESSION, 13_000L, 18_000L),
+            Triple(LinkStartStage.WELCOME, 18_000L, 20_000L),
+            Triple(LinkStartStage.TUNNEL, 20_000L, 22_550L),
+        ).inOrder()
+        assertThat(LinkStartTimeline.spans(LinkStartMode.STANDARD).none { it.stage == LinkStartStage.SESSION }).isTrue()
+    }
+
+    @Test fun `the cinematic title comes in within half a second, as the standard one does`() {
+        assertThat(linkStartTitleAlpha(LinkStartMode.CINEMATIC, 499L)).isGreaterThan(0.9f)
+        assertThat(linkStartTitleAlpha(LinkStartMode.CINEMATIC, 3_000L)).isEqualTo(1f)
+        assertThat(linkStartTitle(LinkStartMode.CINEMATIC, LinkStartStage.SESSION)).isEmpty()
+    }
+
+    @Test fun `the session panels come in one after another and only in their stage`() {
+        val mode = LinkStartMode.CINEMATIC
+        assertThat(linkStartPanelAlpha(mode, 12_999L, 0)).isEqualTo(0f)
+        assertThat(linkStartPanelAlpha(mode, 13_000L, 0)).isEqualTo(0f)
+        assertThat(linkStartPanelAlpha(mode, 14_000L, 0)).isEqualTo(1f)
+        assertThat(linkStartPanelAlpha(mode, 14_000L, 1)).isEqualTo(0f)
+        assertThat(linkStartPanelAlpha(mode, 16_000L, 2)).isEqualTo(1f)
+        assertThat(linkStartPanelAlpha(mode, 18_000L, 2)).isEqualTo(0f)
+        assertThat(linkStartPanelAlpha(LinkStartMode.STANDARD, 1_000L, 0)).isEqualTo(0f)
+    }
+
     @Test fun `reduced motion is one short fade with no prism, rings or tunnel`() {
         val spans = LinkStartTimeline.spans(LinkStartMode.REDUCED)
         assertThat(spans.map { it.stage }).containsExactly(LinkStartStage.WELCOME)

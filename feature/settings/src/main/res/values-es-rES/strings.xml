@@ -204,6 +204,14 @@
     <string name="settings_start_tab_library">Biblioteca</string>
     <string name="settings_fantasy_menu_names_title">Nombres de fantasía en el menú</string>
     <string name="settings_fantasy_menu_names_subtitle">Status, Inventory, Explore, Skills, Party, System. Desactivado: Perfil, Biblioteca, Explorar, Sonido, Grupo, Sistema</string>
+    <string name="settings_link_start_section">Link Start</string>
+    <string name="settings_link_start_off">Desactivado</string>
+    <string name="settings_link_start_off_subtitle">Entra directamente en la app</string>
+    <string name="settings_link_start_standard">Estándar</string>
+    <string name="settings_link_start_standard_subtitle">Unos 3 segundos</string>
+    <string name="settings_link_start_cinematic">Cinemático</string>
+    <string name="settings_link_start_cinematic_subtitle">Unos 22 segundos, con tu idioma, tu sesión y tu perfil</string>
+    <string name="settings_link_start_note">Desde el próximo arranque. Saltar funciona siempre, y con Quitar animaciones es un fundido breve.</string>
     <string name="settings_system_sync_title">Sincronización</string>
     <string name="settings_system_sync_subtitle">Tus playlists de Spotify y YouTube Music, y las descargas</string>
     <string name="settings_start_tab_search">Buscar</string>

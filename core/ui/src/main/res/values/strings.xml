@@ -35,4 +35,9 @@
     <string name="link_start_skip">Skip</string>
     <!-- TalkBack: what the intro on screen is -->
     <string name="link_start_description">Link Start intro</string>
+    <!-- The cinematic intro's panels: facts about this start, never a check that passed. -->
+    <string name="link_start_language">Language</string>
+    <string name="link_start_session">Session</string>
+    <string name="link_start_session_local">Local, on this device</string>
+    <string name="link_start_profile">Profile</string>
 </resources>
