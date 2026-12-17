@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stash.core.data.prefs.AmbientStyle
 import com.stash.core.data.prefs.FullArtBlend
 import com.stash.core.data.prefs.FullArtPan
+import com.stash.core.data.prefs.LinkStartSetting
 import com.stash.core.data.prefs.NpTitleAlign
 import com.stash.core.data.prefs.TitleButton
 import com.stash.core.data.prefs.NowPlayingPreference
@@ -105,6 +106,7 @@ fun SettingsAppearanceScreen(
     val albumColours by viewModel.albumColours.collectAsStateWithLifecycle()
     val searchBrowseOn by viewModel.searchBrowseOn.collectAsStateWithLifecycle()
     val fantasyMenuNames by viewModel.fantasyMenuNames.collectAsStateWithLifecycle()
+    val linkStart by viewModel.linkStart.collectAsStateWithLifecycle()
     var titleButtonSheet by rememberSaveable { mutableStateOf(false) }
     // As the display size: the slider moves a draft, stored once on release.
     var draftZoom by remember(fullArtZoom) { mutableFloatStateOf(fullArtZoom) }
@@ -176,6 +178,52 @@ fun SettingsAppearanceScreen(
             )
         }
         SettingsGroupCard(rows = theme)
+
+        // Link Start (docs/DESIGN.md): off, standard or cinematic, one radio row each. Shown once the stored choice
+        // has arrived, never a guessed one first.
+        val linkStartSetting = linkStart
+        if (linkStartSetting != null) {
+            SettingsSectionLabel(stringResource(R.string.settings_link_start_section))
+            SettingsGroupCard(
+                rows = listOf(
+                    {
+                        Column(modifier = Modifier.selectableGroup()) {
+                            LinkStartSetting.entries.forEach { setting ->
+                                val selected = linkStartSetting == setting
+                                SettingsPickerRow(
+                                    selected = selected,
+                                    title = stringResource(
+                                        when (setting) {
+                                            LinkStartSetting.OFF -> R.string.settings_link_start_off
+                                            LinkStartSetting.STANDARD -> R.string.settings_link_start_standard
+                                            LinkStartSetting.CINEMATIC -> R.string.settings_link_start_cinematic
+                                        },
+                                    ),
+                                    subtitle = stringResource(
+                                        when (setting) {
+                                            LinkStartSetting.OFF -> R.string.settings_link_start_off_subtitle
+                                            LinkStartSetting.STANDARD -> R.string.settings_link_start_standard_subtitle
+                                            LinkStartSetting.CINEMATIC -> R.string.settings_link_start_cinematic_subtitle
+                                        },
+                                    ),
+                                    onClick = { viewModel.onLinkStartChanged(setting) },
+                                    modifier = Modifier.semantics {
+                                        role = Role.RadioButton
+                                        this.selected = selected
+                                    },
+                                )
+                            }
+                            Text(
+                                text = stringResource(R.string.settings_link_start_note),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            )
+                        }
+                    },
+                ),
+            )
+        }
 
         SettingsSectionLabel(stringResource(R.string.settings_home_section))
         SettingsGroupCard(

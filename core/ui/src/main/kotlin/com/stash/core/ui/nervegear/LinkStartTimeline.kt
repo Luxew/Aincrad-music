@@ -1,13 +1,16 @@
 package com.stash.core.ui.nervegear
 
 /**
- * How Link Start plays. [STANDARD] is DESIGN.md's 2–4 s mode; [REDUCED] its short fade, for the system's
- * "Remove animations". The cinematic mode (the 22.55 s reference) is not built yet.
+ * How Link Start plays. [STANDARD] is DESIGN.md's 2–4 s mode; [CINEMATIC] its optional one, stage by stage on DESIGN.md's
+ * table (22.55 s); [REDUCED] its short fade, for the system's "Remove animations".
  */
-enum class LinkStartMode { STANDARD, REDUCED }
+enum class LinkStartMode { STANDARD, CINEMATIC, REDUCED }
 
-/** DESIGN.md's stages, in the order they play. The language and profile stage belongs to the cinematic mode only. */
-enum class LinkStartStage { VISOR, WHITEOUT, PRISM, DIAGNOSTICS, WELCOME, TUNNEL }
+/**
+ * DESIGN.md's stages, in the order they play. [SESSION], the language, local session and profile panels, belongs to
+ * the cinematic mode only.
+ */
+enum class LinkStartStage { VISOR, WHITEOUT, PRISM, DIAGNOSTICS, SESSION, WELCOME, TUNNEL }
 
 /** One stage's place on the timeline, in milliseconds from the start. */
 data class LinkStartSpan(val stage: LinkStartStage, val startMs: Long, val endMs: Long) {
@@ -28,10 +31,22 @@ object LinkStartTimeline {
         LinkStartStage.TUNNEL to 500L,
     )
 
+    // DESIGN.md's table: 0–4, 4–6, 6–9, 9–13, 13–18, 18–20 and 20–22.55 s.
+    private val cinematic = chain(
+        LinkStartStage.VISOR to 4_000L,
+        LinkStartStage.WHITEOUT to 2_000L,
+        LinkStartStage.PRISM to 3_000L,
+        LinkStartStage.DIAGNOSTICS to 4_000L,
+        LinkStartStage.SESSION to 5_000L,
+        LinkStartStage.WELCOME to 2_000L,
+        LinkStartStage.TUNNEL to 2_550L,
+    )
+
     private val reduced = chain(LinkStartStage.WELCOME to 700L)
 
     fun spans(mode: LinkStartMode): List<LinkStartSpan> = when (mode) {
         LinkStartMode.STANDARD -> standard
+        LinkStartMode.CINEMATIC -> cinematic
         LinkStartMode.REDUCED -> reduced
     }
 

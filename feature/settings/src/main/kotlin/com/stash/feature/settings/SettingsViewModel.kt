@@ -12,6 +12,7 @@ import android.net.Uri
 import com.stash.core.data.db.dao.TrackDao
 import com.stash.core.data.diagnostics.CrashFileStore
 import com.stash.core.data.prefs.DownloadNetworkPreference
+import com.stash.core.data.prefs.LinkStartSetting
 import com.stash.core.data.prefs.LikePreferences
 import com.stash.core.data.social.Destination
 import com.stash.core.data.prefs.QualityPreference
@@ -1839,6 +1840,21 @@ class SettingsViewModel @Inject constructor(
 
     fun onFantasyMenuNamesChanged(enabled: Boolean) {
         viewModelScope.launch { themePreference.setFantasyMenuNames(enabled) }
+    }
+
+    /**
+     * Settings › Appearance › Link Start: off, standard or cinematic. Null until the stored choice arrives (a moment), so
+     * the picker never shows a guessed one first.
+     */
+    val linkStart: StateFlow<LinkStartSetting?> = themePreference.linkStart.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        null,
+    )
+
+    /** Persists the Link Start choice; it takes effect at the next cold launch. */
+    fun onLinkStartChanged(setting: LinkStartSetting) {
+        viewModelScope.launch { themePreference.setLinkStart(setting) }
     }
 
     /**

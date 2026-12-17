@@ -1,5 +1,33 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 17 de diciembre de 2026 · `feat/nervegear-link-start-modes` (Claude Code)
+
+### Punto de partida
+
+- [PR #17](https://github.com/Luxew/Aincrad-music/pull/17) (diálogos, barra HP e iconos): la ejecución 40 de la CI pasó en verde. `debug` compiló el APK en 17 min 41 s, `unit` pasó en 18 min 5 s y `native` en 1 min 6 s. Con la autorización del propietario para el paso 5, se fusionó en `feat/foundation` con «Create a merge commit»: `07c5782`, con padres `3c4f6d5` y `0ec7bef`, y árbol idéntico a `0ec7bef`.
+- Esta rama sale de `0ec7bef`, que tiene el mismo árbol que `07c5782`.
+- El propietario compartió en el chat un vídeo de la secuencia Link Start como referencia. No entra en el repositorio ni se reproducen sus fotogramas (AGENTS.md: no distribuir el vídeo sin comprobar derechos). El modo cinematográfico sigue la tabla de etapas de DESIGN.md con el dibujo propio que ya tenía el modo estándar.
+
+### Cambios
+
+- Ajuste Apariencia › Link Start, con tres filas seleccionables: Desactivado («Entra directamente en la app»), Estándar (unos 3 s, el de siempre y el valor por defecto) y Cinemático (unos 22 s). Una nota avisa de que cuenta desde el próximo arranque, de que Saltar funciona siempre y de que con «Quitar animaciones» es un fundido breve.
+  - Se guarda en el DataStore del tema (`LinkStartSetting`, clave `link_start`). Un valor que falte o no se reconozca se lee como Estándar.
+  - `MainActivity` lo copia en la instantánea del tema, como el modo claro u oscuro, para decidir en el primer fotograma si hay intro y cuál, sin esperar al DataStore. Con Desactivado no hay intro; los demás casos sin intro (restauración, Recientes, enlaces, notificación) no cambian.
+- Modo cinematográfico (`LinkStartMode.CINEMATIC`), con los tiempos de DESIGN.md: visor 0–4 s, fundido a blanco 4–6 s, prismas 6–9 s, anillos de diagnóstico 9–13 s, idioma, sesión y perfil 13–18 s, bienvenida 18–20 s y túnel cian 20–22,55 s.
+  - La etapa nueva (`SESSION`) muestra tres paneles con borde azul que entran uno tras otro: el idioma del sistema, «Local, en este dispositivo» y el modelo del dispositivo como perfil. Son datos de este arranque, no comprobaciones: ningún panel dice OK, no hay inicio de sesión y no se pide nada. Las etiquetas son `#24739A` sobre blanco (5,26:1).
+  - «LINK START» entra en medio segundo también cuando el visor dura 4 s.
+  - «Quitar animaciones» manda sobre el ajuste: sigue el fundido de 0,7 s. Saltar, un toque o Atrás terminan cualquier modo al momento.
+- Textos nuevos en inglés y español de España en `core:ui` y `feature:settings`.
+
+### Verificación
+
+- Windows, con `--no-daemon`: `:core:data` y `:core:ui` pasan las pruebas de esta parte, y `:feature:settings` y `:app` compilan sin errores (`compileDebugKotlin`), todo en una ejecución de 24 min 33 s. `ThemeUiScaleTest` 7 de 7, con dos nuevas (Estándar por defecto y los tres valores guardados; un valor que falte o no se reconozca se lee como Estándar). `LinkStartTimelineTest` 8 de 8, con tres nuevas (la tabla de DESIGN.md al milisegundo, el título en medio segundo y los paneles uno tras otro solo en su etapa). `LinkStartTest` 5 de 5. El estándar sigue en 3,3 s, dentro de los 2–4 s.
+- El resto de pruebas y el APK quedan para la CI.
+
+### Pendiente
+
+- Verlo en un móvil: el modo cinematográfico entero, los paneles con textos largos (nombres de idioma o de modelo largos) y que Desactivado abra la app sin ningún fotograma de la intro.
+
 ## 17 de diciembre de 2026 · `feat/nervegear-dialogs-hp` (Claude Code)
 
 ### Punto de partida

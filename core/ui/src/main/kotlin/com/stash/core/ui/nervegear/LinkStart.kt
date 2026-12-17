@@ -1,14 +1,21 @@
 package com.stash.core.ui.nervegear
 
+import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
@@ -49,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.stash.core.ui.R
 import com.stash.core.ui.ambient.rememberReducedMotion
+import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -104,6 +112,12 @@ fun LinkStart(
             // The reduced fade sits on the app's own ground, so taking it away changes nothing but the words.
             if (currentMode == LinkStartMode.REDUCED) drawRect(ground) else drawStage(frame)
         }
+        if (stage == LinkStartStage.SESSION) {
+            SessionPanels(
+                panelAlpha = { index -> linkStartPanelAlpha(currentMode, elapsed, index) },
+                modifier = Modifier.align(Alignment.Center),
+            )
+        }
         Text(
             text = linkStartTitle(mode, stage),
             style = TitleStyle,
@@ -133,10 +147,64 @@ fun LinkStart(
     }
 }
 
-/** [LinkStartMode.REDUCED] under the system's "Remove animations", else [LinkStartMode.STANDARD]. */
+/**
+ * [LinkStartMode.REDUCED] under the system's "Remove animations", whatever was chosen; else [LinkStartMode.CINEMATIC]
+ * when [cinematic] (Settings › Appearance › Link Start), or [LinkStartMode.STANDARD].
+ */
 @Composable
-fun rememberLinkStartMode(): LinkStartMode =
-    if (rememberReducedMotion()) LinkStartMode.REDUCED else LinkStartMode.STANDARD
+fun rememberLinkStartMode(cinematic: Boolean = false): LinkStartMode = when {
+    rememberReducedMotion() -> LinkStartMode.REDUCED
+    cinematic -> LinkStartMode.CINEMATIC
+    else -> LinkStartMode.STANDARD
+}
+
+/** The three panels of the cinematic [LinkStartStage.SESSION]: what language, session and profile this start has. */
+@Composable
+private fun SessionPanels(panelAlpha: (Int) -> Float, modifier: Modifier = Modifier) {
+    val language = remember {
+        val locale = Locale.getDefault()
+        locale.getDisplayName(locale).replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+    }
+    val rows = listOf(
+        stringResource(R.string.link_start_language) to language,
+        stringResource(R.string.link_start_session) to stringResource(R.string.link_start_session_local),
+        stringResource(R.string.link_start_profile) to Build.MODEL.orEmpty().ifBlank { "Android" },
+    )
+    Column(
+        modifier = modifier
+            .widthIn(max = 360.dp)
+            .padding(horizontal = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        rows.forEachIndexed { index, (label, value) ->
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .graphicsLayer { alpha = panelAlpha(index) }
+                    .border(1.dp, NerveGearPalette.Confirm, RoundedCornerShape(8.dp))
+                    .background(NerveGearPalette.OriginalPanel.copy(alpha = 0.92f), RoundedCornerShape(8.dp))
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+            ) {
+                Text(
+                    text = label.uppercase(Locale.getDefault()),
+                    style = PanelLabelStyle,
+                    color = NerveGearPalette.ConfirmFill,
+                )
+                Text(text = value, style = PanelValueStyle, color = NerveGearPalette.OriginalText)
+            }
+        }
+    }
+}
+
+/**
+ * The cinematic panels' opacity: the [index]th comes in over its own fifth of [LinkStartStage.SESSION], one after
+ * another, and all three stay until the welcome. Nothing outside that stage.
+ */
+internal fun linkStartPanelAlpha(mode: LinkStartMode, elapsedMs: Long, index: Int): Float {
+    val frame = LinkStartTimeline.frameAt(mode, elapsedMs) ?: return 0f
+    if (frame.stage != LinkStartStage.SESSION) return 0f
+    return easeOut((frame.progress * 5f - index).coerceIn(0f, 1f))
+}
 
 /** The brand words on screen. Not translated: they are the app's name and the sequence's. */
 internal fun linkStartTitle(mode: LinkStartMode, stage: LinkStartStage): String = when {
@@ -156,12 +224,18 @@ internal fun linkStartOverlayAlpha(mode: LinkStartMode, elapsedMs: Long): Float 
 internal fun linkStartTitleAlpha(mode: LinkStartMode, elapsedMs: Long): Float {
     val frame = LinkStartTimeline.frameAt(mode, elapsedMs) ?: return 0f
     return when (frame.stage) {
-        LinkStartStage.VISOR -> easeOut(frame.progress)
+        // In over half a second, however long the visor lasts (0.5 s standard, 4 s cinematic).
+        LinkStartStage.VISOR -> easeOut((frame.progress * stageMs(mode, LinkStartStage.VISOR) / TITLE_IN_MS).coerceIn(0f, 1f))
         LinkStartStage.WHITEOUT -> 1f - frame.progress
         LinkStartStage.WELCOME -> (frame.progress / 0.3f).coerceIn(0f, 1f)
         else -> 0f
     }
 }
+
+private const val TITLE_IN_MS = 500f
+
+private fun stageMs(mode: LinkStartMode, stage: LinkStartStage): Float =
+    LinkStartTimeline.spans(mode).firstOrNull { it.stage == stage }?.durationMs?.toFloat() ?: TITLE_IN_MS
 
 private fun frameOrLast(mode: LinkStartMode, elapsedMs: Long): LinkStartFrame =
     LinkStartTimeline.frameAt(mode, elapsedMs) ?: LinkStartTimeline.lastFrame(mode)
@@ -175,6 +249,19 @@ private val TitleStyle = TextStyle(
     fontWeight = FontWeight.Medium,
     fontSize = 22.sp,
     letterSpacing = 6.sp,
+)
+
+private val PanelLabelStyle = TextStyle(
+    fontFamily = FontFamily.SansSerif,
+    fontWeight = FontWeight.Medium,
+    fontSize = 11.sp,
+    letterSpacing = 2.sp,
+)
+
+private val PanelValueStyle = TextStyle(
+    fontFamily = FontFamily.SansSerif,
+    fontWeight = FontWeight.Normal,
+    fontSize = 16.sp,
 )
 
 private val PrismColors = listOf(
@@ -201,7 +288,8 @@ private fun DrawScope.drawStage(frame: LinkStartFrame) {
             drawRect(NerveGearPalette.OriginalBackground)
             drawRings(p, alpha = 1f)
         }
-        LinkStartStage.WELCOME -> {
+        // The panels are laid over this in Compose; the rings stay faintly behind them.
+        LinkStartStage.SESSION, LinkStartStage.WELCOME -> {
             drawRect(NerveGearPalette.OriginalBackground)
             drawRings(1f, alpha = 0.25f)
         }

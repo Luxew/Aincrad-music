@@ -457,6 +457,15 @@
     <string name="settings_start_tab_explore_fantasy" translatable="false">Explore</string>
     <string name="settings_fantasy_menu_names_title">Fantasy menu names</string>
     <string name="settings_fantasy_menu_names_subtitle">Status, Inventory, Explore, Skills, Party, System. Off: Profile, Library, Explore, Sound, Group, System</string>
+    <!-- Settings › Appearance › Link Start: the intro at a cold launch from the launcher (docs/DESIGN.md). -->
+    <string name="settings_link_start_section">Link Start</string>
+    <string name="settings_link_start_off">Off</string>
+    <string name="settings_link_start_off_subtitle">Opens straight into the app</string>
+    <string name="settings_link_start_standard">Standard</string>
+    <string name="settings_link_start_standard_subtitle">About 3 seconds</string>
+    <string name="settings_link_start_cinematic">Cinematic</string>
+    <string name="settings_link_start_cinematic_subtitle">About 22 seconds, with your language, session and profile</string>
+    <string name="settings_link_start_note">From the next launch. Skip always works, and with Remove animations on it is a short fade.</string>
     <!-- System's first row: Sync, a page of System rather than a tab of its own. -->
     <string name="settings_system_sync_title">Sync</string>
     <string name="settings_system_sync_subtitle">Your Spotify and YouTube Music playlists, and downloads</string>

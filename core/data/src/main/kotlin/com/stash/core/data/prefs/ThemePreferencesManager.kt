@@ -117,4 +117,22 @@ class ThemePreferencesManager @Inject constructor(
             prefs[fantasyMenuNamesKey] = enabled
         }
     }
+
+    private val linkStartKey = stringPreferencesKey("link_start")
+
+    /** Emits the Link Start choice; missing or unknown values read as the standard intro. Deduped. */
+    override val linkStart: Flow<LinkStartSetting> = context.themeDataStore.data.map { prefs ->
+        linkStartSettingOf(prefs[linkStartKey])
+    }.distinctUntilChanged()
+
+    /** Persists the Link Start choice. */
+    override suspend fun setLinkStart(setting: LinkStartSetting) {
+        context.themeDataStore.edit { prefs ->
+            prefs[linkStartKey] = setting.name
+        }
+    }
 }
+
+/** A stored Link Start value, by name; missing or unknown ones read as [LinkStartSetting.STANDARD]. */
+fun linkStartSettingOf(stored: String?): LinkStartSetting =
+    LinkStartSetting.entries.firstOrNull { it.name == stored } ?: LinkStartSetting.STANDARD

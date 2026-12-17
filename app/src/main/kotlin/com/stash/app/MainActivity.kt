@@ -33,8 +33,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.stash.app.navigation.StashScaffold
 import com.stash.core.data.prefs.HomeSectionsPreference
+import com.stash.core.data.prefs.LinkStartSetting
 import com.stash.core.data.prefs.ThemePreference
 import com.stash.core.data.prefs.ThemeSnapshot
+import com.stash.core.data.prefs.linkStartSettingOf
 import com.stash.core.data.share.ShareApiClient
 import com.stash.core.data.share.ShareResult
 import com.stash.core.data.weblink.SyncKeys
@@ -47,6 +49,7 @@ import com.stash.core.media.listen.ListenTogetherState
 import com.stash.core.ui.components.LocalCreateTrackLink
 import com.stash.core.ui.components.LocalListenTogetherRole
 import com.stash.core.ui.nervegear.LinkStart
+import com.stash.core.ui.nervegear.rememberLinkStartMode
 import com.stash.core.ui.theme.LocalUiScaleMax
 import com.stash.core.ui.theme.StashTheme
 import com.stash.data.download.files.LocalImportCoordinator
@@ -102,6 +105,7 @@ class MainActivity : AppCompatActivity() {
         private const val THEME_SNAPSHOT_PREFS = ThemeSnapshot.PREFS_NAME
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_AMOLED_DARK = "amoled_dark"
+        private const val KEY_LINK_START = "link_start"
 
         /**
          * The configuration delta that lays a window out at [scale]: a higher density, and the
@@ -249,6 +253,8 @@ class MainActivity : AppCompatActivity() {
         // Pure black is off by default (Black Swordsman shows instead), the same default as the
         // preference, so a first launch's first frame already has the right dark ground.
         val initialAmoledDark = themeSnapshot.getBoolean(KEY_AMOLED_DARK, false)
+        // Settings › Appearance › Link Start, as last stored: the intro is decided before the DataStore read lands.
+        val initialLinkStart = linkStartSettingOf(themeSnapshot.getString(KEY_LINK_START, null))
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -261,7 +267,8 @@ class MainActivity : AppCompatActivity() {
 
         // Link Start (docs/DESIGN.md): once per cold launch from the launcher, over the app as it loads underneath. Not on a
         // restore, a Recents relaunch, a deep link, the media notification or a share: those open where they were going.
-        val linkStartOnLaunch = savedInstanceState == null &&
+        val linkStartOnLaunch = initialLinkStart != LinkStartSetting.OFF &&
+            savedInstanceState == null &&
             intent?.action == Intent.ACTION_MAIN &&
             intent?.hasCategory(Intent.CATEGORY_LAUNCHER) == true &&
             (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0
@@ -272,6 +279,10 @@ class MainActivity : AppCompatActivity() {
             val amoledDark by themePreference.amoledDark.collectAsState(initial = initialAmoledDark)
             // Settings › Appearance › Menu names: fantasy names until the DataStore says otherwise.
             val fantasyMenuNames by themePreference.fantasyMenuNames.collectAsState(initial = true)
+            val linkStartSetting by themePreference.linkStart.collectAsState(initial = initialLinkStart)
+            LaunchedEffect(linkStartSetting) {
+                themeSnapshot.edit().putString(KEY_LINK_START, linkStartSetting.name).apply()
+            }
             LaunchedEffect(themeMode, amoledDark) {
                 themeSnapshot.edit()
                     .putString(KEY_THEME_MODE, themeMode.name)
@@ -349,7 +360,10 @@ class MainActivity : AppCompatActivity() {
                         if (linkStart) {
                             // Back skips the intro rather than leaving the app behind it.
                             BackHandler { linkStart = false }
-                            LinkStart(onFinished = { linkStart = false })
+                            LinkStart(
+                                onFinished = { linkStart = false },
+                                mode = rememberLinkStartMode(cinematic = initialLinkStart == LinkStartSetting.CINEMATIC),
+                            )
                         }
                     }
                 }
