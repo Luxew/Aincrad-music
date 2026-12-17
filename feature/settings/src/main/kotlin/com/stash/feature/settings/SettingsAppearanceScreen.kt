@@ -234,7 +234,7 @@ fun SettingsAppearanceScreen(
                         subtitle = stringResource(
                             R.string.settings_home_layout_summary,
                             uiState.homeSectionsShown(),
-                            uiState.homeSectionOrder.size,
+                            homeLayoutOrder(uiState.homeSectionOrder).size,
                         ),
                         onClick = onOpenHomeLayout,
                     )

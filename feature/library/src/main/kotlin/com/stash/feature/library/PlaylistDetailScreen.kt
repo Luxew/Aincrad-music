@@ -51,7 +51,6 @@ import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.PlaylistAddCheck
 import androidx.compose.material.icons.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -77,7 +76,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -169,7 +167,6 @@ fun PlaylistDetailScreen(
     var trackToShare by remember { mutableStateOf<Track?>(null) }
     var trackToSave by remember { mutableStateOf<Track?>(null) }
     var trackToDelete by remember { mutableStateOf<Track?>(null) }
-    var showShareSheet by rememberSaveable { mutableStateOf(viewModel.openShare) }
     val sheetState = rememberModalBottomSheetState()
 
     // Multi-select state. `isActive` (non-empty selection) drives the contextual
@@ -290,7 +287,6 @@ fun PlaylistDetailScreen(
                         onPlayAll = { viewModel.playAll() },
                         onShuffle = { viewModel.shuffleAll() },
                         onToggleSearch = { viewModel.toggleSearch() },
-                        onShare = { showShareSheet = true },
                         readOnly = readOnly,
                         albumArtist = albumArtist,
                         onSetImage = {
@@ -715,11 +711,6 @@ fun PlaylistDetailScreen(
         }
     }
 
-    // ── Share mix sheet ──
-    if (showShareSheet) state.playlist?.let { p ->
-        com.stash.feature.library.share.ShareMixSheet(p.id, p.name, p.trackCount, onDismiss = { showShareSheet = false })
-    }
-
     // ── Share links sheet ──────────────────────────────────────────────────
     trackToShare?.let { t ->
         com.stash.core.ui.components.ShareTrackSheet(
@@ -951,7 +942,6 @@ private fun PlaylistHeader(
     onPlayAll: () -> Unit,
     onShuffle: () -> Unit,
     onToggleSearch: () -> Unit,
-    onShare: () -> Unit,
     readOnly: Boolean,
     /** A saved album's artist: the header says "Album · artist", and the cover stays the album's. Null for a playlist. */
     albumArtist: String? = null,
@@ -1154,22 +1144,6 @@ private fun PlaylistHeader(
                     Icon(
                         imageVector = Icons.Default.Search,
                         contentDescription = "Filter tracks",
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-
-                IconButton(
-                    onClick = onShare,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .background(
-                            color = extendedColors.glassBackground,
-                            shape = RoundedCornerShape(12.dp),
-                        ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Share,
-                        contentDescription = "Share mix",
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }

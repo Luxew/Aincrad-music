@@ -65,7 +65,6 @@ import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.PlaylistAddCheck
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.LibraryMusic
@@ -1528,9 +1527,6 @@ private fun PlaylistsGrid(
 ) {
     // Playlist selected for the context-menu bottom sheet.
     var selectedPlaylist by remember { mutableStateOf<Playlist?>(null) }
-    // Playlist whose share sheet is open.
-    // Held as an id so the sheet survives rotation; the Playlist is looked up from the list shown.
-    var sharePlaylistId by rememberSaveable { mutableStateOf<Long?>(null) }
     // Playlist pending delete confirmation.
     var playlistToDelete by remember { mutableStateOf<Playlist?>(null) }
     // Playlist pending remove confirmation (the list goes; its songs stay).
@@ -1786,14 +1782,6 @@ private fun PlaylistsGrid(
                     selectedPlaylist = null
                 },
             )
-            BottomSheetActionRow(
-                icon = Icons.Default.Share,
-                label = "Share mix",
-                onClick = {
-                    sharePlaylistId = playlist.id
-                    selectedPlaylist = null
-                },
-            )
             // Save to Google Drive: only while Drive is connected; the playlist's downloads go.
             com.stash.core.ui.components.LocalSaveToCloud.current?.let { save ->
                 BottomSheetActionRow(
@@ -1874,10 +1862,6 @@ private fun PlaylistsGrid(
 
             Spacer(modifier = Modifier.height(24.dp))
         }
-    }
-
-    sharePlaylistId?.let { id -> playlists.firstOrNull { it.id == id } }?.let {
-        com.stash.feature.library.share.ShareMixSheet(it.id, it.name, it.trackCount, onDismiss = { sharePlaylistId = null })
     }
 
     // ── Remove confirmation dialog ──────────────────────────────────────

@@ -132,6 +132,16 @@ jobs:
               exit 1
             fi
           fi
+      # A test APK for whoever can open this run (owner's decision, 17 December 2026): the debug build, kept 7 days.
+      # It is not a release: it carries the debug key, and the 4 KiB ARM64 libraries above still block distribution.
+      - name: Upload the debug APK
+        if: matrix.check == 'debug'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aincrad-music-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
 
   native:
     runs-on: ubuntu-24.04

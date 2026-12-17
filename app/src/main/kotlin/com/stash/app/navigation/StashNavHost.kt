@@ -32,7 +32,6 @@ import com.stash.feature.community.CommunityHostViewModel
 import com.stash.feature.community.CommunityPostScreen
 import com.stash.feature.community.CommunityPosting
 import com.stash.feature.community.CommunityScreen
-import com.stash.feature.community.CommunitySection
 import com.stash.feature.community.rememberCommunityPosting
 import com.stash.feature.home.HomeScreen
 import com.stash.feature.listening.YourListeningSection
@@ -200,7 +199,6 @@ private fun StashNavGraph(
                 onNavigateToPlaylist = { playlistId ->
                     navController.navigate(PlaylistDetailRoute(playlistId))
                 },
-                onShareMix = { id -> navController.navigate(PlaylistDetailRoute(id, openShare = true)) },
                 // Liked card: the ViewModel queued the Liked focus; perform the
                 // canonical tab switch so Back + bottom-bar state behave exactly
                 // like tapping the Library tab — then pop any RESTORED detail
@@ -250,17 +248,7 @@ private fun StashNavGraph(
                 },
                 // Report an issue = diagnostics preview first, GitHub from there.
                 onReportIssue = { navController.navigate(DiagnosticsPreviewRoute) },
-                communitySection = {
-                    CommunitySection(
-                        onOpenPost = { id -> navController.navigate(CommunityPostRoute(id)) },
-                        onSeeAll = { navController.navigate(CommunityRoute()) },
-                        onPost = posting.pick,
-                        // Sessions: a Live now card is the join, and the player opens on the room.
-                        onOpenPlayer = { playerSheet?.expand() },
-                        onOpenSessions = { navController.navigate(SessionsRoute) { launchSingleTop = true } },
-                        onOpenStation = { id -> navController.navigate(StationRoute(id)) },
-                    )
-                },
+                // Community needs Stash's servers, turned off (PR #8): Home shows no Community section.
                 // Your listening, Your record and its mixes are Status's now (owner, 17 December 2026): Home leaves them out.
             )
         }

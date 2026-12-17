@@ -43,17 +43,17 @@ class NowPlayingActionsTest {
 
     @Test fun `default menu keeps the old items in their old order, with Lyrics first`() {
         assertEquals(
-            listOf(LYRICS, LISTEN_TOGETHER, SAVE_TO_PLAYLIST, SHARE, VIEW_ALBUM, PLAYBACK_SPEED, DOWNLOAD, FLAG_WRONG_MATCH),
+            listOf(LYRICS, SAVE_TO_PLAYLIST, SHARE, VIEW_ALBUM, PLAYBACK_SPEED, DOWNLOAD, FLAG_WRONG_MATCH),
             menuActions(NowPlayingAction.DefaultPins, solo),
         )
     }
 
     // ── Go live (Sessions) ───────────────────────────────────────────────────────────────────
 
-    @Test fun `Go live shows only while Sessions is on, right after Listen together`() {
+    @Test fun `Go live shows only while Sessions is on, right after Lyrics`() {
         assertTrue(NowPlayingAction.GO_LIVE !in menuActions(NowPlayingAction.DefaultPins, solo))
         val menu = menuActions(NowPlayingAction.DefaultPins, solo.copy(sessionsOn = true))
-        assertEquals(menu.indexOf(LISTEN_TOGETHER) + 1, menu.indexOf(NowPlayingAction.GO_LIVE))
+        assertEquals(menu.indexOf(LYRICS) + 1, menu.indexOf(NowPlayingAction.GO_LIVE))
     }
 
     @Test fun `Go live is for outside a room, and stays while this phone is on the air`() {
@@ -65,9 +65,13 @@ class NowPlayingActionsTest {
         assertTrue(isActionAvailable(NowPlayingAction.GO_LIVE, on.copy(inRoom = true, inSession = true, hostingSession = true)))
     }
 
-    @Test fun `a session has its own room, so Listen together isn't offered in one`() {
-        assertTrue(isActionAvailable(LISTEN_TOGETHER, solo.copy(inRoom = true)))
-        assertTrue(!isActionAvailable(LISTEN_TOGETHER, solo.copy(inRoom = true, inSession = true)))
+    @Test fun `Listen together is never offered, since its rooms need Stash's servers`() {
+        assertFalse(isActionAvailable(LISTEN_TOGETHER, solo))
+        assertFalse(isActionAvailable(LISTEN_TOGETHER, solo.copy(inRoom = true)))
+        assertFalse(LISTEN_TOGETHER in topRowActions(setOf(LISTEN_TOGETHER), solo).leading)
+        // The editor lists it only while it is still pinned, so it can be unpinned.
+        assertFalse(LISTEN_TOGETHER in editableActions(emptySet(), solo))
+        assertTrue(LISTEN_TOGETHER in editableActions(setOf(LISTEN_TOGETHER), solo))
     }
 
     @Test fun `the pin editor lists Go live only while Sessions is on, or while it's still pinned`() {
@@ -110,7 +114,7 @@ class NowPlayingActionsTest {
         assertFalse(RADIO in menu)
         assertFalse(QUEUE in menu)
         assertFalse(PLAYBACK_SPEED in menu)
-        assertTrue(LISTEN_TOGETHER in menu)
+        assertFalse(LISTEN_TOGETHER in menu)
     }
 
     @Test fun `casting hides Speed only`() {
@@ -130,7 +134,7 @@ class NowPlayingActionsTest {
 
     @Test fun `Streaming quality is a menu row right after Speed while songs stream`() {
         assertEquals(
-            listOf(LYRICS, LISTEN_TOGETHER, SAVE_TO_PLAYLIST, SHARE, VIEW_ALBUM, PLAYBACK_SPEED, STREAM_QUALITY, DOWNLOAD, FLAG_WRONG_MATCH),
+            listOf(LYRICS, SAVE_TO_PLAYLIST, SHARE, VIEW_ALBUM, PLAYBACK_SPEED, STREAM_QUALITY, DOWNLOAD, FLAG_WRONG_MATCH),
             menuActions(NowPlayingAction.DefaultPins, ActionContext(streams = true)),
         )
     }
@@ -346,8 +350,8 @@ class NowPlayingActionsTest {
         assertTrue(NowPlayingAction.QUEUE in shown)
         assertTrue(NowPlayingAction.RADIO in shown)
         assertTrue(NowPlayingAction.PLAYBACK_SPEED in shown)
-        // A library song keeps them all.
-        assertTrue(SCANNED_HIDDEN.all { isActionAvailable(it, ctx.copy(isScannedSong = false, sessionsOn = true)) })
+        // A library song keeps them all, but Listen together, which Aincrad Music offers nowhere.
+        assertTrue((SCANNED_HIDDEN - LISTEN_TOGETHER).all { isActionAvailable(it, ctx.copy(isScannedSong = false, sessionsOn = true)) })
     }
 
     @Test fun `a cloud song can't be flagged as a wrong match but keeps download and share`() {
