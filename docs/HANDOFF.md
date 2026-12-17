@@ -1,5 +1,36 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 16 de diciembre de 2026 · `chore/foundation-release-signing` (Claude Code)
+
+### Punto de partida
+
+- [PR #11](https://github.com/Luxew/Aincrad-music/pull/11) (decisión sobre InnerTube y las cuentas por cookies): no tuvo CI, porque «Foundation Android» ignora los cambios que solo tocan `**/*.md`, `docs/**` y `prototype/**`. Con autorización del propietario se fusionó en `feat/foundation` con «Create a merge commit»: `3780317`, padres `4ec6f40` y `68d32db`, árbol idéntico a `68d32db`.
+- Esta rama sale de `3780317`. Solo cambia documentación: registra la keystore propia, lo último que quedaba del paso 4.
+
+### Keystore
+
+- La creó el propietario en su terminal, con el `keytool` del JDK 17 del proyecto. La contraseña la escribió él y no pasó por el agente:
+
+  ```powershell
+  & "$env:LOCALAPPDATA\Aincrad\toolchains\jdk-17.0.21.1+2\bin\keytool.exe" -genkeypair -v -keystore "$env:USERPROFILE\.aincrad\aincrad-release.jks" -storetype PKCS12 -alias aincrad -keyalg RSA -keysize 4096 -validity 10000 -dname 'CN=Aincrad Music, O=Luxew'
+  ```
+
+- Resultado: `%USERPROFILE%\.aincrad\aincrad-release.jks`, fuera del repositorio. PKCS12, RSA de 4.096 bits, firma SHA384withRSA, alias `aincrad`, válida del 16 de diciembre de 2026 al 3 de mayo de 2054. Certificado autofirmado `CN=Aincrad Music, O=Luxew`, SHA-256 `E2:BC:0B:21:84:FE:B6:2C:7A:02:7E:4C:23:FB:78:C6:61:64:20:A8:ED:74:FF:17:13:D1:23:B4:B6:B2:24:C6`. La huella es pública: va en cada APK firmado y la pedirán los `assetlinks.json` si algún día se activan los App Links.
+- `keystore.properties`, en la raíz del repositorio y en `.gitignore`, tiene `storeFile`, `keyAlias`, `storePassword` y `keyPassword`, que en PKCS12 coinciden. `app/build.gradle.kts` lo lee antes que las variables `STASH_KEYSTORE_*` y, con las cuatro claves, firma la variante `release` con esta clave. `debug` y `benchmark` siguen con la clave debug de cada máquina.
+
+### Verificación
+
+- Un script de Node leyó `keystore.properties` como `java.util.Properties` (ISO-8859-1, escapes) sin imprimir la contraseña. Resultados: las cuatro claves están; no queda el texto de ejemplo; las dos contraseñas coinciden; no llevan caracteres fuera de ASCII ni espacios en los extremos; el archivo no tiene BOM; `storeFile` existe.
+- `keytool -list -v -alias aincrad -storepass:env …`, con la contraseña del archivo pasada por una variable de entorno: código 0, entrada `PrivateKeyEntry` con los datos de arriba.
+- `git check-ignore` confirma que Git ignora `keystore.properties`, y `git status` sigue limpio.
+- No se ha compilado ni firmado ningún APK release. En Windows falta Rust, cargo-ndk y libclang para el APK completo, y CI no tiene los secretos ni un flujo de release. Tampoco se ha ejecutado Gradle con este archivo.
+
+### Pendiente
+
+1. Antes de distribuir, que requiere autorización del propietario: compilar `:app:assembleRelease` con esta firma, comprobarla con `apksigner verify --print-certs` y probar el APK en un dispositivo.
+2. Copia de seguridad de `aincrad-release.jks` y de su contraseña fuera de esta máquina. Es tarea del propietario; sin ellas no se pueden publicar actualizaciones con la misma firma.
+3. Paso 5 (NerveGear UI y Link Start).
+
 ## 16 de diciembre de 2026 · `chore/foundation-sources-decision` (Claude Code)
 
 ### Punto de partida
