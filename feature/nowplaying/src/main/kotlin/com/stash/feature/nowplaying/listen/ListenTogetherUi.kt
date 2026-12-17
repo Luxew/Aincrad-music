@@ -51,6 +51,8 @@ import com.stash.core.ui.components.personColor
 import com.stash.feature.nowplaying.ui.npInk
 import kotlin.random.Random
 import kotlinx.coroutines.flow.SharedFlow
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /** Starting a session: the only thing to decide is the name others will see (spec §1: no accounts). */
 @Composable
@@ -74,8 +76,8 @@ fun ListenTogetherStartDialog(name: String, onNameChange: (String) -> Unit, onSt
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onStart) { Text("Start") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { NerveGearConfirmButton(onClick = onStart) { Text("Start") } },
+        dismissButton = { NerveGearCancelButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
 

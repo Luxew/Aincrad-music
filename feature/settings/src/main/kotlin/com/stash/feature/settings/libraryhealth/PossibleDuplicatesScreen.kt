@@ -48,6 +48,8 @@ import com.stash.core.model.Track
 import com.stash.core.ui.components.GlassCard
 import com.stash.core.ui.components.TrackListItem
 import com.stash.feature.settings.R
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * Library Health → Possible duplicates: pairs of rows that may be one song, each with the two rows
@@ -103,10 +105,10 @@ fun PossibleDuplicatesScreen(
                 Text(lines.joinToString(DIALOG_PARAGRAPH_BREAK))
             },
             confirmButton = {
-                TextButton(onClick = viewModel::confirmMergeAll) { Text(stringResource(R.string.settings_duplicates_merge_all_yes)) }
+                NerveGearConfirmButton(onClick = viewModel::confirmMergeAll) { Text(stringResource(R.string.settings_duplicates_merge_all_yes)) }
             },
             dismissButton = {
-                TextButton(onClick = viewModel::cancelMergeAll) { Text(stringResource(R.string.settings_duplicates_cancel)) }
+                NerveGearCancelButton(onClick = viewModel::cancelMergeAll) { Text(stringResource(R.string.settings_duplicates_cancel)) }
             },
         )
     }
@@ -120,10 +122,10 @@ fun PossibleDuplicatesScreen(
             title = { Text(stringResource(R.string.settings_duplicates_confirm_title)) },
             text = { Text(stringResource(R.string.settings_duplicates_confirm_text, pair.kept.title, what)) },
             confirmButton = {
-                TextButton(onClick = viewModel::confirmMerge) { Text(stringResource(R.string.settings_duplicates_confirm_yes)) }
+                NerveGearConfirmButton(onClick = viewModel::confirmMerge) { Text(stringResource(R.string.settings_duplicates_confirm_yes)) }
             },
             dismissButton = {
-                TextButton(onClick = viewModel::cancelConfirm) { Text(stringResource(R.string.settings_duplicates_cancel)) }
+                NerveGearCancelButton(onClick = viewModel::cancelConfirm) { Text(stringResource(R.string.settings_duplicates_cancel)) }
             },
         )
     }

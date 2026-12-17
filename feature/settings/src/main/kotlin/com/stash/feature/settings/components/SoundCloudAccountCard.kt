@@ -25,6 +25,8 @@ import com.stash.core.ui.R as UiR
 import com.stash.feature.settings.R
 import com.stash.feature.settings.SoundCloudAccountViewModel
 import kotlinx.coroutines.delay
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 @Composable
 fun SoundCloudAccountCard(viewModel: SoundCloudAccountViewModel = hiltViewModel()) {
@@ -41,9 +43,9 @@ fun SoundCloudAccountCard(viewModel: SoundCloudAccountViewModel = hiltViewModel(
     if (disconnect) AlertDialog(onDismissRequest = { disconnect = false },
         title = { Text(stringResource(R.string.soundcloud_disconnect)) },
         text = { Text(stringResource(R.string.soundcloud_disconnect_body)) },
-        confirmButton = { TextButton(onClick = { disconnect = false; viewModel.disconnect() }) {
+        confirmButton = { NerveGearConfirmButton(onClick = { disconnect = false; viewModel.disconnect() }) {
             Text(stringResource(R.string.soundcloud_disconnect)) } },
-        dismissButton = { TextButton(onClick = { disconnect = false }) { Text(stringResource(R.string.soundcloud_cancel)) } })
+        dismissButton = { NerveGearCancelButton(onClick = { disconnect = false }) { Text(stringResource(R.string.soundcloud_cancel)) } })
     if (ui.open && !ui.web) AlertDialog(onDismissRequest = viewModel::close,
         title = { Text("SoundCloud") }, text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -56,9 +58,9 @@ fun SoundCloudAccountCard(viewModel: SoundCloudAccountViewModel = hiltViewModel(
                 if (ui.busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 if (ui.failed) Text(stringResource(R.string.soundcloud_connect_failed), color = MaterialTheme.colorScheme.error)
             }
-        }, confirmButton = { TextButton(onClick = { viewModel.connectProfile(profile) }, enabled = !ui.busy && profile.isNotBlank()) {
+        }, confirmButton = { NerveGearConfirmButton(onClick = { viewModel.connectProfile(profile) }, enabled = !ui.busy && profile.isNotBlank()) {
             Text(stringResource(R.string.soundcloud_use_public_likes)) } },
-        dismissButton = { TextButton(onClick = viewModel::close) { Text(stringResource(R.string.soundcloud_cancel)) } })
+        dismissButton = { NerveGearCancelButton(onClick = viewModel::close) { Text(stringResource(R.string.soundcloud_cancel)) } })
     if (ui.web) SoundCloudLogin(onToken = viewModel::connectToken, onClose = viewModel::closeWeb)
 }
 

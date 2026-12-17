@@ -97,6 +97,8 @@ import com.stash.feature.settings.components.SettingsRowPadV
 import com.stash.feature.settings.components.SettingsScaffold
 import com.stash.feature.settings.components.SettingsSectionLabel
 import com.stash.feature.settings.components.SettingsToggleRow
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * Settings › Library & Storage › Your Stash (owner decision D21, phase P0). Your Stash is the end-to-end encrypted sync
@@ -375,7 +377,7 @@ fun YourStashScreen(
             containerColor = MaterialTheme.colorScheme.surface,
             shape = MaterialTheme.shapes.large,
             text = { Text(problemText(p, passwordOnly = accountVm.problemIsPassword), style = MaterialTheme.typography.bodyMedium) },
-            confirmButton = { TextButton(onClick = accountVm::problemShown) { Text(stringResource(R.string.settings_ok)) } },
+            confirmButton = { NerveGearConfirmButton(onClick = accountVm::problemShown) { Text(stringResource(R.string.settings_ok)) } },
         )
     }
     mirrorMessage?.let { m ->
@@ -384,7 +386,7 @@ fun YourStashScreen(
             containerColor = MaterialTheme.colorScheme.surface,
             shape = MaterialTheme.shapes.large,
             text = { Text(m, style = MaterialTheme.typography.bodyMedium) },
-            confirmButton = { TextButton(onClick = mirrorVm::messageShown) { Text(stringResource(R.string.settings_ok)) } },
+            confirmButton = { NerveGearConfirmButton(onClick = mirrorVm::messageShown) { Text(stringResource(R.string.settings_ok)) } },
         )
     }
     message?.let { m ->
@@ -393,7 +395,7 @@ fun YourStashScreen(
             containerColor = MaterialTheme.colorScheme.surface,
             shape = MaterialTheme.shapes.large,
             text = { Text(m, style = MaterialTheme.typography.bodyMedium) },
-            confirmButton = { TextButton(onClick = viewModel::messageShown) { Text(stringResource(R.string.settings_ok)) } },
+            confirmButton = { NerveGearConfirmButton(onClick = viewModel::messageShown) { Text(stringResource(R.string.settings_ok)) } },
         )
     }
 }
@@ -855,7 +857,7 @@ private fun DeviceActionsDialog(device: LinkedDevice, onRename: () -> Unit, onRe
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_close)) } },
+        confirmButton = { NerveGearConfirmButton(onClick = onDismiss) { Text(stringResource(R.string.settings_close)) } },
     )
 }
 
@@ -877,8 +879,8 @@ private fun RenameDialog(device: LinkedDevice, onSave: (String) -> Unit, onDismi
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(text) }, enabled = text.isNotBlank()) { Text(stringResource(R.string.settings_save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) } },
+        confirmButton = { NerveGearConfirmButton(onClick = { onSave(text) }, enabled = text.isNotBlank()) { Text(stringResource(R.string.settings_save)) } },
+        dismissButton = { NerveGearCancelButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) } },
     )
 }
 
@@ -891,10 +893,10 @@ private fun ConfirmDialog(title: String, text: String, confirm: String, onConfir
         title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         text = { Text(text, style = MaterialTheme.typography.bodyMedium) },
         confirmButton = {
-            TextButton(onClick = onConfirm, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+            NerveGearConfirmButton(onClick = onConfirm, destructive = true) {
                 Text(confirm)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) } },
+        dismissButton = { NerveGearCancelButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) } },
     )
 }

@@ -71,6 +71,8 @@ import com.stash.feature.sync.components.CoverTile
 import com.stash.feature.sync.components.InLibraryCheck
 import com.stash.feature.sync.components.SaveCircle
 import com.stash.feature.sync.components.SyncAmbientBackdrop
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /** Which of an account's lists is showing. */
 private enum class ManageTab { PLAYLISTS, ALBUMS, MIXES, LIKED }
@@ -427,13 +429,13 @@ fun ManagePlaylistsScreen(
             title = { Text(pluralStringResource(R.plurals.sync_manage_save_all_albums_title, ids.size, ids.size)) },
             text = { Text(stringResource(R.string.sync_manage_save_all_albums_body)) },
             confirmButton = {
-                TextButton(onClick = {
+                NerveGearConfirmButton(onClick = {
                     confirmSaveAll = null
                     viewModel.onSaveAll(ids)
                 }) { Text(stringResource(R.string.sync_manage_save_all)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmSaveAll = null }) { Text(stringResource(R.string.sync_cancel)) }
+                NerveGearCancelButton(onClick = { confirmSaveAll = null }) { Text(stringResource(R.string.sync_cancel)) }
             },
         )
     }

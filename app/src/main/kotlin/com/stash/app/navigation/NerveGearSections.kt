@@ -32,6 +32,7 @@ import com.stash.app.R
 import com.stash.core.ui.components.bottomChromePadding
 import com.stash.core.ui.nervegear.NerveGearIcons
 import com.stash.core.ui.nervegear.NerveGearPalette
+import com.stash.core.ui.nervegear.nerveGearInactiveFill
 import com.stash.feature.settings.components.SettingsGroupCard
 import com.stash.feature.settings.components.SettingsNavRow
 
@@ -160,8 +161,9 @@ fun PartySectionScreen() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            val circle = nerveGearInactiveFill()
             Box(Modifier.size(72.dp), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.fillMaxSize()) { drawCircle(NerveGearPalette.IconInactive) }
+                Canvas(Modifier.fillMaxSize()) { drawCircle(circle) }
                 Icon(
                     imageVector = NerveGearIcons.Party,
                     contentDescription = null,

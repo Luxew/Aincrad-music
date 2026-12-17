@@ -61,6 +61,8 @@ import com.stash.feature.settings.components.SettingsRowPadV
 import com.stash.feature.settings.components.SettingsScaffold
 import com.stash.feature.settings.components.SettingsSectionLabel
 import com.stash.feature.settings.components.settingsDivider
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * Settings › Add-ons › Mornye extensions: the PC's Mornye settings (installed list, what the repositories offer, install from
@@ -312,7 +314,7 @@ internal fun MornyeExtensionsContent(
             title = { Text(stringResource(R.string.settings_mornye_reset_title)) },
             text = { Text(stringResource(R.string.settings_mornye_reset_body)) },
             confirmButton = {
-                TextButton(onClick = onResetSeen, modifier = Modifier.testTag("mornye_reset_ok")) {
+                NerveGearConfirmButton(onClick = onResetSeen, modifier = Modifier.testTag("mornye_reset_ok")) {
                     Text(stringResource(R.string.settings_mornye_reset_ok))
                 }
             },
@@ -326,15 +328,15 @@ internal fun MornyeExtensionsContent(
             title = { Text(stringResource(R.string.settings_mornye_remove_title, extensionName(toRemove))) },
             text = { Text(stringResource(R.string.settings_mornye_remove_body)) },
             confirmButton = {
-                TextButton(
+                NerveGearConfirmButton(
                     onClick = {
                         removing = null
                         onRemove(toRemove.key)
                     },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    destructive = true,
                 ) { Text(stringResource(R.string.settings_addons_remove)) }
             },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text(stringResource(R.string.settings_cancel)) } },
+            dismissButton = { NerveGearCancelButton(onClick = { removing = null }) { Text(stringResource(R.string.settings_cancel)) } },
         )
     }
 }

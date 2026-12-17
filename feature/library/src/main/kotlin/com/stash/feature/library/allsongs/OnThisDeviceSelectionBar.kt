@@ -9,7 +9,6 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -26,6 +25,8 @@ import com.stash.core.ui.components.LocalListenTogetherRole
 import com.stash.core.ui.selection.SelectionAction
 import com.stash.core.ui.selection.SelectionScaffoldOverlay
 import com.stash.core.ui.selection.SelectionState
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * The bottom bar for songs selected on "On this device": Play next, Add to queue, Share (the files
@@ -80,16 +81,15 @@ fun BoxScope.OnThisDeviceSelectionBar(
             title = { Text("Delete ${pluralize(doomed.size, "song")}?") },
             text = { Text("The files are deleted from your phone. This can't be undone.") },
             confirmButton = {
-                TextButton(
+                NerveGearConfirmButton(
                     enabled = doomed.isNotEmpty(),
                     onClick = {
                         viewModel.deleteSongs(doomed)
                         confirmDelete = false
                         selection.clear()
-                    },
-                ) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                    }, destructive = true) { Text("Delete") }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+            dismissButton = { NerveGearCancelButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
         )
     }
 }

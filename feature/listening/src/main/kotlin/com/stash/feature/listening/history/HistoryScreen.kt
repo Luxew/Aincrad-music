@@ -86,6 +86,8 @@ import com.stash.feature.listening.ui.RefreshTodayEffect
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.stash.core.ui.components.sheetBarsFollow
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /** How close to an end of the loaded list the next page starts loading. */
 private const val PREFETCH_ROWS = 30
@@ -327,12 +329,12 @@ fun HistoryScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
+                NerveGearConfirmButton(onClick = {
                     viewModel.removeDay(day)
                     confirmRemoveDay = null
-                }) { Text("Remove", color = MaterialTheme.colorScheme.error) }
+                }, destructive = true) { Text("Remove") }
             },
-            dismissButton = { TextButton(onClick = { confirmRemoveDay = null }) { Text("Cancel") } },
+            dismissButton = { NerveGearCancelButton(onClick = { confirmRemoveDay = null }) { Text("Cancel") } },
         )
     }
 }

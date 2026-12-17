@@ -69,6 +69,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.stash.core.data.db.dao.UnmatchedTrackView
 import com.stash.core.media.preview.PreviewState
+import com.stash.core.ui.nervegear.NerveGearCancelButton
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
 import com.stash.core.ui.theme.StashTheme
 import com.stash.data.download.matching.ResyncCandidate
 import com.stash.feature.sync.components.ApprovedDownloadsBanner
@@ -458,7 +460,7 @@ fun FailedMatchesScreen(
                 )
             },
             confirmButton = {
-                Button(
+                NerveGearConfirmButton(
                     onClick = {
                         viewModel.dismissTrack(track.trackId)
                         trackToDismiss = null
@@ -468,7 +470,7 @@ fun FailedMatchesScreen(
                 }
             },
             dismissButton = {
-                OutlinedButton(onClick = { trackToDismiss = null }) {
+                NerveGearCancelButton(onClick = { trackToDismiss = null }) {
                     Text(stringResource(R.string.sync_cancel))
                 }
             },

@@ -17,7 +17,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,6 +37,8 @@ import com.stash.core.data.prefs.StreamCacheLimitPreference
 import com.stash.feature.settings.components.SettingsGroupCard
 import com.stash.feature.settings.components.SettingsSliderRow
 import java.text.NumberFormat
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * Settings > Library & Storage > Song cache: a phone-storage bar, the limit slider, what the cache holds, and Clear.
@@ -161,12 +162,12 @@ fun StreamCacheCard(
             title = { Text(stringResource(R.string.settings_cache_clear_dialog_title)) },
             text = { Text(stringResource(R.string.settings_cache_clear_dialog_body)) },
             confirmButton = {
-                TextButton(onClick = { confirmClear = false; viewModel.clear() }) {
+                NerveGearConfirmButton(onClick = { confirmClear = false; viewModel.clear() }) {
                     Text(stringResource(R.string.settings_cache_clear_button))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.settings_cancel)) }
+                NerveGearCancelButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.settings_cancel)) }
             },
         )
     }

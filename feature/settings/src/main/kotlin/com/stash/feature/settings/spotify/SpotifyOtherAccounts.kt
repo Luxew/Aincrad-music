@@ -15,14 +15,12 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,6 +56,8 @@ import com.stash.feature.settings.components.SettingsRowPadV
 import com.stash.feature.settings.components.SettingsToggleRow
 import com.stash.feature.settings.components.SettingsValueRow
 import com.stash.core.ui.R as UiR
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * Settings › Accounts › Spotify, under the connected account's card: one card per other Spotify
@@ -214,12 +214,12 @@ internal fun SpotifyOtherAccountsOverlays(
                 )
             },
             confirmButton = {
-                TextButton(
+                NerveGearConfirmButton(
                     onClick = viewModel::confirmRemove,
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    destructive = true,
                 ) { Text(stringResource(R.string.settings_spotify_others_remove_confirm)) }
             },
-            dismissButton = { TextButton(onClick = viewModel::cancelRemove) { Text(stringResource(R.string.settings_cancel)) } },
+            dismissButton = { NerveGearCancelButton(onClick = viewModel::cancelRemove) { Text(stringResource(R.string.settings_cancel)) } },
         )
     }
 
@@ -251,8 +251,8 @@ internal fun SpotifyOtherAccountsOverlays(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
-            confirmButton = { TextButton(onClick = viewModel::syncNow) { Text(stringResource(R.string.settings_spotify_others_sync_now)) } },
-            dismissButton = { TextButton(onClick = viewModel::syncLater) { Text(stringResource(R.string.settings_spotify_others_sync_later)) } },
+            confirmButton = { NerveGearConfirmButton(onClick = viewModel::syncNow) { Text(stringResource(R.string.settings_spotify_others_sync_now)) } },
+            dismissButton = { NerveGearCancelButton(onClick = viewModel::syncLater) { Text(stringResource(R.string.settings_spotify_others_sync_later)) } },
         )
     }
 }
@@ -269,7 +269,7 @@ internal fun SpotifyNoticeDialog(title: String, body: String, onDismiss: () -> U
         shape = MaterialTheme.shapes.large,
         title = { Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface) },
         text = { Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_ok)) } },
+        confirmButton = { NerveGearConfirmButton(onClick = onDismiss) { Text(stringResource(R.string.settings_ok)) } },
     )
 }
 
@@ -458,9 +458,9 @@ private fun OtherAccountNameDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(text) }, enabled = text.isNotBlank()) { Text(stringResource(R.string.settings_save)) }
+            NerveGearConfirmButton(onClick = { onSave(text) }, enabled = text.isNotBlank()) { Text(stringResource(R.string.settings_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(dismissLabel) } },
+        dismissButton = { NerveGearCancelButton(onClick = onDismiss) { Text(dismissLabel) } },
     )
 }
 
@@ -493,11 +493,11 @@ internal fun DisconnectAllSpotifyDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            NerveGearConfirmButton(
                 onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                destructive = true,
             ) { Text(stringResource(R.string.settings_spotify_disconnect_all_confirm)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) } },
+        dismissButton = { NerveGearCancelButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) } },
     )
 }

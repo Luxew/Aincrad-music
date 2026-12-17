@@ -22,6 +22,7 @@ import com.stash.feature.settings.components.SettingsSectionLabel
 import com.stash.feature.settings.components.SettingsInfoRow
 import com.stash.feature.settings.components.SettingsNavRow
 import com.stash.feature.settings.components.SettingsGroupCard
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
 
 /** Stash's source, where the GitHub star is. */
 internal const val STASH_GITHUB_URL = "https://github.com/rawnaldclark/Stash"
@@ -217,7 +218,7 @@ private fun OpenSourceNoticesDialog(onDismiss: () -> Unit) {
             )
         },
         confirmButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) {
+            NerveGearConfirmButton(onClick = onDismiss) {
                 androidx.compose.material3.Text(stringResource(R.string.settings_open_source_notices_close))
             }
         },

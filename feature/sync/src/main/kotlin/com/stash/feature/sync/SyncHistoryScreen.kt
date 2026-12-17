@@ -18,7 +18,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,6 +38,8 @@ import com.stash.core.ui.components.bottomChromePadding
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.sync.components.RecentSyncsCard
 import com.stash.feature.sync.components.SourcePreferencesCard
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * Everything about syncing that isn't needed every day, one row away from the
@@ -204,10 +205,10 @@ fun SyncHistoryScreen(
             title = { Text(stringResource(R.string.sync_switch_to_refresh_title)) },
             text = { Text(stringResource(R.string.sync_switch_to_refresh_body)) },
             confirmButton = {
-                TextButton(onClick = viewModel::confirmRefreshMode) { Text(stringResource(R.string.sync_switch_to_refresh_confirm)) }
+                NerveGearConfirmButton(onClick = viewModel::confirmRefreshMode) { Text(stringResource(R.string.sync_switch_to_refresh_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = viewModel::cancelRefreshMode) { Text(stringResource(R.string.sync_cancel)) }
+                NerveGearCancelButton(onClick = viewModel::cancelRefreshMode) { Text(stringResource(R.string.sync_cancel)) }
             },
         )
     }
@@ -223,7 +224,7 @@ fun SyncHistoryScreen(
             title = { Text(stringResource(R.string.sync_undo_dialog_title)) },
             text = { Text(stringResource(R.string.sync_undo_dialog_body, changedPlaylistsSuffix)) },
             confirmButton = {
-                TextButton(
+                NerveGearConfirmButton(
                     onClick = {
                         confirmUndo = false
                         viewModel.onUndoLastSync()
@@ -231,7 +232,7 @@ fun SyncHistoryScreen(
                 ) { Text(stringResource(R.string.sync_undo_sync_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmUndo = false }) { Text(stringResource(R.string.sync_cancel)) }
+                NerveGearCancelButton(onClick = { confirmUndo = false }) { Text(stringResource(R.string.sync_cancel)) }
             },
         )
     }
@@ -243,7 +244,7 @@ fun SyncHistoryScreen(
             title = { Text(stringResource(R.string.sync_undone_title)) },
             text = { Text(message) },
             confirmButton = {
-                TextButton(onClick = viewModel::onUndoResultShown) { Text(stringResource(R.string.sync_ok)) }
+                NerveGearConfirmButton(onClick = viewModel::onUndoResultShown) { Text(stringResource(R.string.sync_ok)) }
             },
         )
     }

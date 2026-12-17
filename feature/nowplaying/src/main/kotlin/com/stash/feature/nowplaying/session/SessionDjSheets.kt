@@ -54,6 +54,8 @@ import com.stash.core.model.listen.RoomMember
 import com.stash.core.ui.components.personColor
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.nowplaying.R
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /** A small filled button for a row: Request, Next, Queue. */
 @Composable
@@ -354,11 +356,11 @@ internal fun MemberActionsRow(member: RoomMember, actions: MemberActions, viewMo
             title = { Text(stringResource(R.string.dj_boot_title, name)) },
             text = { Text(stringResource(R.string.dj_boot_body)) },
             confirmButton = {
-                TextButton(onClick = { confirmBoot = false; viewModel.boot(member.id); onDone() }) {
-                    Text(stringResource(R.string.dj_boot), color = MaterialTheme.colorScheme.error)
+                NerveGearConfirmButton(onClick = { confirmBoot = false; viewModel.boot(member.id); onDone() }, destructive = true) {
+                    Text(stringResource(R.string.dj_boot))
                 }
             },
-            dismissButton = { TextButton(onClick = { confirmBoot = false }) { Text(stringResource(R.string.np_tuning_cancel)) } },
+            dismissButton = { NerveGearCancelButton(onClick = { confirmBoot = false }) { Text(stringResource(R.string.np_tuning_cancel)) } },
         )
     }
 }

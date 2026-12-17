@@ -8,7 +8,6 @@ import android.widget.Toast
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,6 +37,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /** What Settings tells the person after a Your record action (a toast). */
 enum class YourRecordNote { REMOVED, REMOVE_BUSY, REMOVE_FAILED, SHOWN }
@@ -176,12 +177,12 @@ fun YourRecordSettingsSection(
             title = { Text(stringResource(R.string.settings_your_record_remove_title)) },
             text = { Text(stringResource(R.string.settings_your_record_remove_body)) },
             confirmButton = {
-                TextButton(enabled = !removing && !s.importing, onClick = viewModel::remove) {
-                    Text(stringResource(R.string.settings_your_record_remove_confirm), color = MaterialTheme.colorScheme.error)
+                NerveGearConfirmButton(enabled = !removing && !s.importing, onClick = viewModel::remove, destructive = true) {
+                    Text(stringResource(R.string.settings_your_record_remove_confirm))
                 }
             },
             dismissButton = {
-                TextButton(enabled = !removing, onClick = { confirming = false }) { Text(stringResource(R.string.settings_your_record_cancel)) }
+                NerveGearCancelButton(enabled = !removing, onClick = { confirming = false }) { Text(stringResource(R.string.settings_your_record_cancel)) }
             },
         )
     }

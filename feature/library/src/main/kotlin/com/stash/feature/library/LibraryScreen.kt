@@ -157,6 +157,8 @@ import androidx.compose.ui.res.stringResource
 import com.stash.feature.library.allsongs.AllSongsViewModel
 import com.stash.feature.library.allsongs.OnThisDeviceSelectionBar
 import com.stash.feature.library.allsongs.OnThisDeviceTab
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * Library screen entry point. Injects the [LibraryViewModel] via Hilt
@@ -379,11 +381,11 @@ fun LibraryScreen(
                 title = { Text("Download ${ids.size} songs?") },
                 text = { Text("This queues ${ids.size} downloads and can use a lot of data and storage.") },
                 confirmButton = {
-                    TextButton(onClick = {
+                    NerveGearConfirmButton(onClick = {
                         viewModel.downloadSelected(ids); selection.clear(); confirmDownloadIds = null
                     }) { Text("Download") }
                 },
-                dismissButton = { TextButton(onClick = { confirmDownloadIds = null }) { Text("Cancel") } },
+                dismissButton = { NerveGearCancelButton(onClick = { confirmDownloadIds = null }) { Text("Cancel") } },
             )
         }
         confirmRemoveDownloads?.let { tracks ->
@@ -521,21 +523,19 @@ fun LibraryScreen(
                 }
             },
             confirmButton = {
-                TextButton(
+                NerveGearConfirmButton(
                     onClick = {
                         viewModel.deleteSelected(batchTracks, alsoBlacklist)
                         showBatchDelete = false
                         selection.clear()
-                    },
-                ) {
+                    }, destructive = true) {
                     Text(
                         text = if (alsoBlacklist) "Delete & Block" else "Delete",
-                        color = MaterialTheme.colorScheme.error,
                     )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showBatchDelete = false }) { Text("Cancel") }
+                NerveGearCancelButton(onClick = { showBatchDelete = false }) { Text("Cancel") }
             },
         )
     }
@@ -582,7 +582,7 @@ fun LibraryScreen(
                 }
             },
             confirmButton = {
-                TextButton(
+                NerveGearConfirmButton(
                     enabled = eligible.isNotEmpty(),
                     onClick = {
                         viewModel.upgradeSelectedToFlac(eligible.map { it.id })
@@ -592,7 +592,7 @@ fun LibraryScreen(
                 ) { Text("Upgrade") }
             },
             dismissButton = {
-                TextButton(onClick = { showFlacConfirm = false }) { Text("Cancel") }
+                NerveGearCancelButton(onClick = { showFlacConfirm = false }) { Text("Cancel") }
             },
         )
     }
@@ -1320,20 +1320,18 @@ private fun LikedTab(
                 }
             },
             confirmButton = {
-                TextButton(
+                NerveGearConfirmButton(
                     onClick = {
                         onDeleteTrack(track, alsoBlacklist)
                         trackToDelete = null
-                    },
-                ) {
+                    }, destructive = true) {
                     Text(
                         text = if (alsoBlacklist) "Delete & Block" else "Delete",
-                        color = MaterialTheme.colorScheme.error,
                     )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { trackToDelete = null }) {
+                NerveGearCancelButton(onClick = { trackToDelete = null }) {
                     Text("Cancel")
                 }
             },
@@ -1903,17 +1901,16 @@ private fun PlaylistsGrid(
                 }
             },
             confirmButton = {
-                TextButton(
+                NerveGearConfirmButton(
                     onClick = {
                         onRemovePlaylist(playlist)
                         playlistToRemove = null
-                    },
-                ) {
-                    Text("Remove", color = MaterialTheme.colorScheme.error)
+                    }, destructive = true) {
+                    Text("Remove")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { playlistToRemove = null }) {
+                NerveGearCancelButton(onClick = { playlistToRemove = null }) {
                     Text("Cancel")
                 }
             },
@@ -1988,20 +1985,18 @@ private fun PlaylistsGrid(
                 }
             },
             confirmButton = {
-                TextButton(
+                NerveGearConfirmButton(
                     onClick = {
                         onDeletePlaylist(playlist, alsoBlacklist, everywhere)
                         playlistToDelete = null
-                    },
-                ) {
+                    }, destructive = true) {
                     Text(
                         text = if (alsoBlacklist) "Delete & Block" else "Delete",
-                        color = MaterialTheme.colorScheme.error,
                     )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { playlistToDelete = null }) {
+                NerveGearCancelButton(onClick = { playlistToDelete = null }) {
                     Text("Cancel")
                 }
             },
@@ -2265,20 +2260,18 @@ private fun TracksTab(
                 }
             },
             confirmButton = {
-                TextButton(
+                NerveGearConfirmButton(
                     onClick = {
                         onDeleteTrack(track, alsoBlacklist)
                         trackToDelete = null
-                    },
-                ) {
+                    }, destructive = true) {
                     Text(
                         text = if (alsoBlacklist) "Delete & Block" else "Delete",
-                        color = MaterialTheme.colorScheme.error,
                     )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { trackToDelete = null }) {
+                NerveGearCancelButton(onClick = { trackToDelete = null }) {
                     Text("Cancel")
                 }
             },
@@ -2534,17 +2527,16 @@ private fun ArtistsGrid(
                 )
             },
             confirmButton = {
-                androidx.compose.material3.TextButton(
+                NerveGearConfirmButton(
                     onClick = {
                         onDeleteArtist(artist.name)
                         artistToDelete = null
-                    },
-                ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    }, destructive = true) {
+                    Text("Delete")
                 }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { artistToDelete = null }) {
+                NerveGearCancelButton(onClick = { artistToDelete = null }) {
                     Text("Cancel")
                 }
             },
@@ -2754,14 +2746,13 @@ private fun AlbumsGrid(
             title = { Text("Remove \"${album.name}\"?") },
             text = { Text("The album leaves your library. Its songs stay, and downloaded ones stay on your phone.") },
             confirmButton = {
-                TextButton(
+                NerveGearConfirmButton(
                     onClick = {
                         onRemoveAlbum(album)
                         albumToRemove = null
-                    },
-                ) { Text("Remove", color = MaterialTheme.colorScheme.error) }
+                    }, destructive = true) { Text("Remove") }
             },
-            dismissButton = { TextButton(onClick = { albumToRemove = null }) { Text("Cancel") } },
+            dismissButton = { NerveGearCancelButton(onClick = { albumToRemove = null }) { Text("Cancel") } },
         )
     }
 }

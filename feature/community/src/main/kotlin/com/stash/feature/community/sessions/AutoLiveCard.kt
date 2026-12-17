@@ -46,6 +46,8 @@ import com.stash.feature.community.R
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /** A day of the week (1 = Monday) as the phone's language shortens it: "Mon". */
 internal fun dayName(day: Int, locale: Locale): String =
@@ -192,9 +194,9 @@ internal fun AutoLiveCard(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { window?.let(onAddHours); adding = false }, enabled = ok) { Text(stringResource(R.string.station_save)) }
+                NerveGearConfirmButton(onClick = { window?.let(onAddHours); adding = false }, enabled = ok) { Text(stringResource(R.string.station_save)) }
             },
-            dismissButton = { TextButton(onClick = { adding = false }) { Text(stringResource(R.string.station_cancel)) } },
+            dismissButton = { NerveGearCancelButton(onClick = { adding = false }) { Text(stringResource(R.string.station_cancel)) } },
         )
     }
 }

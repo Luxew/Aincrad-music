@@ -10,7 +10,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,6 +25,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.stash.feature.settings.R
 import com.stash.core.ui.R as UiR
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /** Connection state for the ListenBrainz section. Mirrors LastFmAuthState's shape. */
 sealed interface ListenBrainzState {
@@ -163,7 +164,7 @@ private fun ListenBrainzTokenDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onConnect, enabled = text.isNotBlank() && !validating) {
+            NerveGearConfirmButton(onClick = onConnect, enabled = text.isNotBlank() && !validating) {
                 Text(
                     if (validating) {
                         stringResource(R.string.settings_listenbrainz_validating)
@@ -174,7 +175,7 @@ private fun ListenBrainzTokenDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) }
+            NerveGearCancelButton(onClick = onDismiss) { Text(stringResource(R.string.settings_cancel)) }
         },
     )
 }

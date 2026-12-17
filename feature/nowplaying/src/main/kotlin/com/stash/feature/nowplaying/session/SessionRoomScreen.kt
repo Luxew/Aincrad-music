@@ -82,6 +82,8 @@ import com.stash.feature.nowplaying.listen.nameOf
 import com.stash.feature.nowplaying.ui.GlowingProgressBar
 import com.stash.feature.nowplaying.ui.npInk
 import kotlinx.coroutines.flow.SharedFlow
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /** What the player knows about the room's song on this phone: the room's own state has the rest. */
 internal class RoomSong(
@@ -445,9 +447,9 @@ internal fun SessionRoom(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { confirmEnd = false; onEnd() }) { Text(stringResource(R.string.room_end_now), color = MaterialTheme.colorScheme.error) }
+                NerveGearConfirmButton(onClick = { confirmEnd = false; onEnd() }, destructive = true) { Text(stringResource(R.string.room_end_now)) }
             },
-            dismissButton = { TextButton(onClick = { confirmEnd = false }) { Text(stringResource(R.string.np_tuning_cancel)) } },
+            dismissButton = { NerveGearCancelButton(onClick = { confirmEnd = false }) { Text(stringResource(R.string.np_tuning_cancel)) } },
         )
     }
 }
@@ -709,6 +711,6 @@ private fun AboutStation(station: Station, viewModel: SessionRoomViewModel, onDi
                 StationVote(viewModel, Modifier.fillMaxWidth().padding(top = 10.dp))
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.room_close)) } },
+        confirmButton = { NerveGearConfirmButton(onClick = onDismiss) { Text(stringResource(R.string.room_close)) } },
     )
 }

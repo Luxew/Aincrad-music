@@ -21,7 +21,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +39,8 @@ import com.stash.core.ui.components.SectionHeader
 import com.stash.data.ytmusic.model.AlbumSummary
 import kotlinx.coroutines.flow.merge
 import com.stash.core.ui.components.bottomChromePadding
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * Album Discovery screen.
@@ -274,14 +275,14 @@ fun AlbumDiscoveryScreen(
                 },
                 confirmButton = {
                     if (count == 0) {
-                        TextButton(onClick = vm::onDownloadAllDismissed) { Text("OK") }
+                        NerveGearConfirmButton(onClick = vm::onDownloadAllDismissed) { Text("OK") }
                     } else {
                         Button(onClick = vm::onDownloadAllConfirmed) { Text("Download") }
                     }
                 },
                 dismissButton = {
                     if (count != 0) {
-                        TextButton(onClick = vm::onDownloadAllDismissed) { Text("Cancel") }
+                        NerveGearCancelButton(onClick = vm::onDownloadAllDismissed) { Text("Cancel") }
                     }
                 },
             )

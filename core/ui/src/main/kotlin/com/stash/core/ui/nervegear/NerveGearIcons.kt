@@ -12,8 +12,9 @@ import kotlin.math.sin
 
 /**
  * The NerveGear menu's glyphs: Aincrad Music's own, drawn here from circles, curves and polygons on a 24-unit grid
- * (DESIGN.md: own, simple icons; nothing traced from the reference sheet). Solid silhouettes, one colour: the menu
- * tints them and draws the circle and rings around them ([NerveGearMenuButton]).
+ * (DESIGN.md: own, simple icons). The reference sheet sets the language (a person, two people, a bag, a map, a gear,
+ * white on a circle); nothing is traced from it. Solid silhouettes, one colour: the menu tints them and draws the
+ * circle and rings around them ([NerveGearMenuButton]).
  */
 object NerveGearIcons {
 
@@ -30,48 +31,69 @@ object NerveGearIcons {
         }
     }
 
-    /** Inventory: a chest, its lid apart from its body and a clasp across both. */
+    /** Inventory: a bag, its handle an arch over a body that widens to the base, with a clasp let into it. */
     val Inventory: ImageVector by lazy {
         glyph("Inventory") {
+            // Handle
+            solid {
+                moveTo(8f, 9f)
+                lineTo(8f, 6f)
+                curveTo(8f, 4.3f, 9.3f, 3f, 11f, 3f)
+                lineTo(13f, 3f)
+                curveTo(14.7f, 3f, 16f, 4.3f, 16f, 6f)
+                lineTo(16f, 9f)
+                lineTo(14.2f, 9f)
+                lineTo(14.2f, 6.2f)
+                curveTo(14.2f, 5.4f, 13.6f, 4.8f, 12.8f, 4.8f)
+                lineTo(11.2f, 4.8f)
+                curveTo(10.4f, 4.8f, 9.8f, 5.4f, 9.8f, 6.2f)
+                lineTo(9.8f, 9f)
+                close()
+            }
+            // Body, and the clasp as a window through it.
             solid(PathFillType.EvenOdd) {
-                // Lid
-                moveTo(3f, 10f)
-                lineTo(3f, 7.5f)
-                curveTo(3f, 5.6f, 4.6f, 4f, 6.5f, 4f)
-                lineTo(17.5f, 4f)
-                curveTo(19.4f, 4f, 21f, 5.6f, 21f, 7.5f)
-                lineTo(21f, 10f)
+                moveTo(5f, 9.8f)
+                lineTo(19f, 9.8f)
+                lineTo(20.5f, 19f)
+                curveTo(20.7f, 20.1f, 19.9f, 21f, 18.8f, 21f)
+                lineTo(5.2f, 21f)
+                curveTo(4.1f, 21f, 3.3f, 20.1f, 3.5f, 19f)
                 close()
-                // Body
-                moveTo(3f, 11.5f)
-                lineTo(21f, 11.5f)
-                lineTo(21f, 18.5f)
-                curveTo(21f, 19.3f, 20.3f, 20f, 19.5f, 20f)
-                lineTo(4.5f, 20f)
-                curveTo(3.7f, 20f, 3f, 19.3f, 3f, 18.5f)
-                close()
-                // Clasp: a window through lid and body, solid in the gap between them.
-                moveTo(10.25f, 8f)
-                lineTo(13.75f, 8f)
-                lineTo(13.75f, 14f)
-                lineTo(10.25f, 14f)
+                moveTo(10.6f, 12.2f)
+                lineTo(13.4f, 12.2f)
+                lineTo(13.4f, 14.8f)
+                lineTo(10.6f, 14.8f)
                 close()
             }
         }
     }
 
-    /** Explore: a compass, its ring and needle. */
+    /** Explore: a map folded in three, a spot marked on its middle panel. */
     val Explore: ImageVector by lazy {
         glyph("Explore") {
-            solid(PathFillType.EvenOdd) {
-                circle(12f, 12f, 9.5f)
-                circle(12f, 12f, 7.5f)
-                moveTo(15.5f, 8.5f)
-                lineTo(13.2f, 13.2f)
-                lineTo(8.5f, 15.5f)
-                lineTo(10.8f, 10.8f)
+            // The panels zigzag: the top edge runs 6, 4, 6, 4 across x = 3, 9, 15, 21, the bottom 20, 18, 20, 18,
+            // with a narrow gap at each fold.
+            solid {
+                moveTo(3f, 6f)
+                lineTo(8.6f, 4.13f)
+                lineTo(8.6f, 18.13f)
+                lineTo(3f, 20f)
                 close()
-                circle(12f, 12f, 1.1f)
+            }
+            solid(PathFillType.EvenOdd) {
+                moveTo(9.4f, 4.13f)
+                lineTo(14.6f, 5.87f)
+                lineTo(14.6f, 19.87f)
+                lineTo(9.4f, 18.13f)
+                close()
+                circle(12f, 10.5f, 1.6f)
+            }
+            solid {
+                moveTo(15.4f, 5.87f)
+                lineTo(21f, 4f)
+                lineTo(21f, 18f)
+                lineTo(15.4f, 19.87f)
+                close()
             }
         }
     }

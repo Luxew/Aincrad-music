@@ -121,6 +121,8 @@ import com.stash.core.ui.theme.StashTheme
 import com.stash.core.ui.util.formatTotalDuration
 import com.stash.core.ui.components.bottomChromePadding
 import com.stash.core.ui.components.sheetBarsFollow
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * Playlist Detail screen entry point.
@@ -815,20 +817,18 @@ fun PlaylistDetailScreen(
                 }
             },
             confirmButton = {
-                TextButton(
+                NerveGearConfirmButton(
                     onClick = {
                         viewModel.deleteTrackFromPlaylist(track, alsoBlacklist)
                         trackToDelete = null
-                    },
-                ) {
+                    }, destructive = true) {
                     Text(
                         text = if (isDownloadsMix) "Delete" else if (alsoBlacklist) "Delete & Block" else "Delete",
-                        color = MaterialTheme.colorScheme.error,
                     )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { trackToDelete = null }) { Text("Cancel") }
+                NerveGearCancelButton(onClick = { trackToDelete = null }) { Text("Cancel") }
             },
         )
     }
@@ -886,21 +886,19 @@ fun PlaylistDetailScreen(
                 }
             },
             confirmButton = {
-                TextButton(
+                NerveGearConfirmButton(
                     onClick = {
                         viewModel.deleteSelected(batchTracks, alsoBlacklist)
                         showBatchDelete = false
                         selection.clear()
-                    },
-                ) {
+                    }, destructive = true) {
                     Text(
                         text = if (isDownloadsMix) "Delete" else if (alsoBlacklist) "Delete & Block" else "Delete",
-                        color = MaterialTheme.colorScheme.error,
                     )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showBatchDelete = false }) { Text("Cancel") }
+                NerveGearCancelButton(onClick = { showBatchDelete = false }) { Text("Cancel") }
             },
         )
     }
@@ -912,9 +910,9 @@ fun PlaylistDetailScreen(
             title = { Text("$label?") },
             text = { Text("Your order for this playlist is replaced. Songs keep downloading and playing as before.") },
             confirmButton = {
-                TextButton(onClick = { confirmResetOrder = false; viewModel.resetOrder() }) { Text("Replace") }
+                NerveGearConfirmButton(onClick = { confirmResetOrder = false; viewModel.resetOrder() }) { Text("Replace") }
             },
-            dismissButton = { TextButton(onClick = { confirmResetOrder = false }) { Text("Cancel") } },
+            dismissButton = { NerveGearCancelButton(onClick = { confirmResetOrder = false }) { Text("Cancel") } },
         )
     }
 

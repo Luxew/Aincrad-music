@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -32,6 +33,15 @@ import com.stash.core.ui.ambient.rememberReducedMotion
 
 /** How long a selection takes to move (DESIGN.md: panel animations 160–240 ms); none under reduced motion. */
 private const val SELECT_MS = 200
+
+/**
+ * An inactive NerveGear circle, under a white glyph. Charcoal on Aincrad Original, as on the reference sheet's dark
+ * buttons (9.2:1 for the glyph). On Black Swordsman charcoal all but vanishes into the panel (1.7:1), so it is the
+ * lighter grey there (3.4:1 against the panel, 4.8:1 for the glyph).
+ */
+@Composable
+fun nerveGearInactiveFill(): Color =
+    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) NerveGearPalette.IconInactive else NerveGearPalette.Charcoal
 
 /**
  * One entry of the NerveGear menu: a circle holding the glyph, grey when inactive; gold with a second ring around it
@@ -55,7 +65,7 @@ fun NerveGearMenuButton(
     )
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val ring = if (dark) NerveGearPalette.Gold else NerveGearPalette.GoldDeep
-    val fill = lerp(NerveGearPalette.IconInactive, NerveGearPalette.Gold, progress)
+    val fill = lerp(nerveGearInactiveFill(), NerveGearPalette.Gold, progress)
     val glyph = lerp(NerveGearPalette.OriginalPanel, NerveGearPalette.Charcoal, progress)
     Column(
         modifier = modifier

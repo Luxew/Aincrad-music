@@ -1,5 +1,38 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 17 de diciembre de 2026 · `feat/nervegear-dialogs-hp` (Claude Code)
+
+### Punto de partida
+
+- [PR #16](https://github.com/Luxew/Aincrad-music/pull/16) (menú de seis secciones): la ejecución 38 de la CI pasó en verde. `debug` compiló el APK en 17 min 11 s, `unit` pasó en 16 min 18 s y `native` en 1 min 17 s. Con la autorización del propietario para el paso 5, se fusionó en `feat/foundation` con «Create a merge commit»: `3c4f6d5`, con padres `4acbb6d` y `a4db1eb`, y árbol idéntico a `a4db1eb`.
+- Esta rama sale de `a4db1eb`, que tiene el mismo árbol que `3c4f6d5`.
+- El propietario compartió en el chat la lámina «SAO Icons v3.000» que cita DESIGN.md. Se usa solo como referencia de estilo: no entra en el repositorio y no se calca ningún icono (AGENTS.md: no distribuir los iconos de referencia sin comprobar derechos).
+
+### Cambios
+
+- Diálogos: `NerveGearConfirmButton` y `NerveGearCancelButton` en `core:ui`, con los mismos argumentos que el `TextButton` al que sustituyen.
+  - Confirmar es azul con un anillo delante de la etiqueta. Cancelar es magenta con una cruz. Así el sí y el no no dependen solo del color.
+  - El azul de DESIGN.md, `#287FA8`, da 4,48:1 con texto blanco, justo por debajo de WCAG AA. El relleno es el mismo azul un paso más oscuro, `#24739A` (5,26:1). El magenta `#B72559` da 6,1:1.
+  - Las acciones que borran, quitan o desconectan siguen en azul, porque azul es «sí» en toda la app, y llevan un aviso en lugar del anillo. Stash las marcaba solo con texto rojo, y un rojo junto al cancelar magenta parecería otro cancelar.
+  - Un script cambió los botones de confirmar y cancelar de los `AlertDialog` de 59 archivos. Quedan 93 de confirmar, 36 de ellos destructivos, y 78 de cancelar. Los «Cancelar» que Stash ponía en el hueco de confirmar pasan a ser magenta. A mano: los dos de `FailedMatchesScreen`, el de `MirrorSection` y el «Aceptar» de la copia de seguridad, más dos cuyo rojo dependía de una condición.
+  - Sin tocar: `InboxPrompt`, del enlace web, que está apagado (PR #4). Tiene una columna de cuatro acciones.
+- Barra de reproducción tipo HP (`GlowingProgressBar`): el riel pasa de 4 a 8 dp. Es un marco con el extremo derecho cortado en diagonal, marcado en décimos, con el relleno en el color del álbum recortado al marco. Mide el tiempo de la canción, no la salud, así que no cambia de color al acercarse al final. Arrastre, toques, la burbuja de tiempo, TalkBack (posición, `setProgress` y ±10 s) y los tiempos no cambian. La usan la pantalla de reproducción y la sala de Sessions. El mini-player conserva su línea de 2 dp.
+- Iconos del menú, con el lenguaje de la lámina:
+  - Inventory pasa de cofre a bolsa, y Explore de brújula a mapa plegado con un punto marcado. Status (persona), Party (dos personas) y System (engranaje) ya coincidían. Todos son dibujos propios.
+  - Los círculos inactivos son carbón `#484848` con el glifo blanco (9,2:1) en Aincrad Original, como los botones oscuros de la lámina. En Black Swordsman el carbón casi desaparece sobre el panel (1,7:1), así que allí siguen en el gris `#6B757C`.
+  - El seleccionado sigue dorado con doble anillo y glifo oscuro: blanco sobre `#EAA600` daría 2:1.
+  - La página de Party usa el mismo círculo.
+
+### Verificación
+
+- Windows, con `--no-daemon` y un módulo detrás de otro: `:core:ui` y los nueve módulos `feature` tocados (`community`, `home`, `library`, `listening`, `nowplaying`, `record`, `search`, `settings` y `sync`) compilan sin errores (`compileDebugKotlin`, 11 min 33 s). Fue antes de los iconos nuevos y las marcas de los botones. Con ellos, `:core:ui` y `:app` compilan sin errores (12 min 39 s), y las pruebas de `:core:ui` pasan: 252 en 38 clases, 0 fallos.
+- Los contrastes salen de un script de node con la fórmula de WCAG.
+
+### Pendiente
+
+- Verlo en un móvil: los diálogos con dos botones rellenos en pantallas estrechas (con etiquetas largas pasan a otra fila), la barra HP sobre portadas claras y oscuras y los iconos nuevos a 20 dp.
+- Los bordes de los botones sobre el panel de Black Swordsman dan 3,0:1 (azul) y 2,6:1 (magenta). La etiqueta blanca identifica el botón, pero conviene mirarlo en pantalla.
+
 ## 17 de diciembre de 2026 · `feat/nervegear-navigation` (Claude Code)
 
 ### Punto de partida

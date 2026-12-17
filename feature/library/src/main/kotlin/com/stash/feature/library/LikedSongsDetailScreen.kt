@@ -46,7 +46,6 @@ import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -79,6 +78,8 @@ import com.stash.core.ui.theme.StashTheme
 import com.stash.core.ui.util.formatTotalDuration
 import com.stash.core.ui.components.bottomChromePadding
 import com.stash.core.ui.components.sheetBarsFollow
+import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.nervegear.NerveGearCancelButton
 
 /**
  * Liked Songs Detail screen entry point.
@@ -415,18 +416,17 @@ fun LikedSongsDetailScreen(
                 )
             },
             confirmButton = {
-                TextButton(
+                NerveGearConfirmButton(
                     onClick = {
                         viewModel.deleteSelected(batchTracks)
                         showBatchDelete = false
                         selection.clear()
-                    },
-                ) {
-                    Text(text = "Remove", color = MaterialTheme.colorScheme.error)
+                    }, destructive = true) {
+                    Text(text = "Remove")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showBatchDelete = false }) { Text("Cancel") }
+                NerveGearCancelButton(onClick = { showBatchDelete = false }) { Text("Cancel") }
             },
         )
     }
