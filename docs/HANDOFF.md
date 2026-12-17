@@ -1,5 +1,45 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 16 de diciembre de 2026 · `feat/nervegear-themes` (Claude Code)
+
+### Punto de partida
+
+- [PR #13](https://github.com/Luxew/Aincrad-music/pull/13) (Link Start): CI de la ejecución 34 en verde en 14 min 28 s. `native` en 1 min 11 s. `debug` compiló el APK, con el aviso conocido de alineación de 4 KiB en `libffmpeg`, `libffprobe` y `libpython`. `unit` pasó 12.270 pruebas con 0 fallos y 11 omitidas, 10 más que antes: las de Link Start. Con autorización del propietario se fusionó en `feat/foundation` con «Create a merge commit»: `b1629ca`, padres `df87d1c` y `437698d`, árbol idéntico a `437698d`.
+- El propietario eligió como siguiente corte del paso 5 los temas NerveGear. Esta rama sale de `b1629ca`.
+
+### Decisiones del propietario (16 de diciembre)
+
+- Tema por defecto: el del sistema. Aincrad Original con el móvil en modo claro y Black Swordsman en oscuro. DESIGN.md llama predeterminado a Aincrad Original, pero nadie con el móvil en oscuro recibe un fondo blanco al abrir la app.
+- Negro puro (AMOLED): apagado por defecto. En Stash estaba encendido y habría tapado el fondo azul noche de Black Swordsman. Sigue como opción en Ajustes.
+- Nombres en Ajustes > Apariencia: «Aincrad Original (claro)», «Black Swordsman (oscuro)» y «Según el sistema».
+
+### Cambios
+
+- `core/ui/.../theme/Color.kt`: las constantes de los fondos de Stash toman los valores de DESIGN.md. No se renombran, para no tocar los cientos de usos.
+  - Aincrad Original: fondo `#F1F3F5`, panel `#FFFFFF`, elevado `#E8ECEF`, texto `#343D43`, secundario `#505C64` y terciario `#727E86`. Los tintes y bordes de cristal son el color del texto con poca opacidad; el borde queda como el `#CDD5DB` de DESIGN.md sobre el fondo.
+  - Black Swordsman: fondo `#0B1119`, panel `#19232E`, elevado `#212C38`, texto `#F2F6FA`, secundario `#A8B5C1` y terciario `#6E7D8B`. El gris elevado del negro puro pasa a `#111821`.
+  - El secundario `#65727A` de DESIGN.md da 4,45:1 sobre `#F1F3F5`, por debajo de WCAG AA. Se oscurece en el mismo tono a `#505C64`: 6,2:1 sobre el fondo y 5,8:1 sobre el elevado.
+- `Theme.kt`: se fijan los colores de diálogos, hojas y menús (`surfaceContainer*`, `surfaceDim`, `surfaceBright` e `inverseSurface`) en los tonos de cada tema. Con los de Material habrían salido lilas.
+- El color del álbum no cambia: la matemática de `AccentRoles.kt` sigue igual y comprueba los colores contra los fondos nuevos. Las bases de la pantalla de reproducción (`AmbientBackground`, `ClassicAmbientBackground` y `LiveLyricsBar`) y su papel claro en `AccentRoles` pasan de `#06060C` y `#F4F1FA` a `#0B1119` y `#F1F3F5`.
+- Negro puro apagado por defecto en `ThemePreferencesManager`, en la instantánea de arranque de `MainActivity` y en `SettingsUiState`.
+- Ajustes > Apariencia: el control de tres segmentos no cabe con los nombres nuevos. Pasa a tres filas seleccionables, con Aincrad Original primero; TalkBack las anuncia como botones de opción. Nombres cambiados en inglés, español, alemán, francés, gallego, italiano, coreano, portugués y chino, conservando la palabra traducida entre paréntesis. La búsqueda de Ajustes encuentra el tema por «aincrad original», «black swordsman» y «nervegear».
+- El dorado `#EAA600` y los colores de confirmación y cancelación no se usan todavía. Llegan con la navegación, los iconos y los diálogos.
+
+### Verificación
+
+- Un script de node calculó los contrastes con las mismas fórmulas que `ColorMath.kt`. Con los colores nuevos, el texto supera 9:1 y el secundario 5,7:1 en todas las bases. La franja del color del álbum llega a la misma opacidad que con los fondos de Stash (hasta 0,12 en claro y 0,16 en oscuro).
+- Pruebas ajustadas:
+  - `ThemeUiScaleTest`: el negro puro empieza apagado.
+  - `SettingsHubSummariesTest`: los nombres nuevos en el resumen.
+  - `WordmarkInkTest`: tres colores del logotipo que estaban en el límite de 4,5:1 bajan un paso más. Los valores (`#8c8cc6`, `#8d8d96` y `#6d5e84`) salen del mismo script, que reproduce los de Stash con sus fondos.
+- No se compiló en Windows: quedaban 1,9 GB de memoria libre, y `org.gradle.jvmargs` pide 4 GB. La compilación y las pruebas quedan para la CI del PR. Nadie ha visto los temas en un móvil.
+
+### Pendiente
+
+- Ver los dos temas en un móvil: contraste real, las pantallas de Stash que pintan colores propios y la pantalla de reproducción.
+- Quedan en el código otros tonos fijos de Stash (`#06060C` y `#0D0D18`) como tinta sobre portadas, en Listen Together, en Record y en el arte de Sync. Se revisan cuando se rehagan esas pantallas.
+- El logotipo claro sigue en el morado de Stash (`#1E0742`).
+
 ## 16 de diciembre de 2026 · `feat/nervegear-link-start` (Claude Code)
 
 ### Punto de partida

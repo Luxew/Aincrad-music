@@ -26,8 +26,12 @@ import com.stash.core.ui.ambient.withAlbumAccent
 // colour (ProvideThemeAccent), so the app with nothing playing, or with "Album colours: Neutral",
 // is exactly these schemes. Initialisation reads the ambient maths (AccentRoles.kt), which only
 // reads Color.kt: nothing there may read back from this file.
+//
+// Aincrad Music: the grounds are NerveGear's two themes (docs/DESIGN.md), Black Swordsman on dark
+// and Aincrad Original on light. The surface-container family (sheets, menus, dialogs) is set here
+// in the same hues; Material's baseline would leave it lavender.
 
-/** The dark theme's grounds, before the accent. */
+/** The dark theme's grounds (Black Swordsman), before the accent. */
 private val StashDarkGrounds = darkColorScheme(
     background = StashBackground,
     onBackground = StashTextPrimary,
@@ -39,9 +43,18 @@ private val StashDarkGrounds = darkColorScheme(
     onError = Color.White,
     outline = StashGlassBorder,
     outlineVariant = StashGlassBorderBright,
+    surfaceDim = StashBackground,
+    surfaceBright = Color(0xFF2A3644),
+    surfaceContainerLowest = Color(0xFF070C12),
+    surfaceContainerLow = Color(0xFF111922),
+    surfaceContainer = Color(0xFF151E28),
+    surfaceContainerHigh = StashSurface,
+    surfaceContainerHighest = StashElevatedSurface,
+    inverseSurface = Color(0xFFE3E8ED),
+    inverseOnSurface = StashSurface,
 )
 
-/** The light theme's grounds, before the accent (the lavender grounds are phase 2 of D9). */
+/** The light theme's grounds (Aincrad Original), before the accent. */
 private val StashLightGrounds = lightColorScheme(
     background = StashBackgroundLight,
     onBackground = StashTextPrimaryLight,
@@ -53,6 +66,15 @@ private val StashLightGrounds = lightColorScheme(
     onError = Color.White,
     outline = StashGlassBorderLight,
     outlineVariant = StashGlassBorderBrightLight,
+    surfaceDim = Color(0xFFDCE1E5),
+    surfaceBright = StashSurfaceLight,
+    surfaceContainerLowest = StashSurfaceLight,
+    surfaceContainerLow = Color(0xFFF8F9FA),
+    surfaceContainer = Color(0xFFF4F6F8),
+    surfaceContainerHigh = Color(0xFFEEF1F3),
+    surfaceContainerHighest = StashElevatedSurfaceLight,
+    inverseSurface = Color(0xFF2B3338),
+    inverseOnSurface = Color(0xFFEEF1F3),
 )
 
 /** Dark: near-white grey accents with near-black ink on them, on the dark grounds. */

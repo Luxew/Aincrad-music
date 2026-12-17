@@ -54,9 +54,12 @@ class ThemePreferencesManager @Inject constructor(
 
     private val amoledKey = booleanPreferencesKey("amoled_dark")
 
-    /** Emits the pure-black (AMOLED) dark preference. On by default since 0.9.123 (the owner's setup). */
+    /**
+     * Emits the pure-black (AMOLED) dark preference. Stash had it on by default since 0.9.123; Aincrad
+     * Music has it off, so the dark theme shows Black Swordsman (owner's decision, 16 December 2026).
+     */
     override val amoledDark: Flow<Boolean> = context.themeDataStore.data.map { prefs ->
-        prefs[amoledKey] ?: true
+        prefs[amoledKey] ?: false
     }
 
     /** Persists the pure-black dark preference. */

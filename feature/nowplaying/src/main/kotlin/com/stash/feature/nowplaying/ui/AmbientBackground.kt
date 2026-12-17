@@ -44,7 +44,7 @@ import kotlin.math.sqrt
  *  - each orb's layer rotates about the centre, linearly, once per 12 / 16 / 20 s, starting at
  *    0 / 120 / 240 degrees;
  *  - colours: dominant / vibrant / muted at alpha 1.5 x (.35 / .25 / .20) on dark,
- *    1.5 x (.22 / .15 / .11) on light (palette lifted by forScheme), over #06060c / #f4f1fa / #000;
+ *    1.5 x (.22 / .15 / .11) on light (palette lifted by forScheme), over #0b1119 / #f1f3f5 / #000;
  *  - a top layer: linear-gradient(135deg, transparent 40 %, vibrant at 12 %).
  * The softness is the gradient itself (the web uses no blur filter), so no RenderEffect is needed
  * on any API level. Rotation is a graphicsLayer property on a recorded layer: the compositor turns
@@ -56,11 +56,11 @@ import kotlin.math.sqrt
  * takes 200 ms and the entrance fade is skipped.
  */
 
-/** --fs-base: AmbientBackground BaseDark. */
-private val BaseDark = Color(0xFF06060C)
+/** --fs-base: Black Swordsman's background. */
+private val BaseDark = Color(0xFF0B1119)
 
-/** --fs-base on light: lavender paper. */
-private val BaseLight = Color(0xFFF4F1FA)
+/** --fs-base on light: Aincrad Original's background. */
+private val BaseLight = Color(0xFFF1F3F5)
 
 private const val ENTRANCE_MS = 300 // .fs-amb { animation: fs-fade 300ms var(--ease-standard) }
 

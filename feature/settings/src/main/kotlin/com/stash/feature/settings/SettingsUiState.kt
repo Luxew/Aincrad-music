@@ -28,8 +28,8 @@ data class SettingsUiState(
     val discordAuthState: AuthState = AuthState.NotConnected,
     val audioQuality: QualityTier = QualityTier.MAX,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    /** Pure-black (AMOLED) backgrounds whenever the effective theme is dark. */
-    val amoledDark: Boolean = true,
+    /** Pure-black (AMOLED) backgrounds whenever the effective theme is dark; off by default. */
+    val amoledDark: Boolean = false,
     /**
      * Network + power conditions under which Stash runs background
      * downloads (Stash Discover, tag enrichment). Changing this in

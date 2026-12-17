@@ -306,8 +306,8 @@
     <string name="settings_home_mixes_favorite_hint">Preme continuadamente unha mestura no Inicio para marcala como favorita: as favoritas sempre van primeiro.</string>
     <string name="settings_home_layout_summary">%1$d de %2$d seccións mostradas</string>
     <string name="settings_theme_section">Tema</string>
-    <string name="settings_theme_dark">Escuro</string>
-    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Black Swordsman (escuro)</string>
+    <string name="settings_theme_light">Aincrad Original (claro)</string>
     <string name="settings_display_size_section">Tamaño de visualización</string>
     <string name="settings_cycle_album_art_subtitle">Mostra-la portada e as páxinas interiores do álbum pouco a pouco, cando as teña</string>
     <string name="settings_discogs_art_subtitle">Completa- las portadas e páxinas interiores que Cover Art Archive non teña con Discogs. As súas imaxes son subidas polos seus usuarios, e algunhas son de baixa calidade.</string>

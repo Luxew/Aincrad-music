@@ -246,8 +246,9 @@ class MainActivity : AppCompatActivity() {
         val initialThemeMode = themeSnapshot.getString(KEY_THEME_MODE, null)
             ?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } }
             ?: ThemeMode.SYSTEM
-        // Pure black is the default, so a first launch's first frame is black too, not a grey flash.
-        val initialAmoledDark = themeSnapshot.getBoolean(KEY_AMOLED_DARK, true)
+        // Pure black is off by default (Black Swordsman shows instead), the same default as the
+        // preference, so a first launch's first frame already has the right dark ground.
+        val initialAmoledDark = themeSnapshot.getBoolean(KEY_AMOLED_DARK, false)
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {

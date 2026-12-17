@@ -387,7 +387,7 @@
     <string name="settings_accounts_connections_section">连接</string>
     <string name="settings_signin_blocked_question">登录被拦截或不工作？</string>
     <string name="settings_account_not_connected">未连接</string>
-    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_light">Aincrad Original (浅色)</string>
     <string name="settings_ambient_style_classic">经典</string>
     <string name="settings_open_stash_on_section">打开 Stash 的方式</string>
     <string name="settings_start_tab_home">首页</string>
@@ -678,7 +678,7 @@
     <string name="settings_home_mixes_favorite_hint">在首页长按某个混音即可收藏：收藏的总是排在最前。</string>
     <string name="settings_home_layout_summary">已显示 %2$d 个板块中的 %1$d 个</string>
     <string name="settings_language_system_default">跟随系统</string>
-    <string name="settings_theme_dark">深色</string>
+    <string name="settings_theme_dark">Black Swordsman (深色)</string>
     <string name="settings_display_size_section">显示大小</string>
     <string name="settings_ui_scale_title">界面缩放</string>
     <string name="settings_ui_scale_subtitle">整个应用的文字和布局大小</string>

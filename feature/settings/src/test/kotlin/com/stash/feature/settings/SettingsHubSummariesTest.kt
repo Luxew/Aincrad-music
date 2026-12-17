@@ -211,24 +211,24 @@ class SettingsHubSummariesTest {
         assertEquals("Follow system", s.appearance)
     }
 
-    @Test fun `appearance DARK → Dark`() {
+    @Test fun `appearance DARK → Black Swordsman (dark)`() {
         val s = summaries(
             state = SettingsUiState(themeMode = ThemeMode.DARK, amoledDark = false),
             versionName = "0.9.51",
             streamingEnabled = true,
             streamOnCellular = false,
         )
-        assertEquals("Dark", s.appearance)
+        assertEquals("Black Swordsman (dark)", s.appearance)
     }
 
-    @Test fun `appearance DARK plus AMOLED → Dark · Pure black`() {
+    @Test fun `appearance DARK plus AMOLED → Black Swordsman (dark) · Pure black`() {
         val s = summaries(
             state = SettingsUiState(themeMode = ThemeMode.DARK, amoledDark = true),
             versionName = "0.9.51",
             streamingEnabled = true,
             streamOnCellular = false,
         )
-        assertEquals("Dark · Pure black", s.appearance)
+        assertEquals("Black Swordsman (dark) · Pure black", s.appearance)
     }
 
     @Test fun `appearance LIGHT hides dormant AMOLED flag`() {
@@ -238,7 +238,7 @@ class SettingsHubSummariesTest {
             streamingEnabled = true,
             streamOnCellular = false,
         )
-        assertEquals("Light", s.appearance)
+        assertEquals("Aincrad Original (light)", s.appearance)
     }
 
     // --- about ------------------------------------------------------------

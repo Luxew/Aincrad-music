@@ -230,8 +230,8 @@
     <string name="settings_language_title">Langue de l’application</string>
     <string name="settings_language_system_default">Valeur par défaut du système</string>
     <string name="settings_theme_section">Thème</string>
-    <string name="settings_theme_dark">Sombre</string>
-    <string name="settings_theme_light">Clair</string>
+    <string name="settings_theme_dark">Black Swordsman (sombre)</string>
+    <string name="settings_theme_light">Aincrad Original (clair)</string>
     <string name="settings_display_size_section">Taille d’affichage</string>
     <string name="settings_ui_scale_title">Échelle de l’interface</string>
     <string name="settings_ui_scale_subtitle">Taille du texte et de la mise en page dans toute l’application</string>
