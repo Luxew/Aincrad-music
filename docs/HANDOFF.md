@@ -1,5 +1,45 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 16 de diciembre de 2026 · `chore/foundation-sources-decision` (Claude Code)
+
+### Punto de partida
+
+- [PR #9](https://github.com/Luxew/Aincrad-music/pull/9), ejecución 30 de «Foundation Android», sobre `b3e5ddd`:
+  - Intento 1: pasaron native (1 min 10 s) y debug, con los 3 avisos conocidos de alineación. `unit` falló en 12 min 39 s sin ninguna prueba fallida: un `429` de Maven Central al descargar `org.robolectric:nativeruntime-dist-compat:1.0.18` paró `:core:media:hiltAggregateDepsDebugUnitTest`. La caché de Robolectric de esa rama estaba vacía. Corrieron 10.322 pruebas, con 0 fallos, entre ellas las de `:data:lyrics`, `:core:mornye` y `:data:cloud`.
+  - Intento 2, con el trabajo fallido relanzado: pasaron los tres trabajos (17 min 1 s en total). `unit` tardó 15 min 36 s, con `{'tests': 12260, 'failures': 0, 'errors': 0, 'skipped': 11}`.
+- Con autorización del propietario, el PR #9 se marcó como listo y se fusionó en `feat/foundation` con «Create a merge commit»: `4ec6f40`, padres `4b700d4` y `b3e5ddd`, árbol idéntico a `b3e5ddd`.
+- Esta rama sale de `4ec6f40`. Solo cambia documentación: registra la decisión del propietario sobre InnerTube y las cuentas por cookies, el último punto del paso 4 que dependía de él, salvo la firma.
+
+### Inventario que se presentó
+
+| Pieza | Para qué la usa la app |
+|---|---|
+| InnerTube (`data/ytmusic`, `ext/ytmusic`), la API interna de YouTube Music (`search`, `browse`, `next`) | Búsqueda en el catálogo, páginas de álbum y artista, filas de Home (estados de ánimo, novedades de artistas, «porque te gusta»), radio, importación de enlaces, sincronización de la biblioteca y de los «me gusta» con YouTube Music, historial de reproducción, emparejado y vistas previas de descargas, letras de YouTube y `YouTubeStreamResolver`, el último recurso del streaming. Lo usan unas 35 clases fuera de `data/ytmusic` |
+| Cuenta de YouTube (`YouTubeLoginWebView`, `YouTubeCookieHelper`) | Cookies `SAPISID` y `__Secure-3PAPISID`, capturadas en un WebView, para firmar las peticiones de InnerTube con la cuenta del usuario |
+| Cuenta de Spotify (`core/auth/spotify`, `data/spotify`) | Cookie `sp_dc` del navegador. Con ella y un TOTP cuyo secreto se saca de la web de Spotify se piden tokens del reproductor web (`open.spotify.com/api/token`) y se consulta la API GraphQL privada (`api-partner.spotify.com`) |
+| Cuenta de SoundCloud (`core/auth/soundcloud`) | Sesión del navegador |
+| Cuenta de Discord (`core/auth/discord`) | Token del usuario con cabeceras que imitan al cliente de escritorio |
+
+Sin InnerTube ni esas cuentas quedaban los archivos del dispositivo (la pestaña «On this device» de la biblioteca) y las canciones ya descargadas. La API oficial de YouTube no da audio. La Web API oficial de Spotify, con OAuth y un *client id* propio, solo da metadatos.
+
+### Decisión del propietario
+
+- Se mantienen InnerTube como en Stash, con la cuenta de YouTube del usuario, y las cuentas de Spotify, YouTube, SoundCloud y Discord por cookies o tokens.
+- Se le advirtió que AGENTS.md no lo admitía y que el riesgo de bloqueo recae en las cuentas de los usuarios. Eligió esto frente a apagarlas todas (la opción recomendada) o dejar InnerTube solo en modo anónimo.
+
+### Cambios
+
+- `AGENTS.md`:
+  - Nueva excepción, justo debajo de la regla de fuentes autorizadas, que sigue igual. La excepción nombra lo que se mantiene, exige que sea solo la cuenta de cada usuario, cifrada en el dispositivo, recuerda que yt-dlp, los tokens PO y Qobuz directo siguen apagados (PR #10) y pide una nueva decisión para ampliarla.
+  - Progreso: base en `4ec6f40`, la decisión anotada, las cuatro pruebas corregidas y el siguiente paso.
+- No cambia código.
+
+### Pendiente
+
+1. Probar en un dispositivo qué se reproduce desde YouTube sin tokens PO ni yt-dlp. Stash firmaba la reproducción con BotGuard, que el PR #10 apagó.
+2. Firma propia: falta la keystore del propietario. Es lo último del paso 4.
+3. No se revisaron en esta pasada las demás fuentes del streaming y de las descargas *lossless*: el relé de Tidal (BitChord) que viene en la configuración firmada de Stash, los complementos de Stash y las extensiones de Mornye.
+
 ## 16 de diciembre de 2026 · `fix/foundation-flaky-tests`, puesta al día (Claude Code)
 
 ### Punto de partida
