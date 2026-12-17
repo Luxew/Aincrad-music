@@ -1,5 +1,43 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 16 de diciembre de 2026 · `fix/foundation-flaky-tests`, puesta al día (Claude Code)
+
+### Punto de partida
+
+- [PR #10](https://github.com/Luxew/Aincrad-music/pull/10), ejecución 28 de «Foundation Android», sobre `c9a0e3c`, con 18 min 40 s en total. Pasaron los tres trabajos:
+  - native, en 51 s;
+  - debug, con los 3 avisos conocidos de alineación de 4 KiB;
+  - unit, en 17 min 23 s, con `{'tests': 12260, 'failures': 0, 'errors': 0, 'skipped': 11}`.
+- Con autorización del propietario, el PR #10 se marcó como listo y se fusionó en `feat/foundation` con «Create a merge commit»: `4b700d4`, padres `2e84e31` y `c9a0e3c`, árbol idéntico a `c9a0e3c`.
+- [PR #9](https://github.com/Luxew/Aincrad-music/pull/9) (`fix/foundation-flaky-tests`, `8e9a650` sobre `b42f4f0`), ejecución 24:
+  - Intento 1, el 13 de diciembre: `unit` acabó con 2.841 fallos de 12.241 pruebas. No se leyó la traza; el segundo intento lo deja atrás.
+  - Intento 2, relanzado el 16 de diciembre: `unit` falló con `{'tests': 12241, 'failures': 1, 'errors': 0, 'skipped': 11}`. El fallo es `LyricsRepositoryCacheTest > a definitive miss across every source is remembered`, un `NullPointerException`, en una prueba que el PR no toca. Las dos que arregla pasaron.
+  - Además, el PR chocaba con la base en `AGENTS.md` y en este registro, que los PR #8 y #10 también cambian.
+- La rama local `fix/foundation-flaky-tests` la tiene ocupada el worktree `.claude/worktrees/festive-gould-b4c782` de la otra copia (`Documents/Aincrad-music`). La puesta al día se hizo en `fix/foundation-flaky-tests-sync`, que sale de `8e9a650`, y se sube a `fix/foundation-flaky-tests` sin forzar.
+
+### Cambios
+
+- `368b825` fusiona `feat/foundation` (`4b700d4`). `AGENTS.md` se queda con la sección de progreso de la base. Este registro conserva las secciones de los dos lados, de la más reciente a la más antigua.
+- `LyricsRepositoryCacheTest` › «a definitive miss across every source is remembered»:
+  - **Fallo.** `repo.cached(query(0L))!!` dio `null` justo después de `resolveTransient`.
+  - **Causa, en la app.** `LyricsRepository.sharedWalk` guardaba la respuesta en memoria desde un `invokeOnCompletion`. En kotlinx.coroutines, el `Deferred` consta como terminado antes de que corran sus manejadores, y `await()` puede devolver el resultado en ese hueco sin suspenderse. Si las fuentes responden al instante, quien pregunta lee la memoria antes de que el manejador, en un hilo de `Dispatchers.IO`, la escriba. Unas ocho pruebas de la clase dan por hecho que la respuesta ya está guardada al volver. En la app el efecto es pequeño: una pantalla que vuelve a preguntar enseguida puede repetir la búsqueda en la red.
+  - **Corrección (`8fe22a4`).** La propia búsqueda guarda su respuesta, con el mismo control de `generation`, antes de devolverla. El manejador solo retira la entrada de `inFlight`. Las pruebas no cambian.
+- `MornyeKeeperTest` › «two keeps run at once when the limit allows it»: entra `bed73d8`, de otra sesión del 16 de diciembre que no lo había subido, como `039dc96`. Ya no espera 200 ms fijos: espera, con un máximo de 15 s, a que las dos descargas hayan arrancado, y al final comprueba que se liberaron las dos.
+
+### Verificación
+
+- No se compiló en Windows: la máquina tiene 7,75 GiB. La comprobación es la CI del PR #9.
+- Revisado en el código:
+  - Un fallo de las fuentes sale de `walkSourcesNotingApple` antes de guardar nada, así que sigue sin recordarse.
+  - Al cambiar la preferencia de letras (`generation++`, `recent.clear()`, `inFlight.clear()`), las búsquedas que ya estaban en marcha siguen sin guardarse.
+  - Los imports que `bed73d8` deja de usar en esa prueba (`CoroutineScope`, `cancel`, `delay`) se siguen usando en otras de la clase.
+
+### Pendiente
+
+1. Ver la CI del PR #9 y, si pasa, fusionarlo cuando lo autorice el propietario.
+2. Sigue lo pendiente de la sección del 13 de diciembre sobre esta rama: `CrossfadeEngineTuningTest` y `ResolveFirstMediaSourcePlayerTest` comparten la premisa que hacía fallar a `ResolvedManifestCrossfadeTest`.
+3. La rama local `fix/foundation-flaky-tests` del worktree de la otra copia se queda en `8e9a650`.
+
 ## 16 de diciembre de 2026 · `feat/foundation-sources-off` (Claude Code)
 
 ### Punto de partida
