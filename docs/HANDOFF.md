@@ -1,5 +1,39 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 17 de diciembre de 2026 · `feat/app-icon-bottom-menu` (Claude Code)
+
+### Punto de partida
+
+- `feat/foundation` en `114c97b` (PR #20, solo documentación, fusionado por decisión del propietario sin CI, que no corre con Markdown).
+- El propietario instaló en su móvil el APK de la ejecución 44 y dice que la app funciona. Pidió quitar el icono y el nombre de Stash, que seguían en el lanzador («Stash Debug»), y poder mover el menú abajo como opción.
+- Decidido por el propietario: el icono «Botón NerveGear» y el nombre «Aincrad Music» también en el APK de prueba, sin «Debug».
+
+### Cambios
+
+- Icono propio, en vector:
+  - `ic_launcher_foreground.xml`: el botón seleccionado del menú NerveGear (anillo dorado `#EAA600` de radio 30, disco dorado de radio 25) con una corchea carbón `#484848` de cortes rectos; la cabeza es un arco inclinado 22°. Todo dentro de la zona segura de 66 dp.
+  - `ic_launcher_background.xml`: el azul noche de Black Swordsman, `#0B1119`.
+  - `ic_launcher_monochrome.xml`: anillo y corchea, para los iconos temáticos de Android 13.
+  - Fuera los PNG del vinilo de Stash (`drawable/ic_launcher_foreground.png` y los diez `mipmap-*dpi/ic_launcher*.png`): con minSdk 26 Android usa siempre el icono adaptativo.
+- Nombre: fuera los 20 `app/src/debug/res/values*/strings.xml`, que solo daban `app_name` «Stash Debug» y sus traducciones. El APK de prueba usa el «Aincrad Music» de `main`. `widget_open_stash`, que TalkBack lee en el widget, dice «Aincrad Music» en lugar de «Stash» en los 12 idiomas que lo traducen.
+- Menú abajo, como opción:
+  - `ThemePreference.menuPosition` (`MenuPosition.SIDE` por defecto, o `BOTTOM`), guardado como `menu_position`; `menuPositionOf` lee un valor ausente o desconocido como `SIDE`.
+  - `MainActivity` guarda una copia síncrona en la instantánea del tema, como Link Start, para que el primer fotograma ya ponga el menú donde va.
+  - `NerveGearBottomBar`: los seis botones del menú en fila, sobre el panel del tema con un filo fino arriba; llega bajo la barra del sistema. `StashScaffold` la pone bajo el minirreproductor y quita la columna lateral; se aparta al abrir el reproductor con `PlayerSheetMath.tabBarHide` y `tabBarAlpha`, como la barra de Stash que quitó `a4db1eb`. Las páginas se apartan solas: `LocalBottomChromeInset` incluye su altura.
+  - Ajustes › Apariencia › Posición del menú: «Al lado» o «Abajo», junto a los nombres de fantasía.
+
+### Verificación
+
+- Local, Windows: `:core:data:testDebugUnitTest --tests ThemeUiScaleTest` 9/9 (dos pruebas nuevas: por defecto «al lado» con ida y vuelta de «abajo», y un valor ausente, desconocido o en minúsculas se lee como «al lado»); `:feature:settings:compileDebugUnitTestKotlin`, `:app:compileDebugKotlin` y `:app:processDebugResources` (vectores del icono y textos sin los de debug) sin errores. BUILD SUCCESSFUL en 49 min 34 s.
+- El APK completo solo se construye en la CI (en Windows faltan Rust, cargo-ndk y libclang).
+- Nada se ha visto en un móvil.
+
+### Pendiente
+
+- Verlo en el móvil: el icono (también temático), el nombre y el menú abajo con el reproductor abierto y cerrado.
+- Cada ejecución de la CI firma el APK debug con la clave que genera esa máquina; Android puede negarse a instalarlo encima del anterior.
+- `ic_stat_stash` y la imagen de reserva de Discord siguen siendo el vinilo de Stash.
+
 ## 17 de diciembre de 2026 · cierre del paso 5 (Claude Code)
 
 - [PR #19](https://github.com/Luxew/Aincrad-music/pull/19) (quitar las entradas de Stash apagadas y subir el APK debug): la [ejecución 44](https://github.com/Luxew/Aincrad-music/actions/runs/50083818317) de la CI pasó en verde. `native` tardó 1 min 10 s, `debug` 13 min 49 s y `unit` 16 min 44 s. Con la autorización del propietario para el paso 5, se fusionó en `feat/foundation` con «Create a merge commit»: `b02c3b7`, con padres `3c56c83` y `2d166af`, y árbol idéntico a `2d166af`.

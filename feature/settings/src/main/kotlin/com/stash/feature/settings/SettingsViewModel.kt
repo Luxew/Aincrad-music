@@ -14,6 +14,7 @@ import com.stash.core.data.diagnostics.CrashFileStore
 import com.stash.core.data.prefs.DownloadNetworkPreference
 import com.stash.core.data.prefs.LinkStartSetting
 import com.stash.core.data.prefs.LikePreferences
+import com.stash.core.data.prefs.MenuPosition
 import com.stash.core.data.social.Destination
 import com.stash.core.data.prefs.QualityPreference
 import com.stash.core.data.prefs.StartTab
@@ -1840,6 +1841,21 @@ class SettingsViewModel @Inject constructor(
 
     fun onFantasyMenuNamesChanged(enabled: Boolean) {
         viewModelScope.launch { themePreference.setFantasyMenuNames(enabled) }
+    }
+
+    /**
+     * Settings › Appearance › Menu position: the NerveGear menu beside the page or along the bottom. Null until the stored
+     * choice arrives (a moment), so the picker never shows a guessed one first.
+     */
+    val menuPosition: StateFlow<MenuPosition?> = themePreference.menuPosition.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        null,
+    )
+
+    /** Persists the Menu position choice; the menu moves at once. */
+    fun onMenuPositionChanged(position: MenuPosition) {
+        viewModelScope.launch { themePreference.setMenuPosition(position) }
     }
 
     /**

@@ -457,6 +457,10 @@
     <string name="settings_start_tab_explore_fantasy" translatable="false">Explore</string>
     <string name="settings_fantasy_menu_names_title">Fantasy menu names</string>
     <string name="settings_fantasy_menu_names_subtitle">Status, Inventory, Explore, Skills, Party, System. Off: Profile, Library, Explore, Sound, Group, System</string>
+    <string name="settings_menu_position_title">Menu position</string>
+    <string name="settings_menu_position_subtitle">The NerveGear menu beside the page, or as a bar along the bottom under the mini player</string>
+    <string name="settings_menu_position_side">Side</string>
+    <string name="settings_menu_position_bottom">Bottom</string>
     <!-- Settings › Appearance › Link Start: the intro at a cold launch from the launcher (docs/DESIGN.md). -->
     <string name="settings_link_start_section">Link Start</string>
     <string name="settings_link_start_off">Off</string>

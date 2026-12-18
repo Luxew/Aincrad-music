@@ -25,5 +25,5 @@
     </plurals>
     <string name="widget_now_playing_label">Tocando agora</string>
     <string name="widget_preview_artist">Artista</string>
-    <string name="widget_open_stash">Abrir o Stash</string>
+    <string name="widget_open_stash">Abrir o Aincrad Music</string>
 </resources>

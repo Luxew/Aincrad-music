@@ -20,7 +20,7 @@
     <string name="widget_now_playing_description">La canción actual, con controles de reproducción y siguiente</string>
     <string name="widget_preview_title">Título de la canción</string>
     <string name="widget_nothing_playing">No se reproduce nada</string>
-    <string name="widget_open_stash">Abrir Stash</string>
+    <string name="widget_open_stash">Abrir Aincrad Music</string>
     <string name="widget_now_playing_label">Reproduciendo</string>
     <string name="widget_now_playing_square_label">Reproduciendo (con portada)</string>
     <string name="widget_next">Siguiente canción</string>

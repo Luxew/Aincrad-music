@@ -34,9 +34,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.stash.app.navigation.StashScaffold
 import com.stash.core.data.prefs.HomeSectionsPreference
 import com.stash.core.data.prefs.LinkStartSetting
+import com.stash.core.data.prefs.MenuPosition
 import com.stash.core.data.prefs.ThemePreference
 import com.stash.core.data.prefs.ThemeSnapshot
 import com.stash.core.data.prefs.linkStartSettingOf
+import com.stash.core.data.prefs.menuPositionOf
 import com.stash.core.data.share.ShareApiClient
 import com.stash.core.data.share.ShareResult
 import com.stash.core.data.weblink.SyncKeys
@@ -106,6 +108,7 @@ class MainActivity : AppCompatActivity() {
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_AMOLED_DARK = "amoled_dark"
         private const val KEY_LINK_START = "link_start"
+        private const val KEY_MENU_POSITION = "menu_position"
 
         /**
          * The configuration delta that lays a window out at [scale]: a higher density, and the
@@ -255,6 +258,8 @@ class MainActivity : AppCompatActivity() {
         val initialAmoledDark = themeSnapshot.getBoolean(KEY_AMOLED_DARK, false)
         // Settings › Appearance › Link Start, as last stored: the intro is decided before the DataStore read lands.
         val initialLinkStart = linkStartSettingOf(themeSnapshot.getString(KEY_LINK_START, null))
+        // Settings › Appearance › Menu position, as last stored: the first frame lays the menu out where it will stay.
+        val initialMenuPosition = menuPositionOf(themeSnapshot.getString(KEY_MENU_POSITION, null))
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -282,6 +287,10 @@ class MainActivity : AppCompatActivity() {
             val linkStartSetting by themePreference.linkStart.collectAsState(initial = initialLinkStart)
             LaunchedEffect(linkStartSetting) {
                 themeSnapshot.edit().putString(KEY_LINK_START, linkStartSetting.name).apply()
+            }
+            val menuPosition by themePreference.menuPosition.collectAsState(initial = initialMenuPosition)
+            LaunchedEffect(menuPosition) {
+                themeSnapshot.edit().putString(KEY_MENU_POSITION, menuPosition.name).apply()
             }
             LaunchedEffect(themeMode, amoledDark) {
                 themeSnapshot.edit()
@@ -351,6 +360,7 @@ class MainActivity : AppCompatActivity() {
                             onDeepLinkConsumed = { pendingDeepLink.value = null },
                             startTab = startTab,
                             fantasyMenuNames = fantasyMenuNames,
+                            menuAtBottom = menuPosition == MenuPosition.BOTTOM,
                             losslessNotices = losslessQuota.noticeEvents,
                             tidyNotices = duplicateCleanupState.pendingNotice,
                             onTidyNoticeShown = duplicateCleanupState::noticeShown,

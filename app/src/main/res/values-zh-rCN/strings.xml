@@ -13,7 +13,7 @@
     </plurals>
     <string name="cast_connect_failed">无法连接到 %1$s</string>
     <string name="widget_now_playing_label">正在播放</string>
-    <string name="widget_open_stash">打开 Stash</string>
+    <string name="widget_open_stash">打开 Aincrad Music</string>
     <string name="widget_now_playing_square_label">正在播放（封面）</string>
     <string name="widget_now_playing_description">正在播放的歌曲，可播放/暂停和切歌</string>
     <string name="widget_now_playing_square_description">正在播放歌曲的封面，可播放/暂停和切歌</string>
