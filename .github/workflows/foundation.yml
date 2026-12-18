@@ -1,0 +1,162 @@
+name: Foundation Android
+
+on:
+  pull_request:
+    # feat/foundation: Foundation follow-ups (identity, isolation) are reviewed as PRs stacked on the base PR.
+    branches: [main, feat/foundation]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'prototype/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [unit, debug]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      # Maven Central sometimes answers GitHub runners with 429 Too Many Requests. Keep what Gradle
+      # and Robolectric download, so a retry or a later push to the same PR fetches little or nothing.
+      # actions/cache saves only when the whole job passes and the exact key missed, so a run cut
+      # short by a failed download never stores a partial cache. Caches made by a PR run are scoped
+      # to that PR: a new PR's first run still downloads everything.
+      # Without a cache of its own, a job starts from the other job's: unit and debug share most
+      # of their dependencies, so only the rest comes from Maven Central.
+      - name: Cache Gradle downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+          key: gradle-${{ runner.os }}-${{ matrix.check }}-${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', 'build-logic/**/*.kt') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-${{ matrix.check }}-
+            gradle-${{ runner.os }}-
+      # Robolectric fetches its Android jars from Maven Central while the tests run, not through Gradle.
+      - name: Cache Robolectric Android jars
+        if: matrix.check == 'unit'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-${{ runner.os }}-
+      - name: Verify wrapper and prepare Android SDK
+        run: |
+          echo '2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.0.12077973' 'cmake;3.22.1'
+      - name: Test all Android modules
+        if: matrix.check == 'unit'
+        run: bash gradlew testDebugUnitTest --continue --no-daemon
+      - name: Count JUnit results
+        if: always() && matrix.check == 'unit'
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          reports = list(Path('.').glob('**/build/test-results/testDebugUnitTest/TEST-*.xml'))
+          if not reports:
+              raise SystemExit('No JUnit reports')
+          suites = [ElementTree.parse(report).getroot() for report in reports]
+          counts = {key: sum(int(s.get(key, 0)) for s in suites) for key in ('tests', 'failures', 'errors', 'skipped')}
+          print(counts)
+          for suite in suites:
+              for case in suite.findall('testcase'):
+                  for problem in case.findall('failure') + case.findall('error'):
+                      print(case.get('classname'), case.get('name'))
+                      for line in (problem.text or '').splitlines()[:12]:
+                          print('  |', line)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              print(' · '.join(f'{k} {v}' for k, v in counts.items()), file=summary)
+          PY
+      - name: Repeat the crossfade handover tests on the Foundation PR
+        if: matrix.check == 'unit' && github.head_ref == 'feat/foundation'
+        run: |
+          for attempt in 1 2 3; do
+            echo "Crossfade handover check $attempt"
+            bash gradlew :core:media:testDebugUnitTest --rerun --tests 'com.stash.core.media.service.CrossfadeEngineRunOutTest' --no-daemon
+          done
+      - name: Install Rust for Mornye
+        if: matrix.check == 'debug'
+        run: |
+          rustup toolchain install 1.100.0 --profile minimal --target aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+          rustup default 1.100.0
+          cargo install cargo-ndk --locked --version 4.1.2
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libclang-dev
+          lib=$(find /usr/lib/llvm-*/lib -name libclang.so | sort -V | tail -1)
+          test -n "$lib"
+          echo "LIBCLANG_PATH=$(dirname "$lib")" >> "$GITHUB_ENV"
+      - name: Assemble debug with all default ABIs
+        if: matrix.check == 'debug'
+        run: bash gradlew :app:assembleDebug --no-daemon
+      - name: Check ARM64 libraries in the APK
+        if: matrix.check == 'debug'
+        run: |
+          for lib in libstash_tuning.so libstash_mornye_jni.so; do
+            python3 tools/check-elf-alignment.py --only "lib/arm64-v8a/$lib" app/build/outputs/apk/debug/*.apk
+          done
+      - name: Report third-party ARM64 libraries with 4 KiB alignment
+        if: matrix.check == 'debug'
+        run: |
+          report="$RUNNER_TEMP/arm64.txt"
+          if ! python3 tools/check-elf-alignment.py --only 'lib/arm64-v8a/' app/build/outputs/apk/debug/*.apk > "$report"; then
+            cat "$report"
+            # Upstream youtubedl-android 0.17.2 ships three 4 KiB binaries.
+            # Allow only those known exceptions for baseline builds. They still block distribution.
+            grep '^FAIL ' "$report" > "$RUNNER_TEMP/unaligned.txt"
+            echo '::warning::ARM64 binaries with insufficient alignment. Do not distribute this APK.'
+            echo '### ARM64 libraries blocking distribution' >> "$GITHUB_STEP_SUMMARY"
+            sed 's/^/    /' "$RUNNER_TEMP/unaligned.txt" >> "$GITHUB_STEP_SUMMARY"
+            if grep -Ev '!lib/arm64-v8a/lib(ffmpeg|ffprobe|python)\.so ' "$RUNNER_TEMP/unaligned.txt"; then
+              exit 1
+            fi
+          fi
+      # A test APK for whoever can open this run (owner's decision, 17 December 2026): the debug build, kept 7 days.
+      # It is not a release: it carries the debug key, and the 4 KiB ARM64 libraries above still block distribution.
+      - name: Upload the debug APK
+        if: matrix.check == 'debug'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aincrad-music-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Test pitch and latency on host
+        run: |
+          cmake -S core/media/src/test/cpp -B build/tuning-host -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/tuning-host --parallel 2
+          ctest --test-dir build/tuning-host --output-on-failure -V
+      - name: Test Mornye
+        working-directory: core/mornye/rust
+        run: |
+          rustup toolchain install 1.100.0 --profile minimal
+          cargo +1.100.0 test --locked -j 2

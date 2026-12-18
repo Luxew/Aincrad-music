@@ -1,6 +1,6 @@
 # Plan de implementación compartido
 
-Estado: repositorio nuevo; revisión estática de nueve forks, no hay todavía compilación Android verificada ni integración. El prototipo de interfaz no es un reproductor funcional.
+Foundation v0.1 en validación. La rama `feat/foundation` integra únicamente Stash. El [registro de trabajo](HANDOFF.md) recoge la compilación y las pruebas. El prototipo de interfaz no es un reproductor funcional.
 
 ## Referencias (congelar revisión antes de portar código)
 | Fork | Commit revisado | Uso propuesto |
@@ -16,7 +16,7 @@ Estado: repositorio nuevo; revisión estática de nueve forks, no hay todavía c
 | Luxew/ArchiveTune | f2f5e2604a1fa717c98fc694bd5830a61c5ff389 | Android, backup y letras |
 
 ## v0.1 Foundation
-1. Conservar el historial y avisos GPL de Stash. Crear una rama de importación desde el commit fijado, incorporar mediante cherry-pick los commits de documentación/prototipo de Aincrad (resolver conflictos manualmente). Abrir PR; si hay historiales no relacionados, decidir estrategia de integración sin force-push.
+1. Conservar el historial y avisos GPL de Stash. Integrar el commit fijado en una rama desde `main` mediante un merge de dos padres para preservar los historiales de ambos proyectos, resolver los conflictos y abrir un PR. Mantener ambos padres al fusionar el PR.
 2. Compilar sin modificaciones funcionales usando el toolchain declarado por Stash: Java 17, SDK 35, AGP 8.9.1, Kotlin 2.3.0, Media3 1.9.2; revisar NDK y CMake requeridos por sus workflows. No actualizar a ciegas.
 3. Ejecutar gradlew :app:assembleDebug y testDebugUnitTest (en Windows gradlew.bat). Registrar resultados reales, no prometer que pasan.
 4. Auditar dependencias, servicios externos, marca, OAuth/redirects y licencias; cambiar applicationId y nombre de manera controlada, usando una firma propia. Mantener espacio de nombres internos temporalmente.

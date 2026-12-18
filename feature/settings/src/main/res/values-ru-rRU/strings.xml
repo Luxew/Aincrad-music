@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings › Library & Storage: "Export for Stash on the web" (the web player's library file). -->
+    <string name="web_library_export_title">Веб-версия Stash</string>
+    <string name="web_library_export_button">Экспорт в веб-версию Stash</string>
+    <string name="web_library_export_working_title">Экспортируем вашу медиатеку</string>
+    <!-- %1$s likes, %2$s playlists, %3$s plays: the three counts below. -->
+    <string name="web_library_export_failed_body">Не удалось записать файл. Попробуйте снова или выберите другое место для сохранения.</string>
+    <string name="web_library_import_button">Импортировать из веб-версии Stash</string>
+    <!-- %1$s: the browser's name ("Chrome on Windows"). -->
+    <!-- %1$s the browser, %2$s likes, %3$s playlists, %4$s plays. -->
+    <!-- Settings > About -->
+    <string name="settings_about_title">О приложении &amp; Помощь</string>
+    <string name="settings_share_latest_crash">Отправить последний отчёт об ошибке</string>
+    <string name="settings_no_recent_crashes">Нет недавних сбоев.</string>
+    <string name="settings_no_crash_report_toast">Нет отчётов для отправки.</string>
+    <string name="settings_crash_report_subject">Отчёт об ошибке Stash</string>
+    <string name="settings_share_crash_report_chooser">Отправить отчёт об ошибке</string>
+    <string name="settings_no_app_share_report_toast">Нет доступных приложений для отправки отчёта.</string>
+    <string name="settings_share_diagnostics_bundle">Отправить диагностику</string>
+    <string name="settings_share_diagnostics">Отправить диагностику</string>
+    <string name="settings_about_section">О приложении</string>
+    <string name="settings_update_on_latest">У вас последняя версия (%1$s)</string>
+    <string name="settings_update_available">Доступно обновление: %1$s</string>
+    <string name="settings_version_label">Версия</string>
+    <string name="settings_license_label">Лицензия</string>
+    <string name="settings_checking_updates_toast">Проверка обновлений…</string>
+    <string name="settings_checking_updates">Проверяем…</string>
+    <!-- Settings > Hub -->
+    <string name="settings_audio_quality_title">Аудио &amp; Качество</string>
+    <string name="settings_accounts_sync_title">Аккаунты &amp; синхронизация</string>
+    <string name="settings_library_storage_title">Библиотека &amp; хранилище</string>
+    <!-- Settings > Support Banner -->
+    <string name="settings_support_subtitle">Stash полностью бесплатен и создан волонтёрами. Если проект оказался вам полезен, пожалуйста, поддержите его.</string>
+    <!-- Settings > Accounts & Sync -->
+    <string name="settings_cancel">Отменить</string>
+    <string name="settings_disable">Выключить</string>
+    <string name="settings_discord_risk_title">Прежде, чем вы привяжете Discord</string>
+    <string name="settings_discord_risk_body">У Discord нет официального способа, с помощью которого мобильное приложение могло бы менять ваш статус, поэтому Stash входит в ваш аккаунт и использует собственную сессию. Правила Discord называют это \"self-bot\" и разрешают применять к такому аккаунту меры.\n\nМеры обычно направлены против спама, а не против обновления статуса, так что это маловероятно — но аккаунт ваш, и решать вам.\n\nПри отвязке статус очищается, а токен удаляется с этого устройства.</string>
+    <string name="settings_discord_risk_connect">Привязать</string>
+    <string name="settings_discord_finish_connecting">Завершить привязку</string>
+    <!-- Settings > Accounts > Discord Login & Token -->
+    <!-- Settings > Accounts > Spotify Login & Cookie -->
+    <!-- Settings > Accounts > YouTube Login & Fallbacks -->
+    <string name="settings_lastfm_connect_first">Сначала привяжите Last.fm.</string>
+    <!-- Settings > Accounts > AccountConnectionCard -->
+    <string name="settings_account_reconnect">Перепривязать</string>
+    <string name="settings_account_disconnect">Отвязать</string>
+    <string name="settings_account_connect">Привязать</string>
+    <!-- Settings > Accounts > DisconnectAccountDialog -->
+    <string name="settings_disconnect_account_title">Отвязать %1$s?</string>
+    <string name="settings_disconnect_account_body">Stash выйдет из %1$s на данном устройстве и перестанет его синхронизировать. Треки из %1$s ожидающие загрузки будут удалены из очереди. \n\nТреки, которые вы уже загрузили, остаются в вашей медиатеке.</string>
+    <!-- Settings > Accounts > LikeMirrorWarningDialog -->
+    <!-- Settings > Accounts > YouTubeHistorySyncSection -->
+    <!-- Settings > Accounts > YouTubeProfileSheet -->
+    <!-- Settings > Accounts > LikeMirrorSection -->
+    <!-- Settings > Accounts > LastFmSection -->
+    <string name="settings_lastfm_syncing">Синхронизация…</string>
+    <!-- Settings > Accounts > ListenBrainzSection -->
+    <string name="settings_listenbrainz_validating">Проверяем ваш токен…</string>
+    <!-- Settings > Common / Reusable components -->
+    <string name="settings_beta">Beta</string>
+    <!-- Settings > Appearance -->
+    <string name="settings_ui_scale_title">Масштаб UI</string>
+    <string name="settings_amoled_title">Чистый чёрный (AMOLED)</string>
+    <string name="settings_ambient_style_classic">Классическое</string>
+    <string name="settings_start_tab_library">Медиатека</string>
+    <string name="settings_home_section_top_albums">Топ альбомов</string>
+    <string name="settings_home_section_made_for_you">Специально для вас</string>
+    <!-- Settings > Audio & Quality -->
+    <string name="settings_download_quality_title">Качество загрузки</string>
+    <string name="settings_download_mode_lossless">Lossless (FLAC)</string>
+    <string name="settings_download_mode_lossless_desc">Наилучшее качество, большие файлы.</string>
+    <string name="settings_download_mode_opus">Opus (наименьшее)</string>
+    <string name="settings_qobuz_account_title">Ваш аккаунт Qobuz</string>
+    <string name="settings_connected_as">Подключен как %1$s</string>
+    <string name="settings_qobuz_connected_token">Подключен (токен)</string>
+    <string name="settings_disconnect">Отвязать</string>
+    <string name="settings_qobuz_email_label">Эл.почта Qobuz</string>
+    <string name="settings_connecting">Подключение…</string>
+    <string name="settings_connect">Привязать</string>
+    <string name="settings_advanced">Расширенные</string>
+    <!-- Settings > Audio & Quality > Lossless tiers -->
+    <string name="settings_lossless_tier_max">Максимальное (24-бит/192 кГц)</string>
+    <string name="settings_lossless_tier_max_hint">~140 МБ / 4 минуты</string>
+    <string name="settings_lossless_tier_hires">Hi-Res (24-бит/96кГц)</string>
+    <string name="settings_lossless_tier_hires_hint">~70 МБ / 4 минуты</string>
+    <string name="settings_lossless_tier_cd">CD (16-бит/44.1 кГц)</string>
+    <string name="settings_lossless_tier_cd_hint">~28 МБ / 4 мин</string>
+    <!-- Settings > Audio & Quality > HiResOutputSection -->
+    <!-- Settings > Audio & Quality > SupporterSection -->
+    <string name="settings_supporter_code_label">6-значный код</string>
+    <string name="settings_supporter_different_email_button">Использовать другой адрес эл.почты</string>
+    <!-- Settings > Audio & Quality > AudioQualityPicker -->
+    <string name="settings_audio_quality_bitrate_size">%1$d кбит/c ~%2$s МБ/мин</string>
+    <string name="settings_quality_tier_best">Лучшее</string>
+    <!-- Settings > Audio & Quality > LosslessRoutingStatus -->
+    <!-- Settings > Playback -->
+    <string name="settings_stream_on_cellular_title">Поток через мобильный интернет</string>
+    <string name="settings_force_qobuz_debug_title">Принудительно только Qobuz (отладка)</string>
+    <string name="settings_autoplay_radio_title">Автовоспроизведение радио</string>
+    <string name="settings_crossfade_title">Плавный переход</string>
+    <string name="settings_crossfade_duration_label">Длительность</string>
+    <string name="settings_lyrics_section">Текст</string>
+    <string name="settings_lyrics_apple_music">Apple Music</string>
+    <!-- Settings > Library & Storage -->
+    <string name="settings_library_section">Медиатека</string>
+    <string name="settings_stash_mixes_title">Миксы Stash (бета)</string>
+    <string name="settings_library_health_title">Состояние библиотеки</string>
+    <string name="settings_listening_history_title">История прослушиваний</string>
+    <string name="settings_backup_status_exporting_title">Экспортируем базу данных</string>
+    <string name="settings_backup_status_importing_title">Импортируем резервную копию</string>
+    <string name="settings_backup_status_success_title">Успешно</string>
+    <string name="settings_backup_status_processing">Обработка…</string>
+    <string name="settings_backup_status_ok">ОК</string>
+    <string name="settings_backup_export_dialog_title">Экспорт резервной копии</string>
+    <string name="settings_backup_export_dialog_subtitle">Выберите, что должна содержать резервная копия:</string>
+    <string name="settings_backup_export_scope_likes_only_label">Только понравившиеся</string>
+    <string name="settings_backup_export_scope_likes_only_desc">Всё, что вам понравилось и ничего больше. Маленький файл.</string>
+    <string name="settings_backup_export_scope_everything_label">Всё</string>
+    <string name="settings_backup_export_scope_everything_desc">Медиатека и настройки. Логины не могут быть восстановлены.</string>
+    <string name="settings_backup_export_scope_library_only_label">Только медиатека</string>
+    <string name="settings_backup_export_scope_library_only_desc">Треки, плейлисты и история. Без настроек.</string>
+    <string name="settings_backup_export_scope_settings_only_desc">Настройки без прикреплённой медиатеки.</string>
+    <string name="settings_backup_export_choose_file_button">Выберите файл</string>
+    <string name="settings_backup_import_dialog_title">Импорт резервной копии</string>
+    <string name="settings_backup_import_dialog_subtitle">Выберите, что должна восстановить резервная копия:</string>
+    <string name="settings_backup_import_scope_merge_label">Объединить в медиатеку</string>
+    <string name="settings_backup_import_scope_merge_desc">Добавляет отсутствующие треки и плейлисты из резервной копии. Ничего не удаляется и не заменяется. Настройки остаются нетронутыми.</string>
+    <string name="settings_backup_import_scope_replace_library_label">Заменить только медиатеку</string>
+    <string name="settings_backup_import_scope_replace_library_desc">Восстанавливает медиатеку из резервной копии. Ваши текущие настройки сохраняются.</string>
+    <string name="settings_backup_import_scope_replace_library_confirm">Заменить медиатеку</string>
+    <string name="settings_backup_import_scope_restore_settings_desc">Восстанавливает настройки из резервной копии. Ваша текущая медиатека сохранена.</string>
+    <string name="settings_backup_import_scope_replace_everything_label">Заменить всё</string>
+    <string name="settings_backup_import_scope_replace_everything_confirm">Перезаписать всё</string>
+    <string name="settings_backup_import_destructive_warning">Это действие нельзя отменить.</string>
+    <string name="settings_storage_backup_title">Резервная копия</string>
+    <string name="settings_storage_location_external_unknown">Внешняя папка (SD-карта / USB)</string>
+    <string name="settings_storage_change_folder_button">Сменить папку</string>
+    <string name="settings_storage_pick_folder_button">Выбрать SD / папку</string>
+    <!-- Settings > Library & Storage > Move Library -->
+    <string name="settings_storage_move_library_title">Существующая медиатека</string>
+    <!-- Settings > Library & Storage > Reorganize Library -->
+    <!-- Settings > Library & Storage > Listening History Sheet -->
+    <string name="settings_listening_history_clear_everything_title">Очистить всё</string>
+    <string name="settings_listening_history_confirm_everything_title">Очистить всю историю прослушиваний?</string>
+    <!-- Settings > Web Library Sheets -->
+    <string name="web_library_export_what_to_include">Что включить</string>
+    <!-- The export picker's tick for this phone's whole history (library-file v1 "Listens"), for Your record on the web. -->
+    <!-- %1$s the count ("12,480"), %2$s the month of the first play ("March 2025"). -->
+    <!-- The export picker's "Plays" row: the newest plays that go into the web's history (up to 5,000). -->
+    <!-- Under the Send buttons when the whole history is ticked: a send carries only the library. -->
+    <!-- After "Saved 3 likes, 2 playlists and 40 plays.": %s is the history's plays ("12,480 plays"). -->
+    <string name="web_library_import_adding_title">Добавляем в вашу медиатеку</string>
+    <!-- Settings > Blocked Songs -->
+    <string name="blocked_songs_empty_title">Нет заблокированных треков</string>
+    <!-- Settings > Library Health -->
+    <string name="settings_library_health_scanning_progress">Сканирование... %1$d / %2$d</string>
+    <plurals name="settings_library_health_scan_complete">
+        <item quantity="one">Сканирование завершено: %1$d из %2$d трека обновлён.</item>
+        <item quantity="few">Сканирование завершено: %1$d из %2$d треков обновлены.</item>
+        <item quantity="many">Сканирование завершено: %1$d из %2$d треков обновлены.</item>
+        <item quantity="other">Сканирование завершено: %1$d из %2$d треков обновлены.</item>
+    </plurals>
+    <plurals name="settings_library_health_scan_unreadable">
+        <item quantity="one">%d трек все ещё не может быть прочитан — скорее всего его нет в хранилище или MediaMetadataRetriever не поддерживает его.</item>
+        <item quantity="few">%d трека все ещё не может быть прочитан — скорее всего его нет в хранилище или MediaMetadataRetriever не поддерживает его.</item>
+        <item quantity="many">%d треков все ещё не может быть прочитан — скорее всего его нет в хранилище или MediaMetadataRetriever не поддерживает его.</item>
+        <item quantity="other">%d треков все ещё не может быть прочитан — скорее всего его нет в хранилище или MediaMetadataRetriever не поддерживает его.</item>
+    </plurals>
+    <plurals name="settings_library_health_restore_queued">
+        <item quantity="one">В очереди %d трек. Он загружается в фоне — на вкладке синхронизации показан прогресс.</item>
+        <item quantity="few">В очереди %d трека. Они загружаются в фоне — на вкладке синхронизации показан прогресс.</item>
+        <item quantity="many">В очереди %d треков. Они загружаются в фоне — на вкладке синхронизации показан прогресс.</item>
+        <item quantity="other">В очереди %d треков. Они загружаются в фоне — на вкладке синхронизации показан прогресс.</item>
+    </plurals>
+    <!-- Settings > Equalizer -->
+    <string name="settings_equalizer_section_5band_eq">5-Band EQ</string>
+    <string name="settings_equalizer_section_bass_boost">Bass Boost</string>
+    <string name="settings_equalizer_section_loudness">Нормализация звука</string>
+    <string name="settings_equalizer_loudness_desc">Воспроизводит каждый трек с постоянной громкостью.</string>
+    <string name="settings_equalizer_section_preamp">Pre-amp</string>
+    <string name="settings_equalizer_preset_flat">Плоский</string>
+    <string name="settings_equalizer_preset_bass_boost">Усиление НЧ</string>
+    <string name="settings_equalizer_preset_treble_boost">Усиление ВЧ</string>
+    <string name="settings_equalizer_preset_classical">Классическая</string>
+    <!-- Settings > Link Stash on the Web -->
+    <!-- Settings > Link Stash on the Web > Mirror -->
+    <!-- Settings > Link Stash on the Web > LibraryPickerSheet -->
+    <!-- Settings > Link Stash on the Web > InboxPrompt -->
+    <!-- Settings > Link Stash on the Web > QrScanner -->
+    <!-- Settings > Diagnostics Preview -->
+    <!-- Settings > Cloud Storage -->
+    <!-- Library & Storage › Your record (stash-player settings/Spotify.svelte): the imported history, a newer copy, removing it, and the Home card's invitation. -->
+    <!-- %1$s: the record's plays from Spotify, formatted with separators. -->
+<string name="update_sheet_eyebrow">Доступно обновление</string>
+</resources>

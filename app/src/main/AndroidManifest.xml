@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- In-app updates: Stash installs its own newer release (Android still asks the listener). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!--
+        Stash asked for the camera only for Link Stash on the web (Settings › Library & Storage), to scan the browser's
+        pairing code. Aincrad Music Foundation turns the web link off (WEB_LINK_ENABLED), so nothing opens the scanner:
+        the permission is removed from the merged manifest, even if a library declares it. Bring it back only with the
+        web link, and with the camera feature it needs (android.hardware.camera.any, not required).
+    -->
+    <uses-permission android:name="android.permission.CAMERA" tools:node="remove" />
+    <!--
+        largeHeap: MITIGATION for the v0.9.73 OOM reports (#238/#239) — users
+        exhaust the default 256MB Java heap ("<1% free after GC"). Doubles the
+        headroom while the crash-report memory diagnostics identify what fills
+        it. Remove once the root cause is fixed.
+    -->
+    <application
+        android:name=".StashApplication"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:extractNativeLibs="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:largeHeap="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Stash">
+        <!-- Google Cast (spec docs/superpowers/specs/2026-10-06-google-cast-design.md). -->
+        <meta-data
+            android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
+            android:value="com.stash.app.cast.StashCastOptionsProvider" />
+        <!--
+            No-UI trampoline launched by the "Resume playback" app shortcut
+            (and Samsung Bixby Routines). Resumes the last queue and finishes
+            immediately, so it uses Theme.NoDisplay and is kept out of the
+            recents/back stack. exported=true so Routines can launch it.
+        -->
+        <!--
+            Launched explicitly (by class) from the "Resume playback" static
+            shortcut, so it needs no intent-filter — only exported=true so the
+            launcher / Bixby Routines can start it from another process.
+        -->
+        <activity
+            android:name=".ResumePlaybackActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+        <!--
+            singleTop: a link opened while Stash is showing goes to onNewIntent. With the default mode, Android
+            either stacks a second copy of the app or, when the link matches the one Stash was launched with,
+            delivers nothing at all (an invite for the session you're in did nothing).
+        -->
+        <!--
+            Cloud storage sign-in redirects (spec 2026-10-19-cloud-storage-design.md).
+            OneDrive: <applicationId>://oauth/onedrive (debug and release each get their own).
+            Dropbox: db-<app key>://1/connect, the scheme Dropbox's own Android SDK signs in with.
+            ${dropboxAppKey} comes from app/build.gradle.kts (a dummy when no key is set). Declared here, not in
+            data:cloud's manifest, because only the app defines that placeholder.
+        -->
+        <activity
+            android:name="com.stash.data.cloud.auth.CloudAuthRedirectActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:launchMode="singleTask"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${applicationId}" android:host="oauth" android:path="/onedrive" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="db-${dropboxAppKey}" android:host="1" android:path="/connect" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop" android:theme="@style/Theme.Stash">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!--
+                Share target for importing user audio files into the Stash
+                library. Users can long-press an audio file in their file
+                manager (or other app) and pick Stash from the share sheet;
+                MainActivity.onCreate / onNewIntent routes the URIs to the
+                LocalImportCoordinator.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
+            <!--
+                A Spotify or YouTube link shared as text (Share → Stash from either app): MainActivity
+                opens its preview, to add the playlist, album or song to the library.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <!--
+                Legacy stash://track share links: open the shared-track card.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="stash" android:host="track" />
+            </intent-filter>
+            <!-- Static app shortcuts (e.g. "Resume playback"). Must live on
+                 the launcher activity. -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+        <!--
+            Shared mix, song, Listen Together and station links (spec 2026-09-23 shared mixes §6, 2026-09-24 listen together).
+            stashfm.app is where Stash's links live since 2026-10-03; the old workers.dev host is the same Worker (keep
+            ShareConfig.HOSTS in sync). /t?… is the long song link, /t/{id} the short one. (The <data> tags of one filter
+            combine, so every path applies to both hosts.)
+            Aincrad Music Foundation: both hosts are Stash's, and their /.well-known/assetlinks.json names com.stash.app, not
+            com.luxew.aincradmusic. So the filter has no android:autoVerify (with it, installing the app makes Android fetch
+            assetlinks.json from both hosts, and the check can only fail), and it sits on an alias that the build switches
+            off (manifest placeholder stashShareLinksEnabled, "false" in release and debug), so these links open in the
+            browser, not in Aincrad Music. The share backends themselves are still Stash's (docs/FOUNDATION.md).
+        -->
+        <activity-alias
+            android:name=".ShareLinksAlias"
+            android:enabled="${stashShareLinksEnabled}"
+            android:exported="true"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="stashfm.app" android:pathPrefix="/m/" />
+                <data android:scheme="https" android:host="stashfm.app" android:path="/t" />
+                <data android:scheme="https" android:host="stashfm.app" android:pathPrefix="/t/" />
+                <data android:scheme="https" android:host="stashfm.app" android:pathPrefix="/l/" />
+                <data android:scheme="https" android:host="stashfm.app" android:pathPrefix="/s/" />
+                <data android:scheme="https" android:host="stash-share.rawnaldclark.workers.dev" android:pathPrefix="/m/" />
+                <data android:scheme="https" android:host="stash-share.rawnaldclark.workers.dev" android:path="/t" />
+                <data android:scheme="https" android:host="stash-share.rawnaldclark.workers.dev" android:pathPrefix="/t/" />
+                <data android:scheme="https" android:host="stash-share.rawnaldclark.workers.dev" android:pathPrefix="/l/" />
+                <data android:scheme="https" android:host="stash-share.rawnaldclark.workers.dev" android:pathPrefix="/s/" />
+            </intent-filter>
+        </activity-alias>
+        <!--
+            Link Stash on the web (spec 2026-10-10 link-sync §2.2, sync-v1 §3.4): the pairing code is a link,
+            https://stashfm.app/link#1.<pairId>.<pairSecret>.<eB.pub>, so scanning it with the phone's own camera app opens
+            Stash at the confirm sheet (the secrets are in the fragment, which never reaches a server). Its own filter, apart
+            from the share links', because the <data> tags of one filter combine and /link must not apply to the old
+            workers.dev host. An alias so the build flag can switch it off (WEB_LINK_ENABLED, manifest placeholder
+            webLinkEnabled); off in Aincrad Music's release and debug builds, so a /link URL does not open the app.
+            No android:autoVerify, for the reason given on ShareLinksAlias: stashfm.app cannot verify for Aincrad Music.
+        -->
+        <activity-alias
+            android:name=".WebLinkAlias"
+            android:enabled="${webLinkEnabled}"
+            android:exported="true"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="stashfm.app" android:path="/link" />
+            </intent-filter>
+        </activity-alias>
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+        <!-- In-app updates: the installer's answer to Stash's own update (only its own PendingIntent reaches it). -->
+        <receiver
+            android:name="com.stash.core.data.update.UpdateInstallReceiver"
+            android:exported="false" />
+        <!-- The download notifications' Pause and Resume (only the app's own PendingIntents reach it). -->
+        <receiver
+            android:name="com.stash.core.data.sync.DownloadControlReceiver"
+            android:exported="false" />
+        <!-- The auto-live notification's End session (only the app's own PendingIntent reaches it). -->
+        <receiver
+            android:name="com.stash.core.media.listen.AutoLiveEndReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="com.stash.core.data.sync.BootReceiver"
+            android:exported="true"
+            android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+            Home screen widget (Glance): one widget, two entries in the picker (wide 4x1 and square 2x2),
+            each with its own preview. Exported for the system's APPWIDGET_UPDATE; no update period, the
+            playback service pushes every change.
+        -->
+        <receiver
+            android:name=".widget.NowPlayingWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_now_playing_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/now_playing_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.NowPlayingSquareWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_now_playing_square_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/now_playing_widget_square_info" />
+        </receiver>
+        <!-- The widget's Pause and Next while playing (WidgetKeyRelay). Only the app's own widget sends to it. -->
+        <receiver
+            android:name=".widget.NowPlayingWidgetKeyReceiver"
+            android:exported="false" />
+
+        <!--
+            Disable the default WorkManager Jetpack Startup initializer so that
+            StashApplication.workManagerConfiguration (backed by HiltWorkerFactory)
+            is used instead. Without this removal, WorkManager initializes itself
+            before Hilt can inject the factory and @HiltWorker classes will fail
+            to instantiate at runtime.
+        -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+
+        <!--
+            FileProvider for sharing crash reports written to
+            cacheDir/crashes/ by CrashFileStore. The Settings → Diagnostics
+            "Share latest crash report" button builds a content:// URI
+            against this authority and grants FLAG_GRANT_READ_URI_PERMISSION
+            to the recipient app (email / Discord / GitHub upload).
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>

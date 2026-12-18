@@ -1,20 +1,908 @@
-# Transferencia a Codex — Aincrad Music
+# Aincrad Music · registro de Foundation v0.1
+
+## 18 de diciembre de 2026 · `chore/debug-prerelease-workflow` (Claude Code)
+
+### Punto de partida
+
+- `feat/foundation` en `eb617d9` (PR #22). `main` sigue en `917d5fd` (13 de diciembre), antepasado de `feat/foundation`, así que la portada del repositorio no muestra la app.
+- Decidido por el propietario: llevar todo a `main` fusionando el PR #1 (con «Create a merge commit», si la CI pasa) y publicar el APK debug como pre-release pública `v0.1.0-debug`. GitHub no admite en Git archivos de más de 100 MB, y el APK pesa unos 180 MB; la herramienta de navegador de Claude Code solo adjunta 10 MB, así que el propietario eligió un workflow manual.
+
+### Cambios
+
+- `.github/workflows/debug-prerelease.yml` («Debug pre-release»): solo `workflow_dispatch`, con `run_id` y `tag` (por defecto `v0.1.0-debug`).
+  - Comprueba que `run_id` es un número y que la etiqueta tiene la forma `v0.1.0-debug`; las entradas llegan a los scripts solo por el entorno.
+  - Exige una ejecución terminada y en verde de «Foundation Android» de este repositorio, y etiqueta su `head_sha`.
+  - Descarga `aincrad-music-debug-apk` con `gh run download`, exige un único APK, lo renombra `aincrad-music-<tag>.apk` y calcula su SHA-256.
+  - Crea la pre-release con `gh release create --prerelease`, con notas en español: ejecución y commit de origen, firma debug, aviso de desinstalar y SHA-256.
+  - Sin acciones de terceros ni checkout. Permisos: `contents: read` para todo el workflow; el trabajo pide `contents: write` y `actions: read`.
+
+### Verificación
+
+- Local: `bash -n` de los cuatro bloques `run`, y prueba en seco de la comprobación de entradas (acepta `50199337776` y `v0.1.0-debug`; rechaza `1; rm -rf` y `v1$(id)`) y de las notas. No hay intérprete de YAML en esta máquina: la sintaxis del archivo la valida GitHub al llegar a `main`.
+- `workflow_dispatch` solo aparece cuando el archivo está en la rama por defecto, así que no se ha ejecutado todavía.
+
+### Pendiente
+
+- Fusionar este PR en `feat/foundation`, fusionar el PR #1 en `main` y lanzar el workflow con la ejecución de la CI del PR #1 sobre la cabeza final.
+
+## 17 de diciembre de 2026 · `feat/app-icon-bottom-menu` (Claude Code)
+
+### Punto de partida
+
+- `feat/foundation` en `114c97b` (PR #20, solo documentación, fusionado por decisión del propietario sin CI, que no corre con Markdown).
+- El propietario instaló en su móvil el APK de la ejecución 44 y dice que la app funciona. Pidió quitar el icono y el nombre de Stash, que seguían en el lanzador («Stash Debug»), y poder mover el menú abajo como opción.
+- Decidido por el propietario: el icono «Botón NerveGear» y el nombre «Aincrad Music» también en el APK de prueba, sin «Debug».
+
+### Cambios
+
+- Icono propio, en vector:
+  - `ic_launcher_foreground.xml`: el botón seleccionado del menú NerveGear (anillo dorado `#EAA600` de radio 30, disco dorado de radio 25) con una corchea carbón `#484848` de cortes rectos; la cabeza es un arco inclinado 22°. Todo dentro de la zona segura de 66 dp.
+  - `ic_launcher_background.xml`: el azul noche de Black Swordsman, `#0B1119`.
+  - `ic_launcher_monochrome.xml`: anillo y corchea, para los iconos temáticos de Android 13.
+  - Fuera los PNG del vinilo de Stash (`drawable/ic_launcher_foreground.png` y los diez `mipmap-*dpi/ic_launcher*.png`): con minSdk 26 Android usa siempre el icono adaptativo.
+- Nombre: fuera los 20 `app/src/debug/res/values*/strings.xml`, que solo daban `app_name` «Stash Debug» y sus traducciones. El APK de prueba usa el «Aincrad Music» de `main`. `widget_open_stash`, que TalkBack lee en el widget, dice «Aincrad Music» en lugar de «Stash» en los 12 idiomas que lo traducen.
+- Menú abajo, como opción:
+  - `ThemePreference.menuPosition` (`MenuPosition.SIDE` por defecto, o `BOTTOM`), guardado como `menu_position`; `menuPositionOf` lee un valor ausente o desconocido como `SIDE`.
+  - `MainActivity` guarda una copia síncrona en la instantánea del tema, como Link Start, para que el primer fotograma ya ponga el menú donde va.
+  - `NerveGearBottomBar`: los seis botones del menú en fila, sobre el panel del tema con un filo fino arriba; llega bajo la barra del sistema. `StashScaffold` la pone bajo el minirreproductor y quita la columna lateral; se aparta al abrir el reproductor con `PlayerSheetMath.tabBarHide` y `tabBarAlpha`, como la barra de Stash que quitó `a4db1eb`. Las páginas se apartan solas: `LocalBottomChromeInset` incluye su altura.
+  - Ajustes › Apariencia › Posición del menú: «Al lado» o «Abajo», junto a los nombres de fantasía.
+
+### Verificación
+
+- Local, Windows: `:core:data:testDebugUnitTest --tests ThemeUiScaleTest` 9/9 (dos pruebas nuevas: por defecto «al lado» con ida y vuelta de «abajo», y un valor ausente, desconocido o en minúsculas se lee como «al lado»); `:feature:settings:compileDebugUnitTestKotlin`, `:app:compileDebugKotlin` y `:app:processDebugResources` (vectores del icono y textos sin los de debug) sin errores. BUILD SUCCESSFUL en 49 min 34 s.
+- El APK completo solo se construye en la CI (en Windows faltan Rust, cargo-ndk y libclang).
+- Nada se ha visto en un móvil.
+
+### Pendiente
+
+- Verlo en el móvil: el icono (también temático), el nombre y el menú abajo con el reproductor abierto y cerrado.
+- Cada ejecución de la CI firma el APK debug con la clave que genera esa máquina; Android puede negarse a instalarlo encima del anterior.
+- `ic_stat_stash` y la imagen de reserva de Discord siguen siendo el vinilo de Stash.
+
+## 18 de diciembre de 2026 · fusión de `feat/app-icon-bottom-menu` (Claude Code)
+
+- [PR #21](https://github.com/Luxew/Aincrad-music/pull/21) (icono propio, nombre «Aincrad Music» y menú abajo como opción): la [ejecución 47](https://github.com/Luxew/Aincrad-music/actions/runs/50192496079) de la CI pasó en verde. `native` tardó 1 min 14 s, `debug` 12 min 19 s y `unit` 17 min 14 s. Con la aprobación del propietario del plan de esta tarea, se fusionó en `feat/foundation` con «Create a merge commit»: `87c438e`, con padres `114c97b` y `cd8c42e`, y árbol idéntico a `cd8c42e`.
+- Artefacto: `aincrad-music-debug-apk`, de 179,6 MiB (188,4 MB), en la ejecución 47, que caduca el 25 de diciembre de 2026 a las 00:39 UTC. Es el APK debug compilado con el mismo árbol que `87c438e`. Solo pueden descargarlo cuentas con sesión en GitHub.
+- Nada de lo que trae se ha visto en un móvil. Si Android no deja instalarlo encima del APK de la ejecución 44, hay que desinstalar antes (se pierden biblioteca y ajustes): cada ejecución firma con la clave debug de su máquina.
+- Este PR solo toca la documentación. La CI no corre con cambios en `**/*.md` ni en `docs/**`.
+
+## 17 de diciembre de 2026 · cierre del paso 5 (Claude Code)
+
+- [PR #19](https://github.com/Luxew/Aincrad-music/pull/19) (quitar las entradas de Stash apagadas y subir el APK debug): la [ejecución 44](https://github.com/Luxew/Aincrad-music/actions/runs/50083818317) de la CI pasó en verde. `native` tardó 1 min 10 s, `debug` 13 min 49 s y `unit` 16 min 44 s. Con la autorización del propietario para el paso 5, se fusionó en `feat/foundation` con «Create a merge commit»: `b02c3b7`, con padres `3c56c83` y `2d166af`, y árbol idéntico a `2d166af`.
+- Primer artefacto: `aincrad-music-debug-apk`, de 188,6 MB, en la ejecución 44, que caduca el 24 de diciembre de 2026 a las 15:19 UTC. Su contenido es el APK debug compilado con el mismo árbol que `b02c3b7`, firmado con la clave debug. Solo pueden descargarlo cuentas con sesión en GitHub.
+- Con esto el paso 5 queda hecho en CI. Nada de lo que trae se ha visto en un móvil.
+- Este PR solo toca la documentación. La CI no corre con cambios en `**/*.md` ni en `docs/**`.
+
+## 17 de diciembre de 2026 · `feat/remove-stash-entry-points` (Claude Code)
+
+### Punto de partida
+
+- [PR #18](https://github.com/Luxew/Aincrad-music/pull/18) (ajuste Link Start y modo cinematográfico): la ejecución 42 de la CI pasó en verde. `debug` compiló el APK en 12 min 54 s, `unit` pasó en 15 min 58 s y `native` en 1 min 1 s. Con la autorización del propietario para el paso 5, se fusionó en `feat/foundation` con «Create a merge commit»: `3c56c83`, con padres `07c5782` y `418c377`, y árbol idéntico a `418c377`.
+- Esta rama sale de `418c377`, que tiene el mismo árbol que `3c56c83`.
+- Es el último corte del paso 5: quita de la interfaz lo que Stash ofrecía y Aincrad Music apagó en los PR #4, #7 y #8, que al usarlo fallaba como sin conexión, y los enlaces que llevaban a la comunidad de Stash. Añade también el APK debug como artefacto de la CI, como decidió el propietario.
+
+### Cambios
+
+- Explore (el Home de Stash):
+  - Sin la cinta de donantes: la de Ko-fi, apagada en el PR #7, y los tres donantes antiguos de Stash escritos en el código.
+  - El nombre «Aincrad Music» sustituye al logotipo de Stash, con la misma tinta (la del color del álbum mientras suena una canción) y anunciado como encabezado.
+  - Sin el botón de Discord de Stash. El menú de ayuda pierde «Traducir» (el Weblate de Stash) y el formulario de acceso de traductor; queda «Informar de un problema».
+  - Sin las secciones «Made for you» y Community, aunque el orden guardado las tenga: necesitan los servidores de Stash (PR #8). La app ya no pasa la sección de Community a Explore.
+  - El menú de una mezcla pierde «Compartir».
+- Biblioteca: sin «Share mix» en el menú de una lista ni el botón de compartir en su cabecera. La hoja de compartir mezclas ya no se abre desde ningún sitio.
+- Compartir una canción: sin «Stash link», que creaba un enlace `stashfm.app` en el Worker de Stash (apagado en el PR #7) y cuya página ofrecía Stash. Quedan Spotify, YouTube Music y el texto «Artista — Título».
+- Reproductor: «Listen together» ya no aparece en la fila ni en ⋮, porque sus salas viven en el Worker de Stash (PR #8). Si estaba fijado, el editor de la fila aún lo lista para poder quitarlo.
+- Ajustes › Apariencia › Diseño de Home: lista solo las secciones de Explore. Faltan «Made for you» y Community (servidores de Stash) y «Tu escucha», «Tu registro» y sus mezclas, que son de Status desde el PR #16. El orden guardado las conserva en su sitio. Arrastrar o mover una fila la deja junto a la fila de destino en el orden guardado, haya o no secciones ocultas entre medias. El resumen («N de M») cuenta solo las de la lista.
+- «Abrir una incidencia en GitHub», tras la vista previa del diagnóstico, abre el gestor de Aincrad Music (`Luxew/Aincrad-music`) en lugar del de Stash.
+- CI: el trabajo `debug` sube el APK como artefacto `aincrad-music-debug-apk`, guardado 7 días, con `actions/upload-artifact` v7.0.2 fijado por commit (`cf430e0`) como las demás acciones. Solo se sube si el APK pasa las comprobaciones de alineación. Es la compilación debug con la clave debug, no una release, y las bibliotecas de 4 KiB siguen bloqueando la distribución.
+
+### Sin tocar
+
+- Las rutas y pantallas de Community, Sessions, estaciones, mezclas compartidas y Listen Together siguen en el código. Ya no hay botón que lleve a ellas, salvo un enlace externo o una sección guardada que la app ya no muestra.
+- `stashSongLink`, `LocalCreateTrackLink` y la hoja de compartir mezclas siguen en el código, con sus pruebas, sin que nada los use en pantalla.
+- El User-Agent `Stash/1.0` de MusicBrainz, Cover Art Archive, Discogs y LRCLIB, y la pantalla Acerca de, que acredita a Stash. Son trabajo aparte. La comprobación de actualizaciones, que apunta a las versiones de Stash, ya estaba apagada (`RELEASE_CHANNEL_ENABLED = false`): no pone nada en cola.
+
+### Verificación
+
+- Windows, con `--no-daemon`: `:feature:home`, `:feature:library`, `:feature:nowplaying`, `:feature:settings`, `:core:ui` y `:app` compilan sin errores (`compileDebugKotlin`). Un primer intento falló en una prueba que daba por hecho que una canción de la biblioteca ofrece todo lo que un archivo de All Songs oculta, «Listen together» incluido; ya no es así y la prueba lo dice. El segundo pasó en 9 min 7 s.
+- `NowPlayingActionsTest` 36 de 36: «Listen together» nunca aparece, y el editor solo lo lista si sigue fijado. `HomeLayoutEntriesTest` 7 de 7, con tres nuevas: el editor deja fuera las cinco secciones, una fila soltada sobre otra queda junto a ella en el orden guardado aunque haya secciones ocultas entre medias, y un destino que no está guardado no mueve nada. `ShareLinksTest` 9 de 9.
+- El resto de pruebas, el APK y el artefacto quedan para la CI.
+
+### Pendiente
+
+- Verlo en un móvil: Explore sin la cinta ni el logotipo, el menú ⋮ del reproductor y el editor del diseño de Home al arrastrar.
+
+## 17 de diciembre de 2026 · `feat/nervegear-link-start-modes` (Claude Code)
+
+### Punto de partida
+
+- [PR #17](https://github.com/Luxew/Aincrad-music/pull/17) (diálogos, barra HP e iconos): la ejecución 40 de la CI pasó en verde. `debug` compiló el APK en 17 min 41 s, `unit` pasó en 18 min 5 s y `native` en 1 min 6 s. Con la autorización del propietario para el paso 5, se fusionó en `feat/foundation` con «Create a merge commit»: `07c5782`, con padres `3c4f6d5` y `0ec7bef`, y árbol idéntico a `0ec7bef`.
+- Esta rama sale de `0ec7bef`, que tiene el mismo árbol que `07c5782`.
+- El propietario compartió en el chat un vídeo de la secuencia Link Start como referencia. No entra en el repositorio ni se reproducen sus fotogramas (AGENTS.md: no distribuir el vídeo sin comprobar derechos). El modo cinematográfico sigue la tabla de etapas de DESIGN.md con el dibujo propio que ya tenía el modo estándar.
+
+### Cambios
+
+- Ajuste Apariencia › Link Start, con tres filas seleccionables: Desactivado («Entra directamente en la app»), Estándar (unos 3 s, el de siempre y el valor por defecto) y Cinemático (unos 22 s). Una nota avisa de que cuenta desde el próximo arranque, de que Saltar funciona siempre y de que con «Quitar animaciones» es un fundido breve.
+  - Se guarda en el DataStore del tema (`LinkStartSetting`, clave `link_start`). Un valor que falte o no se reconozca se lee como Estándar.
+  - `MainActivity` lo copia en la instantánea del tema, como el modo claro u oscuro, para decidir en el primer fotograma si hay intro y cuál, sin esperar al DataStore. Con Desactivado no hay intro; los demás casos sin intro (restauración, Recientes, enlaces, notificación) no cambian.
+- Modo cinematográfico (`LinkStartMode.CINEMATIC`), con los tiempos de DESIGN.md: visor 0–4 s, fundido a blanco 4–6 s, prismas 6–9 s, anillos de diagnóstico 9–13 s, idioma, sesión y perfil 13–18 s, bienvenida 18–20 s y túnel cian 20–22,55 s.
+  - La etapa nueva (`SESSION`) muestra tres paneles con borde azul que entran uno tras otro: el idioma del sistema, «Local, en este dispositivo» y el modelo del dispositivo como perfil. Son datos de este arranque, no comprobaciones: ningún panel dice OK, no hay inicio de sesión y no se pide nada. Las etiquetas son `#24739A` sobre blanco (5,26:1).
+  - «LINK START» entra en medio segundo también cuando el visor dura 4 s.
+  - «Quitar animaciones» manda sobre el ajuste: sigue el fundido de 0,7 s. Saltar, un toque o Atrás terminan cualquier modo al momento.
+- Textos nuevos en inglés y español de España en `core:ui` y `feature:settings`.
+
+### Verificación
+
+- Windows, con `--no-daemon`: `:core:data` y `:core:ui` pasan las pruebas de esta parte, y `:feature:settings` y `:app` compilan sin errores (`compileDebugKotlin`), todo en una ejecución de 24 min 33 s. `ThemeUiScaleTest` 7 de 7, con dos nuevas (Estándar por defecto y los tres valores guardados; un valor que falte o no se reconozca se lee como Estándar). `LinkStartTimelineTest` 8 de 8, con tres nuevas (la tabla de DESIGN.md al milisegundo, el título en medio segundo y los paneles uno tras otro solo en su etapa). `LinkStartTest` 5 de 5. El estándar sigue en 3,3 s, dentro de los 2–4 s.
+- El resto de pruebas y el APK quedan para la CI.
+
+### Pendiente
+
+- Verlo en un móvil: el modo cinematográfico entero, los paneles con textos largos (nombres de idioma o de modelo largos) y que Desactivado abra la app sin ningún fotograma de la intro.
+
+## 17 de diciembre de 2026 · `feat/nervegear-dialogs-hp` (Claude Code)
+
+### Punto de partida
+
+- [PR #16](https://github.com/Luxew/Aincrad-music/pull/16) (menú de seis secciones): la ejecución 38 de la CI pasó en verde. `debug` compiló el APK en 17 min 11 s, `unit` pasó en 16 min 18 s y `native` en 1 min 17 s. Con la autorización del propietario para el paso 5, se fusionó en `feat/foundation` con «Create a merge commit»: `3c4f6d5`, con padres `4acbb6d` y `a4db1eb`, y árbol idéntico a `a4db1eb`.
+- Esta rama sale de `a4db1eb`, que tiene el mismo árbol que `3c4f6d5`.
+- El propietario compartió en el chat la lámina «SAO Icons v3.000» que cita DESIGN.md. Se usa solo como referencia de estilo: no entra en el repositorio y no se calca ningún icono (AGENTS.md: no distribuir los iconos de referencia sin comprobar derechos).
+
+### Cambios
+
+- Diálogos: `NerveGearConfirmButton` y `NerveGearCancelButton` en `core:ui`, con los mismos argumentos que el `TextButton` al que sustituyen.
+  - Confirmar es azul con un anillo delante de la etiqueta. Cancelar es magenta con una cruz. Así el sí y el no no dependen solo del color.
+  - El azul de DESIGN.md, `#287FA8`, da 4,48:1 con texto blanco, justo por debajo de WCAG AA. El relleno es el mismo azul un paso más oscuro, `#24739A` (5,26:1). El magenta `#B72559` da 6,1:1.
+  - Las acciones que borran, quitan o desconectan siguen en azul, porque azul es «sí» en toda la app, y llevan un aviso en lugar del anillo. Stash las marcaba solo con texto rojo, y un rojo junto al cancelar magenta parecería otro cancelar.
+  - Un script cambió los botones de confirmar y cancelar de los `AlertDialog` de 59 archivos. Quedan 93 de confirmar, 36 de ellos destructivos, y 78 de cancelar. Los «Cancelar» que Stash ponía en el hueco de confirmar pasan a ser magenta. A mano: los dos de `FailedMatchesScreen`, el de `MirrorSection` y el «Aceptar» de la copia de seguridad, más dos cuyo rojo dependía de una condición.
+  - Sin tocar: `InboxPrompt`, del enlace web, que está apagado (PR #4). Tiene una columna de cuatro acciones.
+- Barra de reproducción tipo HP (`GlowingProgressBar`): el riel pasa de 4 a 8 dp. Es un marco con el extremo derecho cortado en diagonal, marcado en décimos, con el relleno en el color del álbum recortado al marco. Mide el tiempo de la canción, no la salud, así que no cambia de color al acercarse al final. Arrastre, toques, la burbuja de tiempo, TalkBack (posición, `setProgress` y ±10 s) y los tiempos no cambian. La usan la pantalla de reproducción y la sala de Sessions. El mini-player conserva su línea de 2 dp.
+- Iconos del menú, con el lenguaje de la lámina:
+  - Inventory pasa de cofre a bolsa, y Explore de brújula a mapa plegado con un punto marcado. Status (persona), Party (dos personas) y System (engranaje) ya coincidían. Todos son dibujos propios.
+  - Los círculos inactivos son carbón `#484848` con el glifo blanco (9,2:1) en Aincrad Original, como los botones oscuros de la lámina. En Black Swordsman el carbón casi desaparece sobre el panel (1,7:1), así que allí siguen en el gris `#6B757C`.
+  - El seleccionado sigue dorado con doble anillo y glifo oscuro: blanco sobre `#EAA600` daría 2:1.
+  - La página de Party usa el mismo círculo.
+
+### Verificación
+
+- Windows, con `--no-daemon` y un módulo detrás de otro: `:core:ui` y los nueve módulos `feature` tocados (`community`, `home`, `library`, `listening`, `nowplaying`, `record`, `search`, `settings` y `sync`) compilan sin errores (`compileDebugKotlin`, 11 min 33 s). Fue antes de los iconos nuevos y las marcas de los botones. Con ellos, `:core:ui` y `:app` compilan sin errores (12 min 39 s), y las pruebas de `:core:ui` pasan: 252 en 38 clases, 0 fallos.
+- Los contrastes salen de un script de node con la fórmula de WCAG.
+
+### Pendiente
+
+- Verlo en un móvil: los diálogos con dos botones rellenos en pantallas estrechas (con etiquetas largas pasan a otra fila), la barra HP sobre portadas claras y oscuras y los iconos nuevos a 20 dp.
+- Los bordes de los botones sobre el panel de Black Swordsman dan 3,0:1 (azul) y 2,6:1 (magenta). La etiqueta blanca identifica el botón, pero conviene mirarlo en pantalla.
+
+## 17 de diciembre de 2026 · `feat/nervegear-navigation` (Claude Code)
+
+### Punto de partida
+
+- [PR #14](https://github.com/Luxew/Aincrad-music/pull/14) (temas NerveGear): CI de la ejecución 36 en verde sobre `1561aba`. Se fusionó en `feat/foundation` con «Create a merge commit»: `4acbb6d`. Esta rama sale de `4acbb6d`.
+- El propietario pidió terminar el paso 5 y, al final, generar un APK.
+
+### Decisiones del propietario (17 de diciembre)
+
+- Reparto de las pantallas de Stash en las seis secciones:
+  - Status: tu escucha, el historial y los resúmenes.
+  - Inventory: la Biblioteca. Link Start entra aquí.
+  - Explore: Buscar, más las mezclas y el descubrimiento de Home.
+  - Skills: ecualizador, transiciones y calidad.
+  - Party: una pantalla vacía y honesta hasta v0.4.
+  - System: Sincronización y Ajustes.
+- Nombres del menú: de fantasía por defecto (Status, Inventory, Explore, Skills, Party, System), sin traducir. Un interruptor en Ajustes > Apariencia los cambia por los convencionales, traducidos: Perfil, Biblioteca, Explorar, Sonido, Grupo y Sistema.
+- Fusiones: Claude puede fusionar cada PR del paso 5 con «Create a merge commit» si la CI pasa. Si falla, se corrige antes.
+- APK: la CI sube el APK debug como artefacto durante unos 7 días. El propietario acepta que cualquiera con sesión en GitHub pueda descargarlo, como excepción a «no publicar APK hasta la revisión de seguridad». No es una release.
+
+### Cambios
+
+- La barra inferior de cinco pestañas de Stash (`StashNavigationBar.kt`, borrado) pasa a ser el menú vertical NerveGear (`NerveGearRail`), a la izquierda de la página:
+  - Mide 64 dp de ancho, dentro de los 56–64 dp de DESIGN.md, y tiene un botón circular por sección. La página ocupa el resto.
+  - Se pliega en una tira de 28 dp que entera es el botón para abrirlo. La sección se marca también en las páginas de dentro (una playlist de Inventory, Buscar en Explore).
+  - Se desplaza si no caben los seis (móvil en horizontal). No sale con la selección múltiple ni en las pantallas completas (Tu registro, Recap, cuenta).
+  - El mini-player sigue fijo abajo, ahora sobre el margen de la barra del sistema.
+- Iconos propios en `core:ui` (`NerveGearIcons`), dibujados con círculos, curvas y polígonos en una cuadrícula de 24: persona, cofre, brújula, faders, dos personas y engranaje. No se calcó la lámina de referencia.
+- `NerveGearMenuButton`:
+  - Círculo gris `#6B757C` con el glifo blanco (4,8:1) cuando está inactivo. Cuando está seleccionado, círculo dorado `#EAA600` con el glifo carbón, un segundo anillo y la etiqueta en negrita.
+  - La selección no depende solo del color: está el anillo, la negrita y el estado de pestaña seleccionada para TalkBack.
+  - En tema claro el anillo va en `#B37F00`, porque `#EAA600` sobre blanco da 2:1.
+  - Mide 48 dp. La selección tarda 200 ms, y nada con «Quitar animaciones».
+- Secciones (`TopLevelDestination`):
+  - Status: página nueva con «Historial de escucha» y «Tu escucha» siempre a mano. Debajo, las tarjetas de Tu escucha, Tu registro y las mezclas del registro, que salen de Home.
+  - Inventory: la Biblioteca.
+  - Explore: Home, con un botón con aspecto de campo de búsqueda que abre Buscar.
+  - Skills: página nueva con Ecualizador, Transiciones y reproducción (la página Reproducción, donde está el crossfade) y Calidad de audio.
+  - Party: dice que no está disponible y que está prevista para la versión 0.4. No tiene botones.
+  - System: Ajustes, con una fila «Sincronización» arriba. Sync deja de ser pestaña y pasa a ser una página de System.
+- Inicio en Inventory: `StartTab` por defecto pasa de `HOME` a `LIBRARY`. «Abrir Aincrad Music en» ofrece Inventory o Explore. Un «Buscar» ya guardado abre Explore. Prueba `HomeSectionsStartTabTest` ajustada al nuevo valor por defecto.
+- Ajuste nuevo `fantasyMenuNames` en `ThemePreference`, encendido por defecto, en Apariencia > Tema. `MainActivity` lo pasa al scaffold, y el menú y las páginas de sección lo leen de `LocalFantasyMenuNames`.
+- Las páginas de Ajustes que comparten el ViewModel del hub lo buscaban con `getBackStackEntry(SettingsRoute)`, que falla si Ajustes no está debajo. Desde Skills no lo está, así que ahora lo buscan en Ajustes, después en Skills y, si no, en su propia entrada (`settingsOwner`).
+- Los botones de la biblioteca vacía («Sincronizar» y «Buscar») cambian de sección y abren la página, como antes cambiaban de pestaña.
+- Textos en inglés y español. Los nombres de fantasía son `translatable="false"`.
+
+### Verificación
+
+- Windows, con `--no-daemon` y un módulo detrás de otro, compilan sin errores `:core:data`, `:core:ui`, `:feature:home`, `:feature:settings` y `:app` (`compileDebugKotlin`): 7 min 40 s los dos primeros y 17 min 43 s los demás. Los avisos de anotación en `TopLevelDestination` ya salían con el enum de Stash.
+- `HomeSectionsStartTabTest`: 2 pruebas, 0 fallos. `SettingsViewModelTest`: 35 pruebas, 0 fallos.
+- El resto de pruebas y el APK, en la CI del PR.
+
+### Pendiente
+
+- Ajustes > Diseño de Inicio aún lista Tu escucha, Tu registro y las mezclas del registro, que ya no salen en Home.
+- Nadie ha visto el menú en un móvil: ancho real en pantallas estrechas, TalkBack, texto grande (una etiqueta larga se corta con puntos suspensivos) y el modo horizontal.
+
+## 16 de diciembre de 2026 · `feat/nervegear-themes` (Claude Code)
+
+### Punto de partida
+
+- [PR #13](https://github.com/Luxew/Aincrad-music/pull/13) (Link Start): CI de la ejecución 34 en verde en 14 min 28 s. `native` en 1 min 11 s. `debug` compiló el APK, con el aviso conocido de alineación de 4 KiB en `libffmpeg`, `libffprobe` y `libpython`. `unit` pasó 12.270 pruebas con 0 fallos y 11 omitidas, 10 más que antes: las de Link Start. Con autorización del propietario se fusionó en `feat/foundation` con «Create a merge commit»: `b1629ca`, padres `df87d1c` y `437698d`, árbol idéntico a `437698d`.
+- El propietario eligió como siguiente corte del paso 5 los temas NerveGear. Esta rama sale de `b1629ca`.
+
+### Decisiones del propietario (16 de diciembre)
+
+- Tema por defecto: el del sistema. Aincrad Original con el móvil en modo claro y Black Swordsman en oscuro. DESIGN.md llama predeterminado a Aincrad Original, pero nadie con el móvil en oscuro recibe un fondo blanco al abrir la app.
+- Negro puro (AMOLED): apagado por defecto. En Stash estaba encendido y habría tapado el fondo azul noche de Black Swordsman. Sigue como opción en Ajustes.
+- Nombres en Ajustes > Apariencia: «Aincrad Original (claro)», «Black Swordsman (oscuro)» y «Según el sistema».
+
+### Cambios
+
+- `core/ui/.../theme/Color.kt`: las constantes de los fondos de Stash toman los valores de DESIGN.md. No se renombran, para no tocar los cientos de usos.
+  - Aincrad Original: fondo `#F1F3F5`, panel `#FFFFFF`, elevado `#E8ECEF`, texto `#343D43`, secundario `#505C64` y terciario `#727E86`. Los tintes y bordes de cristal son el color del texto con poca opacidad; el borde queda como el `#CDD5DB` de DESIGN.md sobre el fondo.
+  - Black Swordsman: fondo `#0B1119`, panel `#19232E`, elevado `#212C38`, texto `#F2F6FA`, secundario `#A8B5C1` y terciario `#6E7D8B`. El gris elevado del negro puro pasa a `#111821`.
+  - El secundario `#65727A` de DESIGN.md da 4,45:1 sobre `#F1F3F5`, por debajo de WCAG AA. Se oscurece en el mismo tono a `#505C64`: 6,2:1 sobre el fondo y 5,8:1 sobre el elevado.
+- `Theme.kt`: se fijan los colores de diálogos, hojas y menús (`surfaceContainer*`, `surfaceDim`, `surfaceBright` e `inverseSurface`) en los tonos de cada tema. Con los de Material habrían salido lilas.
+- El color del álbum no cambia: la matemática de `AccentRoles.kt` sigue igual y comprueba los colores contra los fondos nuevos. Las bases de la pantalla de reproducción (`AmbientBackground`, `ClassicAmbientBackground` y `LiveLyricsBar`) y su papel claro en `AccentRoles` pasan de `#06060C` y `#F4F1FA` a `#0B1119` y `#F1F3F5`.
+- Negro puro apagado por defecto en `ThemePreferencesManager`, en la instantánea de arranque de `MainActivity` y en `SettingsUiState`.
+- Ajustes > Apariencia: el control de tres segmentos no cabe con los nombres nuevos. Pasa a tres filas seleccionables, con Aincrad Original primero; TalkBack las anuncia como botones de opción. Nombres cambiados en inglés, español, alemán, francés, gallego, italiano, coreano, portugués y chino, conservando la palabra traducida entre paréntesis. La búsqueda de Ajustes encuentra el tema por «aincrad original», «black swordsman» y «nervegear».
+- El dorado `#EAA600` y los colores de confirmación y cancelación no se usan todavía. Llegan con la navegación, los iconos y los diálogos.
+
+### Verificación
+
+- Un script de node calculó los contrastes con las mismas fórmulas que `ColorMath.kt`. Con los colores nuevos, el texto supera 9:1 y el secundario 5,7:1 en todas las bases. La franja del color del álbum llega a la misma opacidad que con los fondos de Stash (hasta 0,12 en claro y 0,16 en oscuro).
+- Pruebas ajustadas:
+  - `ThemeUiScaleTest`: el negro puro empieza apagado.
+  - `SettingsHubSummariesTest`: los nombres nuevos en el resumen.
+  - `WordmarkInkTest`: tres colores del logotipo que estaban en el límite de 4,5:1 bajan un paso más. Los valores (`#8c8cc6`, `#8d8d96` y `#6d5e84`) salen del mismo script, que reproduce los de Stash con sus fondos.
+- No se compiló en Windows: quedaban 1,9 GB de memoria libre, y `org.gradle.jvmargs` pide 4 GB. La compilación y las pruebas quedan para la CI del PR. Nadie ha visto los temas en un móvil.
+
+### Pendiente
+
+- Ver los dos temas en un móvil: contraste real, las pantallas de Stash que pintan colores propios y la pantalla de reproducción.
+- Quedan en el código otros tonos fijos de Stash (`#06060C` y `#0D0D18`) como tinta sobre portadas, en Listen Together, en Record y en el arte de Sync. Se revisan cuando se rehagan esas pantallas.
+- El logotipo claro sigue en el morado de Stash (`#1E0742`).
+
+## 16 de diciembre de 2026 · `feat/nervegear-link-start` (Claude Code)
+
+### Punto de partida
+
+- [PR #12](https://github.com/Luxew/Aincrad-music/pull/12) (keystore propia): solo documentación, sin CI. Con autorización del propietario se fusionó en `feat/foundation` con «Create a merge commit»: `df87d1c`, padres `3780317` y `675fccc`, árbol idéntico a `675fccc`. Con él se cerró el paso 4.
+- El propietario pidió empezar el paso 5. Primer corte elegido: Link Start, porque DESIGN.md lo especifica entero y no toca ninguna pantalla de Stash. Esta rama sale de `df87d1c`.
+
+### Cambios
+
+- `core/ui/.../nervegear/NerveGearPalette.kt`: los colores de DESIGN.md (Aincrad Original, Black Swordsman y diagnósticos). DESIGN.md no da valor al verde menta: `#8FE3C6` es provisional.
+- `core/ui/.../nervegear/LinkStartTimeline.kt`: la línea de tiempo, en Kotlin puro.
+  - Estándar, 3,3 s: visor 0,5 s; fundido a blanco 0,4 s; prismas 0,65 s; diagnósticos 0,65 s; bienvenida 0,6 s; túnel 0,5 s.
+  - Reducido, 0,7 s: solo la bienvenida.
+  - Ni la etapa de idioma y perfil ni el modo cinematográfico de 22,55 s están hechos.
+- `core/ui/.../nervegear/LinkStart.kt`: el composable, dibujado en Canvas y sin recursos del anime.
+  - Cada frame se calcula con `withFrameMillis`; el composable solo se recompone al cambiar de etapa, y lo demás se lee en las fases de dibujo y de capa.
+  - Lo terminan, una sola vez, el final de la secuencia, «Saltar» (botón de 48 dp como mínimo, sobre los márgenes del sistema) o un toque en cualquier parte.
+  - Con «Quitar animaciones» (`rememberReducedMotion`) usa el modo reducido, que se dibuja sobre el fondo del tema de la app. Bajo Ahorro de batería no se reduce, igual que las demás transiciones de un solo disparo de Stash.
+  - Los anillos de diagnóstico no llevan textos de estado: DESIGN.md prohíbe inventar OK.
+  - Los títulos («LINK START», «WELCOME TO AINCRAD MUSIC», «AINCRAD MUSIC») son marca y no se traducen.
+- `core/ui/src/main/res`: «Skip» y «Link Start intro» (TalkBack) en `values`, y «Saltar» e «Introducción Link Start» en un `values-es` nuevo, que cubre todas las variantes de español. El resto de `core:ui` no tiene español: si se activa lint, `MissingTranslation` lo señalará.
+- `app/.../MainActivity.kt`: Link Start va sobre `StashScaffold` cuando la actividad se crea desde el lanzador (`ACTION_MAIN` + `CATEGORY_LAUNCHER`), sin estado guardado y sin venir de Recientes. Los enlaces, la notificación multimedia y lo compartido entran directos. Atrás lo salta. El scaffold va en un `Box(propagateMinConstraints = true)` para conservar el tamaño exacto que tenía como raíz.
+- Pruebas nuevas:
+  - `LinkStartTimelineTest` (JVM): orden y duración de las etapas, fotogramas, opacidades y títulos sin «OK».
+  - `LinkStartTest` (Robolectric, con el reloj movido a mano): termina sola y una vez; el modo reducido acaba en menos de 1 s; «Saltar» y un toque la terminan al momento; el botón mide al menos 48 dp y TalkBack tiene la descripción.
+
+### Verificación
+
+- No se compiló en Windows: falta Rust, cargo-ndk y libclang para el APK completo, y la máquina tiene 7,75 GiB de RAM. La compilación y las pruebas quedan para la CI del PR.
+- Link Start no se ha visto en un dispositivo: falta comprobar el aspecto, la fluidez, la batería, TalkBack y el escalado de texto.
+
+### Pendiente
+
+1. CI del PR y fusión, si el propietario la autoriza.
+2. Que el propietario decida cómo se reparten las pantallas de Stash (Home, Library, Search, Sync, Settings) entre Status, Inventory, Explore, Skills, Party y System, y si se ven los nombres de fantasía o los convencionales.
+3. Los temas Aincrad Original y Black Swordsman sobre `StashTheme`; después, los iconos propios, la barra tipo HP, los diálogos NerveGear, el modo cinematográfico con su ajuste, y quitar las pantallas de Stash apagadas.
+
+## 16 de diciembre de 2026 · `chore/foundation-release-signing` (Claude Code)
+
+### Punto de partida
+
+- [PR #11](https://github.com/Luxew/Aincrad-music/pull/11) (decisión sobre InnerTube y las cuentas por cookies): no tuvo CI, porque «Foundation Android» ignora los cambios que solo tocan `**/*.md`, `docs/**` y `prototype/**`. Con autorización del propietario se fusionó en `feat/foundation` con «Create a merge commit»: `3780317`, padres `4ec6f40` y `68d32db`, árbol idéntico a `68d32db`.
+- Esta rama sale de `3780317`. Solo cambia documentación: registra la keystore propia, lo último que quedaba del paso 4.
+
+### Keystore
+
+- La creó el propietario en su terminal, con el `keytool` del JDK 17 del proyecto. La contraseña la escribió él y no pasó por el agente:
+
+  ```powershell
+  & "$env:LOCALAPPDATA\Aincrad\toolchains\jdk-17.0.21.1+2\bin\keytool.exe" -genkeypair -v -keystore "$env:USERPROFILE\.aincrad\aincrad-release.jks" -storetype PKCS12 -alias aincrad -keyalg RSA -keysize 4096 -validity 10000 -dname 'CN=Aincrad Music, O=Luxew'
+  ```
+
+- Resultado: `%USERPROFILE%\.aincrad\aincrad-release.jks`, fuera del repositorio. PKCS12, RSA de 4.096 bits, firma SHA384withRSA, alias `aincrad`, válida del 16 de diciembre de 2026 al 3 de mayo de 2054. Certificado autofirmado `CN=Aincrad Music, O=Luxew`, SHA-256 `E2:BC:0B:21:84:FE:B6:2C:7A:02:7E:4C:23:FB:78:C6:61:64:20:A8:ED:74:FF:17:13:D1:23:B4:B6:B2:24:C6`. La huella es pública: va en cada APK firmado y la pedirán los `assetlinks.json` si algún día se activan los App Links.
+- `keystore.properties`, en la raíz del repositorio y en `.gitignore`, tiene `storeFile`, `keyAlias`, `storePassword` y `keyPassword`, que en PKCS12 coinciden. `app/build.gradle.kts` lo lee antes que las variables `STASH_KEYSTORE_*` y, con las cuatro claves, firma la variante `release` con esta clave. `debug` y `benchmark` siguen con la clave debug de cada máquina.
+
+### Verificación
+
+- Un script de Node leyó `keystore.properties` como `java.util.Properties` (ISO-8859-1, escapes) sin imprimir la contraseña. Resultados: las cuatro claves están; no queda el texto de ejemplo; las dos contraseñas coinciden; no llevan caracteres fuera de ASCII ni espacios en los extremos; el archivo no tiene BOM; `storeFile` existe.
+- `keytool -list -v -alias aincrad -storepass:env …`, con la contraseña del archivo pasada por una variable de entorno: código 0, entrada `PrivateKeyEntry` con los datos de arriba.
+- `git check-ignore` confirma que Git ignora `keystore.properties`, y `git status` sigue limpio.
+- No se ha compilado ni firmado ningún APK release. En Windows falta Rust, cargo-ndk y libclang para el APK completo, y CI no tiene los secretos ni un flujo de release. Tampoco se ha ejecutado Gradle con este archivo.
+
+### Pendiente
+
+1. Antes de distribuir, que requiere autorización del propietario: compilar `:app:assembleRelease` con esta firma, comprobarla con `apksigner verify --print-certs` y probar el APK en un dispositivo.
+2. Copia de seguridad de `aincrad-release.jks` y de su contraseña fuera de esta máquina. Es tarea del propietario; sin ellas no se pueden publicar actualizaciones con la misma firma.
+3. Paso 5 (NerveGear UI y Link Start).
+
+## 16 de diciembre de 2026 · `chore/foundation-sources-decision` (Claude Code)
+
+### Punto de partida
+
+- [PR #9](https://github.com/Luxew/Aincrad-music/pull/9), ejecución 30 de «Foundation Android», sobre `b3e5ddd`:
+  - Intento 1: pasaron native (1 min 10 s) y debug, con los 3 avisos conocidos de alineación. `unit` falló en 12 min 39 s sin ninguna prueba fallida: un `429` de Maven Central al descargar `org.robolectric:nativeruntime-dist-compat:1.0.18` paró `:core:media:hiltAggregateDepsDebugUnitTest`. La caché de Robolectric de esa rama estaba vacía. Corrieron 10.322 pruebas, con 0 fallos, entre ellas las de `:data:lyrics`, `:core:mornye` y `:data:cloud`.
+  - Intento 2, con el trabajo fallido relanzado: pasaron los tres trabajos (17 min 1 s en total). `unit` tardó 15 min 36 s, con `{'tests': 12260, 'failures': 0, 'errors': 0, 'skipped': 11}`.
+- Con autorización del propietario, el PR #9 se marcó como listo y se fusionó en `feat/foundation` con «Create a merge commit»: `4ec6f40`, padres `4b700d4` y `b3e5ddd`, árbol idéntico a `b3e5ddd`.
+- Esta rama sale de `4ec6f40`. Solo cambia documentación: registra la decisión del propietario sobre InnerTube y las cuentas por cookies, el último punto del paso 4 que dependía de él, salvo la firma.
+
+### Inventario que se presentó
+
+| Pieza | Para qué la usa la app |
+|---|---|
+| InnerTube (`data/ytmusic`, `ext/ytmusic`), la API interna de YouTube Music (`search`, `browse`, `next`) | Búsqueda en el catálogo, páginas de álbum y artista, filas de Home (estados de ánimo, novedades de artistas, «porque te gusta»), radio, importación de enlaces, sincronización de la biblioteca y de los «me gusta» con YouTube Music, historial de reproducción, emparejado y vistas previas de descargas, letras de YouTube y `YouTubeStreamResolver`, el último recurso del streaming. Lo usan unas 35 clases fuera de `data/ytmusic` |
+| Cuenta de YouTube (`YouTubeLoginWebView`, `YouTubeCookieHelper`) | Cookies `SAPISID` y `__Secure-3PAPISID`, capturadas en un WebView, para firmar las peticiones de InnerTube con la cuenta del usuario |
+| Cuenta de Spotify (`core/auth/spotify`, `data/spotify`) | Cookie `sp_dc` del navegador. Con ella y un TOTP cuyo secreto se saca de la web de Spotify se piden tokens del reproductor web (`open.spotify.com/api/token`) y se consulta la API GraphQL privada (`api-partner.spotify.com`) |
+| Cuenta de SoundCloud (`core/auth/soundcloud`) | Sesión del navegador |
+| Cuenta de Discord (`core/auth/discord`) | Token del usuario con cabeceras que imitan al cliente de escritorio |
+
+Sin InnerTube ni esas cuentas quedaban los archivos del dispositivo (la pestaña «On this device» de la biblioteca) y las canciones ya descargadas. La API oficial de YouTube no da audio. La Web API oficial de Spotify, con OAuth y un *client id* propio, solo da metadatos.
+
+### Decisión del propietario
+
+- Se mantienen InnerTube como en Stash, con la cuenta de YouTube del usuario, y las cuentas de Spotify, YouTube, SoundCloud y Discord por cookies o tokens.
+- Se le advirtió que AGENTS.md no lo admitía y que el riesgo de bloqueo recae en las cuentas de los usuarios. Eligió esto frente a apagarlas todas (la opción recomendada) o dejar InnerTube solo en modo anónimo.
+
+### Cambios
+
+- `AGENTS.md`:
+  - Nueva excepción, justo debajo de la regla de fuentes autorizadas, que sigue igual. La excepción nombra lo que se mantiene, exige que sea solo la cuenta de cada usuario, cifrada en el dispositivo, recuerda que yt-dlp, los tokens PO y Qobuz directo siguen apagados (PR #10) y pide una nueva decisión para ampliarla.
+  - Progreso: base en `4ec6f40`, la decisión anotada, las cuatro pruebas corregidas y el siguiente paso.
+- No cambia código.
+
+### Pendiente
+
+1. Probar en un dispositivo qué se reproduce desde YouTube sin tokens PO ni yt-dlp. Stash firmaba la reproducción con BotGuard, que el PR #10 apagó.
+2. Firma propia: falta la keystore del propietario. Es lo último del paso 4.
+3. No se revisaron en esta pasada las demás fuentes del streaming y de las descargas *lossless*: el relé de Tidal (BitChord) que viene en la configuración firmada de Stash, los complementos de Stash y las extensiones de Mornye.
+
+## 16 de diciembre de 2026 · `fix/foundation-flaky-tests`, puesta al día (Claude Code)
+
+### Punto de partida
+
+- [PR #10](https://github.com/Luxew/Aincrad-music/pull/10), ejecución 28 de «Foundation Android», sobre `c9a0e3c`, con 18 min 40 s en total. Pasaron los tres trabajos:
+  - native, en 51 s;
+  - debug, con los 3 avisos conocidos de alineación de 4 KiB;
+  - unit, en 17 min 23 s, con `{'tests': 12260, 'failures': 0, 'errors': 0, 'skipped': 11}`.
+- Con autorización del propietario, el PR #10 se marcó como listo y se fusionó en `feat/foundation` con «Create a merge commit»: `4b700d4`, padres `2e84e31` y `c9a0e3c`, árbol idéntico a `c9a0e3c`.
+- [PR #9](https://github.com/Luxew/Aincrad-music/pull/9) (`fix/foundation-flaky-tests`, `8e9a650` sobre `b42f4f0`), ejecución 24:
+  - Intento 1, el 13 de diciembre: `unit` acabó con 2.841 fallos de 12.241 pruebas. No se leyó la traza; el segundo intento lo deja atrás.
+  - Intento 2, relanzado el 16 de diciembre: `unit` falló con `{'tests': 12241, 'failures': 1, 'errors': 0, 'skipped': 11}`. El fallo es `LyricsRepositoryCacheTest > a definitive miss across every source is remembered`, un `NullPointerException`, en una prueba que el PR no toca. Las dos que arregla pasaron.
+  - Además, el PR chocaba con la base en `AGENTS.md` y en este registro, que los PR #8 y #10 también cambian.
+- La rama local `fix/foundation-flaky-tests` la tiene ocupada el worktree `.claude/worktrees/festive-gould-b4c782` de la otra copia (`Documents/Aincrad-music`). La puesta al día se hizo en `fix/foundation-flaky-tests-sync`, que sale de `8e9a650`, y se sube a `fix/foundation-flaky-tests` sin forzar.
+
+### Cambios
+
+- `368b825` fusiona `feat/foundation` (`4b700d4`). `AGENTS.md` se queda con la sección de progreso de la base. Este registro conserva las secciones de los dos lados, de la más reciente a la más antigua.
+- `LyricsRepositoryCacheTest` › «a definitive miss across every source is remembered»:
+  - **Fallo.** `repo.cached(query(0L))!!` dio `null` justo después de `resolveTransient`.
+  - **Causa, en la app.** `LyricsRepository.sharedWalk` guardaba la respuesta en memoria desde un `invokeOnCompletion`. En kotlinx.coroutines, el `Deferred` consta como terminado antes de que corran sus manejadores, y `await()` puede devolver el resultado en ese hueco sin suspenderse. Si las fuentes responden al instante, quien pregunta lee la memoria antes de que el manejador, en un hilo de `Dispatchers.IO`, la escriba. Unas ocho pruebas de la clase dan por hecho que la respuesta ya está guardada al volver. En la app el efecto es pequeño: una pantalla que vuelve a preguntar enseguida puede repetir la búsqueda en la red.
+  - **Corrección (`8fe22a4`).** La propia búsqueda guarda su respuesta, con el mismo control de `generation`, antes de devolverla. El manejador solo retira la entrada de `inFlight`. Las pruebas no cambian.
+- `MornyeKeeperTest` › «two keeps run at once when the limit allows it»: entra `bed73d8`, de otra sesión del 16 de diciembre que no lo había subido, como `039dc96`. Ya no espera 200 ms fijos: espera, con un máximo de 15 s, a que las dos descargas hayan arrancado, y al final comprueba que se liberaron las dos.
+
+### Verificación
+
+- No se compiló en Windows: la máquina tiene 7,75 GiB. La comprobación es la CI del PR #9.
+- Revisado en el código:
+  - Un fallo de las fuentes sale de `walkSourcesNotingApple` antes de guardar nada, así que sigue sin recordarse.
+  - Al cambiar la preferencia de letras (`generation++`, `recent.clear()`, `inFlight.clear()`), las búsquedas que ya estaban en marcha siguen sin guardarse.
+  - Los imports que `bed73d8` deja de usar en esa prueba (`CoroutineScope`, `cancel`, `delay`) se siguen usando en otras de la clase.
+
+### Pendiente
+
+1. Ver la CI del PR #9 y, si pasa, fusionarlo cuando lo autorice el propietario.
+2. Sigue lo pendiente de la sección del 13 de diciembre sobre esta rama: `CrossfadeEngineTuningTest` y `ResolveFirstMediaSourcePlayerTest` comparten la premisa que hacía fallar a `ResolvedManifestCrossfadeTest`.
+3. La rama local `fix/foundation-flaky-tests` del worktree de la otra copia se queda en `8e9a650`.
+
+## 16 de diciembre de 2026 · `feat/foundation-sources-off` (Claude Code)
+
+### Punto de partida
+
+- Con autorización del propietario, el [PR #8](https://github.com/Luxew/Aincrad-music/pull/8) se marcó como listo y se fusionó en `feat/foundation` con «Create a merge commit»: `2e84e31`, padres `b42f4f0` y `338787f`, árbol idéntico a `338787f`.
+- La CI del PR #8, ejecución 25 sobre `338787f`:
+  - Intento 1: `unit` falló por un `429` de Maven Central al descargar `junit:junit:4.13.2` y `kotlinx-coroutines-test:1.10.1`, en `:core:auth:checkDebugUnitTestAarMetadata`, antes de ejecutar ninguna prueba.
+  - Intento 2, relanzado el 16 de diciembre: pasaron los tres trabajos. `unit` tardó 13 min 54 s con `{'tests': 12248, 'failures': 0, 'errors': 0, 'skipped': 11}`, así que esta vez `MornyeKeeperTest` pasó.
+- El repositorio se copió a `Documents/aincrad definitivo/Aincrad-music`. En esa copia, la rama local `feat/foundation-source-isolation` estaba en `bed73d8`, un arreglo de `MornyeKeeperTest` que no se ha subido y que también está en `fix/foundation-mornye-concurrency`. Encima había 34 cambios sin commit, de otra sesión, fechados el 16 de diciembre entre las 14:26 y las 14:28. Apagan yt-dlp, Qobuz directo y los tokens PO de YouTube, pero no tenían entrada en este registro.
+- Esta rama sale de `2e84e31` y lleva esos cambios, revisados y corregidos, sin `bed73d8`. Las dos ramas locales y `bed73d8` siguen intactas. Cierra lo que el paso 4 tenía anotado: las fuentes que AGENTS.md no admite.
+
+### Inventario
+
+| Fuente heredada | Qué hacía | Estado en esta rama |
+|---|---|---|
+| yt-dlp (youtubedl-android, con QuickJS) | Descargas de YouTube y SoundCloud, búsqueda de respaldo en YouTube, reintentos de reproducción, precarga al arrancar y actualización diaria desde GitHub | Apagado con `YtDlpManager.ENABLED = false`. Cada punto de entrada lo comprueba antes de tocar cookies, archivos o red. Las descargas acaban con un error que `DownloadFailureClassifier` da por definitivo y no se reintentan. La búsqueda de respaldo devuelve una lista vacía. La reproducción solo usa InnerTube. La actualización diaria no se programa, y un trabajo que haya quedado de una instalación anterior termina sin hacer nada |
+| Qobuz directo (`qbdlx`) | Catálogo anónimo con el `app_id` del reproductor web, `app_id` y secreto sacados de la web de Qobuz, inicio de sesión con contraseña o token, y URLs FLAC firmadas | Apagado con `QobuzConfig.DEFAULT` (`enabled = false`). No hay ajuste ni preferencia que lo encienda. Home y la búsqueda omiten sus filas sin mostrar «sin conexión». Los álbumes y listas guardados, y las URLs de archivo, lanzan `IllegalStateException` antes de firmar nada. Ajustes oculta el inicio de sesión y el descubrimiento de Qobuz. Una cuenta ya guardada solo se muestra para poder desconectarla, sin usarla ni migrarla |
+| Tokens PO de YouTube (BotGuard en un WebView sin interfaz) | Se firmaban las peticiones de reproducción y las URLs de audio | Apagado. Hilt inyecta `PoTokenMinter.None`, y `BotGuardPoTokenMinter` pasa a ser privado y queda fuera del grafo. Sin generador no hay calentamiento ni consulta de `visitor_id`, y las peticiones de reproducción salen sin `serviceIntegrityDimensions` |
+
+### Cambios
+
+- Lo que traían los cambios sin commit:
+  - `data/download`:
+    - `YtDlpManager`: `ENABLED`, `DISABLED_MESSAGE` y `UpdateResult.Disabled`.
+    - Corte de yt-dlp en `DownloadExecutor`, `SoundCloudDownloads`, `YouTubeSearchExecutor`, `PreviewUrlExtractor` y `YtDlpUpdateWorker`.
+    - `QobuzConfig`, nuevo, se inyecta en `QbdlxApiClient`, `QbdlxCredentialStore`, `QbdlxQobuzSource`, `QobuzLoginClient` y `QobuzWebCredentialsClient`, y `QbdlxModule` lo provee.
+  - `data/ytmusic`: `YTMusicDataModule` provee `PoTokenMinter.None`. `InnerTubeClient` no genera tokens ni pide el `visitor_id` cuando no hay generador.
+  - `feature/home` y `feature/settings`: el descubrimiento de Qobuz en Home, sus filas en Ajustes y sus entradas en la búsqueda de Ajustes dependen de `QobuzConfig`.
+  - Pruebas:
+    - `YtDlpDisabledTest` y `QobuzDisabledTest` son nuevas.
+    - `SoundCloudDownloadsTest`, `QbdlxCredentialStoreTest`, `InnerTubeClientVisitorTest` y `SettingsSearchTargetsTest` ganan casos.
+    - Las demás pruebas de Qobuz y de `DownloadExecutor` construyen sus objetos encendidos, como antes.
+- Lo que corrige esta sesión:
+  - `YtDlpDisabledTest` no compilaba: usaba `Called` sin importarlo.
+  - Stash solo desempaquetaba ffmpeg dentro de `YtDlpManager.initialize()`, y con yt-dlp apagado esa función ya no hacía nada. En una instalación nueva no lo habrían encontrado `LoudnessMeasurer`, `TuningMeasurer`, `MetadataEmbedder`, `WebmAudioRemuxer`, `DashFlacDownloader` ni Mornye. Para eso, ahora:
+    - `initialize()` desempaqueta siempre los paquetes que trae el APK (`unpackBundledPackages`). `FFmpegBridgeImpl` y `MetadataEmbedder` le pasan a ffmpeg las bibliotecas de los paquetes de Python y de ffmpeg, así que se desempaquetan los dos. Desempaquetar es local: no ejecuta yt-dlp ni hace peticiones.
+    - Limpiar cookies y buscar QuickJS sigue ocurriendo solo con yt-dlp encendido.
+    - `StashApplication` llama a `initialize()` en cuanto se asienta el arranque (`StartupSettled`), sin depender de la red. La precarga sigue detrás de `AutomaticNetwork`.
+  - Por eso `YtDlpDisabledTest` ahora comprueba que, con yt-dlp apagado, `initialize()` desempaqueta una sola vez y no hace nada más.
+
+### Verificación
+
+- No se compiló en Windows: la máquina tiene 7,75 GiB. La comprobación es la CI del [PR #10](https://github.com/Luxew/Aincrad-music/pull/10).
+- Ejecución 27 de «Foundation Android», sobre `3b396e2`, con 16 min 53 s en total:
+
+  | Trabajo | Resultado |
+  |---|---|
+  | native | Pasó en 53 s |
+  | debug | Pasó: el APK compila con los interruptores. Siguen los 3 avisos conocidos de alineación de 4 KiB (`libffmpeg`, `libffprobe`, `libpython`) |
+  | unit | Falló: `{'tests': 12260, 'failures': 2, 'errors': 0, 'skipped': 11}`, en 16 min 2 s |
+
+  Los dos fallos estaban en `feature:home` y venían de este cambio: `HomeViewModelTest > discovery rows load for All genre on init` y `onSelectGenre re-fetches rows with that genre id`. Las dos daban por hecho que el descubrimiento de Qobuz en Home estaba encendido. Ahora comprueban lo contrario: aunque la preferencia esté activa y el catálogo tenga filas, Home no muestra ninguna, y ni el arranque ni un chip de género consultan el catálogo. El siguiente commit lanza otra ejecución.
+- Revisado en el código:
+  - Las firmas y constructores que usan las pruebas nuevas existen.
+  - Fuera de `YtDlpManager`, `YoutubeDL.getInstance()` solo se llama en caminos que ya pasan por el interruptor: `DownloadExecutor.runYtDlp`, `PreviewUrlExtractor.extractViaYtDlp` y `YouTubeSearchExecutor.search`.
+  - Todas las funciones públicas de `QbdlxApiClient` pasan por `config`.
+  - `AutomaticNetworkTest` sigue encontrando `ytDlpManager.prewarm()` detrás de su interruptor.
+- No se probó en un dispositivo.
+
+### Pendiente
+
+1. Probarlo en un dispositivo:
+   - en una instalación nueva y sin red, que la medición de volumen y las etiquetas encuentren ffmpeg;
+   - qué pistas se siguen reproduciendo sin yt-dlp ni tokens PO.
+2. Si ffmpeg no necesita las bibliotecas del paquete de Python, dejar de desempaquetar yt-dlp.
+3. youtubedl-android, QuickJS y el código de Qobuz y BotGuard siguen en el APK, apagados. Retirarlos es otra tarea. `libffmpeg` y `libffprobe` vienen del mismo paquete, así que hace falta otro ffmpeg. Esas bibliotecas, junto con `libpython`, son las tres con alineación de 4 KiB.
+4. InnerTube, la API no pública de YouTube Music, se sigue usando para buscar y reproducir, igual que las cookies de YouTube y Spotify de `core/auth`. El propietario debe decidir qué fuentes admite Aincrad.
+5. Firma propia: falta la keystore del propietario.
+
+## 13 de diciembre de 2026 · `feat/foundation-stash-backends` (Claude Code)
+
+### Punto de partida
+
+- Con autorización del propietario, el [PR #7](https://github.com/Luxew/Aincrad-music/pull/7) se marcó como listo y se fusionó en `feat/foundation` con «Create a merge commit»: `b42f4f0`, padres `b31d97f` y `63289f6`, árbol idéntico a `63289f6`. El código era el de `ed4dbf1`, verificado en la ejecución 20. La 21, solo de documentación, seguía en curso.
+- Esta rama sale de `b42f4f0`, en el worktree `../Aincrad-music-isolation`. Cierra lo que el PR #7 dejó pendiente: los servicios de Stash a los que la app llegaba cuando el usuario abría una función de Stash.
+
+### Inventario
+
+| Servicio de Stash | Quién lo llama | Estado en esta rama |
+|---|---|---|
+| Worker de compartir (`stashfm.app`, y `stash-share.rawnaldclark.workers.dev` si el primero no responde) | `ShareApiClient` (mixes y enlaces de canción), `RoomApiClient` y `RoomClient` (Listen Together), `CommunityApiClient`, `StationsApiClient` (Sessions) | Apagado. `ShareConfig.STASH_WORKER_ENABLED = false`: `API_BASE_URLS` queda vacío y cada cliente falla al momento, sin petición. Una build debug puede seguir usando su propio Worker con `share.baseUrl` en `local.properties` |
+| Meta de donaciones (`stashfm.app/goal.json`) | `DonationGoalRepository`, desde la tarjeta de apoyo de Ajustes | Apagada. La instancia de la app recibe una URL vacía y no pregunta nada |
+| «Made for you» (`playlists.stashfm.app`) | `MadeForYouClient` al abrir la pantalla: envía el pase de donante o un id de instalación | Apagado. `PLAYLISTS_BASE_URL` vacío en release, y en debug salvo que `local.properties` nombre otro Worker. `MadeForYouClient` responde `Unreachable` sin construir la petición |
+
+### Cambios
+
+- `core/model/.../share/ShareLinks.kt`: `ShareConfig.STASH_WORKER_ENABLED` y `API_BASE_URLS` vacío con él apagado. `PRODUCTION_BASE_URLS`, `HOSTS` y `BASE_URL` siguen igual, así que los enlaces de Stash se siguen reconociendo y construyendo.
+- `core/data/.../listen/RoomClient.kt`: sin servidores, el bucle se rinde al momento (`Closed(GAVE_UP)`). Antes, `bases[host]` con la lista vacía habría lanzado `IndexOutOfBoundsException`.
+- `core/data/.../madeforyou/MadeForYouClient.kt`: `MadeForYouConfig.enabled`. Sin Worker, `allowance()` y `playlist()` devuelven `Unreachable`. Antes, `Request.Builder().url("/v1/…")` habría lanzado `IllegalArgumentException`.
+- `core/data/.../tipjar/DonationGoalRepository.kt`: `injectedUrl()` vacío con el Worker apagado. `fetch()` ya trataba la URL vacía.
+- `app/build.gradle.kts`: `playlistsReleaseBaseUrl = ""` y el debug sin respaldo hacia Stash. `MadeForYouConfigModule` actualiza su descripción.
+- Pruebas:
+  - `ShareConfigTest` y `ShareLinksTest` cambian lo que esperaban de `API_BASE_URLS`.
+  - `RoomClientTest`, `MadeForYouTest` y `DonationGoalRepositoryTest` ganan un caso cada una: sin servidor no hay petición.
+  - `StashBackendsOffTest`, nueva en `app`, lee `app/build.gradle.kts` y comprueba el interruptor y la URL de la meta.
+
+### Verificación
+
+- [PR #8](https://github.com/Luxew/Aincrad-music/pull/8), ejecución 23 de «Foundation Android», sobre `753534f` (merge de prueba `ebed0a1` en `b42f4f0`). Primera ejecución del PR: caché de Gradle y de Robolectric vacías.
+
+  | Trabajo | Resultado |
+  |---|---|
+  | native | Pasó en 52 s |
+  | debug | Pasó: el APK compila con los interruptores. Siguen los 3 avisos conocidos de alineación de 4 KiB (`libffmpeg`, `libffprobe`, `libpython`) |
+  | unit | Falló en 21 min 4 s: `{'tests': 12248, 'failures': 1, 'errors': 0, 'skipped': 11}`. Las 7 pruebas nuevas suben el total de 12.241 a 12.248 |
+
+- El único fallo es `MornyeKeeperTest > two keeps run at once when the limit allows it`, en `core:mornye` (78 pruebas, 1 fallo; `ComparisonFailureWithFacts` en `MornyeKeeperTest.kt:229`). Esta rama no toca `core:mornye`, y la prueba pasó en la ejecución 20 del PR #7. Espera 200 ms y comprueba que las dos descargas arrancaron a la vez: en un runner lento y con la caché fría, la segunda puede no haber llegado. Se trata como intermitente. Este commit, solo de documentación, vuelve a lanzar la CI sobre el mismo código.
+- No se compiló en Windows: la máquina tiene 7,75 GiB y otra sesión compilaba en local. No se probó en un dispositivo.
+- Revisado en el código: ningún cliente de compartir usa `first()`, `[0]` ni `single()` sobre la lista de servidores. `ShareHttp.exchange` con la lista vacía lanza `IOException("no share host")`, que `shareCall` y `CommunityHttp.call` ya convierten en error. Las pruebas de los clientes fijan su propio `baseUrls` con `MockWebServer`.
+
+### Pendiente
+
+1. La interfaz de Stash sigue ofreciendo compartir, Listen Together, Sessions, Community, «Made for you» y la píldora de donantes: al usarlas, fallan como sin conexión. Ocultarlas encaja con el paso 5 (NerveGear UI), que sustituye esas pantallas.
+2. La hoja de compartir aún puede construir enlaces largos de canción en `stashfm.app/t?…` sin pedir nada al Worker. Quien los abre llega a la web de Stash.
+3. Firma propia: falta la keystore del propietario.
+4. `MornyeKeeperTest > two keeps run at once when the limit allows it` depende del tiempo (`delay(200)` antes de comprobar). Si vuelve a fallar, estabilizarla como las del PR #9: esperar a que ocurra lo que se comprueba, sin plazo fijo.
+
+## 13 de diciembre de 2026 · `fix/foundation-flaky-tests` (Claude Code)
+
+### Punto de partida
+
+- Rama desde `b42f4f0` (fusión del PR #7), en el worktree `.claude/worktrees/festive-gould-b4c782`. Se empezó sobre `d0c0665` y se rebasó antes de publicar. Los PR #6 y #7 no tocan `:core:media` ni `:data:cloud`.
+- Encargo: explicar y estabilizar las dos pruebas heredadas de Stash que fallaron en las ejecuciones 12 y 13 con código que pasó en la 10, la 11, la 15 y la 16.
+- Las trazas completas se leyeron en el paso «Count JUnit results» de cada ejecución.
+
+### `CloudUploadsTest` › «removing another account never starts a surprise upload of what was saved to it»
+
+- **Fallo.** Ejecución 13 (`41f689a`): `expected: 1 but was: 2` en `assertThat(runner.kicks).isEqualTo(kicks)`, la línea 250 de entonces.
+- **Causa.** `CloudUploads.start()` lanza el vigilante en `Dispatchers.IO`. Antes de vigilar el interruptor de copia, hace una primera pasada que retoma la cola: si `countQueuedUploads` da más de 0, llama a `kick()`. La prueba llamaba a `start()` y enseguida guardaba una canción en la segunda cuenta. Entre `save` y `finishUpload` esa fila está en `QUEUED`. Si el recuento de la primera pasada caía en ese hueco, el vigilante arrancaba una subida desde su propio hilo, y ese arranque podía llegar después de que la prueba contara `kicks`. No viene de quitar la cuenta: tras quitarla, la canción queda en `EXISTING` en la cuenta de la copia, como comprueban las aserciones anteriores, que pasaron.
+- **Defecto de la prueba, no de la app.** En la app `start()` se llama una vez al arrancar, antes de que el usuario guarde nada, y retomar la cola al arrancar es lo esperado.
+- **Corrección.** `watcherAwake()` espera, con tiempo real y un máximo de 15 s, a que el vigilante se suscriba a `backupAccountId` (`subscriptionCount > 0`). Eso pasa justo al acabar su primera pasada. La prueba lo llama tras `start()`, antes de guardar nada. Las aserciones no cambian.
+- **Comprobación con un experimento temporal, que no está en el commit.** Primero, con el orden antiguo, se forzó la primera pasada entre `save` y `finishUpload` y se retuvieron 500 ms los arranques que no venían del hilo de la prueba. Falló con el mismo `expected: 1 but was: 2`, con 1 arranque desde el vigilante. Después, con el orden nuevo y la misma retención, hubo 0 arranques desde el vigilante y pasó.
+
+### `ResolvedManifestCrossfadeTest` › «the fade into it starts, and the next song plays on from where the fade had it»
+
+- **Fallo.** Ejecución 12 (`24948eb`). La traza completa señala la línea 179, no la 156. La 156 es donde se declara la prueba con `runTest`. Allí estaba `assertThat(swapped).isSameInstanceAs(spare)`, con `but was: null`: el fundido no llegó a intercambiar los reproductores.
+- **Causa.** En Media3 1.9.2, `TestPlayerRunHelper.playUntilPosition` no pausa el reproductor ([`untilPosition`](https://github.com/androidx/media/blob/1.9.2/libraries/test_utils_robolectric/src/main/java/androidx/media3/test/utils/robolectric/TestPlayerRunHelper.java#L509-L541)): deja `playWhenReady` en `true` y retiene su hilo de reproducción en esa posición hasta la siguiente espera de Media3. [`RobolectricUtil.runLooperUntil`](https://github.com/androidx/media/blob/1.9.2/libraries/test_utils_robolectric/src/main/java/androidx/media3/test/utils/robolectric/RobolectricUtil.java#L213) lo suelta al empezar. La prueba llevaba la canción 1 al segundo 14. Después esperaba a que el hueco 2 mostrara el manifiesto y a que el reproductor de reserva estuviera `READY`. La primera de esas esperas soltaba al principal, que seguía sonando con un `FakeClock` que avanza solo. Si la canción 1, de 20 s, se acababa antes de `performTransition`, el principal pasaba solo a la canción 2. Entonces el fundido veía que su siguiente canción ya no era la del reproductor de reserva (`incomingIndexIn` nulo) y lo devolvía al saliente (`handBackToOutgoing`), sin intercambio. Que ocurra depende de cuánto avance el hilo de reproducción frente al de la prueba.
+- **Es el defecto que `2b6eb9bdb` corrigió en `CrossfadeEngineRunOutTest`.** El motor se comporta bien: devolver el fundido cuando la cola ya no coincide es lo que debe hacer.
+- **Corrección.** La prueba prepara la cola y espera al manifiesto con la canción 1 al principio. El reproductor lee por adelantado la canción 2 en cuanto tiene cargada la 1. Luego prepara el reproductor de reserva. Solo entonces lleva el principal al segundo 14 con `playUntilPosition` y lanza el fundido, sin otra espera de Media3 entre medias. Las otras pruebas de la clase y todas las aserciones quedan igual.
+- **Comprobación con un experimento temporal, que no está en el commit.** Con el montaje antiguo, la prueba se detuvo 1,5 s tras la espera del manifiesto. El principal seguía sonando (`playWhenReady=true`, 13.990 ms). En una ejecución llegó al final de la canción 1 sin que el cambio llegara al hilo principal, y el fundido salió bien. En otra, cuando el reproductor de reserva estuvo listo ya iba por la canción 2 (`onMediaItemTransition` automático). Esa ejecución falló con el mensaje de la CI: `expected specific instance: ExoPlayerImpl@… but was: null`. Con el montaje nuevo y dos pausas de 1,5 s, el fundido empezó las dos veces con el principal retenido en 13.990 ms y pasó.
+
+### Verificación local
+
+En Windows, con el toolchain de `%LOCALAPPDATA%\Aincrad\toolchains` (sección del 13 de diciembre sobre `feat/foundation`, más abajo) y un módulo cada vez, sobre el commit de la corrección:
+
+```bash
+bash gradlew :data:cloud:testDebugUnitTest --tests 'com.stash.data.cloud.upload.CloudUploadsTest' --rerun --no-daemon --max-workers=2 --no-parallel --console=plain -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8'
+bash gradlew :core:media:testDebugUnitTest --tests 'com.stash.core.media.streaming.ResolvedManifestCrossfadeTest' --rerun --no-daemon --max-workers=2 --no-parallel --console=plain -Pkotlin.compiler.execution.strategy=in-process '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8'
+```
+
+| Clase | Ejecuciones | Resultado de cada una | La prueba corregida |
+|---|---|---|---|
+| `CloudUploadsTest` | 5 | 44 pruebas, 0 fallos, 0 errores, 0 omitidas | Pasó las 5, en unos 7 s |
+| `ResolvedManifestCrossfadeTest` | 5 | 4 pruebas, 0 fallos, 0 errores, 0 omitidas | Pasó las 5, en 0,8-1,3 s |
+
+- La primera compilación de cada módulo tardó unos 15 min. Con `--rerun`, cada repetición tardó entre 1,5 y 7 min.
+- **Sin comprobar.** No se ejecutó la suite completa en Windows, solo estas dos clases. Cinco ejecuciones sin fallos no demuestran que no falle nunca. Lo que lo respalda es que los experimentos reprodujeron cada fallo y que el orden nuevo elimina el hueco.
+
+### Pendiente
+
+1. Ver la CI del PR y, si pasa, fusionar con «Create a merge commit» cuando lo autorice el propietario.
+2. `CrossfadeEngineTuningTest` y `ResolveFirstMediaSourcePlayerTest` también esperan después de `playUntilPosition`. No han fallado, y sus aserciones admiten que el reproductor avance un poco, pero tienen la misma premisa: creen que el reproductor queda quieto.
+
+## 13 de diciembre de 2026 · `feat/foundation-stash-services` (Claude Code)
+
+### Punto de partida
+
+- Con autorización del propietario, el [PR #6](https://github.com/Luxew/Aincrad-music/pull/6) (progreso en `AGENTS.md`) se fusionó en `feat/foundation` con «Create a merge commit»: `b31d97f`, padres `d0c0665` y `58b8823`, árbol idéntico a `58b8823`.
+- Esta rama sale de `b31d97f`, en el worktree `../Aincrad-music-isolation`. Continúa el paso 4 del roadmap: servicios de Stash que la app aún alcanzaba sin que el usuario los pidiera.
+
+### Inventario
+
+| Servicio | Cuándo se conectaba | Estado en esta rama |
+|---|---|---|
+| *Tip jar* de Stash (`stash-tipjar.rawnaldclark.workers.dev`) | `HomeViewModel` pedía la lista de donantes en cada arranque en frío y al volver a Home si tenía más de 15 minutos | Apagado: `SUPPORTERS_JSON_URL` vacío. `TipJarRepository.refresh()` no pide nada y `SupporterRepository` responde `NotConfigured` |
+| Verificación de App Links de `stashfm.app` y `stash-share.rawnaldclark.workers.dev` | Al instalar, Android pedía su `assetlinks.json` por `android:autoVerify`. Ese archivo nombra `com.stash.app`, así que la verificación solo podía fallar | Sin `autoVerify` en ningún filtro, incluido el alias `/link` del PR #4 |
+| Enlaces de mixes, canciones, Listen Together y estaciones | Un enlace de Stash abría Aincrad Music | Filtro movido de `MainActivity` al alias `.ShareLinksAlias`, apagado en release y debug (`stashShareLinksEnabled`). Esos enlaces se abren en el navegador |
+| Permiso `CAMERA` | Solo lo pedía el escáner QR del enlace web, que el PR #4 apagó | Retirado del manifiesto fusionado con `tools:node="remove"`, junto con `android.hardware.camera.any` |
+| «Made for you» (`playlists.stashfm.app`) | Al abrir la pantalla, `allowance()` envía el id de instalación | Sin cambios: solo al navegar a ella. Ver pendientes |
+| API de compartir (`stashfm.app`) | Al compartir una mix o canción, Listen Together, Sessions y Community | Sin cambios: solo por acción del usuario. Ver pendientes |
+
+### Cambios
+
+- `app/build.gradle.kts`: `SUPPORTERS_JSON_URL` vacío y `manifestPlaceholders["stashShareLinksEnabled"] = "false"` en release y debug. Los tipos `benchmark` y `nonMinifiedBenchmark` lo heredan de release con `initWith`.
+- `app/src/main/AndroidManifest.xml`: el permiso de cámara se retira, el filtro de enlaces de Stash pasa a `.ShareLinksAlias` y ningún filtro lleva `android:autoVerify`.
+- `app/src/test/kotlin/com/stash/app/StashServicesOffTest.kt`, prueba nueva. Comprueba que `BuildConfig.SUPPORTERS_JSON_URL` y `TipJarModule` den una URL vacía. Lee el manifiesto como XML: ningún filtro con `autoVerify`, cada `<data>` con un host de Stash dentro de un `activity-alias` cuyo `android:enabled` sale de un placeholder que vale `false` en release y debug, y `CAMERA` con `tools:node="remove"`.
+
+### Verificación real
+
+[PR #7](https://github.com/Luxew/Aincrad-music/pull/7), ejecución 20 de Foundation Android sobre `ed4dbf1` (fusión de prueba `b8a594e`):
+
+| Intento | unit | debug | native |
+|---|---|---|---|
+| 1 | Falló a los 21 s, al configurar `build-logic`: no pudo descargar `kotlin-stdlib` y `kotlin-gradle-plugin` 2.0.21 del portal de plugins de Gradle. Antes de compilar nada. Cachés vacías: es un PR nuevo y `app/build.gradle.kts` cambió la clave (`1de0f9c2…`) | Pasó en unos 12 min. Compiló el APK debug con el manifiesto nuevo y guardó `gradle-Linux-debug-1de0f9c2…` | Pasó, 59 s |
+| 2 (solo unit) | Pasó: `BUILD SUCCESSFUL in 14m`, 12.241 pruebas, 0 fallos, 0 errores, 11 omitidas. Son 5 más que en la ejecución 16, las de `StashServicesOffTest`. Restauró la caché de debug (716 MB) por la clave de respaldo, no recibió `429` y guardó `robolectric-Linux-bfc8dbf0…` y `gradle-Linux-unit-1de0f9c2…` | — | — |
+
+- El fallo del intento 1 es de red, como los `429` de `kotlin-stdlib` 2.0.21 en las ejecuciones 12 y 13, y no tiene relación con este cambio.
+- No se compiló en Windows ni se instaló en un dispositivo: no se ha visto que un enlace de `stashfm.app` se abra en el navegador ni medido que la instalación no pida `assetlinks.json`.
+- Revisado en el código: con la URL vacía, `TipJarRepository.refresh()` vuelve antes de crear la petición y `SupporterRepository.post` devuelve `NotConfigured`. Ningún código lanza un `Intent` dirigido a la propia app con un enlace de Stash. `QrScanner` ya trata el permiso denegado, y ninguna pantalla lleva a él.
+
+### Pendiente
+
+1. «Made for you» y la API de compartir siguen apuntando a servicios de Stash. Hacen falta interruptores de compilación como los del PR #4 y ocultar sus entradas en la interfaz: Home, Biblioteca, la hoja de compartir, Listen Together, Sessions y Community.
+2. Home aún muestra la píldora de donantes de Stash con su lista incluida en el APK y el enlace a su Ko-fi.
+3. Firma propia: la build ya lee la clave de release de `keystore.properties` o de las variables `STASH_KEYSTORE_*`, fuera de Git. Falta que el propietario cree su keystore. Sin ella, el código no asigna firma a la release, así que `assembleRelease` saldría sin firmar. El comentario de cabecera de `app/build.gradle.kts` dice que usa la clave de depuración, pero eso no se ha comprobado con una build.
+
+## 13 de diciembre de 2026 · `feat/foundation-ci-cache` (Claude Code)
+
+### Punto de partida
+
+- Con autorización del propietario, el [PR #4](https://github.com/Luxew/Aincrad-music/pull/4) se marcó como listo y se fusionó en `feat/foundation` con «Create a merge commit»: `41f689a`, padres `fc1d080` y `24948eb`, árbol idéntico a `24948eb`. El código era el de `c36af20`, que pasó la CI en la ejecución 11. Después solo cambió `docs/HANDOFF.md`.
+- Esta rama sale de `41f689a`, en el mismo worktree `../Aincrad-music-isolation`.
+- El propietario pidió la caché de CI. Motivo: Maven Central respondió `429 Too Many Requests` en la ejecución 8 al resolver dependencias de Gradle, y en la 9 hizo fallar 2.842 pruebas de Robolectric al descargar sus JAR de Android.
+
+### Cambios
+
+En `.github/workflows/foundation.yml`, dos pasos de `actions/cache` v6.1.0, fijado por SHA como las demás acciones, antes de cualquier llamada a Gradle:
+
+| Caché | Rutas | Clave | Trabajos |
+|---|---|---|---|
+| Descargas de Gradle | `~/.gradle/caches/modules-2`, `~/.gradle/wrapper/dists` | `gradle-<SO>-<trabajo>-` más el hash de `**/*.gradle.kts`, `gradle/libs.versions.toml`, `gradle-wrapper.properties` y `build-logic/**/*.kt` | `unit` y `debug`, cada uno con su clave; sin la suya, restaura la del otro |
+| JAR de Robolectric | `~/.m2/repository/org/robolectric` | `robolectric-<SO>-` más el hash de `gradle/libs.versions.toml` | `unit` |
+
+- **Qué se guarda.** Solo lo descargado, no las transformaciones ni la caché de compilación. El objetivo es pedir menos a Maven Central, no compilar más rápido.
+- **Cuándo se guarda.** `actions/cache` guarda solo si todo el trabajo pasa y la clave exacta no existía. Así un intento cortado por un `429` no deja una caché a medias que bloquee la buena.
+- **Si cambian los ficheros de compilación**, la clave cambia, se restaura la caché anterior por prefijo y, si el trabajo pasa, se guarda la nueva.
+- **Alcance.** La caché de una ejecución de PR solo la ven ese PR y sus reintentos. El primer intento de un PR nuevo sigue descargándolo todo. Para compartirla entre PR haría falta una ejecución sobre `feat/foundation` o `main`, y el disparador `push` se quitó en `7571594` para no duplicar trabajos. No se ha vuelto a añadir.
+- **Fuera de alcance:** las descargas de `sdkmanager` (NDK, plataformas), Rust y `cargo-ndk`, que no vienen de Maven Central.
+
+### Verificación real
+
+PR: [#5](https://github.com/Luxew/Aincrad-music/pull/5), borrador, `feat/foundation-ci-cache` → `feat/foundation`.
+
+| Ejecución | Commit | `unit` | `debug` |
+|---|---|---|---|
+| [16](https://github.com/Luxew/Aincrad-music/actions/runs/49183989746), PR #5 | `6460216` | **Pasó** a la primera: 12.236 pruebas, 0 fallos, 0 errores, 11 omitidas. Restauró `gradle-Linux-unit` (1.105 MB) y `robolectric-Linux` (669 MB) con la clave exacta, sin volver a guardarlas. Ningún `429` | **Pasó**: compilación en 11m23s. Restauró su caché con la clave exacta y no volvió a guardarla |
+| [15](https://github.com/Luxew/Aincrad-music/actions/runs/49179466274), PR #5, intento 2 (solo `unit`) | `14009d4` | **Pasó**: 12.236 pruebas, 0 fallos, 0 errores, 11 omitidas. Partió de la caché de `debug` y guardó `gradle-Linux-unit-a5caadcb…` y `robolectric-Linux-bfc8dbf0…` | No se relanzó |
+| [15](https://github.com/Luxew/Aincrad-music/actions/runs/49179466274), PR #5, intento 1 | `14009d4` | **Falló** en 7m13s: partió de la caché de `debug` (716 MB), pero las dependencias de prueba (`junit`, `mockk`, `kotlinx-coroutines-test`, `robolectric`) dieron `429` | Pasó en 16m20s. Restauró su caché con la clave exacta y no volvió a guardarla |
+| [14](https://github.com/Luxew/Aincrad-music/actions/runs/49177413636), PR #5 | `a587f2e` | **Falló**: sin caché (primer intento, lo esperado) y `429` al resolver con Gradle `org.robolectric:nativeruntime-dist-compat:1.0.18` para `:core:media`. Las 10.298 pruebas que corrieron pasaron | Pasó en 16m19s. Sin caché al empezar; guardó `gradle-Linux-debug-a5caadcb…` al terminar |
+| [13](https://github.com/Luxew/Aincrad-music/actions/runs/49176767125), PR #1 | `41f689a` | **Falló**: 12.236 pruebas, 1 fallo en `CloudUploadsTest` | **Falló** a los 30 s: `429` en `kotlin-stdlib:2.0.21` para `build-logic` |
+| [12](https://github.com/Luxew/Aincrad-music/actions/runs/49176642778), PR #4 ya fusionado | `24948eb` | **Falló**: 12.236 pruebas, 1 fallo en `ResolvedManifestCrossfadeTest` | **Falló**: `429` en `kotlin-stdlib:2.0.21` y otros POM de Kotlin |
+
+- **Guardado y restauración comprobados.** Un trabajo que falla no guarda nada (ejecución 14, `unit`). Uno que pasa guarda su caché (14, `debug`; 15 intento 2, `unit`). Con la clave exacta se restaura sin volver a guardar (15, `debug`; 16, los dos). Sin caché propia, `unit` parte de la de `debug` (15). Con las tres cachés, la ejecución 16 pasó a la primera.
+- **Tamaño.** Página de cachés del repositorio, todas en `refs/pull/5/merge`: `gradle-Linux-unit` 1,1 GB, `robolectric-Linux` 670 MB y `gradle-Linux-debug` 720 MB, unos 2,5 GB por PR. El límite del repositorio es 10 GB. Con más de tres PR activos a la vez, GitHub borrará las menos usadas, y también las que lleven 7 días sin usarse.
+- **Ajuste tras la ejecución 14.** `unit` no podía partir de la caché que guardó `debug`, porque cada trabajo solo buscaba su propio prefijo. Ahora, si no hay caché del mismo trabajo, se restaura la del otro (`gradle-Linux-`). Las dependencias que comparten ya no se piden a Maven Central.
+- **Fusión.** Con autorización del propietario, el PR #5 se marcó como listo y se fusionó en `feat/foundation` con «Create a merge commit»: `d0c0665`, padres `41f689a` y `265c4fa`, árbol idéntico a `265c4fa`. El código era el de `6460216`, verificado en la ejecución 16. La 17, solo de documentación, seguía en curso. El progreso resumido pasa a `AGENTS.md` (rama `chore/foundation-progress`).
+- **Lo que no resuelve.** En el primer intento de un PR nuevo todo sale de Maven Central. Mientras ningún `unit` haya pasado en el PR, las dependencias de prueba y los JAR de Robolectric también. En las ejecuciones 12 a 15, Maven Central respondió `429` en casi todos los trabajos sin caché.
+- **Dos pruebas heredadas de Stash fallan a veces, sin relación con estos cambios.** El código de `24948eb` y `41f689a` es el mismo que pasó en la ejecución 11 (`c36af20`), con 0 fallos.
+  - `com.stash.data.cloud.upload.CloudUploadsTest` › «removing another account never starts a surprise upload of what was saved to it». Esperaba 1 arranque de subida y hubo 2 (línea 250). La prueba espera con tiempo real (`realTime { delay(WATCHER_PASS_MS) }`) a un vigilante que corre aparte. Probablemente un arranque tardío cae después de contar.
+  - `com.stash.core.media.streaming.ResolvedManifestCrossfadeTest` › «the fade into it starts, and the next song plays on from where the fade had it» (línea 156). No se ha analizado.
+
+### Pendiente
+
+1. Decidir si se calienta la caché para los PR nuevos, con una ejecución sobre `feat/foundation` o `main`. Es lo que más ayudaría con los `429`, porque hoy cada PR nuevo empieza sin nada.
+2. Estabilizar `CloudUploadsTest` y `ResolvedManifestCrossfadeTest`, o al menos entender por qué fallan a veces en la CI.
+
+## 13 de diciembre de 2026 · `feat/foundation-accounts-off` (Claude Code)
+
+### Punto de partida
+
+- Con autorización del propietario, el [PR #3](https://github.com/Luxew/Aincrad-music/pull/3) se marcó como listo y se fusionó en `feat/foundation` con «Create a merge commit»: `fc1d080`, padres `0979c18` y `fb64fa4`, árbol idéntico a `fb64fa4`. El código era el de `3f06329`, que pasó la CI. Al fusionar seguía en curso la ejecución 9 (`fb64fa4`, solo documentación) y la fusión lanzó la 10 del PR #1 sobre `fc1d080`. Las dos seguían en curso al escribir esto.
+- Esta rama sale de `fc1d080`, en el mismo worktree `../Aincrad-music-isolation`.
+- El propietario pidió apagar las cuentas de Stash y el enlace web, que seguían en `true`.
+
+### Qué controlan los interruptores
+
+Revisado en el código, no en un dispositivo:
+
+| Interruptor | Qué apaga |
+|---|---|
+| `WEB_LINK_ENABLED` | Llega a `WebLinkConfig.enabled`. Con `false` no hacen nada `WebLinkInbox`, `WebRemote`, `HandoffOffers`, `HandoffPublisher`, `LibraryChangeSignal` ni la exportación a la web. `StashNavHost` no ofrece «Your Stash» desde Ajustes ni desde la búsqueda, y `MainActivity` ignora los enlaces de emparejamiento |
+| `ACCOUNTS_ENABLED` | Llega a `WebLinkConfig.accounts`, que solo es cierto si los dos están encendidos. Con `false`, `AccountPageViewModel` no carga ni llama a nada y no hay ruta hacia el flujo de cuenta |
+| `manifestPlaceholders["webLinkEnabled"]` | Desactiva `.WebLinkAlias`, así que `https://stashfm.app/link` ya no abre la app |
+
+El espejo web (`MirrorSyncWorker`) solo se programa con un navegador vinculado, y sin el enlace no se puede vincular ninguno. `LikeMirrorWorker` envía los «me gusta» a Spotify y YouTube Music si el usuario los conecta, no a las cuentas de Stash, así que no cambia.
+
+### Cambios
+
+- `app/build.gradle.kts`: `WEB_LINK_ENABLED`, `ACCOUNTS_ENABLED` y `webLinkEnabled` pasan a `false` en release y debug. `SYNC_BASE_URL` se queda como está: sin el interruptor no se usa.
+- Comentarios del manifiesto y de `WebLinkConfigModule` al día.
+- `StashAccountsOffTest` (JUnit, tres pruebas) comprueba los valores compilados de debug, que `WebLinkConfigModule` entrega los dos apagados y, leyendo `build.gradle.kts`, que release y debug los ponen en `false`.
+
+### Verificación real
+
+PR: [#4](https://github.com/Luxew/Aincrad-music/pull/4), borrador, `feat/foundation-accounts-off` → `feat/foundation`, commits `f2f355e0b` y `c36af2011`.
+
+| Ejecución | Commit | `unit` | `debug` | `native` |
+|---|---|---|---|---|
+| [11](https://github.com/Luxew/Aincrad-music/actions/runs/49174768722), PR #4 | `c36af20` | Pasó en 14m35s: 12.236 pruebas, 0 fallos, 0 errores, 11 omitidas | Pasó en 13m5s | Pasó (1m12s) |
+| [10](https://github.com/Luxew/Aincrad-music/actions/runs/49174118286), PR #1 | `fc1d080` | Pasó en 15m34s: 12.233 pruebas, 0 fallos, 11 omitidas, y la repetición del crossfade | Pasó en 12m27s | Pasó (1m4s) |
+| [9](https://github.com/Luxew/Aincrad-music/actions/runs/49173841235), PR #3 ya fusionado | `fb64fa4` | **Falló** en 13m14s: 12.233 pruebas, 2.842 fallos | Pasó en 16m34s | Pasó (1m9s) |
+
+- **Las 3 pruebas nuevas cuentan.** 12.236 son las 12.233 de `fc1d080` más las tres de `StashAccountsOffTest`. Se deduce del recuento.
+- **La ejecución 9 falló por la red, no por el código.** Su árbol es el mismo que el de `fc1d080`, que pasó en la 10. Los 2.842 fallos son pruebas de Robolectric en `core:common`, `core:auth`, `core:data` y varios `feature:*`, todas con `AssertionError at MavenArtifactFetcher.java:129`. Es el punto donde Robolectric descarga de Maven Central el JAR de Android que necesita. El registro no da el código HTTP. Lo más probable es el mismo límite de peticiones que dio los `429` de la ejecución 8. No se relanzó: el PR #3 ya estaba fusionado.
+- **Sin comprobar.** No se compiló en Windows ni se probó en un dispositivo, así que no se ha visto que Ajustes ya no muestre «Your Stash» ni la cuenta.
+
+### Pendiente
+
+1. El permiso `CAMERA` del manifiesto solo lo usa el escáner QR del enlace web. Ya no se pide, porque el escáner no es accesible. Si el enlace sigue apagado al distribuir, conviene quitarlo.
+2. Otros servicios de Stash siguen configurados y no se han revisado aquí: `PLAYLISTS_BASE_URL` (`playlists.stashfm.app`), el servicio de compartir y las App Links de `stashfm.app` para mixes y canciones.
+3. La caché de CI propuesta en `feat/foundation-isolation` debería cubrir también `~/.m2/repository/org/robolectric`, que es donde Robolectric guarda los JAR de Android. Sin ella, cada ejecución de `unit` los descarga de Maven Central.
+
+## 13 de diciembre de 2026 · `feat/foundation-isolation` (Claude Code)
+
+### Punto de partida
+
+- Con autorización del propietario, el [PR #2](https://github.com/Luxew/Aincrad-music/pull/2) se fusionó en `feat/foundation` con «Create a merge commit» (`0979c18`, padres `bbdd00751` y `f22309d14`). El árbol fusionado es idéntico al de `f22309d14`. Cuando se fusionó, la ejecución de CI de ese último commit seguía en curso. Solo cambiaba `docs/HANDOFF.md` respecto a `43707710c`, que había pasado. La fusión lanzó la CI del PR #1 sobre `0979c18`, y la de `f22309d14` terminó después: las dos pasaron (tabla de abajo).
+- Esta rama sale de `0979c18` en el worktree `../Aincrad-music-isolation`. Ahí `core.autocrlf=true` deja los archivos con CRLF, así que los commits usan la normalización por defecto y no `core.autocrlf=false`.
+
+### Inventario del arranque
+
+Se revisó `StashApplication.onCreate` y lo que cada tarea contacta con la configuración por defecto de la build, sin cuentas ni `local.properties`.
+
+| Tarea | Destino | Estado en esta rama |
+|---|---|---|
+| Tokens PO (`innerTubeClient.warmPoTokens`) | YouTube, BotGuard en un WebView | Apagada |
+| `HEAD https://music.youtube.com/` | `music.youtube.com` | Apagada |
+| Precarga de yt-dlp (`ytDlpManager.prewarm`) | GitHub (binario nocturno) y YouTube | Apagada |
+| `YtDlpUpdateWorker`, diario | GitHub | Apagada y cancelada si existía |
+| `ArtistImageBackfillWorker` | `music.youtube.com` | Apagada al arrancar. Una sincronización del usuario la vuelve a programar |
+| `SharedMixFollowWorker` | Servicio de compartir de Stash | Apagada |
+| `TagEnrichment`, `TrackInfoEnrichment`, `ArtBackfill`, `ArtistGenre` | Last.fm | No consultan Last.fm: `LASTFM_API_KEY` está vacío y comprueban `credentials.isConfigured`. `ArtBackfill` solo construye la URL de la miniatura de YouTube, sin pedirla |
+| `StashMixRefreshWorker` y `StashDiscoveryWorker` | Last.fm y búsqueda de YouTube | El descubrimiento revisado en `StashMixRefreshWorker` exige `lastFmConfigured`. No se verificó si otra fuente puede llenar la cola que vacía `StashDiscoveryWorker` |
+| Configuración lossless, índice de add-ons, pase de Tidal, cuota | Relay de Stash | Inactivos: `LOSSLESS_CONFIG_URL` vacío |
+| Avisos de primer plano del enlace web | `sync.stashfm.app` | Inactivos sin un navegador vinculado. `WEB_LINK_ENABLED` y `ACCOUNTS_ENABLED` siguen en `true` |
+| Comprobación de actualizaciones | GitHub de Stash | Ya apagada en `feat/foundation-identity` |
+
+### Cambios
+
+- [`AutomaticNetwork`](../app/src/main/kotlin/com/stash/app/startup/AutomaticNetwork.kt) enumera las seis tareas con su destino. `allowed` queda vacío y el arranque registra en el log cuáles omite. Volver a activar una es un cambio de código revisable.
+- `StashApplication` consulta `AutomaticNetwork.allows(...)` antes de cada una. `YtDlpUpdateWorker.cancelPeriodicUpdate` borra el trabajo diario que hubiera dejado una build anterior. Una descarga sigue actualizando yt-dlp por su cuenta (`ensureFreshened`).
+- `AutomaticNetworkTest` (JUnit, cuatro pruebas) comprueba que ninguna tarea está permitida, que cada una nombra su destino y, leyendo `StashApplication.kt`, que cada llamada aparece una sola vez con su interruptor como máximo cuatro líneas antes y que el arranque cancela la actualización diaria.
+
+### Verificación real
+
+PR: [#3](https://github.com/Luxew/Aincrad-music/pull/3), borrador, `feat/foundation-isolation` → `feat/foundation`, commits `1a13a88e9` y `3f06329b4`.
+
+| Ejecución | Commit | `unit` | `debug` | `native` |
+|---|---|---|---|---|
+| [8](https://github.com/Luxew/Aincrad-music/actions/runs/49169973037), PR #3, intento 3 | `3f06329` | Pasó en 14m13s: 12.233 pruebas, 0 fallos, 0 errores, 11 omitidas | Pasó en 12m22s (intento 2) con el aviso ARM64 conocido | Pasó (1m9s) |
+| [7](https://github.com/Luxew/Aincrad-music/actions/runs/49168967963), PR #1 | `0979c18` | Pasó en 19m15s: 12.229 pruebas, 0 fallos, 11 omitidas, y la repetición del crossfade | Pasó en 13m1s | Pasó (1m9s) |
+| [6](https://github.com/Luxew/Aincrad-music/actions/runs/49168723070), PR #2 ya fusionado | `f22309d` | Pasó en 21m53s | Pasó en 12m7s | Pasó (1m16s) |
+
+- **Las 4 pruebas nuevas cuentan.** 12.233 son las 12.229 de `0979c18` más las cuatro de `AutomaticNetworkTest`. Se deduce del recuento: el registro de Gradle no lista nombres de prueba.
+- **Fallo de infraestructura en la ejecución 8.** En los intentos 1 y 2, `unit` falló a los 31 s sin compilar: Maven Central respondió `429 Too Many Requests` al resolver `kotlin-stdlib:2.0.21` para `build-logic`. El workflow no guarda en caché las dependencias de Gradle, así que cada trabajo descarga todo y depende de la IP del runner. En el intento 1 se canceló `debug` a mitad para relanzar los dos juntos. El intento 3 pasó sin cambios de código.
+- **Sin comprobar.** No se compiló en Windows: había 884 MB libres. No se instaló en un dispositivo, así que no se ha visto el log `automatic connections off` ni se ha medido el tráfico real del arranque.
+- **Efecto esperado y no medido.** La primera reproducción por YouTube tardará más sin los tokens precalentados (Stash midió 13,8 s cayendo a yt-dlp) y la primera búsqueda pagará su propio TLS.
+
+### Pendiente
+
+1. Decidir con el propietario si `WEB_LINK_ENABLED` y `ACCOUNTS_ENABLED` pasan a `false` para Aincrad. Hoy solo esperan a una vinculación del usuario.
+2. Revisar las fuentes heredadas que `AGENTS.md` no admite: tokens PO y BotGuard, extracción con yt-dlp y el grupo de tokens de `qbdlx` documentado en `docs/superpowers/plans/2026-06-29-qbdlx-qobuz-source.md`, que equivale a credenciales compartidas. Esta rama solo evita que arranquen solas.
+3. Valorar una caché de dependencias de Gradle en `.github/workflows/foundation.yml` (por ejemplo `cache: gradle` en `setup-java`) para reducir los `429` de Maven Central. Afecta a la CI de todos los PR de Foundation.
+4. Comprobar en un dispositivo, con un proxy o los registros de red, que un arranque en frío no abre ninguna de las seis conexiones.
+
+## 13 de diciembre de 2026 · `feat/foundation-identity` (Claude Code)
+
+### Punto de partida verificado
+
+- Se leyeron `AGENTS.md`, `README.md`, este registro, `docs/DESIGN.md`, `docs/ROADMAP.md`, `docs/FOUNDATION.md` y `prototype/index.html`. `feat/foundation` estaba limpia en `bbdd00751`, igual que `origin/feat/foundation`. La importación de Stash ya estaba hecha (`450d6574a`) y no se repitió.
+- [Ejecución 4 de Actions](https://github.com/Luxew/Aincrad-music/actions/runs/49143686708) sobre `bbdd00751`: `unit` correcto en 21 min 27 s, incluidas las tres repeticiones de `CrossfadeEngineRunOutTest`; `debug` correcto con el aviso ARM64 conocido; `native` correcto en 52 s. Los recuentos de JUnit de esa ejecución solo se ven con sesión iniciada en GitHub y no se copiaron.
+
+### Cambios (paso 4 del roadmap, identidad controlada)
+
+| Commit | Contenido |
+|---|---|
+| `e25b2afab` | `applicationId` `com.luxew.aincradmusic` (`.debug` en depuración). Nombre «Aincrad Music» en `values` y en los 15 idiomas. El atajo «Reanudar reproducción», el perfil base y las notas `adb` apuntan al nuevo paquete. El espacio de nombres `com.stash.app` no cambia. Nueva `AincradIdentityTest`. |
+| `a344f11c0` | `UpdateCheckWorker.RELEASE_CHANNEL_ENABLED = false`. El comprobador leía las releases de `rawnaldclark/Stash`, que con el nuevo paquete son otra app. Ninguna ruta encola la comprobación y se cancela la periódica heredada. Ajustes oculta «Buscar actualizaciones» y su entrada de búsqueda. Nuevas `UpdateCheckChannelTest` y `CheckUpdatesSearchTest`. `doWork` y sus pruebas no cambian. |
+| `0288795a6` | El flujo de Foundation también se ejecuta en PR apilados sobre `feat/foundation`. Antes solo lo hacía en PR hacia `main`. |
+
+### Verificación real
+
+- **Comprobado.** Los 20 XML modificados se analizan sin errores con `[xml]` en PowerShell. `git diff bbdd00751 HEAD` abarca 39 archivos.
+- **PR y CI.** La rama se publicó en `43707710c` y el propietario abrió el [PR #2](https://github.com/Luxew/Aincrad-music/pull/2) contra `feat/foundation`. Quedó abierto, no en borrador. Esta sesión no pudo crearlo: no hay `gh` instalado y el navegador integrado aún no tenía sesión en GitHub.
+- **Comprobado en Actions.** La [ejecución 5](https://github.com/Luxew/Aincrad-music/actions/runs/49165637093) sobre `43707710c` terminó con éxito en 14 min 23 s.
+
+  | Trabajo | Resultado verificado |
+  |---|---|
+  | [`unit`](https://github.com/Luxew/Aincrad-music/actions/runs/49165637093/job/151244393548) | Éxito en 14 min 18 s, de los que 13 min 39 s fueron `testDebugUnitTest` en todos los módulos. 12.229 casos, 0 fallos, 0 errores y 11 omitidos. La ejecución sobre `618ce3189` registró 12.220. La diferencia coincide con los 9 casos nuevos (3 por clase), aunque el resumen no los identifica por nombre. La repetición de `CrossfadeEngineRunOutTest` no corre en este PR, porque el flujo la reserva para el PR de Foundation. |
+  | [`debug`](https://github.com/Luxew/Aincrad-music/actions/runs/49165637093/job/151244393523) | Éxito en 12 min 18 s. Rust en 55 s y APK debug con todas las ABI en 10 min 43 s. Sigue la advertencia conocida: `libffmpeg.so`, `libffprobe.so` y `libpython.so` con alineación de 4 KiB. No distribuir el APK. |
+  | `native` | Éxito en 1 min 5 s. |
+
+- **Sin comprobar.** Nada se compiló en Windows. No se instaló el APK en ningún dispositivo, así que el nombre en el lanzador, el atajo y la ausencia de «Buscar actualizaciones» en Ajustes no se han visto en pantalla.
+- **Incidente de concurrencia.** La compilación local completa que Codex lanzó a las 12:18 (`:app:assembleDebug testDebugUnitTest --continue`, PID 18364) seguía en marcha a las 14:45 sobre el mismo checkout. Esta sesión editó ese árbol entre las 14:05 y las 14:30 y lanzó en él otra compilación a las 14:27. En esa compilación fallaron `:app:processDebugResources` y `:core:data:bundleLibRuntimeToJarDebug` antes de que Gradle imprimiera la causa. Lo más probable es que fallaran al escribir JAR que la JVM de pruebas de Codex mantenía abiertos, pero no está demostrado. Se detuvo solo la compilación de esta sesión, se guardaron los cambios en commits, el checkout principal volvió a `feat/foundation` y la verificación se trasladó al worktree `../Aincrad-music-identity`.
+- **Consecuencia.** El resultado final del `android.log` de Codex no mide limpiamente `feat/foundation`. Las clases de `:core:data` pudieron venir de la compilación de esta sesión. Hasta las 14:45 su registro mostraba fallos en `SignalPathExplainerTest` («a fractional reference keeps its decimal», posiblemente por la configuración regional es-MX de Windows) y en dos casos de `AddonStreamCheckPlayerTest` (`StuckPlayerException`). Hay que repetirlos en una ejecución limpia antes de tratarlos como defectos.
+- **Recursos.** El equipo tiene 7,75 GiB de RAM. Con un solo daemon de Gradle de 2,3 GiB, Windows llegó a 44 MB libres y a 3,4 GB en compresión de memoria. No ejecutar dos compilaciones a la vez.
+
+### Bloqueos y siguiente acción
+
+1. Decisión del propietario: fusionar el PR #2 en `feat/foundation` con «Create a merge commit», para que el PR #1 lleve toda la Foundation, o fusionarlo después del #1 cambiando su base a `main`.
+2. Repetir en Windows, en una ejecución limpia sin otra compilación en marcha, los fallos que mostró el registro de Codex (`SignalPathExplainerTest` y `AddonStreamCheckPlayerTest`). En Actions esos casos pasan.
+3. APK completo en Windows: siguen faltando Rust 1.100.0, cargo-ndk 4.1.2 y libclang (ver `core/mornye/rust/README.md`).
+4. Aislar el resto de conexiones automáticas que `StashApplication` programa al arrancar. Son `YtDlpUpdateWorker` (descarga binarios de yt-dlp), el calentamiento de `music.youtube.com`, la sincronización diaria, `StashMixRefreshWorker`, `TagEnrichmentWorker` y `StashDiscoveryWorker` (Last.fm), `SharedMixFollowWorker` (`stashfm.app`), el *tip jar* (`workers.dev`) y los App Links de `stashfm.app`. Después vienen la firma de distribución propia y los textos de la interfaz que todavía dicen Stash.
+
+## 13 de diciembre de 2026 · `feat/foundation`
+
+### Integración
+
+- Se leyeron `AGENTS.md`, `README.md`, este documento, `docs/DESIGN.md`, `docs/ROADMAP.md` y `prototype/index.html`. `git status` mostró el árbol limpio y `git log -5 --oneline` situó `main` en `917d5fd`, igual a `origin/main`.
+- Se importó solo Stash. `git merge-base` no encontró un antecesor común. El merge `450d6574a` conserva los dos historiales. Se comprobó la igualdad del archivo de licencia, del README original de Stash y de las fuentes Android mediante comparación de blobs y `git diff`. `git fsck --connectivity-only --no-dangling` terminó con código 0.
+- El commit `1c7035dc6` añadió la [validación de GitHub Actions](../.github/workflows/foundation.yml), actualizó la portada y corrigió la estrategia de integración en el roadmap. El [informe de Foundation](FOUNDATION.md) detalla archivos, diferencias de firma, dependencias, licencias y servicios externos. No se escribió en ninguno de los nueve forks ni se activaron cuentas musicales.
+- Tras errores HTTP 408 en el envío del historial completo se transfirieron los antecesores en tramos. Se verificó que `origin/feat/foundation` contiene el SHA fijado y se retiró la referencia temporal de la transferencia. `main` quedó en `917d5fd`. [PR #1 en borrador](https://github.com/Luxew/Aincrad-music/pull/1).
+- La apertura del PR no generó una ejecución visible. En `618ce3189` se añadió el evento de actualización de la rama. GitHub agrupó las dos ejecuciones y canceló el duplicado de push. Las comprobaciones corresponden al [evento del PR](https://github.com/Luxew/Aincrad-music/actions/runs/49139754681). En `7571594fe` se dejó únicamente el disparador del PR y se amplió la inspección ARM64 a todos los binarios del APK.
+
+Comandos clave de la integración ya realizada, para trazabilidad
+
+```powershell
+git switch -c feat/foundation main
+git fetch --no-tags --no-recurse-submodules https://github.com/Luxew/Stash.git b473b6e6fbfd2b15ca0f85b5172872f5deb6c4a6
+git -c core.autocrlf=false merge --allow-unrelated-histories --no-commit --no-ff b473b6e6fbfd2b15ca0f85b5172872f5deb6c4a6
+# Tras resolver README.md y separar firma y automatizaciones
+git log -1 --format='%H %P' 450d6574a
+git diff --exit-code b473b6e6f 450d6574a -- LICENSE app/src core data feature ext build-logic gradle gradlew gradlew.bat
+```
+
+### Entorno de Windows
+
+Windows 11 x64, 8 procesadores lógicos, 7,75 GiB de RAM y 254,8 GiB disponibles en C al inicio. No había JDK, SDK, Gradle global, NDK, CMake, Rust, cargo-ndk ni libclang detectados en las rutas habituales. Se instaló Temurin 17.0.21.1+2 tras comprobar el SHA-256 de Adoptium. El wrapper se verificó contra [Gradle 8.12](https://services.gradle.org/distributions/gradle-8.12-wrapper.jar.sha256). `java -version`, `javac -version` y `.\gradlew.bat --version` funcionaron.
+
+Se instalaron los paquetes estables de Google y se cotejaron sus sumas con el catálogo oficial. Se verificaron SDK 35 revisión 2, Build Tools 35.0.0, Platform Tools 37.0.3, herramientas de línea de comandos 24.0, NDK 27.0.12077973 con Clang 18.0.1 y CMake 3.22.1. El SDK y las cachés están en el perfil local, fuera de Git. Los registros locales de Gradle se guardan en `%LOCALAPPDATA%\Aincrad\logs`. Para repetir la comprobación en este equipo, abrir PowerShell en el repositorio y establecer las variables de la sesión
+
+```powershell
+$root = Join-Path $env:LOCALAPPDATA 'Aincrad\toolchains'
+$env:JAVA_HOME = "$root\jdk-17.0.21.1+2"
+$env:ANDROID_HOME = "$root\sdk"
+$env:GRADLE_USER_HOME = "$root\gradle"
+$env:ANDROID_USER_HOME = "$root\android-user"
+$env:Path = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:ANDROID_HOME\cmdline-tools\latest\bin;$env:Path"
+.\gradlew.bat :app:dependencies --configuration debugRuntimeClasspath --no-daemon --max-workers=2 --console=plain
+.\gradlew.bat :app:assembleDebug testDebugUnitTest --continue --no-daemon --max-workers=2 --no-parallel --console=plain '-Pkotlin.compiler.execution.strategy=in-process' '-Dorg.gradle.jvmargs=-Xmx2304m -Dfile.encoding=UTF-8'
+```
+
+### Resultados
+
+| Comprobación en Ubuntu 24.04 sobre `618ce3189` | Resultado verificado |
+|---|---|
+| [APK debug](https://github.com/Luxew/Aincrad-music/actions/runs/49139754681/job/151161698152) · `bash gradlew :app:assembleDebug --no-daemon` | Éxito en 10 min 26 s. Se generó `app/build/outputs/apk/debug/app-debug.apk` con Mornye. Las dos bibliotecas propias `libstash_tuning.so` y `libstash_mornye_jni.so` del APK pasaron la comprobación ARM64 de 16 KiB. No se publicó ni se conservó el APK del runner. |
+| [JUnit](https://github.com/Luxew/Aincrad-music/actions/runs/49139754681/job/151161698203) · `bash gradlew testDebugUnitTest --continue --no-daemon` | Éxito en 18 min 56 s. Los informes XML de 26 módulos registraron 12.220 casos, 12.209 aprobados, 11 omitidos, 0 fallos y 0 errores. El resumen no identifica los casos omitidos. |
+| [C++ y Rust](https://github.com/Luxew/Aincrad-music/actions/runs/49139754681/job/151161697940) | `ctest --test-dir build/tuning-host --output-on-failure -V` aprobó 1/1 para tono y latencia a 44,1 y 96 kHz. Desde `core/mornye/rust`, `cargo +1.100.0 test --locked -j 2` aprobó 11/11, sin omisiones. |
+
+- En `7571594fe`, [la segunda compilación](https://github.com/Luxew/Aincrad-music/actions/runs/49141344177/job/151166768989) pasó en 12 min 53 s. La inspección del APK encontró 9 bibliotecas ELF ARM64 con alineación suficiente de 12 examinadas. **Bloqueo de distribución** por `libffmpeg.so`, `libffprobe.so` y `libpython.so` con 4 KiB. El flujo admite explícitamente estas tres excepciones durante Foundation y emite una advertencia. El detalle de los AAR está en [FOUNDATION.md](FOUNDATION.md#compatibilidad-arm64).
+- En la [segunda ejecución de JUnit](https://github.com/Luxew/Aincrad-music/actions/runs/49141344177/job/151166768817) falló un caso de `CrossfadeEngineRunOutTest` que antes había pasado con las mismas fuentes. Fueron 12.208 aprobados, 11 omitidos y 1 fallo. El caso comprueba que una orden de reproducción tras el final de la canción saliente no reinicie la entrante. El registro solo identificó el inicio de `runTest`, sin la aserción concreta.
+- En la rama local `fix/foundation-crossfade-test`, incorporada a `feat/foundation` en `2b6eb9bdb`, se corrigió el orden de preparación de la [prueba](../core/media/src/test/kotlin/com/stash/core/media/service/CrossfadeEngineRunOutTest.kt). Según [Media3 1.9.2](https://github.com/androidx/media/blob/1.9.2/libraries/test_utils_robolectric/src/main/java/androidx/media3/test/utils/robolectric/TestPlayerRunHelper.java#L1007-L1027), esperar a otro reproductor libera el hilo que se detuvo en la posición elegida. Ahora se prepara primero el entrante y se detiene el saliente en el segundo 14 justo antes del fundido. Es una causa plausible del fallo observado. Se mantuvieron las aserciones y el motor. La CI registra detalles de fallos y repite la clase tres veces, sin sumarlas al total de la suite, con `bash gradlew :core:media:testDebugUnitTest --rerun --tests 'com.stash.core.media.service.CrossfadeEngineRunOutTest' --no-daemon`. Los resultados finales se registran en el [PR #1](https://github.com/Luxew/Aincrad-music/pull/1).
+- Windows, código Android de `1c7035dc6`. `:app:dependencies --configuration debugRuntimeClasspath` finalizó con código 0 en 18 min 4 s. En `deps.log` no se encontraron entradas `FAILED`. Se resolvieron Media3 1.9.2, Room 2.7.1, WorkManager 2.10.1, Compose BOM 2026.03.00, Hilt 2.58 y los artefactos de youtubedl-android 0.17.2. Kotlin stdlib se resolvió a 2.3.10 y el plugin de Kotlin sigue en 2.3.0.
+- Windows, `android.log`. Falló `:core:mornye:cargoNdk`. Faltan Rust, cargo-ndk y libclang para el APK completo local. No se usó `-Pstash.mornye=skip`. CMake sí produjo `libstash_tuning.so` para arm64-v8a, armeabi-v7a, x86 y x86_64 y las cuatro superaron la inspección de alineación. Se toma Ubuntu como referencia reproducible de compilación. Consultar el PR para el cierre de la ejecución local con `--continue`.
+- Las advertencias del build incluyen la proyección incompleta de `LibraryTrackRow.cloud_uri` en [TrackDao.kt](../core/data/src/main/kotlin/com/stash/core/data/db/dao/TrackDao.kt#L786). Revisar si la consulta necesita ese campo. Además, `llvm-strip` no reconoce los archivos comprimidos `libffmpeg.zip.so` y `libpython.zip.so` y AGP los empaqueta sin procesarlos.
+- No se detectaron interfaces ADB de Android ni dispositivos virtuales configurados. No se instaló ni abrió la app. Continúan pendientes las pruebas en hardware ARM64, arranque y navegación sin conexión, TalkBack, reducción de movimiento, interrupciones de audio y seguridad de cuentas con servicios autorizados.
+
+### Pruebas auxiliares
+
+- En Windows, Python 3.13.15 ejecutó `python tools/check-elf-alignment.py app/src/main/jniLibs/arm64-v8a/libc++_shared.so data/download/src/main/jniLibs/arm64-v8a/libqjs.so`. Ambas bibliotecas superaron la comprobación ELF de 16 KiB. Se midieron los dos archivos del repositorio, antes del empaquetado.
+- Node 24.21.0 aprobó 868 pruebas de Workers con `fetch` bloqueado. Pasaron 529 de share-worker, 143 de sync-worker, 178 de tipjar-worker y 18 de lastfm-proxy. Se repitió tipjar-worker completo para incluir las tres pruebas de CLI que escriben datos ficticios temporales. Estas cifras son independientes de Android.
+
+```powershell
+$guard = "data:text/javascript,globalThis.fetch%3Dasync()%3D%3E%7Bprocess.exitCode%3D1%3Bthrow%20new%20Error('offline')%7D"
+foreach ($worker in 'share-worker','sync-worker','tipjar-worker','lastfm-proxy') {
+    Push-Location "infra/$worker"
+    try {
+        node --no-warnings --import $guard --test --test-reporter=tap --test-concurrency=2 'test/*.test.js'
+        if ($LASTEXITCODE) { throw "Pruebas fallidas en $worker" }
+    } finally { Pop-Location }
+}
+```
+
+### Siguiente acción
+
+Revisar el PR preservando ambos padres. Antes de distribuir, aislar las conexiones automáticas de Stash y revisar qué dependencias de descarga se pueden retirar o sustituir para resolver los tres fallos de alineación. Repetir la validación del APK y comprobar el funcionamiento en ARM64. La identidad nativa de Aincrad, la firma de distribución, NerveGear UI y Link Start quedan para ramas posteriores. No se portó código de los otros ocho proyectos.
+
+---
+
+## Transferencia inicial a Codex · estado previo a la importación
 
 Fecha: 2026-12-13. El propietario ha decidido continuar la implementación en Codex. AGENTS.md es la guía principal.
 
-## Estado comprobado
+### Estado de partida
 - Los nueve forks de referencia existen en Luxew; revisiones fijadas en docs/ROADMAP.md. Auditoría estática de arquitectura, licencias principales GPL-3.0, dependencias y archivos seleccionados.
 - Aincrad-music contiene documentación y prototype/index.html, no una aplicación Android importada. La demo no reproduce audio, no conecta cuentas y usa datos ficticios.
 - No hay build ni pruebas Android verificadas.
 - docs/DESIGN.md es la referencia visual: dorado/gris, paneles blancos, iconos circulares, tema Black Swordsman y secuencia Link Start de referencia de 22,55 s. Los medios originales aportados en chat no están en GitHub; si se necesitan, solicitar referencias al propietario. No redistribuirlos sin permiso.
 - Objetivo: Android primero, paquete com.luxew.aincradmusic; preservar base Stash y no duplicar motores. Mantener sincronización de Spotify y YouTube Music en la medida autorizada por cada servicio.
 
-## Tarea inmediata: Foundation v0.1
+### Encargo original de Foundation v0.1
 1. Leer AGENTS.md, README.md, DESIGN.md y ROADMAP.md; comprobar git status y HEAD, permisos y entorno de compilación.
 2. En rama feat/foundation, integrar historial de Stash fijado en b473b6e6fbfd2b15ca0f85b5172872f5deb6c4a6 sin destruir el historial de main; preservar documentación y avisos. Revisar conflictos y workflows antes de ejecutar o publicar. No escribir en los forks.
 3. Comprobar JDK 17, SDK 35, NDK 27.0.12077973 y CMake 3.22.1 según configuración original; confirmar necesidades reales en workflows. Ejecutar gradlew :app:assembleDebug y testDebugUnitTest (gradlew.bat en Windows). Registrar salida, errores y dependencias faltantes.
 4. Entregar rama/PR revisable con resultados reales y lista de bloqueos. No iniciar portado de otros proyectos hasta validar la base.
 5. Después, identidad de paquete/firma, NerveGear UI y Link Start nativos según roadmap. Mantener recursos originales de terceros fuera de distribución hasta revisar derechos.
 
-## Comunicación
+### Comunicación
 Actualizar este documento al concluir cada fase con fecha, rama, commit, pruebas y siguiente tarea. No afirmar que un agente externo trabaja simultáneamente. No publicar releases ni fusionar cambios destructivos sin autorización.

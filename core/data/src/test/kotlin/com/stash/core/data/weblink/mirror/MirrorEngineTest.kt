@@ -1,0 +1,1251 @@
+package com.stash.core.data.weblink.mirror
+
+import com.google.common.truth.Truth.assertThat
+import com.stash.core.data.weblink.FakeBrowser
+import com.stash.core.data.weblink.FakeSyncServer
+import com.stash.core.data.weblink.InMemoryWebLinkStore
+import com.stash.core.data.weblink.PairingSession
+import com.stash.core.data.weblink.PairingState
+import com.stash.core.data.weblink.SyncCrypto
+import com.stash.core.data.weblink.SyncErrorCode
+import com.stash.core.data.weblink.SyncResult
+import com.stash.core.data.weblink.WebLinkRepository
+import com.stash.core.data.weblink.merge.PlVersion
+import com.stash.core.data.weblink.merge.PlayRec
+import com.stash.core.data.weblink.merge.PlaylistMerge
+import com.stash.core.data.weblink.merge.SyncHashes
+import com.stash.core.model.weblink.Hlc
+import kotlinx.coroutines.test.runTest
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * The phone's mirror against a scripted browser (sync-v1 §5.2–5.4, §7): each first-merge choice, LWW likes with tombstones,
+ * grow-only plays and both clears, three-way playlists with edits on both sides, read-only playlists, compaction (never over a
+ * gap), a key change, and offline then online.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(manifest = Config.NONE, sdk = [33])
+class MirrorEngineTest {
+    private val server = FakeSyncServer()
+    private val store = InMemoryWebLinkStore()
+    private val repo = WebLinkRepository(server, store)
+    private var clock = 3_000_000L
+    private val session = PairingSession(server, store, repo, phoneName = { "Pixel 5" }, now = { clock }, sleep = { clock += it })
+    private val lib = FakeMirrorLibrary()
+    private val records = InMemoryMirrorStore()
+    private var minted = 0
+
+    /**
+     * The most one pushed batch seals to: the app's part, unless a test sets [SMALL_PART] before the engine is first used. Filling
+     * the app's 768,000 bytes takes 20,000 songs of random words, and the engine's run is real CPU on Dispatchers.IO, never the
+     * test scheduler: L-N5 at that size took 44 s on an idle PC and over 60 s on a loaded CI runner, past runTest's timeout.
+     */
+    private var partBytes = SyncCrypto.PART_BYTES
+    private val engine by lazy { MirrorEngine(server, store, repo, records, lib, { clock }, { "m_Phone%011d".format(++minted) }, partBytes) }
+    private lateinit var web: WebSide
+    private val me: String get() = store.id!!.deviceId
+
+    private suspend fun link(): FakeBrowser {
+        val b = FakeBrowser(server, name = "Chrome on Windows")
+        val link = b.openCode()
+        server.onAnswered = { slot ->
+            b.readAnswer(slot)
+            b.reply()
+        }
+        session.open(link)
+        assertThat(session.confirm()).isEqualTo(PairingState.Linked("Chrome on Windows", b.deviceId))
+        repo.refresh()
+        web = WebSide(server, b)
+        return b
+    }
+
+    private suspend fun run() = engine.sync().also { clock += 1_000 }
+
+    private fun likeOps(device: String) = web.ops(device).filterIsInstance<MirrorOp.Like>()
+
+    // ------------------------------------------------------------------------------------------------ likes, first merge
+
+    /** The browser turned likes on and shared its own (B, C); the phone holds A, B. */
+    private suspend fun browserTurnsLikesOn(dir: Dir = Dir.BOTH) {
+        lib.like(song("A"))
+        lib.like(song("B"))
+        web.configure(likes = dir)
+        val since = web.head
+        web.post(MirrorOp.Like(song("B"), true, web.at()), MirrorOp.Like(song("C"), true, web.at()), MirrorOp.Joined(Kind.LIKES, since))
+    }
+
+    @Test fun `both sides hold likes, the phone asks, and Combine keeps both everywhere`() = runTest {
+        link()
+        browserTurnsLikesOn()
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        val q = engine.status.value.question!!
+        assertThat(listOf(q.here, q.there, q.both, q.combined, if (q.oneWay) 1 else 0)).containsExactly(2, 2, 1, 3, 0).inOrder()
+        assertThat(lib.likedTitles()).containsExactly("A", "B") // nothing changes before the answer
+
+        assertThat(engine.answer(FirstMergeChoice.COMBINE)).isEqualTo(MirrorRun.Done)
+        assertThat(lib.likedTitles()).containsExactly("A", "B", "C")
+        // The phone sends what the space lacks (A) and its `joined` mark.
+        assertThat(likeOps(me).map { it.s.title to it.on }).containsExactly("A" to true)
+        assertThat(web.ops(me).filterIsInstance<MirrorOp.Joined>().single().kind).isEqualTo(Kind.LIKES)
+        assertThat(engine.status.value.question).isNull()
+    }
+
+    @Test fun `every like here is already there - no question, the other side's extras come here (as Combine)`() = runTest {
+        link()
+        lib.like(song("B"))
+        lib.like(song("D"))
+        web.configure(likes = Dir.BOTH)
+        val since = web.head
+        web.post(*listOf("A", "B", "C", "D").map { MirrorOp.Like(song(it), true, web.at()) }.toTypedArray(), MirrorOp.Joined(Kind.LIKES, since))
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        assertThat(engine.status.value.question).isNull()
+        assertThat(lib.likedTitles()).containsExactly("A", "B", "C", "D")
+        // Nothing of this phone's was missing there: no like to send, only the `joined` mark.
+        assertThat(likeOps(me)).isEmpty()
+        assertThat(web.ops(me).filterIsInstance<MirrorOp.Joined>().single().kind).isEqualTo(Kind.LIKES)
+        assertThat(engine.status.value.joined).contains(Kind.LIKES)
+    }
+
+    @Test fun `web to phone only, every like here already there - Add and Replace end the same, so neither is asked`() = runTest {
+        link()
+        lib.like(song("A"))
+        web.configure(likes = Dir.TO_PHONE)
+        val since = web.head
+        web.post(MirrorOp.Like(song("A"), true, web.at()), MirrorOp.Like(song("B"), true, web.at()), MirrorOp.Joined(Kind.LIKES, since))
+        run()
+        assertThat(engine.status.value.question).isNull()
+        assertThat(lib.likedTitles()).containsExactly("A", "B")
+        assertThat(likeOps(me)).isEmpty()
+    }
+
+    @Test fun `Use the browser's, the phone's extras go, except a Spotify like it can't undo, which isn't sent back`() = runTest {
+        link()
+        lib.like(song("S"), external = true)
+        browserTurnsLikesOn()
+        run()
+        engine.answer(FirstMergeChoice.THEIRS)
+        assertThat(lib.likedTitles()).containsExactly("B", "C", "S")
+        assertThat(likeOps(me)).isEmpty()
+        run()
+        assertThat(likeOps(me)).isEmpty()
+    }
+
+    @Test fun `Use this phone's, the browser's extras get tombstones`() = runTest {
+        link()
+        browserTurnsLikesOn()
+        run()
+        engine.answer(FirstMergeChoice.MINE)
+        assertThat(lib.likedTitles()).containsExactly("A", "B")
+        assertThat(likeOps(me).map { it.s.title to it.on }).containsExactly("A" to true, "C" to false)
+    }
+
+    @Test fun `web to phone only offers Add or Replace, never Use this phone's`() = runTest {
+        link()
+        browserTurnsLikesOn(Dir.TO_PHONE)
+        run()
+        assertThat(engine.status.value.question!!.oneWay).isTrue()
+        engine.answer(FirstMergeChoice.MINE)
+        assertThat(engine.status.value.question).isNotNull() // not an answer one-way
+        engine.answer(FirstMergeChoice.THEIRS)
+        assertThat(lib.likedTitles()).containsExactly("B", "C")
+        assertThat(likeOps(me)).isEmpty() // the phone only receives
+    }
+
+    @Test fun `the phone waits for the browser's joined mark before it compares`() = runTest {
+        link()
+        lib.like(song("A"))
+        web.configure(likes = Dir.BOTH)
+        run()
+        assertThat(engine.status.value.waiting).isTrue()
+        assertThat(engine.status.value.question).isNull()
+        assertThat(web.ops(me)).isEmpty() // nothing of that kind is sent while it waits
+        web.post(MirrorOp.Joined(Kind.LIKES, web.config()!!.likes.since)) // the browser had no likes
+        run()
+        assertThat(engine.status.value.waiting).isFalse()
+        assertThat(likeOps(me).map { it.s.title }).containsExactly("A") // nothing there: combined without asking
+    }
+
+    @Test fun `the phone turning likes on joins at once and sends everything`() = runTest {
+        link()
+        lib.like(song("A"))
+        engine.configure(MirrorChange(dirs = mapOf(Kind.LIKES to Dir.BOTH)))
+        val cfg = web.config()!!
+        assertThat(cfg.likes.by).isEqualTo(me)
+        assertThat(likeOps(me).map { it.s.title }).containsExactly("A")
+    }
+
+    // ------------------------------------------------------------------------------------------------ likes, LWW
+
+    private suspend fun likesMirroring() {
+        browserTurnsLikesOn()
+        run()
+        engine.answer(FirstMergeChoice.COMBINE)
+    }
+
+    @Test fun `last writer wins, an unlike from the web goes, a stale like doesn't come back, a phone like offline goes later`() = runTest {
+        link()
+        likesMirroring()
+        web.wall = server.serverNow + 60_000
+        web.post(MirrorOp.Like(song("A"), false, web.at()))
+        run()
+        assertThat(lib.likedTitles()).containsExactly("B", "C")
+        // A like of A stamped before the unlike (a device with an old clock): ignored.
+        web.post(MirrorOp.Like(song("A"), true, Hlc(1_000, 0, web.id)))
+        run()
+        assertThat(lib.likedTitles()).doesNotContain("A")
+
+        // Offline: the like waits in the diff, then goes.
+        lib.like(song("D"))
+        server.failNext("postLog", SyncResult.Error(503, "unavailable"))
+        assertThat(run()).isInstanceOf(MirrorRun.Retry::class.java)
+        assertThat(likeOps(me).map { it.s.title }).doesNotContain("D")
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        assertThat(likeOps(me).last().let { it.s.title to it.on }).isEqualTo("D" to true)
+    }
+
+    @Test fun `a phone edit not sent yet wins over a remote op read in the same run`() = runTest {
+        link()
+        likesMirroring()
+        lib.unlike(song("B")) // here, not sent
+        web.post(MirrorOp.Like(song("B"), true, web.at())) // a browser re-like, read in the same run
+        run()
+        assertThat(lib.likedTitles()).doesNotContain("B")
+        assertThat(likeOps(me).last().let { it.s.title to it.on }).isEqualTo("B" to false)
+    }
+
+    // -- A run that stops (review M1): the library is written before the base moves, and the next run starts from the last save
+
+    @Test fun `M1 - a like that couldn't be written here comes in on the next run and is never sent back as an unlike`() = runTest {
+        link()
+        likesMirroring()
+        web.post(MirrorOp.Like(song("D"), true, web.at()))
+        lib.failLikes = 1 // the library refuses the like once (a full disk, a lock)
+        assertThat(run()).isInstanceOf(MirrorRun.Retry::class.java)
+        assertThat(lib.likedTitles()).doesNotContain("D")
+
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        assertThat(lib.likedTitles()).contains("D")
+        assertThat(likeOps(me).filter { !it.on }.map { it.s.title }).doesNotContain("D")
+    }
+
+    @Test fun `M1 - a clear of other devices' plays that couldn't be done here is done on the next run`() = runTest {
+        link()
+        lib.plays += PlayRec(song("Mine"), 1_000)
+        lib.plays += PlayRec(song("Other old"), 1_500, "d_other0000000000")
+        web.configure(plays = Dir.BOTH)
+        val since = web.head
+        web.post(MirrorOp.ClearPlays(2_000, web.at(), all = true), MirrorOp.Joined(Kind.PLAYS, since))
+        lib.failDrops = 1
+        assertThat(run()).isInstanceOf(MirrorRun.Retry::class.java)
+        assertThat(lib.plays.map { it.s.title }).contains("Other old")
+
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        assertThat(lib.plays.map { it.s.title }).contains("Mine")
+        assertThat(lib.plays.map { it.s.title }).doesNotContain("Other old")
+    }
+
+    @Test fun `M1 - the listener's answer outlives a run that stops after it`() = runTest {
+        link()
+        browserTurnsLikesOn()
+        run()
+        lib.failLikes = 1 // Combine's own like write fails: the run stops after the answer was given
+        assertThat(engine.answer(FirstMergeChoice.COMBINE)).isInstanceOf(MirrorRun.Retry::class.java)
+
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        assertThat(engine.status.value.question).isNull() // never asked again
+        assertThat(lib.likedTitles()).containsExactly("A", "B", "C")
+    }
+
+    @Test fun `M1 - a playlist chosen in a run that stops later is still mirrored by the next one`() = runTest {
+        link()
+        web.configure(playlists = Dir.BOTH, ids = listOf("m_WebPlaylist00007"))
+        val since = web.head
+        web.post(MirrorOp.Pl("m_WebPlaylist00007", web.at(), null, "Web mix", listOf(song("W1"))), MirrorOp.Joined(Kind.PLAYLISTS, since))
+        val p = lib.addPlaylist("Mine", listOf(song("M1")))
+        lib.failPut = true // the settings go in with "Mine" chosen; then writing the web's playlist here fails
+        assertThat(engine.configure(MirrorChange(add = listOf(p)))).isInstanceOf(MirrorRun.Retry::class.java)
+        lib.failPut = false
+
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        val mid = web.config()!!.ids.single { it != "m_WebPlaylist00007" }
+        assertThat(engine.status.value.mirrored[mid]).isEqualTo(p)
+        assertThat(web.ops(me).filterIsInstance<MirrorOp.Pl>().map { it.id to it.name }).contains(mid to "Mine")
+    }
+
+    // -- What a pull applied is saved page by page (review M-a): an entry read again would undo an edit made here since ---------
+
+    @Test fun `M-a - a run that stops after a page of the log keeps what it applied - a like given again here is never undone`() = runTest {
+        link()
+        likesMirroring()
+        server.logPage = 1
+        web.wall = server.serverNow + 60_000
+        web.post(MirrorOp.Like(song("B"), false, web.at())) // the browser unlikes B
+        val unlike = web.head
+        web.post(MirrorOp.Like(song("D"), true, web.at())) // on the next page
+        server.failLogAfter = unlike // that page never comes
+        assertThat(run()).isNotEqualTo(MirrorRun.Done)
+        assertThat(lib.likedTitles()).doesNotContain("B")
+
+        server.failLogAfter = null
+        lib.like(song("B")) // the listener likes it again
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        assertThat(lib.likedTitles()).containsAtLeast("B", "D")
+        assertThat(likeOps(me).last { it.s.title == "B" }.on).isTrue()
+    }
+
+    @Test fun `M-a - an entry in a newer format stops its page, and what the page applied before it stays applied`() = runTest {
+        link()
+        likesMirroring()
+        web.wall = server.serverNow + 60_000
+        web.post(MirrorOp.Like(song("B"), false, web.at()))
+        val unlike = web.head
+        web.postText(MirrorWire.opsJson(web.id, listOf(MirrorOp.Like(song("E"), true, web.at()))).replace("\"v\":1", "\"v\":9"))
+        assertThat(run()).isInstanceOf(MirrorRun.Failed::class.java)
+        assertThat(lib.likedTitles()).doesNotContain("B")
+        // Saved up to the unlike: the next run never reads it again over a like given here meanwhile.
+        assertThat(records.record!!.seen).isEqualTo(unlike)
+        assertThat(records.record!!.baseLikes.single { it.s.title == "B" }.on).isFalse()
+    }
+
+    @Test fun `a like the phone can't hold isn't sent back as an unlike`() = runTest {
+        link()
+        lib.unholdable += "Ghost"
+        likesMirroring()
+        web.post(MirrorOp.Like(song("Ghost"), true, web.at()))
+        run()
+        lib.like(song("Real"))
+        run()
+        assertThat(likeOps(me).filter { !it.on }.map { it.s.title }).isEmpty()
+    }
+
+    // ------------------------------------------------------------------ a browser's likes and plays, sent on through the phone
+
+    @Test fun `a first merge sends nothing on to the services, a browser's live like and unlike do`() = runTest {
+        link()
+        likesMirroring() // Combine took the browser's B and C: never sent on
+        run()
+        assertThat(lib.likedTitles()).containsExactly("A", "B", "C")
+        assertThat(lib.sentOn).isEmpty()
+
+        web.post(MirrorOp.Like(song("D"), true, web.at()))
+        run()
+        assertThat(lib.sentOn).containsExactly("D" to true)
+        web.wall = server.serverNow + 60_000
+        web.post(MirrorOp.Like(song("D"), false, web.at()))
+        run()
+        assertThat(lib.sentOn).containsExactly("D" to true, "D" to false).inOrder()
+
+        // A heart made here goes out to the browser only: it already went on through LikeCoordinator when it was made
+        lib.like(song("E"))
+        run()
+        assertThat(lib.sentOn.map { it.first }).doesNotContain("E")
+    }
+
+    @Test fun `phone first - the browser's first merge arrives as ordinary ops and none of it goes on`() = runTest {
+        link()
+        engine.configure(MirrorChange(dirs = mapOf(Kind.LIKES to Dir.BOTH))) // the phone joins at once, waiting for no one
+        val since = web.config()!!.likes.since
+        // The browser's first merge: its likes from before the link, split over two pushes, the joined mark in the last
+        web.post(MirrorOp.Like(song("Old 1"), true, web.at()), MirrorOp.Like(song("Old 2"), true, web.at()))
+        web.post(MirrorOp.Like(song("Old 3"), true, web.at()), MirrorOp.Joined(Kind.LIKES, since))
+        run()
+        assertThat(lib.likedTitles()).containsAtLeast("Old 1", "Old 2", "Old 3")
+        assertThat(lib.sentOn).isEmpty()
+
+        // After it, a heart on the web goes on
+        web.post(MirrorOp.Like(song("New"), true, web.at()))
+        run()
+        assertThat(lib.sentOn).containsExactly("New" to true)
+    }
+
+    @Test fun `a push that changes more than 5 likes at once is a bulk change, never sent on, even split in parts`() = runTest {
+        link()
+        likesMirroring()
+        // A Spotify-export import on the web: one push, one stamp
+        val import = web.at()
+        web.post(*(1..6).map { MirrorOp.Like(song("Imported $it"), true, import) }.toTypedArray())
+        // A push of the same stamp read in two batches (the parts of a split push): 3 + 3
+        val split = web.at()
+        web.post(*(1..3).map { MirrorOp.Like(song("Part A $it"), true, split) }.toTypedArray())
+        web.post(*(1..3).map { MirrorOp.Like(song("Part B $it"), true, split) }.toTypedArray())
+        // Five hearts in one push are still hearts
+        val hearts = web.at()
+        web.post(*(1..5).map { MirrorOp.Like(song("Heart $it"), true, hearts) }.toTypedArray())
+        run()
+
+        assertThat(lib.likedTitles()).containsAtLeast("Imported 6", "Part B 3", "Heart 5")
+        assertThat(lib.sentOn.map { it.first }).containsExactly("Heart 1", "Heart 2", "Heart 3", "Heart 4", "Heart 5")
+    }
+
+    @Test fun `one run sends on only the newest 20 of a browser's like changes, the rest stay likes here`() = runTest {
+        link()
+        likesMirroring()
+        val all = (1..25).map { "Heart $it" }
+        all.chunked(5).forEach { push -> web.post(*push.map { MirrorOp.Like(song(it), true, web.at()) }.toTypedArray()) }
+        run()
+        assertThat(lib.likedTitles()).containsAtLeastElementsIn(all)
+        assertThat(lib.sentOn.map { it.first }).containsExactlyElementsIn(all.drop(5)).inOrder()
+
+        // The next run has room again
+        web.post(MirrorOp.Like(song("Next"), true, web.at()))
+        run()
+        assertThat(lib.sentOn).hasSize(MirrorEngine.MAX_LIKES_ONWARD + 1)
+        assertThat(lib.sentOn.last()).isEqualTo("Next" to true)
+    }
+
+    @Test fun `a like and an unlike of the same song in one run send nothing`() = runTest {
+        link()
+        likesMirroring()
+        web.post(MirrorOp.Like(song("Changed mind"), true, web.at()))
+        web.post(MirrorOp.Like(song("Changed mind"), false, web.at()))
+        run()
+        assertThat(lib.likedTitles()).doesNotContain("Changed mind")
+        assertThat(lib.sentOn).isEmpty()
+    }
+
+    @Test fun `a browser's plays read live may go on to YouTube history, never the ones a first merge brings`() = runTest {
+        link()
+        web.configure(plays = Dir.BOTH)
+        val since = web.head
+        web.post(MirrorOp.Play(song("Before"), 2_000), MirrorOp.Joined(Kind.PLAYS, since))
+        run()
+        assertThat(lib.plays.map { it.s.title }).contains("Before")
+        assertThat(lib.livePlays).isEmpty()
+
+        web.post(MirrorOp.Play(song("Live"), 3_000))
+        run()
+        assertThat(lib.livePlays).containsExactly("Live")
+    }
+
+    @Test fun `phone first - the plays a browser's first merge sends are not live`() = runTest {
+        link()
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYS to Dir.BOTH)))
+        val since = web.config()!!.plays.since
+        web.post(MirrorOp.Play(song("Its old play"), 2_000), MirrorOp.Joined(Kind.PLAYS, since))
+        run()
+        assertThat(lib.plays.map { it.s.title }).contains("Its old play")
+        assertThat(lib.livePlays).isEmpty()
+
+        web.post(MirrorOp.Play(song("Live"), 3_000))
+        run()
+        assertThat(lib.livePlays).containsExactly("Live")
+    }
+
+    @Test fun `a playlist song the phone can't hold isn't sent back as removed`() = runTest {
+        link()
+        lib.unholdable += "Ghost"
+        web.configure(playlists = Dir.BOTH, ids = listOf("m_WebPlaylist00002"))
+        val since = web.head
+        web.post(MirrorOp.Pl("m_WebPlaylist00002", web.at(), null, "Mix", listOf(song("One"), song("Ghost"))), MirrorOp.Joined(Kind.PLAYLISTS, since))
+        run()
+        run()
+        assertThat(web.ops(me).filterIsInstance<MirrorOp.Pl>()).isEmpty()
+    }
+
+    // ------------------------------------------------------------------------------------------------ Phase 6 review
+
+    /** The web sends playlist [items] under [mid]; returns the phone's local id for it. */
+    private suspend fun webPlaylist(mid: String, items: List<String>): Long {
+        web.configure(playlists = Dir.BOTH, ids = listOf(mid))
+        val since = web.head
+        web.post(MirrorOp.Pl(mid, web.at(), null, "Mix", items.map { song(it) }), MirrorOp.Joined(Kind.PLAYLISTS, since))
+        run()
+        return lib.playlists.entries.single { it.value.name == "Mix" }.key
+    }
+
+    private fun lastPl() = web.ops(me).filterIsInstance<MirrorOp.Pl>().lastOrNull()
+
+    private fun lastWebHash(mid: String): String {
+        val pl = web.ops(web.id).filterIsInstance<MirrorOp.Pl>().last { it.id == mid }
+        return SyncHashes.playlistHash(pl.name, pl.items, pl.follow)
+    }
+
+    @Test fun `B2 - a song the phone can't hold stays in place in every version it sends after a local edit`() = runTest {
+        link()
+        lib.unholdable += "Ghost"
+        val id = webPlaylist("m_WebPlaylist00003", listOf("One", "Ghost", "Two"))
+        assertThat(lib.playlists.getValue(id).items.map { it.title }).containsExactly("One", "Two").inOrder()
+        lib.playlists.getValue(id).items = lib.playlists.getValue(id).items + song("Three")
+        run()
+        assertThat(lastPl()!!.items!!.map { it.title }).containsExactly("One", "Ghost", "Two", "Three").inOrder()
+        // And again after another edit (the carried song survives every push).
+        lib.playlists.getValue(id).items = listOf(song("Zero")) + lib.playlists.getValue(id).items
+        run()
+        assertThat(lastPl()!!.items!!.map { it.title }).containsExactly("Zero", "One", "Ghost", "Two", "Three").inOrder()
+    }
+
+    @Test fun `B2 - a repeated song the library keeps once is carried, not removed`() = runTest {
+        link()
+        val id = webPlaylist("m_WebPlaylist00004", listOf("A", "A", "B"))
+        assertThat(lib.playlists.getValue(id).items.map { it.title }).containsExactly("A", "B").inOrder()
+        lib.playlists.getValue(id).items = lib.playlists.getValue(id).items + song("C")
+        run()
+        assertThat(lastPl()!!.items!!.map { it.title }).containsExactly("A", "A", "B", "C").inOrder()
+    }
+
+    @Test fun `B2 - a matcher failure aborts the run, writes nothing and never pushes an emptied playlist`() = runTest {
+        link()
+        val id = webPlaylist("m_WebPlaylist00005", listOf("One", "Two"))
+        lib.failPut = true
+        web.post(MirrorOp.Pl("m_WebPlaylist00005", web.at(), lastWebHash("m_WebPlaylist00005"), "Mix", listOf(song("One"), song("Two"), song("New"))))
+        assertThat(run()).isInstanceOf(MirrorRun.Retry::class.java)
+        assertThat(lib.playlists.getValue(id).items.map { it.title }).containsExactly("One", "Two").inOrder()
+        assertThat(web.ops(me).filterIsInstance<MirrorOp.Pl>()).isEmpty()
+        lib.failPut = false
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        assertThat(lib.playlists.getValue(id).items.map { it.title }).containsExactly("One", "Two", "New").inOrder()
+    }
+
+    @Test fun `B5 S5 - a mirrored playlist gone without a choice (unfollow, a Home delete) is Only here, never deleted elsewhere`() = runTest {
+        link()
+        val p = lib.addPlaylist("Run", listOf(song("R1")))
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYLISTS to Dir.BOTH), add = listOf(p)))
+        val mid = web.config()!!.ids.single()
+        lib.playlists.remove(p) // deleted by a path that asked nothing
+        run()
+        assertThat(web.ops(me).filterIsInstance<MirrorOp.Pl>().none { it.items == null }).isTrue()
+        assertThat(web.config()!!.ids).doesNotContain(mid)
+    }
+
+    @Test fun `R-S2 - a playlist removed without the dialog isn't brought back by a remote edit pulled before the push`() = runTest {
+        link()
+        val p = lib.addPlaylist("Run", listOf(song("R1")))
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYLISTS to Dir.BOTH), add = listOf(p)))
+        val mid = web.config()!!.ids.single()
+        val sent = web.ops(me).filterIsInstance<MirrorOp.Pl>().single()
+        lib.playlists.remove(p) // an unfollow, a Home delete: no choice asked
+        web.post(MirrorOp.Pl(mid, web.at(), SyncHashes.playlistHash(sent.name, sent.items, sent.follow), "Run", listOf(song("R1"), song("R2"))))
+        run()
+        assertThat(lib.playlists.values.none { it.name == "Run" }).isTrue()
+        assertThat(web.config()!!.ids).doesNotContain(mid)
+        assertThat(web.ops(me).filterIsInstance<MirrorOp.Pl>().none { it.items == null }).isTrue()
+    }
+
+    @Test fun `R-S4 - Everywhere is offered only when the phone sends playlists and has joined, otherwise it is Only here`() = runTest {
+        link()
+        val p = lib.addPlaylist("Run", listOf(song("R1")))
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYLISTS to Dir.BOTH), add = listOf(p)))
+        assertThat(engine.canDeleteEverywhere(p)).isTrue()
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYLISTS to Dir.TO_PHONE)))
+        assertThat(engine.isMirrored(p)).isTrue()
+        assertThat(engine.canDeleteEverywhere(p)).isFalse()
+        val mid = web.config()!!.ids.single()
+        engine.beforeDelete(p, everywhere = true) // a stale dialog: refused, Only here
+        lib.playlists.remove(p)
+        run()
+        assertThat(web.ops(me).filterIsInstance<MirrorOp.Pl>().none { it.items == null }).isTrue()
+        assertThat(web.config()!!.ids).doesNotContain(mid)
+    }
+
+    @Test fun `B5 - Everywhere, chosen in the dialog, deletes it on every device`() = runTest {
+        link()
+        val p = lib.addPlaylist("Run", listOf(song("R1")))
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYLISTS to Dir.BOTH), add = listOf(p)))
+        val mid = web.config()!!.ids.single()
+        engine.beforeDelete(p, everywhere = true)
+        lib.playlists.remove(p)
+        run()
+        assertThat(lastPl()!!.items).isNull()
+        // Later runs keep its id chosen, so a device reading the delete afterwards still applies it (found on the Pixel 5).
+        run()
+        run()
+        assertThat(web.config()!!.ids).contains(mid)
+        assertThat(web.ops(me).filterIsInstance<MirrorOp.Pl>().count { it.items == null }).isEqualTo(1)
+    }
+
+    @Test fun `S2 - Only here made offline stays deleted, the settings change is retried, and an edit elsewhere doesn't bring it back`() = runTest {
+        link()
+        val id = webPlaylist("m_WebPlaylist00006", listOf("G1"))
+        engine.beforeDelete(id, everywhere = false)
+        lib.playlists.remove(id)
+        server.failNext("putConfig", SyncResult.Error(503, "unavailable"))
+        assertThat(run()).isInstanceOf(MirrorRun.Retry::class.java)
+        web.post(MirrorOp.Pl("m_WebPlaylist00006", web.at(), lastWebHash("m_WebPlaylist00006"), "Mix", listOf(song("G1"), song("G2"))))
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        assertThat(lib.playlists.values.none { it.name == "Mix" }).isTrue()
+        assertThat(web.config()!!.ids).doesNotContain("m_WebPlaylist00006")
+    }
+
+    @Test fun `S1 - a push cut short after its first batch never re-sends that batch`() = runTest {
+        partBytes = SMALL_PART
+        link()
+        likesMirroring()
+        val n = SMALL_PART_SONGS
+        val rnd = java.util.Random(7)
+        val chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+        fun word() = (1..24).map { chars[rnd.nextInt(62)] }.joinToString("")
+        repeat(n) { lib.like(song(word(), word())) }
+        server.failPostsAfter = 1
+        assertThat(run()).isInstanceOf(MirrorRun.Retry::class.java)
+        val landed = likeOps(me).count { it.on }
+        assertThat(landed).isGreaterThan(3) // the first batch landed...
+        assertThat(landed).isLessThan(n) // ...and the rest didn't
+        server.failPostsAfter = null
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        val sent = likeOps(me).filter { it.on }.map { it.s.title }
+        assertThat(sent.size).isEqualTo(sent.toSet().size) // nothing went twice
+        assertThat(sent.toSet().size).isAtLeast(n)
+    }
+
+    @Test fun `S3 - Also on Pixel clears every own play the mirror sent, not just the last two days`() = runTest {
+        link()
+        server.serverNow = 30L * 86_400_000
+        repeat(3) { lib.plays += PlayRec(song("Old $it"), 1_000L + it) }
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYS to Dir.BOTH)))
+        clock += 10L * 86_400_000
+        server.serverNow += 10L * 86_400_000
+        run()
+        web.post(MirrorOp.Joined(Kind.PLAYS, web.config()!!.plays.since), MirrorOp.ClearPlays(5_000, web.at(), all = true))
+        run()
+        assertThat(lib.plays).isEmpty()
+    }
+
+    @Test fun `S11 - an answer given to other counts is not applied, the question comes back with the new ones`() = runTest {
+        link()
+        browserTurnsLikesOn()
+        run()
+        assertThat(engine.status.value.question!!.there).isEqualTo(2)
+        web.post(MirrorOp.Like(song("D"), true, web.at())) // the browser likes one more before the answer runs
+        engine.answer(FirstMergeChoice.MINE)
+        assertThat(likeOps(me).none { !it.on }).isTrue() // nothing removed on the strength of the old counts
+        assertThat(engine.status.value.question!!.there).isEqualTo(3)
+        engine.answer(FirstMergeChoice.MINE)
+        assertThat(likeOps(me).filter { !it.on }.map { it.s.title }).containsExactly("C", "D")
+    }
+
+    @Test fun `N7 - one run that would unlike a big part of the likes is held until the listener sends it`() = runTest {
+        link()
+        repeat(100) { lib.like(song("L$it")) }
+        engine.configure(MirrorChange(dirs = mapOf(Kind.LIKES to Dir.BOTH)))
+        repeat(60) { lib.unlike(song("L$it")) }
+        run()
+        assertThat(engine.status.value.heldRemovals).isEqualTo(60)
+        assertThat(likeOps(me).none { !it.on }).isTrue()
+        engine.releaseRemovals(send = true)
+        assertThat(likeOps(me).count { !it.on }).isEqualTo(60)
+        assertThat(engine.status.value.heldRemovals).isEqualTo(0)
+    }
+
+    @Test fun `R-N3 - a few unlikes are never held, and a confirmed Use this phone's is never held`() = runTest {
+        link()
+        repeat(20) { lib.like(song("L$it")) }
+        engine.configure(MirrorChange(dirs = mapOf(Kind.LIKES to Dir.BOTH)))
+        repeat(6) { lib.unlike(song("L$it")) }
+        run()
+        assertThat(likeOps(me).count { !it.on }).isEqualTo(6)
+    }
+
+    @Test fun `R-N3 - Use this phone's over many of the browser's likes sends every tombstone it confirmed`() = runTest {
+        link()
+        lib.like(song("A"))
+        web.configure(likes = Dir.BOTH)
+        val since = web.head
+        web.post(*(0 until 80).map { MirrorOp.Like(song("W$it"), true, web.at()) }.toTypedArray(), MirrorOp.Joined(Kind.LIKES, since))
+        run()
+        engine.answer(FirstMergeChoice.MINE, engine.status.value.question)
+        assertThat(engine.status.value.heldRemovals).isEqualTo(0)
+        assertThat(likeOps(me).count { !it.on }).isEqualTo(80)
+    }
+
+    @Test fun `F-N4 - Use this phone's with nothing to unlike doesn't let a later mass removal through unheld`() = runTest {
+        link()
+        repeat(300) { lib.like(song("P$it")) }
+        lib.like(song("X"))
+        lib.like(song("W")) // the browser's one is liked here too: Use this phone's then unlikes nothing
+        web.configure(likes = Dir.BOTH)
+        val since = web.head
+        web.post(*(0 until 300).map { MirrorOp.Like(song("P$it"), true, web.at()) }.toTypedArray(), MirrorOp.Like(song("W"), true, web.at()), MirrorOp.Joined(Kind.LIKES, since))
+        run()
+        val q = engine.status.value.question
+        assertThat(q).isNotNull()
+        engine.answer(FirstMergeChoice.MINE, q)
+        assertThat(engine.status.value.joined).contains(Kind.LIKES)
+        assertThat(likeOps(me).none { !it.on }).isTrue()
+        repeat(200) { lib.unlike(song("P$it")) }
+        run()
+        assertThat(engine.status.value.heldRemovals).isEqualTo(200) // F-N7: 200 or more is held
+        assertThat(likeOps(me).none { !it.on }).isTrue()
+    }
+
+    @Test fun `L-N5 - Use this phone's, a push cut short after its first batch, then the retry sends the rest unheld once`() = runTest {
+        partBytes = SMALL_PART
+        link()
+        lib.like(song("Mine"))
+        web.configure(likes = Dir.BOTH)
+        val since = web.head
+        val rnd = java.util.Random(11)
+        val chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+        fun word() = (1..24).map { chars[rnd.nextInt(62)] }.joinToString("")
+        val n = SMALL_PART_SONGS
+        web.post(*(0 until n).map { MirrorOp.Like(song(word(), word()), true, web.at()) }.toTypedArray(), MirrorOp.Joined(Kind.LIKES, since))
+        run()
+        val q = engine.status.value.question!!
+        server.failPostsAfter = 1
+        engine.answer(FirstMergeChoice.MINE, q)
+        val first = likeOps(me).count { !it.on }
+        assertThat(first).isGreaterThan(0) // the first batch landed...
+        assertThat(first).isLessThan(n) // ...and the rest didn't
+        server.failPostsAfter = null
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        // The retry sends the rest under the consent given, nothing twice, nothing held.
+        assertThat(engine.status.value.heldRemovals).isEqualTo(0)
+        val offs = likeOps(me).filter { !it.on }.map { it.s.title }
+        assertThat(offs).hasSize(n)
+        assertThat(offs.toSet()).hasSize(n)
+        // The consent is spent: a later mass removal is held.
+        repeat(MirrorEngine.MASS_REMOVALS) { lib.like(song("Again $it")) }
+        run()
+        repeat(MirrorEngine.MASS_REMOVALS) { lib.unlike(song("Again $it")) }
+        run()
+        assertThat(engine.status.value.heldRemovals).isEqualTo(MirrorEngine.MASS_REMOVALS)
+    }
+
+    @Test fun `R-N1 R-N2 - the answer binds to the counts shown, and a re-ask says the likes changed`() = runTest {
+        link()
+        browserTurnsLikesOn()
+        run()
+        val shown = engine.status.value.question!!
+        web.post(MirrorOp.Like(song("D"), true, web.at()))
+        run() // a background run saves a newer question meanwhile
+        assertThat(engine.status.value.question!!.there).isEqualTo(3)
+        engine.answer(FirstMergeChoice.MINE, shown) // what the listener saw: 2 there
+        assertThat(likeOps(me).none { !it.on }).isTrue()
+        assertThat(engine.status.value.question!!.changedSinceAnswer).isTrue()
+    }
+
+    @Test fun `R-N5 - a repeat the phone removed is not put back`() = runTest {
+        link()
+        val id = webPlaylist("m_WebPlaylist00007", listOf("A", "B", "A"))
+        assertThat(lib.playlists.getValue(id).items.map { it.title }).containsExactly("A", "B").inOrder()
+        lib.playlists.getValue(id).items = listOf(song("B"))
+        run()
+        assertThat(lastPl()!!.items!!.map { it.title }).containsExactly("B")
+    }
+
+    @Test fun `R-N6 - an Everywhere recorded but never carried out (a crash before the delete) goes stale`() = runTest {
+        link()
+        val p = lib.addPlaylist("Run", listOf(song("R1")))
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYLISTS to Dir.BOTH), add = listOf(p)))
+        engine.beforeDelete(p, everywhere = true) // and then the app died: the playlist was never deleted
+        clock += 3 * 60_000
+        server.serverNow += 3 * 60_000
+        run()
+        lib.playlists.remove(p) // later, removed by a path that asks nothing
+        run()
+        assertThat(web.ops(me).filterIsInstance<MirrorOp.Pl>().none { it.items == null }).isTrue()
+    }
+
+    @Test fun `N1 - a state file that can't be read back keeps the playlist mapping, so a rejoin doesn't copy the phone's playlists`() = runTest {
+        link()
+        val p = lib.addPlaylist("Run", listOf(song("R1")))
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYLISTS to Dir.BOTH), add = listOf(p)))
+        records.record = null // unreadable; the map backup survives
+        run()
+        assertThat(lib.playlists.values.count { it.name == "Run" }).isEqualTo(1)
+    }
+
+    @Test fun `a stamp more than 10 minutes past its row is skipped`() = runTest {
+        link()
+        likesMirroring()
+        web.post(MirrorOp.Like(song("Z"), true, Hlc(server.serverNow + 3_600_000, 0, web.id)))
+        run()
+        assertThat(lib.likedTitles()).doesNotContain("Z")
+    }
+
+    // ------------------------------------------------------------------------------------------------ plays
+
+    @Test fun `plays both ways, web plays come in with their origin, the phone's go out, clears drop only what they say`() = runTest {
+        link()
+        lib.plays += PlayRec(song("Mine"), 1_000)
+        web.configure(plays = Dir.BOTH)
+        val since = web.head
+        web.post(MirrorOp.Play(song("Web 1"), 2_000), MirrorOp.Play(song("Web 2"), 3_000), MirrorOp.Joined(Kind.PLAYS, since))
+        run()
+        assertThat(lib.plays.filter { it.origin == web.id }.map { it.s.title }).containsExactly("Web 1", "Web 2")
+        assertThat(web.ops(me).filterIsInstance<MirrorOp.Play>().map { it.s.title }).containsExactly("Mine")
+
+        // A play from the web isn't sent back; a new one of the phone's goes.
+        lib.plays += PlayRec(song("Mine 2"), 4_000)
+        run()
+        assertThat(web.ops(me).filterIsInstance<MirrorOp.Play>().map { it.s.title }).containsExactly("Mine", "Mine 2")
+
+        // "Only here" on the web: drops only the web's own plays on the phone, before then.
+        web.post(MirrorOp.ClearPlays(2_500, web.at()))
+        run()
+        assertThat(lib.plays.map { it.s.title }).containsExactly("Mine", "Web 2", "Mine 2")
+        // "Also on Pixel 5": every play before then.
+        web.post(MirrorOp.ClearPlays(3_500, web.at(), all = true))
+        run()
+        assertThat(lib.plays.map { it.s.title }).containsExactly("Mine 2")
+        // An older remote play doesn't come back after that clear.
+        web.post(MirrorOp.Play(song("Old"), 3_000))
+        run()
+        assertThat(lib.plays.map { it.s.title }).containsExactly("Mine 2")
+    }
+
+    @Test fun `F-N1 - a clear-all read on a join drops other devices' older plays here, never the phone's own`() = runTest {
+        link()
+        lib.plays += PlayRec(song("Mine"), 1_000)
+        lib.plays += PlayRec(song("Other old"), 1_500, "d_other0000000000")
+        web.configure(plays = Dir.BOTH)
+        val since = web.head
+        web.post(MirrorOp.ClearPlays(2_000, web.at(), all = true), MirrorOp.Joined(Kind.PLAYS, since))
+        run()
+        assertThat(lib.plays.map { it.s.title }).contains("Mine")
+        assertThat(lib.plays.map { it.s.title }).doesNotContain("Other old")
+    }
+
+    @Test fun `F-N1 - a clear-all read from a snapshot drops older plays of a device the snapshot no longer lists`() = runTest {
+        link()
+        web.configure(plays = Dir.BOTH)
+        val since = web.head
+        web.post(MirrorOp.Joined(Kind.PLAYS, since))
+        run()
+        web.post(MirrorOp.ClearPlays(2_500, web.at(), all = true))
+        server.logLimit = server.spaces.getValue(web.spaceId).head.toInt()
+        lib.plays += PlayRec(song("Mine new"), 4_000)
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        assertThat(web.snapshot()).isNotNull()
+        // A phone that lost its state, holding an older play of a device whose plays were all cleared.
+        lib.plays += PlayRec(song("Gone old"), 1_500, "d_gone00000000000")
+        lib.plays += PlayRec(song("Mine old"), 1_200)
+        records.record = null
+        run()
+        assertThat(lib.plays.map { it.s.title }).containsAtLeast("Mine new", "Mine old")
+        assertThat(lib.plays.map { it.s.title }).doesNotContain("Gone old")
+    }
+
+    @Test fun `only the newest 5,000 of the phone's own plays go on a first merge`() = runTest {
+        link()
+        repeat(5_010) { lib.plays += PlayRec(song("P$it"), 10_000L + it) }
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYS to Dir.TO_WEB)))
+        val sent = web.ops(me).filterIsInstance<MirrorOp.Play>()
+        assertThat(sent).hasSize(5_000)
+        assertThat(sent.minOf { it.playedAt }).isEqualTo(10_010L)
+    }
+
+    // ------------------------------------------------------------------------------------------------ playlists
+
+    @Test fun `a playlist edited on both sides keeps both edits`() = runTest {
+        link()
+        val drive = lib.addPlaylist("Night drive", listOf(song("1"), song("2"), song("3")))
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYLISTS to Dir.BOTH), add = listOf(drive)))
+        val mid = web.config()!!.ids.single()
+        val first = web.ops(me).filterIsInstance<MirrorOp.Pl>().single()
+        assertThat(first.items!!.map { it.title }).containsExactly("1", "2", "3").inOrder()
+        assertThat(first.parent).isNull()
+
+        // The web adds X after 1 (from the phone's version); the phone removes 3 meanwhile.
+        val h = SyncHashes.playlistHash("Night drive", first.items, null)
+        web.post(MirrorOp.Pl(mid, web.at(), h, "Night drive", listOf(song("1"), song("X"), song("2"), song("3"))))
+        lib.playlists.getValue(drive).items = listOf(song("1"), song("2"))
+        run()
+        assertThat(lib.playlists.getValue(drive).items.map { it.title }).containsExactly("1", "X", "2").inOrder()
+        val pushed = web.ops(me).filterIsInstance<MirrorOp.Pl>().last()
+        assertThat(pushed.items!!.map { it.title }).containsExactly("1", "X", "2").inOrder()
+    }
+
+    /**
+     * Audit A5: the phone and the browser edit one playlist from the same version and both push before reading the other's. The
+     * phone's base is then its own edit, so "unchanged since the base, take the remote" dropped that edit here while the browser
+     * dropped its own the same way. The phone now merges against the version both started from and pushes the merge, which the
+     * browser (today's rules, replayed with [PlaylistMerge]) takes: both end with both edits.
+     */
+    @Test fun `concurrent edits from the same version converge on both edits, whichever push landed first`() {
+        for (phoneFirst in listOf(true, false)) runTest {
+            val server = FakeSyncServer()
+            val store = InMemoryWebLinkStore()
+            val repo = WebLinkRepository(server, store)
+            val session = PairingSession(server, store, repo, phoneName = { "Pixel 5" }, now = { clock }, sleep = { clock += it })
+            val lib = FakeMirrorLibrary()
+            val engine = MirrorEngine(server, store, repo, InMemoryMirrorStore(), lib, { clock }, { "m_Phone%011d".format(++minted) })
+            val b = FakeBrowser(server, name = "Chrome on Windows")
+            val code = b.openCode()
+            server.onAnswered = { slot ->
+                b.readAnswer(slot)
+                b.reply()
+            }
+            session.open(code)
+            session.confirm()
+            repo.refresh()
+            val web = WebSide(server, b)
+            val me = store.id!!.deviceId
+
+            val drive = lib.addPlaylist("Night drive", listOf(song("1"), song("2"), song("3"), song("4")))
+            engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYLISTS to Dir.BOTH), add = listOf(drive)))
+            clock += 1_000
+            val mid = web.config()!!.ids.single()
+            val v0 = web.ops(me).filterIsInstance<MirrorOp.Pl>().single()
+            val h0 = MirrorView.hashOf(v0)
+
+            // The phone removes 2 and adds P; the browser, still at V0, adds W after 1.
+            val webEdit = MirrorOp.Pl(mid, web.at(), h0, "Night drive", listOf(song("1"), song("W"), song("2"), song("3"), song("4")))
+            lib.playlists.getValue(drive).items = listOf(song("1"), song("3"), song("4"), song("P"))
+            // The phone pulls (nothing new), then the browser's batch lands just before or just after the phone's own.
+            if (!phoneFirst) server.beforeNextPost = { web.post(webEdit) }
+            engine.sync()
+            clock += 1_000
+            if (phoneFirst) web.post(webEdit)
+            val phoneEdit = web.ops(me).filterIsInstance<MirrorOp.Pl>().last()
+            assertThat(phoneEdit.parent).isEqualTo(h0)
+
+            engine.sync()
+            clock += 1_000
+            val merged = listOf("1", "W", "3", "4", "P")
+            assertThat(lib.playlists.getValue(drive).items.map { it.title }).containsExactly(*merged.toTypedArray()).inOrder()
+            val pushed = web.ops(me).filterIsInstance<MirrorOp.Pl>().last()
+            assertThat(pushed.items!!.map { it.title }).containsExactly(*merged.toTypedArray()).inOrder()
+            assertThat(pushed.parent).isEqualTo(MirrorView.hashOf(webEdit))
+
+            // Today's browser: its base is its own edit, so it takes the phone's concurrent edit, then the phone's merge on top.
+            var base = PlVersion(webEdit.name, webEdit.items, webEdit.at)
+            var local = base
+            for (op in web.ops(me).filterIsInstance<MirrorOp.Pl>().filter { it.at > v0.at }) {
+                val res = PlaylistMerge.merge(
+                    phone = false, base = base, local = local, localHash = SyncHashes.playlistHash(local.name, local.items, null),
+                    remote = PlVersion(op.name, op.items, op.at), parent = op.parent, fromPhone = true,
+                )
+                if (res.action != PlaylistMerge.Action.KEEP) local = res.local!!
+                base = res.base!!
+            }
+            assertThat(local.items!!.map { it.title }).containsExactly(*merged.toTypedArray()).inOrder()
+            // Nothing left to send.
+            val sent = web.ops(me).filterIsInstance<MirrorOp.Pl>().size
+            engine.sync()
+            assertThat(web.ops(me).filterIsInstance<MirrorOp.Pl>()).hasSize(sent)
+        }
+    }
+
+    @Test fun `a playlist from the web becomes a playlist here, a delete everywhere removes it, a stale delete loses to an edit`() = runTest {
+        link()
+        web.configure(playlists = Dir.BOTH, ids = listOf("m_WebPlaylist00001"))
+        val since = web.head
+        web.post(MirrorOp.Pl("m_WebPlaylist00001", web.at(), null, "Gym", listOf(song("G1"))), MirrorOp.Joined(Kind.PLAYLISTS, since))
+        run()
+        val gym = lib.playlists.entries.single { it.value.name == "Gym" }.key
+        assertThat(lib.playlists.getValue(gym).items.map { it.title }).containsExactly("G1")
+
+        // The phone edits it; a delete stamped before that edit doesn't win.
+        lib.playlists.getValue(gym).items = listOf(song("G1"), song("G2"))
+        web.post(MirrorOp.Pl("m_WebPlaylist00001", Hlc(1_000, 0, web.id), "h_AAAAAAAAAAAAAAAAAAAAAA", "", null))
+        run()
+        assertThat(lib.playlists).containsKey(gym)
+        // A newer delete removes it here.
+        web.wall = server.serverNow + 300_000
+        web.post(MirrorOp.Pl("m_WebPlaylist00001", web.at(), null, "", null))
+        run()
+        assertThat(lib.playlists).doesNotContainKey(gym)
+    }
+
+    @Test fun `a Spotify playlist goes phone to web read-only, and the phone ignores ops for it`() = runTest {
+        link()
+        val synced = lib.addPlaylist("Discover Weekly", listOf(song("S1")), ro = true)
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYLISTS to Dir.TO_PHONE), add = listOf(synced)))
+        val mid = web.config()!!.ids.single()
+        val sent = web.ops(me).filterIsInstance<MirrorOp.Pl>().single()
+        assertThat(sent.ro).isTrue()
+        web.post(MirrorOp.Pl(mid, web.at(), null, "Hacked", listOf(song("W"))))
+        run()
+        assertThat(lib.playlists.getValue(synced).name).isEqualTo("Discover Weekly")
+        assertThat(lib.playlists.getValue(synced).items.map { it.title }).containsExactly("S1")
+    }
+
+    @Test fun `same songs are one - a phone that forgot which playlist is which joins again with no second copy, and sends nothing`() = runTest {
+        link()
+        val p = lib.addPlaylist("Run", listOf(song("R1"), song("R2"), song("R3")))
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYLISTS to Dir.BOTH), add = listOf(p)))
+        run()
+        val mid = web.config()!!.ids.single()
+        val sent = web.ops(me).filterIsInstance<MirrorOp.Pl>().size
+        // The mirror's state goes (as at a sign-out); meanwhile the playlist here lost a song and its order changed.
+        engine.forget()
+        lib.playlists.getValue(p).items = listOf(song("R3"), song("R1"))
+        // The first try fails while it writes the space's songs here: no mapping and no base yet, so nothing can be read as
+        // removed here and sent.
+        lib.failPut = true
+        assertThat(run()).isInstanceOf(MirrorRun.Retry::class.java)
+        assertThat(lib.playlists.getValue(p).items.map { it.title }).containsExactly("R3", "R1").inOrder()
+        assertThat(records.record?.map.orEmpty()).isEmpty()
+        assertThat(records.record?.basePlaylists.orEmpty()).isEmpty()
+        lib.failPut = false
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        // One "Run": the space's, its songs in its order, under its id.
+        assertThat(lib.playlists.values.map { it.name to it.items.map { s -> s.title } }).containsExactly("Run" to listOf("R1", "R2", "R3"))
+        assertThat(engine.status.value.mirrored).containsExactly(mid, p)
+        assertThat(web.config()!!.ids).containsExactly(mid)
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        assertThat(web.ops(me).filterIsInstance<MirrorOp.Pl>()).hasSize(sent)
+    }
+
+    @Test fun `same songs are one - a playlist the web adds that this phone holds song for song becomes the one here`() = runTest {
+        link()
+        web.configure(playlists = Dir.BOTH, ids = listOf("m_WebPlaylist00001"))
+        val since = web.head
+        web.post(MirrorOp.Pl("m_WebPlaylist00001", web.at(), null, "Gym", listOf(song("G1"))), MirrorOp.Joined(Kind.PLAYLISTS, since))
+        run()
+        // Made here and not mirrored ("new playlists too" is off); the web then adds a playlist of that name holding its songs.
+        val mine = lib.addPlaylist("Gym", listOf(song("G2")))
+        web.configure(ids = listOf("m_WebPlaylist00001", "m_WebPlaylist00002"))
+        web.post(MirrorOp.Pl("m_WebPlaylist00002", web.at(), null, "Gym", listOf(song("G2"), song("G3"))))
+        run()
+        assertThat(lib.playlists).hasSize(2)
+        assertThat(lib.playlists.getValue(mine).items.map { it.title }).containsExactly("G2", "G3").inOrder()
+        assertThat(engine.status.value.mirrored["m_WebPlaylist00002"]).isEqualTo(mine)
+        assertThat(web.ops(me).filterIsInstance<MirrorOp.Pl>()).isEmpty()
+    }
+
+    @Test fun `M4 - a playlist holding a song the mirror doesn't carry is never the same songs as one in the space`() = runTest {
+        link()
+        web.configure(playlists = Dir.BOTH, ids = listOf("m_WebPlaylist00001"))
+        val since = web.head
+        web.post(MirrorOp.Pl("m_WebPlaylist00001", web.at(), null, "Gym", listOf(song("G1"))), MirrorOp.Joined(Kind.PLAYLISTS, since))
+        run()
+        // Made here and not mirrored, holding the web's next playlist's songs and a file with no tags besides.
+        val mine = lib.addPlaylist("Gym", listOf(song("G2")))
+        lib.playlists.getValue(mine).held = 1
+        web.configure(ids = listOf("m_WebPlaylist00001", "m_WebPlaylist00002"))
+        web.post(MirrorOp.Pl("m_WebPlaylist00002", web.at(), null, "Gym", listOf(song("G2"))))
+        run()
+        // It stays its own: the web's comes in beside it.
+        assertThat(engine.status.value.mirrored["m_WebPlaylist00002"]).isNotEqualTo(mine)
+        assertThat(lib.playlists).hasSize(3)
+        assertThat(lib.playlists.getValue(mine).let { it.items.map { s -> s.title } to it.held }).isEqualTo(listOf("G2") to 1)
+    }
+
+    @Test fun `M4 - a mirrored playlist longer than the mirror carries goes once, then not while it is that long`() = runTest {
+        link()
+        val p = lib.addPlaylist("Big", listOf(song("B1"), song("B2")))
+        lib.playlists.getValue(p).apply { held = 3; overCap = true }
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYLISTS to Dir.BOTH), add = listOf(p)))
+        run()
+        fun sent() = web.ops(me).filterIsInstance<MirrorOp.Pl>()
+        assertThat(sent().map { it.name }).containsExactly("Big") // its first songs, once
+        // An insert at the top pushes a song past the cap here: never sent as removed.
+        lib.playlists.getValue(p).items = listOf(song("B0"), song("B1"))
+        run()
+        assertThat(sent()).hasSize(1)
+        // Back under the cap: it goes again, whole.
+        lib.playlists.getValue(p).apply { held = 0; overCap = false; items = listOf(song("B0"), song("B1"), song("B2")) }
+        run()
+        assertThat(sent().last().items!!.map { it.title }).containsExactly("B0", "B1", "B2").inOrder()
+    }
+
+    @Test fun `M-b - a read-only playlist longer than the mirror carries goes again each time it changes`() = runTest {
+        link()
+        val p = lib.addPlaylist("Discover Weekly", listOf(song("D1"), song("D2")), ro = true)
+        lib.playlists.getValue(p).apply { held = 3; overCap = true }
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYLISTS to Dir.BOTH), add = listOf(p)))
+        fun sent() = web.ops(me).filterIsInstance<MirrorOp.Pl>()
+        assertThat(sent()).hasSize(1)
+        // Only this phone writes it (the service's list): no other device's edit can lose a song to the cap.
+        lib.playlists.getValue(p).items = listOf(song("D3"), song("D1"))
+        run()
+        assertThat(sent()).hasSize(2)
+        assertThat(sent().last().items!!.map { it.title }).containsExactly("D3", "D1").inOrder()
+    }
+
+    @Test fun `M-c - songs this phone can't hold that would push its version past the cap - nothing goes while it is that long`() = runTest {
+        link()
+        val capped = MirrorEngine(server, store, repo, records, lib, { clock }, { "m_Phone%011d".format(++minted) }, partBytes, plCap = 3)
+        web.configure(playlists = Dir.BOTH, ids = listOf("m_WebPlaylist00001"))
+        val since = web.head
+        lib.unholdable += "W2"
+        web.post(MirrorOp.Pl("m_WebPlaylist00001", web.at(), null, "Gym", listOf(song("W1"), song("W2"), song("W3"))), MirrorOp.Joined(Kind.PLAYLISTS, since))
+        assertThat(capped.sync()).isEqualTo(MirrorRun.Done)
+        val gym = lib.playlists.entries.single { it.value.name == "Gym" }.key
+        assertThat(lib.playlists.getValue(gym).items.map { it.title }).containsExactly("W1", "W3").inOrder()
+
+        // A song added here: with W2 carried in its place the version is four songs, past the cap. Readers would skip it.
+        lib.playlists.getValue(gym).items = listOf(song("W1"), song("W3"), song("P1"))
+        clock += 1_000
+        assertThat(capped.sync()).isEqualTo(MirrorRun.Done)
+        assertThat(web.ops(me).filterIsInstance<MirrorOp.Pl>()).isEmpty()
+    }
+
+    @Test fun `M-g - a version from elsewhere is written with the order the run read, so a move made meanwhile is never reset`() = runTest {
+        link()
+        web.configure(playlists = Dir.BOTH, ids = listOf("m_WebPlaylist00001"))
+        val since = web.head
+        web.post(MirrorOp.Pl("m_WebPlaylist00001", web.at(), null, "Gym", listOf(song("G1"), song("G2"))), MirrorOp.Joined(Kind.PLAYLISTS, since))
+        run()
+        val gym = lib.playlists.entries.single { it.value.name == "Gym" }.key
+        // Moved here in Edit order; the web renames it meanwhile.
+        lib.playlists.getValue(gym).items = listOf(song("G2"), song("G1"))
+        val h = SyncHashes.playlistHash("Gym", listOf(song("G1"), song("G2")), null)
+        web.post(MirrorOp.Pl("m_WebPlaylist00001", web.at(), h, "Gym days", listOf(song("G1"), song("G2"))))
+        run()
+        assertThat(lib.playlists.getValue(gym).name).isEqualTo("Gym days")
+        assertThat(lib.putShown.last()).isEqualTo(listOf(lib.rowId("G2"), lib.rowId("G1")))
+    }
+
+    @Test fun `playlists turned off and on again start from a fresh base`() = runTest {
+        link()
+        val p = lib.addPlaylist("Run", listOf(song("R1")))
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYLISTS to Dir.BOTH), add = listOf(p)))
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYLISTS to Dir.OFF)))
+        lib.playlists.getValue(p).items = listOf(song("R1"), song("R2"))
+        engine.configure(MirrorChange(dirs = mapOf(Kind.PLAYLISTS to Dir.BOTH)))
+        val last = web.ops(me).filterIsInstance<MirrorOp.Pl>().last()
+        assertThat(last.items!!.map { it.title }).containsExactly("R1", "R2").inOrder()
+        assertThat(last.parent).isNull() // the old base was dropped: sent again as new
+    }
+
+    // ------------------------------------------------------------------------------------------------ compaction, keys, offline
+
+    @Test fun `409 compact, the phone writes a snapshot of the whole space, then sends, and a fresh reader starts from it`() = runTest {
+        link()
+        likesMirroring()
+        server.logLimit = server.spaces.getValue(web.spaceId).head.toInt()
+        lib.like(song("E"))
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        val snap = web.snapshot()!!
+        assertThat(snap.likes.filter { it.on }.map { it.s.title }).containsAtLeast("A", "B", "C")
+        assertThat(likeOps(me).map { it.s.title }).containsExactly("E") // after the snapshot, the log holds only the new batch
+
+        // A phone that lost its state reads the snapshot again and changes nothing.
+        records.record = null
+        val before = lib.likedTitles()
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        assertThat(lib.likedTitles()).isEqualTo(before)
+    }
+
+    @Test fun `after the phone removes a device and rotates, it compacts under the new key before its next batch`() = runTest {
+        val chrome = link()
+        likesMirroring()
+        // A second browser joins and is removed: the phone rotates (no inline snapshot), so the space is compactDue.
+        val space = server.spaces.getValue(web.spaceId)
+        space.devices["d_gone00000000000"] = FakeSyncServer.Dev("d_gone00000000000", "web", "x", "y", null)
+        repo.remove("d_gone00000000000")
+        assertThat(space.epoch).isEqualTo(2)
+        assertThat(space.compactDue).isTrue()
+        lib.like(song("F"))
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        assertThat(space.compactDue).isFalse()
+        web.catchUp()
+        assertThat(web.snapshot()!!.likes.map { it.s.title }).containsAtLeast("A", "B", "C")
+        assertThat(likeOps(me).map { it.s.title }).containsExactly("F")
+        assertThat(chrome.deviceId).isEqualTo(web.id)
+    }
+
+    @Test fun `C1 - the key before a rotation goes once a snapshot under the new key landed, never before`() = runTest {
+        link()
+        likesMirroring()
+        val space = server.spaces.getValue(web.spaceId)
+        space.devices["d_gone00000000000"] = FakeSyncServer.Dev("d_gone00000000000", "web", "x", "y", null)
+        repo.remove("d_gone00000000000")
+        assertThat(store.space()!!.epoch).isEqualTo(2)
+        assertThat(store.space()!!.keyFor(1)).isNotNull() // the log under it is still to be read and compacted
+        // The snapshot under the new key can't land: the key stays.
+        server.failNext("putSnapshot", SyncResult.Error(503, SyncErrorCode.UNAVAILABLE))
+        assertThat(run()).isInstanceOf(MirrorRun.Retry::class.java)
+        assertThat(store.space()!!.keyFor(1)).isNotNull()
+
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        assertThat(space.compactDue).isFalse()
+        assertThat(store.space()!!.keyFor(1)).isNull()
+        assertThat(store.space()!!.keyFor(2)).isNotNull()
+        web.catchUp()
+        assertThat(web.snapshot()!!.likes.filter { it.on }.map { it.s.title }).containsAtLeast("A", "B", "C")
+    }
+
+    @Test fun `M1 - a snapshot another device took over is never taken for one that landed - no key goes for it`() = runTest {
+        link()
+        likesMirroring()
+        val space = server.spaces.getValue(web.spaceId)
+        space.devices["d_gone00000000000"] = FakeSyncServer.Dev("d_gone00000000000", "web", "x", "y", null)
+        repo.remove("d_gone00000000000")
+        assertThat(store.space()!!.epoch).isEqualTo(2)
+        server.snapshotTakenOver = true // each part of the upload answered complete: false
+        run()
+        assertThat(space.compactDue).isTrue()
+        assertThat(records.record!!.snapEpoch).isLessThan(2)
+        assertThat(store.space()!!.keyFor(1)).isNotNull()
+
+        server.snapshotTakenOver = false
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        assertThat(space.compactDue).isFalse()
+        assertThat(store.space()!!.keyFor(1)).isNull()
+    }
+
+    @Test fun `two key changes before a run - the browser's batches under the first key are still read, and the log compacts`() = runTest {
+        link()
+        likesMirroring()
+        // The browser unlikes A at epoch 1 while the phone's mirror is idle; then the phone removes two devices (two rotations).
+        web.wall = server.serverNow + 60_000
+        web.post(MirrorOp.Like(song("A"), false, web.at()))
+        val space = server.spaces.getValue(web.spaceId)
+        for (gone in listOf("d_gone00000000001", "d_gone00000000002")) {
+            space.devices[gone] = FakeSyncServer.Dev(gone, "web", "x", "y", null)
+            repo.remove(gone)
+        }
+        assertThat(space.epoch).isEqualTo(3)
+        // The epoch-1 batch is read with the key kept from two rotations back: no gap, so the log compacts and unfreezes (A5).
+        assertThat(run()).isEqualTo(MirrorRun.Done)
+        assertThat(records.record!!.gaps).isEmpty()
+        assertThat(lib.likedTitles()).doesNotContain("A")
+        assertThat(space.compactDue).isFalse()
+    }
+
+    @Test fun `a clock set forward, or an HLC left in the future, never stamps the phone's ops from the future`() = runTest {
+        link()
+        likesMirroring()
+        // The phone's clock runs 2 h slow for five runs, then automatic time sets it right.
+        server.serverNow = 100_000_000_000L
+        clock = server.serverNow - 2 * 3_600_000L
+        repeat(5) { run() }
+        clock += 2 * 3_600_000L
+        lib.like(song("Z"))
+        run()
+        val z = likeOps(me).last { it.s.title == "Z" }
+        assertThat(Hlc.fromTheFuture(z.at, server.serverNow)).isFalse()
+        assertThat(lib.likedTitles()).contains("Z")
+
+        // An HLC already stamped in the future (before this fix, or a clock that ran ahead): back to the server's time.
+        records.record!!.last = Hlc(server.serverNow + 2 * 3_600_000L, 3, me)
+        lib.like(song("Y"))
+        run()
+        val y = likeOps(me).last { it.s.title == "Y" }
+        assertThat(Hlc.fromTheFuture(y.at, server.serverNow)).isFalse()
+        assertThat(records.record!!.last!!.wall).isAtMost(server.serverNow + Hlc.MAX_FUTURE_MS)
+    }
+
+    @Test fun `a log entry under a key the phone never had is a gap, it never compacts over it`() = runTest {
+        link()
+        likesMirroring()
+        // An entry sealed under an epoch older than any the phone holds.
+        val space = server.spaces.getValue(web.spaceId)
+        space.log += com.stash.core.data.weblink.LogEntry(++space.head, web.id, ++server.serverNow, com.stash.core.data.weblink.SyncEnvelope(0, "AAAAAAAAAAAAAAAA", "AAAA"))
+        server.logLimit = space.head.toInt()
+        lib.like(song("G"))
+        assertThat(run()).isEqualTo(MirrorRun.Failed(MirrorEngine.CANT_COMPACT))
+        assertThat(space.snapshot).isEmpty()
+    }
+
+    @Test fun `unlinked, the mirror's state goes, the library stays`() = runTest {
+        link()
+        likesMirroring()
+        val liked = lib.likedTitles()
+        repo.unlinkEverything()
+        assertThat(run()).isEqualTo(MirrorRun.NotLinked)
+        assertThat(records.record).isNull()
+        assertThat(lib.likedTitles()).isEqualTo(liked)
+    }
+
+    @Test fun `a key change in the middle of a run is settled, and the run goes again`() = runTest {
+        link()
+        server.failNext("logAfter", SyncResult.Error(409, SyncErrorCode.ROTATION_DUE))
+        assertThat(run()).isEqualTo(MirrorRun.Done) // a key change in the middle is settled and the run goes again
+    }
+
+    private companion object {
+        /**
+         * A tenth of the app's part, filled by a tenth of the songs ([SMALL_PART_SONGS] of random 24-letter words): a push of
+         * them is cut into the same batches as 20,000 songs in a real part, with a tenth of the work.
+         */
+        const val SMALL_PART = SyncCrypto.PART_BYTES / 10
+        const val SMALL_PART_SONGS = 2_000
+    }
+}

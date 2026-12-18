@@ -1,0 +1,84 @@
+name: Debug pre-release
+
+# Publishes the debug APK that a Foundation Android run built as a GitHub pre-release. It runs only when
+# someone starts it by hand (Actions › Debug pre-release › Run workflow): nothing is published on its own.
+# Decided by the owner on 18 December 2026. It is not a release: the APK carries the CI machine's debug
+# key, and the blockers to distributing it listed in AGENTS.md still stand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Foundation Android run whose debug APK to publish (the number at the end of its URL)'
+        required: true
+        type: string
+      tag:
+        description: 'Tag for the pre-release'
+        required: true
+        default: 'v0.1.0-debug'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: debug-prerelease
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # create the tag and the pre-release
+      actions: read # read the run and download its artifact
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      # Inputs reach the scripts only through the environment, never pasted into them.
+      RUN_ID: ${{ inputs.run_id }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Check the inputs
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::run_id must be the run's number"; exit 1; }
+          [[ "$TAG" =~ ^v[0-9][0-9A-Za-z.-]*$ ]] || { echo "::error::tag must look like v0.1.0-debug"; exit 1; }
+
+      # Only a finished, green Foundation Android run of this repository; the tag points at the commit it built.
+      - name: Check the run
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" \
+            --jq '[.name, .status, .conclusion, .head_sha, .html_url] | @tsv' > run.tsv
+          IFS=$'\t' read -r name status conclusion sha url < run.tsv
+          [[ "$name" == "Foundation Android" ]] || { echo "::error::run $RUN_ID is '$name', not Foundation Android"; exit 1; }
+          [[ "$status" == "completed" && "$conclusion" == "success" ]] \
+            || { echo "::error::run $RUN_ID is $status/$conclusion, not a green run"; exit 1; }
+          { echo "SHA=$sha"; echo "RUN_URL=$url"; } >> "$GITHUB_ENV"
+
+      - name: Download the debug APK
+        run: |
+          set -euo pipefail
+          gh run download "$RUN_ID" --name aincrad-music-debug-apk --dir apk
+          shopt -s nullglob
+          files=(apk/*.apk)
+          [[ ${#files[@]} -eq 1 ]] || { echo "::error::expected one APK, found ${#files[@]}"; exit 1; }
+          mv "${files[0]}" "aincrad-music-$TAG.apk"
+          echo "APK_SHA256=$(sha256sum "aincrad-music-$TAG.apk" | cut -d' ' -f1)" >> "$GITHUB_ENV"
+
+      - name: Publish the pre-release
+        run: |
+          set -euo pipefail
+          cat > notes.md <<EOF
+          APK de prueba (debug) de Aincrad Music, compilado por la CI en la [ejecución $RUN_ID]($RUN_URL) a partir de \`$SHA\`.
+
+          - No es una versión estable. Va firmado con la clave debug de la máquina de la CI y siguen en pie los bloqueos para distribuir de AGENTS.md.
+          - Android puede negarse a instalarlo encima de otro APK de prueba firmado con otra clave: hay que desinstalar el anterior, y se pierden la biblioteca y los ajustes.
+          - SHA-256 del APK: \`$APK_SHA256\`
+          EOF
+          gh release create "$TAG" "aincrad-music-$TAG.apk" \
+            --prerelease \
+            --target "$SHA" \
+            --title "Aincrad Music $TAG (APK de prueba)" \
+            --notes-file notes.md

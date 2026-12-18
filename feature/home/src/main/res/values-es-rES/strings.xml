@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- El botón con aspecto de campo de búsqueda de Explore, que abre Buscar. -->
+    <string name="home_explore_search_hint">Busca canciones, artistas y álbumes</string>
+</resources>

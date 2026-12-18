@@ -1,0 +1,148 @@
+package com.stash.data.download.lossless.qobuz
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+/**
+ * Wire models for the Qobuz catalog payload (first written for the
+ * since-removed qobuz.squid.wtf proxy, which passed it through verbatim).
+ * We model only what the matcher and resolver consume; everything else
+ * falls through under the parser's `ignoreUnknownKeys = true` and
+ * disappears silently.
+ *
+ * If the wire shape drifts, untyped fields default to safe zero/null
+ * values rather than failing deserialisation.
+ */
+
+// ── Search (`/api/get-music`) ───────────────────────────────────────────
+
+@Serializable
+data class QobuzSearchData(
+    val query: String? = null,
+    val tracks: QobuzTrackList? = null,
+    val albums: QobuzAlbumList? = null,
+    /**
+     * Set when the caller passed a Qobuz URL as the query (a tag of
+     * `albums` | `tracks` | `artists` saying which section to surface).
+     * Stash always passes free-text, so this is informational only.
+     */
+    val switchTo: String? = null,
+)
+
+@Serializable
+data class QobuzTrackList(
+    val total: Int = 0,
+    val limit: Int = 0,
+    val offset: Int = 0,
+    val items: List<QobuzTrack> = emptyList(),
+)
+
+@Serializable
+data class QobuzAlbumList(
+    val total: Int = 0,
+    val limit: Int = 0,
+    val offset: Int = 0,
+    val items: List<QobuzAlbum> = emptyList(),
+)
+
+// ── Track ───────────────────────────────────────────────────────────────
+
+/**
+ * Minimal track projection. [id] is the canonical Qobuz track id used
+ * for `/api/download-music?track_id=...`. [streamable] reflects whether
+ * the deployment's backing Qobuz account can actually stream this track
+ * in its region — when false, the resolver should bail without calling
+ * download-music (the call would 403).
+ *
+ * [maximumBitDepth] / [maximumSamplingRate] tell us what the source
+ * file actually is upstream — useful for reporting to Library Health
+ * before AudioDurationExtractor confirms post-download.
+ */
+@Serializable
+data class QobuzTrack(
+    val id: Long,
+    val title: String,
+    val duration: Int = 0,
+    val isrc: String? = null,
+    val performer: QobuzPerformer? = null,
+    val album: QobuzAlbum? = null,
+    @SerialName("maximum_bit_depth") val maximumBitDepth: Int = 0,
+    @SerialName("maximum_sampling_rate") val maximumSamplingRate: Float = 0f,
+    val streamable: Boolean = true,
+    val hires: Boolean = false,
+    /**
+     * Some tracks have version/edition info embedded in `version` rather
+     * than in the title (e.g. "Remastered 2011"). Useful for matching
+     * against Spotify metadata that includes the version in the title
+     * string. Optional.
+     */
+    val version: String? = null,
+    /**
+     * Qobuz's parental advisory: which of a song's clean and explicit twins (same title, album
+     * and length, so the same score) this is. The matcher breaks ties on it
+     * ([QobuzCandidateMatcher.pickBest]). Null when absent.
+     */
+    @SerialName("parental_warning") val explicit: Boolean? = null,
+)
+
+@Serializable
+data class QobuzPerformer(
+    val id: Long? = null,
+    val name: String,
+)
+
+@Serializable
+data class QobuzAlbum(
+    val id: String? = null,
+    val title: String? = null,
+    @SerialName("tracks_count") val tracksCount: Int = 0,
+    val artist: QobuzPerformer? = null,
+    val image: QobuzImage? = null,
+    val upc: String? = null,
+    @SerialName("released_at") val releasedAt: Long = 0L,
+)
+
+@Serializable
+data class QobuzImage(
+    val small: String? = null,
+    val thumbnail: String? = null,
+    val large: String? = null,
+    val back: String? = null,
+)
+
+// ── Download URL (`/api/download-music`) ────────────────────────────────
+
+/**
+ * A signed CDN URL for a file (the shape the retired squid.wtf proxy's
+ * `/api/download-music` returned: just the URL, with region/streamable
+ * issues surfacing as HTTP 4xx rather than an in-payload field).
+ *
+ * The URL is short-lived (signed Akamai CDN); resolve-and-download
+ * must be tightly coupled — don't cache.
+ */
+@Serializable
+data class QobuzDownloadData(
+    val url: String? = null,
+)
+
+/**
+ * Qobuz quality codes: the upstream `format_id` integers. Not a Kotlin
+ * enum so the wire ints stay stable.
+ */
+object QobuzQuality {
+    /** MP3 320 kbps — last-resort lossy fallback. */
+    const val MP3_320: Int = 5
+
+    /** CD-quality FLAC 16-bit / 44.1 kHz. */
+    const val FLAC_CD: Int = 6
+
+    /** Hi-res FLAC up to 24-bit / 96 kHz when available. */
+    const val FLAC_HIRES_96: Int = 7
+
+    /**
+     * Hi-res FLAC up to 24-bit / 192 kHz when available. Qobuz returns
+     * highest-available <= requested, so asking for 27 always gets you
+     * the best the source has.
+     */
+    const val FLAC_HIRES_192: Int = 27
+}

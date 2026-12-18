@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Aincrad Music</string>
+    <string name="resume_playback_short">Resume</string>
+    <string name="resume_playback_long">Resume playback</string>
+    <string name="cast_connect_failed">Couldn\'t connect to %1$s</string>
+    <string name="cast_speaker_failing">The speaker couldn\'t play these songs. Check that it and this phone are on the same Wi-Fi, then try again.</string>
+    <string name="like_mirror_signed_out">Your likes can\'t reach %1$s. Sign in to it again in Settings.</string>
+
+    <!-- Home screen widget -->
+    <string name="widget_now_playing_label">Now playing</string>
+    <string name="widget_now_playing_square_label">Now playing (cover)</string>
+    <string name="widget_now_playing_description">The song that\'s playing, with play/pause and next</string>
+    <string name="widget_now_playing_square_description">The cover of the song that\'s playing, with play/pause and next</string>
+    <string name="widget_nothing_playing">Nothing playing</string>
+    <string name="widget_open_stash">Open Aincrad Music</string>
+    <string name="widget_play">Play</string>
+    <string name="widget_pause">Pause</string>
+    <string name="widget_next">Next song</string>
+    <!-- Sample song in the widget picker's preview -->
+    <string name="widget_preview_title">Song title</string>
+    <string name="widget_preview_artist">Artist</string>
+    <!-- Once, after the one-time duplicate cleanup merged songs that were in the library twice. -->
+    <plurals name="tidied_duplicates">
+        <item quantity="one">Tidied %d duplicate song</item>
+        <item quantity="other">Tidied %d duplicate songs</item>
+    </plurals>
+    <!-- Once, after the one-time check found downloads that held only a short clip of the song. -->
+    <plurals name="clips_downloading_again">
+        <item quantity="one">Downloading %d song again: it saved as a short clip</item>
+        <item quantity="other">Downloading %d songs again: they saved as short clips</item>
+    </plurals>
+
+    <!-- The NerveGear menu's six sections. Fantasy names, the default, stay in English in every language
+         (owner, 17 December 2026); the conventional ones are translated. Short: about nine letters fit under an icon. -->
+    <string name="nav_status_fantasy" translatable="false">Status</string>
+    <string name="nav_inventory_fantasy" translatable="false">Inventory</string>
+    <string name="nav_explore_fantasy" translatable="false">Explore</string>
+    <string name="nav_skills_fantasy" translatable="false">Skills</string>
+    <string name="nav_party_fantasy" translatable="false">Party</string>
+    <string name="nav_system_fantasy" translatable="false">System</string>
+    <string name="nav_status">Profile</string>
+    <string name="nav_inventory">Library</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_skills">Sound</string>
+    <string name="nav_party">Group</string>
+    <string name="nav_system">System</string>
+    <string name="nav_menu_hide">Hide menu</string>
+    <string name="nav_menu_show">Show menu</string>
+
+    <!-- Status, Skills and Party, the three sections with a page of their own. -->
+    <string name="status_history_title">Listening history</string>
+    <string name="status_history_subtitle">Every song you played, day by day</string>
+    <string name="status_stats_title">Your listening</string>
+    <string name="status_stats_subtitle">Your top songs and artists, and time listened</string>
+    <string name="skills_equalizer_title">Equalizer</string>
+    <string name="skills_equalizer_subtitle">Bands and presets for what you hear</string>
+    <string name="skills_transitions_title">Transitions and playback</string>
+    <string name="skills_transitions_subtitle">Crossfade and how one song leads to the next</string>
+    <string name="skills_quality_title">Audio quality</string>
+    <string name="skills_quality_subtitle">Streaming and download quality, lossless sources</string>
+    <string name="party_unavailable_title">%1$s isn\'t available yet</string>
+    <string name="party_unavailable_body">Listening together with friends and with your other devices is planned for version 0.4. Nothing on this screen works yet.</string>
+</resources>

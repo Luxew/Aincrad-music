@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Aincrad Music's launcher icon: the NerveGear menu's selected button (gold, with a second ring around it, a charcoal
+    glyph) holding an eighth note cut with straight edges. Drawn from scratch with the palette of docs/DESIGN.md
+    (NerveGearPalette.Gold and Charcoal). Everything stays inside the 66 dp safe zone of the 108 dp canvas, which every
+    launcher mask keeps.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- The outer ring: radius 30, so with its stroke it ends at 31.25, inside the safe zone's 33. -->
+    <path
+        android:strokeColor="#FFEAA600"
+        android:strokeWidth="2.5"
+        android:pathData="M54,24 A30,30 0 1,1 54,84 A30,30 0 1,1 54,24 Z" />
+    <!-- The button: a gold disc, the ring standing apart from it as on the menu. -->
+    <path
+        android:fillColor="#FFEAA600"
+        android:pathData="M54,29 A25,25 0 1,1 54,79 A25,25 0 1,1 54,29 Z" />
+    <!-- The note: a head tilted 22 degrees, a straight stem and a flag cut square. -->
+    <path
+        android:fillColor="#FF484848"
+        android:pathData="M43.473,66.435 A6.5,4.6 -22 1,0 55.527,61.565 A6.5,4.6 -22 1,0 43.473,66.435 Z
+            M53.5,40 H56.5 V63 H53.5 Z
+            M56.5,40 L64.5,46 L64.5,53.5 L62,51 L56.5,47 Z" />
+</vector>

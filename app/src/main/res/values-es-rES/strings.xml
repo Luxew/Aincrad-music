@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Aincrad Music</string>
+    <string name="resume_playback_short">Reanudar</string>
+    <string name="resume_playback_long">Reanudar la reproducción</string>
+    <string name="cast_connect_failed">No se pudo conectar a %1$s</string>
+    <string name="like_mirror_signed_out">Tus Me gusta no llegan a %1$s. Vuelve a iniciar sesión en Ajustes.</string>
+    <plurals name="clips_downloading_again">
+        <item quantity="one">Descargando de nuevo %d canción: se guardó como un clip corto</item>
+        <item quantity="many">Descargando de nuevo %d canciones: se guardaron como clips cortos</item>
+        <item quantity="other">Descargando de nuevo %d canciones: se guardaron como clips cortos</item>
+    </plurals>
+    <string name="widget_play">Reproducir</string>
+    <string name="widget_pause">Pausar</string>
+    <plurals name="tidied_duplicates">
+        <item quantity="one">Se ordenó %d canción duplicada</item>
+        <item quantity="many">Se ordenaron %d canciones duplicadas</item>
+        <item quantity="other">Se ordenaron %d canciones duplicadas</item>
+    </plurals>
+    <string name="widget_now_playing_description">La canción actual, con controles de reproducción y siguiente</string>
+    <string name="widget_preview_title">Título de la canción</string>
+    <string name="widget_nothing_playing">No se reproduce nada</string>
+    <string name="widget_open_stash">Abrir Aincrad Music</string>
+    <string name="widget_now_playing_label">Reproduciendo</string>
+    <string name="widget_now_playing_square_label">Reproduciendo (con portada)</string>
+    <string name="widget_next">Siguiente canción</string>
+    <string name="widget_now_playing_square_description">La portada de la canción que se está reproduciendo, con reproducir, pausar y siguiente</string>
+    <string name="widget_preview_artist">Artista</string>
+
+    <!-- Menú NerveGear: los nombres de fantasía no se traducen (nav_*_fantasy). -->
+    <string name="nav_status">Perfil</string>
+    <string name="nav_inventory">Biblioteca</string>
+    <string name="nav_explore">Explorar</string>
+    <string name="nav_skills">Sonido</string>
+    <string name="nav_party">Grupo</string>
+    <string name="nav_system">Sistema</string>
+    <string name="nav_menu_hide">Ocultar el menú</string>
+    <string name="nav_menu_show">Mostrar el menú</string>
+
+    <string name="status_history_title">Historial de escucha</string>
+    <string name="status_history_subtitle">Cada canción que reprodujiste, día a día</string>
+    <string name="status_stats_title">Tu escucha</string>
+    <string name="status_stats_subtitle">Tus canciones y artistas más escuchados, y el tiempo de escucha</string>
+    <string name="skills_equalizer_title">Ecualizador</string>
+    <string name="skills_equalizer_subtitle">Bandas y preajustes de lo que oyes</string>
+    <string name="skills_transitions_title">Transiciones y reproducción</string>
+    <string name="skills_transitions_subtitle">Crossfade y cómo una canción lleva a la siguiente</string>
+    <string name="skills_quality_title">Calidad de audio</string>
+    <string name="skills_quality_subtitle">Calidad de streaming y descarga, fuentes sin pérdida</string>
+    <string name="party_unavailable_title">%1$s todavía no está disponible</string>
+    <string name="party_unavailable_body">Escuchar con amigos y con tus otros dispositivos está previsto para la versión 0.4. En esta pantalla todavía no funciona nada.</string>
+</resources>
