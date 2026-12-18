@@ -21,7 +21,7 @@ class AppUpdatesTest {
         assertEquals(171_411_798L, u.sizeBytes)
         // As written, line ends made plain: ReleaseNotes reads them for the sheet.
         assertEquals("## What's new\n- **Paste links** from [Spotify](https://x)\n\n\n\n- Sync tab", u.notes)
-        assertEquals("https://github.com/rawnaldclark/Stash/releases/tag/v0.9.122", u.pageUrl)
+        assertEquals("https://github.com/Luxew/Aincrad-music/releases/tag/v0.9.122", u.pageUrl)
     }
 
     @Test
@@ -30,6 +30,35 @@ class AppUpdatesTest {
         assertNull(AppUpdates.parseRelease(release(extra = ""","draft":true""").replace("\"draft\":false,", "")))
         assertNull(AppUpdates.parseRelease("""{"tag_name":"v1","prerelease":true,"assets":[$APK]}"""))
         assertNull(AppUpdates.parseRelease("not json"))
+    }
+
+    @Test
+    fun `a debug build takes a pre-release, never a draft`() {
+        val u = AppUpdates.parseRelease(TEST_RELEASE_012, allowPrerelease = true)!!
+        assertEquals("v0.1.2-debug", u.tag)
+        assertEquals("https://github.com/Luxew/Aincrad-music/releases/download/v0.1.2-debug/aincrad-music-v0.1.2-debug.apk", u.apkUrl)
+        assertEquals("https://github.com/Luxew/Aincrad-music/releases/tag/v0.1.2-debug", u.pageUrl)
+        assertNull(AppUpdates.parseRelease(TEST_RELEASE_012.replace("\"draft\":false", "\"draft\":true"), allowPrerelease = true))
+    }
+
+    @Test
+    fun `the newest test release is the highest -debug version, whatever order GitHub lists them in`() {
+        val release = """{"tag_name":"v0.2.0","draft":false,"prerelease":false,"assets":[$APK]}"""
+        val draft = test("v0.9.0-debug").replace("\"draft\":false", "\"draft\":true")
+        val list = "[${test("v0.1.9-debug")},$TEST_RELEASE_012,$release,$draft,${test("v0.1.10-debug")},${test("v0.1.1-debug")}]"
+
+        val newest = AppUpdates.newestTestRelease(list)!!
+
+        // 0.1.10 is above 0.1.9: numbers, not text. A release proper and a draft are not test APKs.
+        assertEquals("v0.1.10-debug", AppUpdates.parseRelease(newest, allowPrerelease = true)!!.tag)
+    }
+
+    @Test
+    fun `no test release, or no list, gives nothing`() {
+        assertNull(AppUpdates.newestTestRelease("[]"))
+        assertNull(AppUpdates.newestTestRelease("""[{"tag_name":"v0.2.0","draft":false,"prerelease":false,"assets":[$APK]}]"""))
+        assertNull(AppUpdates.newestTestRelease("""{"message":"Not Found"}"""))
+        assertNull(AppUpdates.newestTestRelease("not json"))
     }
 
     @Test
@@ -74,5 +103,12 @@ class AppUpdatesTest {
     private companion object {
         const val APK = """{"name":"Stash.apk","size":171411798,
             "browser_download_url":"https://github.com/rawnaldclark/Stash/releases/download/v0.9.122/Stash.apk"}"""
+
+        /** A test APK as Debug pre-release publishes it. */
+        fun test(tag: String) = """{"tag_name":"$tag","draft":false,"prerelease":true,"assets":[
+            {"name":"aincrad-music-$tag.apk","size":191340167,
+             "browser_download_url":"https://github.com/Luxew/Aincrad-music/releases/download/$tag/aincrad-music-$tag.apk"}]}"""
+
+        val TEST_RELEASE_012 = test("v0.1.2-debug")
     }
 }
