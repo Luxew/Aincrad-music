@@ -1,5 +1,39 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 18 de diciembre de 2026 · `feat/firma-debug-estable`: clave debug estable (Claude Code)
+
+### Punto de partida
+
+- Hasta `v0.1.1-debug`, cada ejecución de la CI firmaba el APK con la clave debug que AGP genera en esa máquina. Android rechaza instalar un APK encima de otro firmado con otra clave: hay que desinstalar y se pierden biblioteca y ajustes.
+- El actualizador de la app (`AppUpdater.verifyApk`) también exige la misma firma.
+- Plan del 18 de diciembre, A.6: una clave debug estable como secreto de GitHub, que crea el propietario.
+
+### Cambios
+
+- `app/build.gradle.kts`:
+  - `hasStableDebugSigning` lee `AINCRAD_DEBUG_KEYSTORE_FILE`, `AINCRAD_DEBUG_KEYSTORE_PASSWORD` y `AINCRAD_DEBUG_KEY_ALIAS`, o `debugStoreFile`, `debugStorePassword` y `debugKeyAlias` de `keystore.properties` (ignorado por Git).
+  - Un valor vacío cuenta como ausente.
+  - Con los tres, la configuración `debug` usa esa clave; un PKCS12 lleva una sola contraseña para el almacén y la clave. El build de rendimiento, que firma con `debug`, la sigue.
+  - Sin ellos no cambia nada.
+- `.github/workflows/foundation.yml`, trabajo `debug`:
+  - «Prepare the stable debug key» decodifica `AINCRAD_DEBUG_KEYSTORE_BASE64` en `$RUNNER_TEMP/aincrad-debug.p12` y exporta la ruta y el alias `aincrad-debug`.
+  - La contraseña solo llega al paso que compila, desde `secrets` y por el entorno.
+  - Sin secretos (un PR desde un fork, o antes de crearlos) deja un aviso y sigue con la clave del runner.
+  - «Show the APK's signing certificate» escribe en el resumen el nombre y el SHA-256 del certificado, que son datos públicos.
+- `.github/workflows/debug-prerelease.yml`:
+  - «Read the signing certificate» lee el certificado del APK con `apksigner` de la imagen del runner.
+  - Las notas dicen si es la clave estable o la de la máquina de la CI («CN=Android Debug»), con el SHA-256 del certificado.
+
+### Verificación
+
+- Local, en Windows, con un keystore PKCS12 de prueba desechable (alias `aincrad-debug`, 30 días, borrado después):
+  - Su base64, hecho con `[Convert]::ToBase64String` de PowerShell y decodificado con `tr -d '\r\n ' | base64 -d` como en la CI, dio un archivo con el mismo SHA-256.
+  - `bash gradlew :app:signingReport :app:validateSigningDebug` con las tres variables: `debug` y el resto de variantes que firman con `debug` usan `decodificado.p12`, alias `aincrad-debug`; `BUILD SUCCESSFUL`.
+  - Con las tres variables vacías: `debug` vuelve a `android-user/debug.keystore`, alias `AndroidDebugKey`; `BUILD SUCCESSFUL`.
+- La sintaxis de los workflows la valida GitHub al ejecutarlos; no hay intérprete de YAML en esta máquina.
+- La CI de este PR y los secretos reales: pendientes.
+- Nada de esto se ha visto en un móvil.
+
 ## 18 de diciembre de 2026 · `feat/descargas-de-vuelta`: yt-dlp y tokens PO de vuelta (Claude Code)
 
 ### Decisión del propietario
