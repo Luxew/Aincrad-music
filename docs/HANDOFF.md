@@ -47,7 +47,8 @@
   - `feature:settings`: `UpdateViewModelTest` 10.
   - `app`: `AutomaticNetworkTest` 6.
 - La expresión de `sed` que lee la versión, probada en Git Bash con una línea `package:` de ejemplo: lee `0.1.2` y `163`; la etiqueta `v0.1.1-debug` no casa.
-- La CI de este PR: pendiente.
+- CI del PR #32, [ejecución 55](https://github.com/Luxew/Aincrad-music/actions/runs/50313378126), sobre `cdd634b`: `native` 1m8s, `debug` 12m9s y `unit` 15m23s, en verde; 12.286 pruebas, 0 fallos, 11 omitidas.
+  - Firmó con la clave del runner (`CN=Android Debug`, SHA-256 `50afe868…b81f14c8`): falta el secreto `AINCRAD_DEBUG_KEYSTORE_PASSWORD`.
 - Nada de esto se ha visto en un móvil.
 
 ## 18 de diciembre de 2026 · `feat/firma-debug-estable`: clave debug estable (Claude Code)
@@ -84,7 +85,7 @@
 - CI del PR #31, [ejecución 54](https://github.com/Luxew/Aincrad-music/actions/runs/50307675117): `native`, `unit` (12.282 pruebas, 0 fallos) y `debug` en verde.
   - Leyó la clave antes de que existieran los secretos: firmó con la del runner (`CN=Android Debug`, SHA-256 `d76cb15a…dbcc6c13`) y dejó el aviso «No stable debug key in this run». Es el caso sin secretos, comprobado.
   - Fusionado en `feat/foundation` en `9e30f6c`.
-- El propietario creó los dos secretos después. El caso con clave se ve en la CI siguiente (la de `feat/actualizaciones-aincrad`).
+- Después el propietario creó `AINCRAD_DEBUG_KEYSTORE_BASE64`. La CI del PR #32 (ejecución 55) siguió con la clave del runner porque falta `AINCRAD_DEBUG_KEYSTORE_PASSWORD` (Ajustes › Secrets and variables › Actions solo lista el primero). El caso con clave queda por ver en una CI con los dos.
 - Nada de esto se ha visto en un móvil.
 
 ## 18 de diciembre de 2026 · `feat/descargas-de-vuelta`: yt-dlp y tokens PO de vuelta (Claude Code)
