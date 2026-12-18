@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.stash.core.auth.TokenManager
 import com.stash.core.auth.youtube.YouTubeCookieHelper
 import com.stash.data.ytmusic.di.YTMusicDataModule
+import com.stash.data.ytmusic.potoken.BotGuardPoTokenMinter
 import com.stash.data.ytmusic.potoken.PoTokenMinter
 import com.stash.data.ytmusic.potoken.PoTokenPair
 import kotlinx.coroutines.runBlocking
@@ -20,7 +21,13 @@ import org.junit.Test
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
-/** Visitor handling in Aincrad's token-free client and in clients with test doubles. */
+/**
+ * YouTube's GVS PO-token wall: a direct audio URL serves ~1 MB and then 403s unless it carries `pot=<token>` bound to
+ * the visitor id the player request was made under. So the client must (1) carry ONE visitor id across player
+ * requests, (2) mint tokens against it, and (3) hand the stream token back with the player response so the URL can be
+ * stamped before the tail probe. Aincrad mints them with BotGuard again since 18 December 2026; [PoTokenMinter.None]
+ * still has to leave the client token-free.
+ */
 class InnerTubeClientVisitorTest {
 
     private lateinit var server: MockWebServer
@@ -64,10 +71,14 @@ class InnerTubeClientVisitorTest {
         }
 
     @Test
-    fun `the app providers skip warm-up and keep audio token-free even with a visitor id`() = runBlocking {
-        val minter = YTMusicDataModule.providePoTokenMinter()
-        assertThat(minter).isSameInstanceAs(PoTokenMinter.None)
-        val client = YTMusicDataModule.provideInnerTubeClient(OkHttpClient(), token, cookies, minter)
+    fun `the app provider hands the client the BotGuard minter`() {
+        val botGuard = mock<BotGuardPoTokenMinter>()
+        assertThat(YTMusicDataModule.providePoTokenMinter(botGuard)).isSameInstanceAs(botGuard)
+    }
+
+    @Test
+    fun `with no minter the client skips warm-up and keeps audio token-free even with a visitor id`() = runBlocking {
+        val client = YTMusicDataModule.provideInnerTubeClient(OkHttpClient(), token, cookies, PoTokenMinter.None)
         client.apiBaseOverride = server.url("/youtubei/v1").toString().trimEnd('/')
         server.enqueue(MockResponse().setBody(okResponse))
 

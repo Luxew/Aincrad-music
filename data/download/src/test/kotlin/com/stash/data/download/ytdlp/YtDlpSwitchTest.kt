@@ -15,6 +15,7 @@ import com.stash.data.ytmusic.InnerTubeClient
 import io.mockk.Called
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.test.runTest
@@ -22,33 +23,27 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
-class YtDlpDisabledTest {
+/**
+ * yt-dlp is on in Aincrad Music (the owner's decision of 18 December 2026, AGENTS.md). [YtDlpManager.ENABLED] stays as
+ * a single switch for every yt-dlp path; the last two tests keep its off position honest with a manager that reports
+ * it off.
+ */
+class YtDlpSwitchTest {
     @get:Rule val temp = TemporaryFolder()
     private val context = mockk<Context>()
     private val tokens = mockk<TokenManager>()
-    private val manager = YtDlpManager(context)
 
-    @Test fun `the real manager only unpacks the bundled ffmpeg and leaves the runtime and the update job off`() = runTest {
-        assertThat(manager.enabled).isFalse()
-        var unpacked = 0
-        manager.unpackBundledPackages = { unpacked++ }
-        manager.freshenOp = { error("Unexpected yt-dlp update") }
-        manager.initialize()
-        manager.ensureFreshened()
-        manager.prewarm()
-        manager.warmUp()
-        manager.initialize()
-        YtDlpUpdateWorker.schedulePeriodicUpdate(context)
-        // Loudness, tagging and Mornye still find ffmpeg; nothing else of yt-dlp starts.
-        assertThat(unpacked).isEqualTo(1)
-        assertThat(manager.updateYtDlp()).isEqualTo(YtDlpManager.UpdateResult.Disabled)
-        assertThat(manager.getVersion()).isEqualTo("unknown")
-        assertThat(manager.quickJsPath).isNull()
+    /** A manager with the switch off, as a build with [YtDlpManager.ENABLED] false would have it. */
+    private val off = mockk<YtDlpManager> { every { enabled } returns false }
+
+    @Test fun `yt-dlp is on in this build`() {
+        assertThat(YtDlpManager.ENABLED).isTrue()
+        assertThat(YtDlpManager(context).enabled).isTrue()
         verify { context wasNot Called }
     }
 
-    @Test fun `both download entry points refuse before deleting files or accessing cookies`() = runTest {
-        val executor = DownloadExecutor(manager, context, tokens, mockk())
+    @Test fun `with the switch off both download entry points refuse before deleting files or accessing cookies`() = runTest {
+        val executor = DownloadExecutor(off, context, tokens, mockk())
         val existing = temp.newFile("song.m4a").apply { writeText("keep") }
         val youtube = executor.download("https://www.youtube.com/watch?v=dQw4w9WgXcQ", temp.root, "song", emptyList())
         val soundCloud = executor.downloadSoundCloud("https://soundcloud.com/artist/song", null, temp.root, "song")
@@ -64,13 +59,13 @@ class YtDlpDisabledTest {
         verify { listOf(context, tokens) wasNot Called }
     }
 
-    @Test fun `search, fallback and direct preview retries never start the extractor`() = runTest {
+    @Test fun `with the switch off search, fallback and direct preview retries never start the extractor`() = runTest {
         val id = "dQw4w9WgXcQ"
         val innerTube = mockk<InnerTubeClient>()
         coEvery { innerTube.playerForAudio(id, any()) } returns null
-        val extractor = PreviewUrlExtractor(context, manager, tokens, innerTube, mockk())
+        val extractor = PreviewUrlExtractor(context, off, tokens, innerTube, mockk())
 
-        assertThat(YouTubeSearchExecutor(manager).search("song")).isEmpty()
+        assertThat(YouTubeSearchExecutor(off).search("song")).isEmpty()
         assertThat(runCatching { extractor.extractStreamUrl(id) }.exceptionOrNull())
             .isInstanceOf(NoFastStreamException::class.java)
         assertThat(runCatching { extractor.extractStreamUrlViaYtDlp(id) }.exceptionOrNull())

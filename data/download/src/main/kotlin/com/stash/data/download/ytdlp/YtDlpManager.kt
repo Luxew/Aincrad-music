@@ -82,9 +82,10 @@ class YtDlpManager @Inject constructor(
         private set
 
     companion object {
-        // Aincrad Music does not run the inherited extractor or fetch executable updates.
-        internal const val ENABLED = false
-        // DownloadFailureClassifier treats "unable to extract" as terminal. Retrying cannot enable this build.
+        // On in Aincrad Music since the owner's decision of 18 December 2026 (AGENTS.md): downloads, fallback search,
+        // playback retries, prewarm and the daily update. False switches every yt-dlp path off at once.
+        internal const val ENABLED = true
+        // DownloadFailureClassifier treats "unable to extract" as terminal. Retrying cannot enable a build with it off.
         internal const val DISABLED_MESSAGE = "Unable to extract audio because yt-dlp is disabled in Aincrad Music"
         private const val TAG = "YtDlpManager"
         private const val QJS_LIB_NAME = "libqjs.so"
