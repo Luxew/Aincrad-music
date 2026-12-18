@@ -34,6 +34,13 @@
 - Cada ejecución de la CI firma el APK debug con la clave que genera esa máquina; Android puede negarse a instalarlo encima del anterior.
 - `ic_stat_stash` y la imagen de reserva de Discord siguen siendo el vinilo de Stash.
 
+## 18 de diciembre de 2026 · fusión de `feat/app-icon-bottom-menu` (Claude Code)
+
+- [PR #21](https://github.com/Luxew/Aincrad-music/pull/21) (icono propio, nombre «Aincrad Music» y menú abajo como opción): la [ejecución 47](https://github.com/Luxew/Aincrad-music/actions/runs/50192496079) de la CI pasó en verde. `native` tardó 1 min 14 s, `debug` 12 min 19 s y `unit` 17 min 14 s. Con la aprobación del propietario del plan de esta tarea, se fusionó en `feat/foundation` con «Create a merge commit»: `87c438e`, con padres `114c97b` y `cd8c42e`, y árbol idéntico a `cd8c42e`.
+- Artefacto: `aincrad-music-debug-apk`, de 179,6 MiB (188,4 MB), en la ejecución 47, que caduca el 25 de diciembre de 2026 a las 00:39 UTC. Es el APK debug compilado con el mismo árbol que `87c438e`. Solo pueden descargarlo cuentas con sesión en GitHub.
+- Nada de lo que trae se ha visto en un móvil. Si Android no deja instalarlo encima del APK de la ejecución 44, hay que desinstalar antes (se pierden biblioteca y ajustes): cada ejecución firma con la clave debug de su máquina.
+- Este PR solo toca la documentación. La CI no corre con cambios en `**/*.md` ni en `docs/**`.
+
 ## 17 de diciembre de 2026 · cierre del paso 5 (Claude Code)
 
 - [PR #19](https://github.com/Luxew/Aincrad-music/pull/19) (quitar las entradas de Stash apagadas y subir el APK debug): la [ejecución 44](https://github.com/Luxew/Aincrad-music/actions/runs/50083818317) de la CI pasó en verde. `native` tardó 1 min 10 s, `debug` 13 min 49 s y `unit` 16 min 44 s. Con la autorización del propietario para el paso 5, se fusionó en `feat/foundation` con «Create a merge commit»: `b02c3b7`, con padres `3c56c83` y `2d166af`, y árbol idéntico a `2d166af`.
