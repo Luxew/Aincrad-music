@@ -1,5 +1,14 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 18 de diciembre de 2026 · `main` y la pre-release `v0.1.0-debug` (Claude Code)
+
+- [PR #23](https://github.com/Luxew/Aincrad-music/pull/23) (workflow «Debug pre-release»): la [ejecución 50](https://github.com/Luxew/Aincrad-music/actions/runs/50202887602) pasó en verde (`native` 1 min 4 s, `debug` 13 min 50 s, `unit` 19 min 27 s). Fusionado en `feat/foundation` con «Create a merge commit»: `26e3963`, con padres `eb617d9` y `f7a4434`, y árbol idéntico a `f7a4434`.
+- [PR #1](https://github.com/Luxew/Aincrad-music/pull/1) (`feat/foundation` → `main`): salió de borrador. La [ejecución 49](https://github.com/Luxew/Aincrad-music/actions/runs/50199337776), sobre `eb617d9`, y la [ejecución 51](https://github.com/Luxew/Aincrad-music/actions/runs/50206293905), sobre `26e3963`, pasaron en verde (la 51: `native` 1 min 11 s, `debug` 17 min 24 s, `unit` 19 min 29 s). Con la decisión del propietario se fusionó en `main` con «Create a merge commit»: `f76067e`, con padres `917d5fd` y `26e3963`, y árbol idéntico a `26e3963`. La portada del repositorio ya muestra la app.
+- «Debug pre-release» [ejecución 1](https://github.com/Luxew/Aincrad-music/actions/runs/50209738633), lanzada a mano en `main` con `run_id` 50206293905 y `tag` `v0.1.0-debug`: verde en 30 s. GitHub aceptó el archivo del workflow (sin intérprete de YAML local, era lo pendiente).
+- Resultado: la pre-release [`v0.1.0-debug`](https://github.com/Luxew/Aincrad-music/releases/tag/v0.1.0-debug), marcada como pre-release y no como borrador, con etiqueta en `26e3963`. Su APK `aincrad-music-v0.1.0-debug.apk` pesa 191.339.303 bytes; SHA-256 `3ca1ca2971e6b030240ddcfefcfffd1591c012e468aa275c677187c39640cd22`. Una petición HEAD sin sesión a su enlace de descarga responde 302 hacia el almacenamiento de GitHub con tipo `application/vnd.android.package-archive`; no se descargó.
+- Nada de esto se ha visto en un móvil.
+- Este PR solo toca la documentación. La CI no corre con cambios en `**/*.md` ni en `docs/**`.
+
 ## 18 de diciembre de 2026 · `chore/debug-prerelease-workflow` (Claude Code)
 
 ### Punto de partida
