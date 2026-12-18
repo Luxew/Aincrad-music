@@ -2,7 +2,7 @@ package com.stash.app.startup
 
 /**
  * Connections a cold start would open by itself, before the user asks for anything (Aincrad Music Foundation v0.1,
- * docs/FOUNDATION.md). All are off until the owner reviews each one: who receives the request, under which terms and
+ * docs/FOUNDATION.md). Each stays off until the owner reviews it: who receives the request, under which terms and
  * what it reveals about the user. Turning one on is a change to [allowed], reviewed like any other.
  *
  * Only the tasks that reach a server with this build's defaults are listed. The rest of the start stays idle without
@@ -32,8 +32,17 @@ internal object AutomaticNetwork {
         SHARED_MIX_FOLLOW("Stash share service"),
     }
 
-    /** The tasks allowed to start on their own. None in Foundation. */
-    val allowed: Set<Task> = emptySet()
+    /**
+     * The tasks allowed to start on their own. The owner turned the YouTube and yt-dlp ones back on on 18 December
+     * 2026 (AGENTS.md). Followed shared mixes stay off: they reach a Stash server, and Aincrad runs none.
+     */
+    val allowed: Set<Task> = setOf(
+        Task.YOUTUBE_PO_TOKENS,
+        Task.YOUTUBE_MUSIC_WARMUP,
+        Task.YTDLP_PREWARM,
+        Task.YTDLP_DAILY_UPDATE,
+        Task.ARTIST_IMAGE_BACKFILL,
+    )
 
     fun allows(task: Task): Boolean = task in allowed
 

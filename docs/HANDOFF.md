@@ -1,5 +1,44 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 18 de diciembre de 2026 · `feat/descargas-de-vuelta`: yt-dlp y tokens PO de vuelta (Claude Code)
+
+### Decisión del propietario
+
+- Aincrad Music es de uso personal y diario, con YouTube Music, Spotify y archivos del móvil como fuentes.
+- Vuelven yt-dlp y los tokens PO de YouTube, que el PR #10 había apagado. Qobuz directo sigue apagado.
+- Con su documento «Aincrad Smart Mix» v2.0 decidió además:
+  - Last.fm se queda solo para scrobbling, Now Playing y conectar la cuenta, y su clave existente no se borra;
+  - las estadísticas salen del historial local;
+  - las mezclas y radios las hará Aincrad Smart Mix en el móvil;
+  - no se despliega ningún servidor de Stash.
+- Todo queda anotado en AGENTS.md. Esta rama es el primer bloque del plan: que la app sirva a diario. Smart Mix empieza después con una auditoría sin cambios (fase 0).
+
+### Cambios
+
+- `YtDlpManager.ENABLED = true`: vuelven las descargas, la búsqueda de respaldo, los reintentos de reproducción, la precarga y la actualización diaria. Las comprobaciones de `enabled` se quedan como interruptor único: con `false` todo yt-dlp se vuelve a apagar.
+- `BotGuardPoTokenMinter` vuelve a ser `@Singleton @Inject`, y `YTMusicDataModule.providePoTokenMinter` lo entrega en lugar de `PoTokenMinter.None`. El archivo queda igual que antes del commit `3b396e2`.
+- `AutomaticNetwork.allowed`: vuelven a salir solas al arrancar las conexiones de YouTube y yt-dlp:
+  - los tokens PO;
+  - el calentamiento de `music.youtube.com`;
+  - la precarga de yt-dlp y su actualización diaria;
+  - las fotos de artistas.
+
+  Las mezclas compartidas seguidas siguen apagadas porque usan un servidor de Stash. Batería, red y `StartupSettled` siguen mandando como antes.
+- Pruebas:
+  - `YtDlpDisabledTest` pasa a `YtDlpSwitchTest`: comprueba que yt-dlp está encendido. Con un gestor que lo da por apagado, sigue comprobando que las descargas, la búsqueda y los reintentos no arrancan nada.
+  - `InnerTubeClientVisitorTest` comprueba que Hilt entrega el minter de BotGuard, y que sin minter el cliente sigue sin tokens.
+  - `AutomaticNetworkTest` fija las cinco tareas permitidas y deja fuera las mezclas compartidas.
+- Documentación: AGENTS.md (excepción, decisión de Smart Mix y Progreso) y FOUNDATION.md.
+
+### Verificación
+
+- Local, en Windows con el toolchain de `%LOCALAPPDATA%\Aincrad\toolchains`: `bash gradlew :data:ytmusic:testDebugUnitTest --tests 'com.stash.data.ytmusic.InnerTubeClientVisitorTest' :data:download:testDebugUnitTest --tests 'com.stash.data.download.ytdlp.*' --tests 'com.stash.data.download.DownloadExecutor*' --tests 'com.stash.data.download.SoundCloudDownloadsTest' --tests 'com.stash.data.download.preview.*' :app:testDebugUnitTest --tests 'com.stash.app.startup.AutomaticNetworkTest' --continue --no-daemon --max-workers=2 --no-parallel`
+  - `BUILD SUCCESSFUL` en 23 min 56 s.
+  - Los informes XML registran 77 casos en 14 clases, con 0 fallos, 0 errores y 0 omitidos.
+  - Clases: `AutomaticNetworkTest` 5, `YtDlpSwitchTest` 3, `InnerTubeClientVisitorTest` 7, `PreviewUrlExtractorTest` 18 y el resto de `preview`, `DownloadExecutor*`, `SoundCloudDownloadsTest` y `YtDlpManagerFreshenTest`.
+- La CI completa (`unit`, `debug`, `native`) se anota cuando termine la del PR.
+- Nada de esto se ha visto en un móvil.
+
 ## 18 de diciembre de 2026 · `main` y la pre-release `v0.1.0-debug` (Claude Code)
 
 - [PR #23](https://github.com/Luxew/Aincrad-music/pull/23) (workflow «Debug pre-release»): la [ejecución 50](https://github.com/Luxew/Aincrad-music/actions/runs/50202887602) pasó en verde (`native` 1 min 4 s, `debug` 13 min 50 s, `unit` 19 min 27 s). Fusionado en `feat/foundation` con «Create a merge commit»: `26e3963`, con padres `eb617d9` y `f7a4434`, y árbol idéntico a `f7a4434`.

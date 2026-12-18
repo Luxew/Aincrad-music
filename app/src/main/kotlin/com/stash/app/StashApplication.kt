@@ -507,7 +507,7 @@ class StashApplication : Application(), Configuration.Provider {
         // update check) are skipped, and the lossless config is read from its cache (see below).
         val saverAtStart = batterySaver.isOn.value
         if (saverAtStart) Log.i("StashStartup", "Battery Saver on: cold-start warm-ups skipped")
-        // Aincrad Music: the connections a start would open by itself stay off until each is reviewed (AutomaticNetwork).
+        // Aincrad Music: a connection a start would open by itself runs only once the owner has reviewed it (AutomaticNetwork).
         AutomaticNetwork.denied().takeIf { it.isNotEmpty() }
             ?.let { Log.i("StashStartup", "automatic connections off: ${it.joinToString()}") }
         startLosslessConfig()
@@ -803,7 +803,7 @@ class StashApplication : Application(), Configuration.Provider {
         // KDoc). KEEP policy means a re-launch before the worker completes
         // doesn't re-enqueue; re-arms after each sync via SyncFinalizeWorker.
         // Battery Saver: this and the followed-mix check wait for a start without it.
-        // Aincrad Music: off at start (AutomaticNetwork); a sync the user runs still re-arms it.
+        // Aincrad Music: behind its switch (AutomaticNetwork); a sync the user runs re-arms it either way.
         if (AutomaticNetwork.allows(Task.ARTIST_IMAGE_BACKFILL) && !saverAtStart) ArtistImageBackfillWorker.enqueueOneTime(this)
         // Followed shared mixes: check on start, at most every 6 h (the worker gates per mix).
         if (AutomaticNetwork.allows(Task.SHARED_MIX_FOLLOW) && !saverAtStart) {

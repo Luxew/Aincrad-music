@@ -4,6 +4,7 @@ import com.stash.core.auth.TokenManager
 import com.stash.core.auth.youtube.YouTubeCookieHelper
 import com.stash.data.ytmusic.InnerTubeClient
 import com.stash.data.ytmusic.YTMusicApiClient
+import com.stash.data.ytmusic.potoken.BotGuardPoTokenMinter
 import com.stash.data.ytmusic.potoken.PoTokenMinter
 import dagger.Module
 import dagger.Provides
@@ -31,10 +32,13 @@ object YTMusicDataModule {
         poTokenMinter: PoTokenMinter,
     ): InnerTubeClient = InnerTubeClient(okHttpClient, tokenManager, cookieHelper, poTokenMinter)
 
-    /** Aincrad keeps BotGuard out of the application graph, including on-demand playback. */
+    /**
+     * BotGuard in a headless WebView; every failure is a null token, never an error. Back on in Aincrad Music since
+     * the owner's decision of 18 December 2026 (AGENTS.md); [PoTokenMinter.None] here turns tokens off again.
+     */
     @Provides
     @Singleton
-    fun providePoTokenMinter(): PoTokenMinter = PoTokenMinter.None
+    fun providePoTokenMinter(impl: BotGuardPoTokenMinter): PoTokenMinter = impl
 
     @Provides
     @Singleton
