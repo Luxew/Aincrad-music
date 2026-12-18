@@ -37,7 +37,8 @@ fun RequestNotificationPermissionOnce() {
         // Whether or not the user granted, mark as prompted so we don't ask
         // again on every launch. User can re-enable via system Settings.
         context.markPromptedForNotifications()
-        if (granted) {
+        // Behind the start's switch for the update check (AutomaticNetwork): nobody asked for this one either.
+        if (granted && com.stash.app.startup.AutomaticNetwork.allows(com.stash.app.startup.AutomaticNetwork.Task.UPDATE_CHECK)) {
             // Kick off a one-shot update check now that we can actually post
             // the notification. If a release was published while the user
             // was ignoring previous silent failures, they'll see it within

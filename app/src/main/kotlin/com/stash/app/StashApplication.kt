@@ -697,7 +697,12 @@ class StashApplication : Application(), Configuration.Provider {
             } else {
                 YtDlpUpdateWorker.cancelPeriodicUpdate(this@StashApplication)
             }
-            UpdateCheckWorker.schedulePeriodicCheck(this@StashApplication)
+            // Off: a daily check left by an earlier build is cancelled too. Settings › Check for updates still asks.
+            if (AutomaticNetwork.allows(Task.UPDATE_CHECK)) {
+                UpdateCheckWorker.schedulePeriodicCheck(this@StashApplication)
+            } else {
+                UpdateCheckWorker.cancelPeriodicCheck(this@StashApplication)
+            }
             LoudnessBackfillWorker.schedulePeriodic(this@StashApplication)
             TuningBackfillWorker.schedulePeriodic(this@StashApplication)
             // Genres of listened artists for Top genres in "Your listening". Not behind the Stash
@@ -832,7 +837,7 @@ class StashApplication : Application(), Configuration.Provider {
         // next launch — the 24-hour periodic worker alone can leave users
         // waiting up to 48 hours when Android Doze defers the fire. Not under Battery Saver: the
         // periodic check still runs, when Android lets it.
-        if (!saverAtStart) UpdateCheckWorker.enqueueOneTimeCheck(this)
+        if (AutomaticNetwork.allows(Task.UPDATE_CHECK) && !saverAtStart) UpdateCheckWorker.enqueueOneTimeCheck(this)
         applicationScope.launch { maybeInvalidateArtistCache() }
         // The pin backfill reads sync_enabled as intent. It leaves mixes alone,
         // so it can't race the mix-pin cleanup below.

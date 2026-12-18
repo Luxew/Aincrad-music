@@ -13,9 +13,9 @@ on:
         required: true
         type: string
       tag:
-        description: 'Tag for the pre-release'
+        description: 'Tag for the pre-release: v<versionName>-debug, with the versionName of app/build.gradle.kts'
         required: true
-        default: 'v0.1.0-debug'
+        default: 'v0.1.2-debug'
         type: string
 
 permissions:
@@ -81,6 +81,24 @@ jobs:
           if [[ "$dn" == *"CN=Android Debug"* ]]; then stable=false; else stable=true; fi
           { echo "CERT_SHA256=$digest"; echo "STABLE_KEY=$stable"; } >> "$GITHUB_ENV"
 
+      # The app's update check (UpdateCheckWorker) offers the newest `-debug` pre-release whose version is above the
+      # installed versionName. A tag that isn't the APK's own versionName would be offered over and over, or never.
+      - name: Check the tag against the APK's version
+        run: |
+          set -euo pipefail
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          [[ -x "${tools}aapt2" ]] || { echo "::error::no aapt2 in $ANDROID_HOME/build-tools"; exit 1; }
+          "${tools}aapt2" dump badging "aincrad-music-$TAG.apk" > badging.txt
+          package=$(grep -m1 '^package:' badging.txt)
+          name=$(sed -n "s/.* versionName='\([^']*\)'.*/\1/p" <<< "$package")
+          code=$(sed -n "s/.* versionCode='\([^']*\)'.*/\1/p" <<< "$package")
+          [[ -n "$name" && "$code" =~ ^[0-9]+$ ]] || { echo "::error::could not read the APK's version"; exit 1; }
+          if [[ "$TAG" != "v$name-debug" ]]; then
+            echo "::error::the APK is versionName $name: its tag must be v$name-debug. For a new pre-release, raise versionName and versionCode in app/build.gradle.kts first."
+            exit 1
+          fi
+          { echo "APK_VERSION=$name"; echo "APK_VERSION_CODE=$code"; } >> "$GITHUB_ENV"
+
       - name: Publish the pre-release
         run: |
           set -euo pipefail
@@ -93,6 +111,7 @@ jobs:
           APK de prueba (debug) de Aincrad Music, compilado por la CI en la [ejecución $RUN_ID]($RUN_URL) a partir de \`$SHA\`.
 
           - No es una versión estable: siguen en pie los bloqueos para distribuir de AGENTS.md.
+          - Versión \`$APK_VERSION\` (código $APK_VERSION_CODE). Los APK de prueba desde la 0.1.2 avisan cuando sale uno más nuevo y lo instalan desde Ajustes, si va firmado con la misma clave.
           - $signing
           - SHA-256 del certificado de firma: \`$CERT_SHA256\`
           - SHA-256 del APK: \`$APK_SHA256\`

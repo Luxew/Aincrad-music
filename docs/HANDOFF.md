@@ -1,5 +1,55 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 18 de diciembre de 2026 · `feat/actualizaciones-aincrad`: actualizaciones desde este repositorio (Claude Code)
+
+### Punto de partida
+
+- `UpdateCheckWorker` leía `rawnaldclark/Stash/releases/latest` y estaba apagado (`RELEASE_CHANNEL_ENABLED = false`): una release de Stash es otra app.
+- La app llevaba la versión de Stash (`versionName` 0.9.126, `versionCode` 162). Con las etiquetas `v0.1.x-debug`, ninguna release propia parecería más nueva.
+- `releases/latest` de GitHub no devuelve pre-releases, y todos los APK de prueba lo son.
+- El actualizador (`AppUpdater.verifyApk`) solo instala el mismo paquete, con `versionCode` mayor y la misma firma. Por eso esta rama sale de `feat/firma-debug-estable` (A.6).
+
+### Cambios
+
+- `UpdateCheckWorker`:
+  - Lee `api.github.com/repos/Luxew/Aincrad-music`. `RELEASE_CHANNEL_ENABLED = true`.
+  - Un build debug pide `releases?per_page=30` y `AppUpdates.newestTestRelease` toma, de las que no son borrador, la de etiqueta `-debug` con la versión más alta (en números: 0.1.10 va después de 0.1.9).
+  - Un build release pide `releases/latest`. Un 404 (aún no hay release) cuenta como «al día», sin reintentos.
+  - User-Agent `AincradMusic/<versión> (+https://github.com/Luxew/Aincrad-music)`.
+  - La notificación abre la página de la release (`AppUpdates.releasePage`), porque `releases/latest` en la web tampoco muestra pre-releases.
+  - `cancelPeriodicCheck` para cancelar la comprobación diaria.
+- `AppUpdates.parseRelease` acepta una pre-release con `allowPrerelease` (solo los builds debug). `AppUpdates.RELEASES` apunta a este repositorio.
+- `AutomaticNetwork`: tarea nueva `UPDATE_CHECK` («GitHub (Luxew/Aincrad-music releases)»), encendida.
+  - `StashApplication` programa la comprobación diaria y la del arranque solo con ella, y si no, cancela la diaria.
+  - Igual la que lanza `NotificationPermissionRequester` al conceder el permiso.
+  - «Buscar actualizaciones» en Ajustes es una acción del usuario y no pasa por el interruptor.
+- `app/build.gradle.kts`: `versionName` 0.1.2 y `versionCode` 163.
+  - El `versionCode` sigue por encima del 162 de Stash: Android, `BackfillVersionTracker` y el actualizador esperan que solo suba.
+  - Cada pre-release nueva sube los dos.
+- `debug-prerelease.yml`:
+  - Paso «Check the tag against the APK's version»: lee `versionName` y `versionCode` del APK con `aapt2 dump badging` y exige la etiqueta `v<versionName>-debug`. Con otra etiqueta, el aviso de la app se repetiría sin fin o no saldría nunca.
+  - La versión va en las notas. La etiqueta por defecto es `v0.1.2-debug`.
+- Pruebas:
+  - `UpdateCheckChannelTest` ahora comprueba que el canal está encendido, que el arranque deja en cola una comprobación que espera red y que la diaria se programa y se cancela.
+  - `AppUpdatesTest`: pre-release en debug, borradores fuera, la versión más alta gana en cualquier orden, lista vacía o error.
+  - `AutomaticNetworkTest`: `UPDATE_CHECK` entre las tareas revisadas, cada llamada tras su interruptor y la cancelación de la diaria.
+
+### Lo que verá el móvil
+
+- `v0.1.1-debug` y anteriores no buscan actualizaciones (canal apagado). Van firmados con la clave de la máquina de la CI: para pasar al primer APK con la clave estable hay que desinstalar una última vez.
+- Desde el primer APK con la clave estable (`v0.1.2-debug`), cada pre-release `-debug` más nueva avisa con una notificación y se instala desde Ajustes, sin perder la biblioteca.
+- Los textos del aviso siguen diciendo «Stash» y el icono es `ic_stat_stash`: Bloque C.
+
+### Verificación
+
+- Local, en Windows: `BUILD SUCCESSFUL in 26m 31s`, 61 casos en 7 clases, 0 fallos, 0 errores, 0 omitidos.
+  - `core:data`: `UpdateCheckChannelTest` 3, `UpdateCheckWorkerRunTest` 3, `UpdateCheckWorkerTest` 10, `AppUpdaterTest` 20, `AppUpdatesTest` 9.
+  - `feature:settings`: `UpdateViewModelTest` 10.
+  - `app`: `AutomaticNetworkTest` 6.
+- La expresión de `sed` que lee la versión, probada en Git Bash con una línea `package:` de ejemplo: lee `0.1.2` y `163`; la etiqueta `v0.1.1-debug` no casa.
+- La CI de este PR: pendiente.
+- Nada de esto se ha visto en un móvil.
+
 ## 18 de diciembre de 2026 · `feat/firma-debug-estable`: clave debug estable (Claude Code)
 
 ### Punto de partida
@@ -31,7 +81,10 @@
   - `bash gradlew :app:signingReport :app:validateSigningDebug` con las tres variables: `debug` y el resto de variantes que firman con `debug` usan `decodificado.p12`, alias `aincrad-debug`; `BUILD SUCCESSFUL`.
   - Con las tres variables vacías: `debug` vuelve a `android-user/debug.keystore`, alias `AndroidDebugKey`; `BUILD SUCCESSFUL`.
 - La sintaxis de los workflows la valida GitHub al ejecutarlos; no hay intérprete de YAML en esta máquina.
-- La CI de este PR y los secretos reales: pendientes.
+- CI del PR #31, [ejecución 54](https://github.com/Luxew/Aincrad-music/actions/runs/50307675117): `native`, `unit` (12.282 pruebas, 0 fallos) y `debug` en verde.
+  - Leyó la clave antes de que existieran los secretos: firmó con la del runner (`CN=Android Debug`, SHA-256 `d76cb15a…dbcc6c13`) y dejó el aviso «No stable debug key in this run». Es el caso sin secretos, comprobado.
+  - Fusionado en `feat/foundation` en `9e30f6c`.
+- El propietario creó los dos secretos después. El caso con clave se ve en la CI siguiente (la de `feat/actualizaciones-aincrad`).
 - Nada de esto se ha visto en un móvil.
 
 ## 18 de diciembre de 2026 · `feat/descargas-de-vuelta`: yt-dlp y tokens PO de vuelta (Claude Code)
