@@ -36,8 +36,13 @@
   - `BUILD SUCCESSFUL` en 23 min 56 s.
   - Los informes XML registran 77 casos en 14 clases, con 0 fallos, 0 errores y 0 omitidos.
   - Clases: `AutomaticNetworkTest` 5, `YtDlpSwitchTest` 3, `InnerTubeClientVisitorTest` 7, `PreviewUrlExtractorTest` 18 y el resto de `preview`, `DownloadExecutor*`, `SoundCloudDownloadsTest` y `YtDlpManagerFreshenTest`.
-- La CI completa (`unit`, `debug`, `native`) se anota cuando termine la del PR.
+- [PR #26](https://github.com/Luxew/Aincrad-music/pull/26): la [ejecución 52](https://github.com/Luxew/Aincrad-music/actions/runs/50299378623), sobre `9dfa8f7`, pasó en verde (`native` 1 min 8 s, `debug` 12 min 21 s, `unit` 14 min 13 s) y subió el artefacto `aincrad-music-debug-apk` (188.350.426 bytes). Fusionado en `feat/foundation` con «Create a merge commit»: `11063a1`, con padres `82e25c3` y `9dfa8f7`, y árbol idéntico a `9dfa8f7`.
 - Nada de esto se ha visto en un móvil.
+
+### Pendiente
+
+- Llevar `feat/foundation` a `main` con un PR nuevo y, con la ejecución de su CI, publicar la pre-release `v0.1.1-debug`.
+- Después: la clave de firma debug estable (el propietario crea el secreto), las actualizaciones contra las releases de `Luxew/Aincrad-music`, la prueba en el móvil y la auditoría de la fase 0 de Smart Mix.
 
 ## 18 de diciembre de 2026 · `main` y la pre-release `v0.1.0-debug` (Claude Code)
 
