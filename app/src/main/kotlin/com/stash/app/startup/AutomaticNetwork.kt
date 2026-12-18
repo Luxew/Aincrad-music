@@ -30,11 +30,15 @@ internal object AutomaticNetwork {
 
         /** Checks followed shared mixes for changes. */
         SHARED_MIX_FOLLOW("Stash share service"),
+
+        /** Looks for a newer Aincrad Music APK, on each start and once a day (UpdateCheckWorker). */
+        UPDATE_CHECK("GitHub (Luxew/Aincrad-music releases)"),
     }
 
     /**
      * The tasks allowed to start on their own. The owner turned the YouTube and yt-dlp ones back on on 18 December
-     * 2026 (AGENTS.md). Followed shared mixes stay off: they reach a Stash server, and Aincrad runs none.
+     * 2026 (AGENTS.md), and the same plan (A.7) points the update check at Aincrad Music's own releases. Followed
+     * shared mixes stay off: they reach a Stash server, and Aincrad runs none.
      */
     val allowed: Set<Task> = setOf(
         Task.YOUTUBE_PO_TOKENS,
@@ -42,6 +46,7 @@ internal object AutomaticNetwork {
         Task.YTDLP_PREWARM,
         Task.YTDLP_DAILY_UPDATE,
         Task.ARTIST_IMAGE_BACKFILL,
+        Task.UPDATE_CHECK,
     )
 
     fun allows(task: Task): Boolean = task in allowed

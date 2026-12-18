@@ -36,7 +36,9 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Periodic WorkManager worker that checks the public GitHub Releases API
- * for a newer version of Stash.
+ * for a newer version of Aincrad Music (Luxew/Aincrad-music, since the owner's
+ * plan of 18 December 2026, A.7). A release build follows `releases/latest`; a
+ * debug build follows the test APKs, the `v…-debug` pre-releases.
  *
  * This worker is intentionally NOT a HiltWorker — it has no injected
  * dependencies. It creates a lightweight [OkHttpClient] per invocation,
@@ -63,12 +65,12 @@ class UpdateCheckWorker(
         private val httpClient: OkHttpClient by lazy { OkHttpClient() }
 
         /**
-         * Whether this build looks for releases at all. Aincrad Music (com.luxew.aincradmusic) has no release channel
-         * yet, and [RELEASES_URL] is Stash's: a Stash release is another app, which [AppUpdater] would download only to
-         * refuse as NOT_AN_UPDATE. Off until Aincrad publishes its own signed releases and [RELEASES_URL] names them.
-         * While off, [schedulePeriodicCheck] and [enqueueOneTimeCheck] queue nothing and Settings hides the button.
+         * Whether this build looks for releases at all. On since 18 December 2026 (A.7): [REPO_API] is Aincrad Music's
+         * own repository, which publishes the test APKs as `v<versionName>-debug` pre-releases. [AppUpdater] still
+         * installs only this app, newer, and signed with this install's key (the stable debug key, A.6). Off, the
+         * kill switch: [schedulePeriodicCheck] and [enqueueOneTimeCheck] queue nothing and Settings hides the button.
          */
-        const val RELEASE_CHANNEL_ENABLED = false
+        const val RELEASE_CHANNEL_ENABLED = true
 
         private const val UNIQUE_WORK_NAME = "stash_update_check"
         /**
@@ -106,10 +108,13 @@ class UpdateCheckWorker(
 
         private const val PREFS_NAME = "update_check_prefs"
         private const val KEY_LAST_NOTIFIED_VERSION = "last_notified_version"
-        private const val RELEASES_URL =
-            "https://api.github.com/repos/rawnaldclark/Stash/releases/latest"
-        private const val DOWNLOAD_URL =
-            "https://github.com/rawnaldclark/Stash/releases/latest"
+        private const val REPO_API = "https://api.github.com/repos/Luxew/Aincrad-music"
+
+        /** A release build's channel: the newest release that is neither a draft nor a pre-release. */
+        private const val LATEST_RELEASE_URL = "$REPO_API/releases/latest"
+
+        /** A debug build's channel: the recent releases, of which [AppUpdates.newestTestRelease] picks the test APK. */
+        private const val RECENT_RELEASES_URL = "$REPO_API/releases?per_page=30"
 
         /** Lenient JSON parser that ignores unknown keys from the GitHub API. */
         private val json = Json { ignoreUnknownKeys = true }
@@ -126,7 +131,7 @@ class UpdateCheckWorker(
         suspend fun schedulePeriodicCheck(context: Context) {
             if (!RELEASE_CHANNEL_ENABLED) {
                 // No channel: a periodic check left queued by an earlier build of this install stops too.
-                WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_WORK_NAME)
+                cancelPeriodicCheck(context)
                 return
             }
             val constraints = Constraints.Builder()
@@ -142,6 +147,11 @@ class UpdateCheckWorker(
                 ExistingPeriodicWorkPolicy.KEEP,
                 request,
             )
+        }
+
+        /** Stops the daily check: with the channel off, or when the start may not reach GitHub on its own (AutomaticNetwork). */
+        fun cancelPeriodicCheck(context: Context) {
+            WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_WORK_NAME)
         }
 
         /**
@@ -235,10 +245,12 @@ class UpdateCheckWorker(
             val body = if (testRelease != null) {
                 testRelease.readText()
             } else {
+                // A debug build follows the test APKs (pre-releases, which releases/latest skips); a release build, the
+                // releases proper.
                 val request = Request.Builder()
-                    .url(RELEASES_URL)
-                    .header("User-Agent", "Stash-Android/$installedVersion")
-                    .header("Accept", "application/vnd.github.v3+json")
+                    .url(if (debug) RECENT_RELEASES_URL else LATEST_RELEASE_URL)
+                    .header("User-Agent", "AincradMusic/$installedVersion (+https://github.com/Luxew/Aincrad-music)")
+                    .header("Accept", "application/vnd.github+json")
                     .build()
 
                 // use{}: a non-2xx response used to return without closing, leaking
@@ -246,11 +258,25 @@ class UpdateCheckWorker(
                 val (code, responseBody) = httpClient.newCall(request).execute().use {
                     it.code to (if (it.isSuccessful) it.body?.string() else null)
                 }
+                if (code == 404 && !debug) {
+                    // No release proper yet: nothing newer to offer, and nothing a retry would change.
+                    AppUpdater.store(applicationContext, null)
+                    return Result.success(workDataOf(KEY_OUTCOME to OUTCOME_UP_TO_DATE))
+                }
                 if (code !in 200..299) {
                     Log.w(TAG, "GitHub API returned $code")
                     return giveUpOrRetry(manual)
                 }
-                responseBody ?: return giveUpOrRetry(manual)
+                val fetched = responseBody ?: return giveUpOrRetry(manual)
+                if (!debug) {
+                    fetched
+                } else {
+                    AppUpdates.newestTestRelease(fetched) ?: run {
+                        // No test APK published yet.
+                        AppUpdater.store(applicationContext, null)
+                        return Result.success(workDataOf(KEY_OUTCOME to OUTCOME_UP_TO_DATE))
+                    }
+                }
             }
             val root = json.parseToJsonElement(body).jsonObject
             // Trimmed as the stored release's tag is (AppUpdates.parseRelease), so Skip and "already notified" compare alike.
@@ -267,7 +293,7 @@ class UpdateCheckWorker(
             }
             // The release with its APK, for the update sheet (null when it has no APK:
             // the notification then opens the release page as before).
-            val update = AppUpdates.parseRelease(body, allowFile = testRelease != null)
+            val update = AppUpdates.parseRelease(body, allowFile = testRelease != null, allowPrerelease = debug)
             AppUpdater.store(applicationContext, update)
 
             // "Skip this version": no notification for it (Settings › Check for updates still finds it).
@@ -390,7 +416,9 @@ class UpdateCheckWorker(
             PackageManager.MATCH_ALL,
         ).mapNotNull { it.activityInfo?.packageName }.toSet()
 
-        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(DOWNLOAD_URL)).apply {
+        // The release's own page: a test APK is a pre-release, which github.com/…/releases/latest never shows.
+        val downloadUrl = AppUpdates.releasePage(tag)
+        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl)).apply {
             addCategory(Intent.CATEGORY_BROWSABLE)
         }
         val resolved = packageManager.queryIntentActivities(browserIntent, PackageManager.MATCH_DEFAULT_ONLY)
@@ -407,7 +435,7 @@ class UpdateCheckWorker(
             return false
         }
 
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(DOWNLOAD_URL)).apply {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl)).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
             setClassName(
                 preferredActivity.activityInfo.packageName,

@@ -2,7 +2,6 @@ package com.stash.core.data.sync.workers
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.google.common.truth.Truth.assertThat
@@ -15,10 +14,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Aincrad Music has no release channel yet (Foundation v0.1): the releases the check reads are Stash's, another app. So
- * nothing queues a check, from the cold start, the notification permission or Settings, and a periodic check an earlier
- * build left queued is cancelled. When Aincrad publishes its own releases, [UpdateCheckWorker.RELEASE_CHANNEL_ENABLED]
- * turns on with them and this test goes with it.
+ * Aincrad Music has its own release channel since 18 December 2026 (A.7): the test APKs that Debug pre-release
+ * publishes in Luxew/Aincrad-music. So the check queues again, at start and on request, and the daily one can be
+ * cancelled when the start may not reach GitHub on its own (AutomaticNetwork in the app module).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, sdk = [33])
@@ -38,25 +36,23 @@ class UpdateCheckChannelTest {
     private fun queued(name: String) =
         workManager.getWorkInfosForUniqueWork(name).get().filter { !it.state.isFinished }
 
-    @Test fun `this build has no release channel`() {
-        assertThat(UpdateCheckWorker.RELEASE_CHANNEL_ENABLED).isFalse()
+    @Test fun `this build has a release channel`() {
+        assertThat(UpdateCheckWorker.RELEASE_CHANNEL_ENABLED).isTrue()
     }
 
-    @Test fun `no one-shot check is queued, at start or on request`() {
+    @Test fun `the start queues a one-shot check that waits for a network`() {
+        // A manual check runs at once, without the network constraint, so only the start's one stays queued here.
         UpdateCheckWorker.enqueueOneTimeCheck(context)
-        UpdateCheckWorker.enqueueOneTimeCheck(context, manual = true)
-        assertThat(workManager.getWorkInfosForUniqueWork(UpdateCheckWorker.UNIQUE_ONE_SHOT_NAME).get()).isEmpty()
+        UpdateCheckWorker.enqueueOneTimeCheck(context)
+        assertThat(queued(UpdateCheckWorker.UNIQUE_ONE_SHOT_NAME)).hasSize(1)
     }
 
-    @Test fun `the periodic check is not scheduled, and one left queued is cancelled`() {
-        // What an earlier build of this install would have queued under the same name.
-        val leftOver = androidx.work.PeriodicWorkRequestBuilder<UpdateCheckWorker>(1, java.util.concurrent.TimeUnit.DAYS).build()
-        workManager.enqueueUniquePeriodicWork("stash_update_check", androidx.work.ExistingPeriodicWorkPolicy.KEEP, leftOver).result.get()
-        assertThat(queued("stash_update_check")).isNotEmpty()
-
+    @Test fun `the daily check is scheduled, and cancelled when the start may not reach GitHub`() {
         runBlocking { UpdateCheckWorker.schedulePeriodicCheck(context) }
+        assertThat(queued("stash_update_check")).hasSize(1)
+
+        UpdateCheckWorker.cancelPeriodicCheck(context)
 
         assertThat(queued("stash_update_check")).isEmpty()
-        assertThat(workManager.getWorkInfoById(leftOver.id).get()!!.state).isEqualTo(WorkInfo.State.CANCELLED)
     }
 }

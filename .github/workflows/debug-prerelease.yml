@@ -2,8 +2,8 @@ name: Debug pre-release
 
 # Publishes the debug APK that a Foundation Android run built as a GitHub pre-release. It runs only when
 # someone starts it by hand (Actions › Debug pre-release › Run workflow): nothing is published on its own.
-# Decided by the owner on 18 December 2026. It is not a release: the APK carries the CI machine's debug
-# key, and the blockers to distributing it listed in AGENTS.md still stand.
+# Decided by the owner on 18 December 2026. It is not a release: the APK carries a debug key (the stable one
+# when the CI had its secrets, else the CI machine's), and the blockers to distributing it in AGENTS.md stand.
 
 on:
   workflow_dispatch:
@@ -13,9 +13,9 @@ on:
         required: true
         type: string
       tag:
-        description: 'Tag for the pre-release'
+        description: 'Tag for the pre-release: v<versionName>-debug, with the versionName of app/build.gradle.kts'
         required: true
-        default: 'v0.1.0-debug'
+        default: 'v0.1.2-debug'
         type: string
 
 permissions:
@@ -67,14 +67,53 @@ jobs:
           mv "${files[0]}" "aincrad-music-$TAG.apk"
           echo "APK_SHA256=$(sha256sum "aincrad-music-$TAG.apk" | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
+      # Which key signed it, from the APK itself (the runner image's newest build-tools). AGP's own debug key, which the
+      # CI uses without the stable key's secrets, is named "CN=Android Debug".
+      - name: Read the signing certificate
+        run: |
+          set -euo pipefail
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          [[ -x "${tools}apksigner" ]] || { echo "::error::no apksigner in $ANDROID_HOME/build-tools"; exit 1; }
+          "${tools}apksigner" verify --print-certs "aincrad-music-$TAG.apk" > certs.txt
+          dn=$(sed -n 's/^Signer #1 certificate DN: //p' certs.txt)
+          digest=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' certs.txt)
+          [[ -n "$dn" && "$digest" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::could not read the signing certificate"; exit 1; }
+          if [[ "$dn" == *"CN=Android Debug"* ]]; then stable=false; else stable=true; fi
+          { echo "CERT_SHA256=$digest"; echo "STABLE_KEY=$stable"; } >> "$GITHUB_ENV"
+
+      # The app's update check (UpdateCheckWorker) offers the newest `-debug` pre-release whose version is above the
+      # installed versionName. A tag that isn't the APK's own versionName would be offered over and over, or never.
+      - name: Check the tag against the APK's version
+        run: |
+          set -euo pipefail
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          [[ -x "${tools}aapt2" ]] || { echo "::error::no aapt2 in $ANDROID_HOME/build-tools"; exit 1; }
+          "${tools}aapt2" dump badging "aincrad-music-$TAG.apk" > badging.txt
+          package=$(grep -m1 '^package:' badging.txt)
+          name=$(sed -n "s/.* versionName='\([^']*\)'.*/\1/p" <<< "$package")
+          code=$(sed -n "s/.* versionCode='\([^']*\)'.*/\1/p" <<< "$package")
+          [[ -n "$name" && "$code" =~ ^[0-9]+$ ]] || { echo "::error::could not read the APK's version"; exit 1; }
+          if [[ "$TAG" != "v$name-debug" ]]; then
+            echo "::error::the APK is versionName $name: its tag must be v$name-debug. For a new pre-release, raise versionName and versionCode in app/build.gradle.kts first."
+            exit 1
+          fi
+          { echo "APK_VERSION=$name"; echo "APK_VERSION_CODE=$code"; } >> "$GITHUB_ENV"
+
       - name: Publish the pre-release
         run: |
           set -euo pipefail
+          if [[ "$STABLE_KEY" == true ]]; then
+            signing="Va firmado con la clave debug estable de Aincrad Music: se instala encima de cualquier APK de prueba con el mismo certificado y conserva la biblioteca y los ajustes. Encima de uno firmado con otra clave, Android pide desinstalar el anterior, y se pierden la biblioteca y los ajustes."
+          else
+            signing="Va firmado con la clave debug de la máquina de la CI. Android puede negarse a instalarlo encima de otro APK de prueba firmado con otra clave: hay que desinstalar el anterior, y se pierden la biblioteca y los ajustes."
+          fi
           cat > notes.md <<EOF
           APK de prueba (debug) de Aincrad Music, compilado por la CI en la [ejecución $RUN_ID]($RUN_URL) a partir de \`$SHA\`.
 
-          - No es una versión estable. Va firmado con la clave debug de la máquina de la CI y siguen en pie los bloqueos para distribuir de AGENTS.md.
-          - Android puede negarse a instalarlo encima de otro APK de prueba firmado con otra clave: hay que desinstalar el anterior, y se pierden la biblioteca y los ajustes.
+          - No es una versión estable: siguen en pie los bloqueos para distribuir de AGENTS.md.
+          - Versión \`$APK_VERSION\` (código $APK_VERSION_CODE). Los APK de prueba desde la 0.1.2 avisan cuando sale uno más nuevo y lo instalan desde Ajustes, si va firmado con la misma clave.
+          - $signing
+          - SHA-256 del certificado de firma: \`$CERT_SHA256\`
           - SHA-256 del APK: \`$APK_SHA256\`
           EOF
           gh release create "$TAG" "aincrad-music-$TAG.apk" \

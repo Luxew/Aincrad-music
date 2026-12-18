@@ -107,9 +107,36 @@ jobs:
           lib=$(find /usr/lib/llvm-*/lib -name libclang.so | sort -V | tail -1)
           test -n "$lib"
           echo "LIBCLANG_PATH=$(dirname "$lib")" >> "$GITHUB_ENV"
+      # The stable debug key (owner's decision, 18 December 2026): each test APK installs over the last and keeps the
+      # library. The keystore and its password live only in this repository's Actions secrets, never in Git; the keystore
+      # is written to the runner's temp folder, which GitHub wipes with the runner. Without the secrets (a fork's PR, or
+      # before the owner adds them) app/build.gradle.kts keeps the runner's own debug key, as before.
+      - name: Prepare the stable debug key
+        if: matrix.check == 'debug'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.AINCRAD_DEBUG_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.AINCRAD_DEBUG_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$KEYSTORE_BASE64" || -z "$KEYSTORE_PASSWORD" ]]; then
+            echo "::notice::No stable debug key in this run: the APK carries this runner's own debug key."
+            exit 0
+          fi
+          keystore="$RUNNER_TEMP/aincrad-debug.p12"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$keystore"
+          { echo "AINCRAD_DEBUG_KEYSTORE_FILE=$keystore"; echo "AINCRAD_DEBUG_KEY_ALIAS=aincrad-debug"; } >> "$GITHUB_ENV"
       - name: Assemble debug with all default ABIs
         if: matrix.check == 'debug'
+        env:
+          AINCRAD_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.AINCRAD_DEBUG_KEYSTORE_PASSWORD }}
         run: bash gradlew :app:assembleDebug --no-daemon
+      # Public facts only (the certificate's name and digest), so anyone can tell which key signed the APK.
+      - name: Show the APK's signing certificate
+        if: matrix.check == 'debug'
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs app/build/outputs/apk/debug/*.apk \
+            | grep -E '^Signer #1 certificate (DN|SHA-256 digest):' | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Check ARM64 libraries in the APK
         if: matrix.check == 'debug'
         run: |
