@@ -39,10 +39,18 @@
 - [PR #26](https://github.com/Luxew/Aincrad-music/pull/26): la [ejecución 52](https://github.com/Luxew/Aincrad-music/actions/runs/50299378623), sobre `9dfa8f7`, pasó en verde (`native` 1 min 8 s, `debug` 12 min 21 s, `unit` 14 min 13 s) y subió el artefacto `aincrad-music-debug-apk` (188.350.426 bytes). Fusionado en `feat/foundation` con «Create a merge commit»: `11063a1`, con padres `82e25c3` y `9dfa8f7`, y árbol idéntico a `9dfa8f7`.
 - Nada de esto se ha visto en un móvil.
 
+### `main` y la pre-release `v0.1.1-debug`
+
+- [PR #27](https://github.com/Luxew/Aincrad-music/pull/27) (solo documentación, sin CI): fusionado en `feat/foundation` en `47cb007`, con padres `11063a1` y `c1be9b1`.
+- [PR #28](https://github.com/Luxew/Aincrad-music/pull/28) (`feat/foundation` → `main`): la [ejecución 53](https://github.com/Luxew/Aincrad-music/actions/runs/50302289954), sobre `47cb007`, pasó en verde (`native` 1 min 5 s, `debug` 12 min 55 s, `unit` 17 min 55 s). Fusionado en `main` con «Create a merge commit»: `a466048`, con padres `c388a4f` y `47cb007`, y el mismo árbol que `feat/foundation`.
+- «Debug pre-release» [ejecución 2](https://github.com/Luxew/Aincrad-music/actions/runs/50305499321), lanzada a mano en `main` con `run_id` 50302289954 y `tag` `v0.1.1-debug`: verde.
+- Resultado: la pre-release [`v0.1.1-debug`](https://github.com/Luxew/Aincrad-music/releases/tag/v0.1.1-debug), marcada como pre-release y no como borrador, con etiqueta en `47cb007`. Su APK `aincrad-music-v0.1.1-debug.apk` pesa 191.340.167 bytes; SHA-256 `68da39476b68619d01f9d4ef0f68c03d8259c256c9ef139777bb1174db4ab547`. Una petición HEAD sin sesión a su enlace de descarga responde 302 hacia `release-assets.githubusercontent.com`.
+- Va firmado con la clave debug de la máquina de la CI, distinta de la de `v0.1.0-debug`: para instalarlo puede hacer falta desinstalar la anterior, y se pierden biblioteca y ajustes.
+
 ### Pendiente
 
-- Llevar `feat/foundation` a `main` con un PR nuevo y, con la ejecución de su CI, publicar la pre-release `v0.1.1-debug`.
-- Después: la clave de firma debug estable (el propietario crea el secreto), las actualizaciones contra las releases de `Luxew/Aincrad-music`, la prueba en el móvil y la auditoría de la fase 0 de Smart Mix.
+- Probar `v0.1.1-debug` en el móvil.
+- Después: la clave de firma debug estable (el propietario crea el secreto), las actualizaciones contra las releases de `Luxew/Aincrad-music` y la auditoría de la fase 0 de Smart Mix.
 
 ## 18 de diciembre de 2026 · `main` y la pre-release `v0.1.0-debug` (Claude Code)
 
