@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The launcher icon for Android 13's themed icons, which tint one shape: the ring and the note of
+    ic_launcher_foreground, without the gold disc (a single tint would hide the note inside it).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3"
+        android:pathData="M54,24 A30,30 0 1,1 54,84 A30,30 0 1,1 54,24 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M43.473,66.435 A6.5,4.6 -22 1,0 55.527,61.565 A6.5,4.6 -22 1,0 43.473,66.435 Z
+            M53.5,40 H56.5 V63 H53.5 Z
+            M56.5,40 L64.5,46 L64.5,53.5 L62,51 L56.5,47 Z" />
+</vector>

@@ -9,7 +9,7 @@
         <item quantity="one">%d doppelter Song bereinigt</item>
         <item quantity="other">%d doppelte Songs bereinigt</item>
     </plurals>
-    <string name="widget_open_stash">Stash öffnen</string>
+    <string name="widget_open_stash">Aincrad Music öffnen</string>
     <string name="widget_play">Abspielen</string>
     <string name="widget_pause">Pause</string>
     <string name="widget_now_playing_description">Der aktuell laufende Song mit Schaltflächen für Wiedergabe/Pause und Weiter</string>

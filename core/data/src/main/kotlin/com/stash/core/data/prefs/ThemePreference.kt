@@ -72,6 +72,15 @@ interface ThemePreference {
 
     /** Persists the Link Start choice. */
     suspend fun setLinkStart(setting: LinkStartSetting)
+
+    /**
+     * Settings › Appearance › Menu position: the NerveGear menu as a column beside the page, the default (docs/DESIGN.md),
+     * or as a bar along the bottom under the mini player (owner, 17 December 2026).
+     */
+    val menuPosition: Flow<MenuPosition>
+
+    /** Persists the Menu position choice. */
+    suspend fun setMenuPosition(position: MenuPosition)
 }
 
 /**
@@ -79,3 +88,6 @@ interface ThemePreference {
  * [CINEMATIC] one of about 22.5 s. Skip is always there.
  */
 enum class LinkStartSetting { OFF, STANDARD, CINEMATIC }
+
+/** Where the NerveGear menu sits: [SIDE], a column beside the page, or [BOTTOM], a bar under the mini player. */
+enum class MenuPosition { SIDE, BOTTOM }

@@ -91,4 +91,20 @@ class ThemeUiScaleTest {
         assertEquals(LinkStartSetting.OFF, linkStartSettingOf("OFF"))
         assertEquals(LinkStartSetting.CINEMATIC, linkStartSettingOf("CINEMATIC"))
     }
+
+    @Test fun `the menu sits beside the page until someone moves it to the bottom`() = runTest {
+        assertEquals(MenuPosition.SIDE, preference.menuPosition.first())
+        preference.setMenuPosition(MenuPosition.BOTTOM)
+        assertEquals(MenuPosition.BOTTOM, preference.menuPosition.first())
+        // Put the default back for whichever test runs next (one DataStore per process).
+        preference.setMenuPosition(MenuPosition.SIDE)
+        assertEquals(MenuPosition.SIDE, preference.menuPosition.first())
+    }
+
+    @Test fun `a missing or unknown menu position reads as beside the page`() {
+        assertEquals(MenuPosition.SIDE, menuPositionOf(null))
+        assertEquals(MenuPosition.SIDE, menuPositionOf("TOP"))
+        assertEquals(MenuPosition.SIDE, menuPositionOf("bottom"))
+        assertEquals(MenuPosition.BOTTOM, menuPositionOf("BOTTOM"))
+    }
 }

@@ -204,6 +204,10 @@
     <string name="settings_start_tab_library">Biblioteca</string>
     <string name="settings_fantasy_menu_names_title">Nombres de fantasía en el menú</string>
     <string name="settings_fantasy_menu_names_subtitle">Status, Inventory, Explore, Skills, Party, System. Desactivado: Perfil, Biblioteca, Explorar, Sonido, Grupo, Sistema</string>
+    <string name="settings_menu_position_title">Posición del menú</string>
+    <string name="settings_menu_position_subtitle">El menú NerveGear junto a la página, o como barra abajo, bajo el minirreproductor</string>
+    <string name="settings_menu_position_side">Al lado</string>
+    <string name="settings_menu_position_bottom">Abajo</string>
     <string name="settings_link_start_section">Link Start</string>
     <string name="settings_link_start_off">Desactivado</string>
     <string name="settings_link_start_off_subtitle">Entra directamente en la app</string>

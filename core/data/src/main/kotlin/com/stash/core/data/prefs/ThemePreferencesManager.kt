@@ -131,8 +131,26 @@ class ThemePreferencesManager @Inject constructor(
             prefs[linkStartKey] = setting.name
         }
     }
+
+    private val menuPositionKey = stringPreferencesKey("menu_position")
+
+    /** Emits the Menu position choice; missing or unknown values read as beside the page. Deduped. */
+    override val menuPosition: Flow<MenuPosition> = context.themeDataStore.data.map { prefs ->
+        menuPositionOf(prefs[menuPositionKey])
+    }.distinctUntilChanged()
+
+    /** Persists the Menu position choice. */
+    override suspend fun setMenuPosition(position: MenuPosition) {
+        context.themeDataStore.edit { prefs ->
+            prefs[menuPositionKey] = position.name
+        }
+    }
 }
 
 /** A stored Link Start value, by name; missing or unknown ones read as [LinkStartSetting.STANDARD]. */
 fun linkStartSettingOf(stored: String?): LinkStartSetting =
     LinkStartSetting.entries.firstOrNull { it.name == stored } ?: LinkStartSetting.STANDARD
+
+/** A stored Menu position, by name; missing or unknown ones read as [MenuPosition.SIDE]. */
+fun menuPositionOf(stored: String?): MenuPosition =
+    MenuPosition.entries.firstOrNull { it.name == stored } ?: MenuPosition.SIDE

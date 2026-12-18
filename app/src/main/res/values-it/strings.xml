@@ -3,7 +3,7 @@
     <string name="cast_connect_failed">Impossibile connettersi a %1$s</string>
     <string name="like_mirror_signed_out">I tuoi \"Mi piace\" non possono raggiungere %1$s. Accedi di nuovo nelle Impostazioni.</string>
     <string name="widget_now_playing_square_label">Ora in riproduzione (cover)</string>
-    <string name="widget_open_stash">Apri Stash</string>
+    <string name="widget_open_stash">Apri Aincrad Music</string>
     <string name="app_name">Aincrad Music</string>
     <string name="widget_now_playing_description">La canzone in riproduzione, con play/pausa e successiva</string>
     <string name="widget_pause">Pausa</string>

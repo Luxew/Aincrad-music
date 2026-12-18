@@ -118,6 +118,8 @@ fun StashScaffold(
     onClipNoticeShown: suspend () -> Unit = {},
     /** Settings › Appearance › Menu names: the NerveGear menu's fantasy names, or conventional ones. */
     fantasyMenuNames: Boolean = true,
+    /** Settings › Appearance › Menu position: the NerveGear menu as a bar under the mini player, not beside the page. */
+    menuAtBottom: Boolean = false,
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -469,9 +471,26 @@ fun StashScaffold(
                         )
                     }
 
-                    // No tab bar under it any more: the sections are the NerveGear menu beside the page
-                    // (DESIGN.md), and the mini player sits on the system bar's inset.
-                    Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                    // Settings › Appearance › Menu position: the NerveGear menu as a bar under the mini player. It
+                    // slides away as the player opens (gone by 60 %) and comes back as it closes, a layer move with the
+                    // finger, never a re-layout, and fades faster than it slides (gone by 12 %) so it never shows
+                    // through the system's 3-button bar on its way down. With the menu beside the page (the default,
+                    // DESIGN.md), and on the full-screen record, the mini player sits on the system bar's inset.
+                    if (menuAtBottom && !immersive) {
+                        CompositionLocalProvider(LocalFantasyMenuNames provides fantasyMenuNames) {
+                            NerveGearBottomBar(
+                                currentTab = currentTab,
+                                onNavigate = ::navigateToTab,
+                                modifier = Modifier.graphicsLayer {
+                                    val p = playerSheet.progress
+                                    translationY = size.height * PlayerSheetMath.tabBarHide(p)
+                                    alpha = PlayerSheetMath.tabBarAlpha(p)
+                                },
+                            )
+                        }
+                    } else {
+                        Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+                    }
                 }
             }
         },
@@ -521,12 +540,12 @@ fun StashScaffold(
                 }
                 .hazeSource(hazeState),
         ) {
-        // The NerveGear menu beside the page, the page keeping the rest of the width. Not while a screen is selecting
-        // (its own bar owns the screen) nor on the full-screen record, Recap and account flow. It stops above the
-        // bottom chrome, and below the status bar on a page drawn under it.
+        // The NerveGear menu beside the page, the page keeping the rest of the width; not when it is set to the bottom
+        // (the bottom bar above). Not while a screen is selecting (its own bar owns the screen) nor on the full-screen
+        // record, Recap and account flow. It stops above the bottom chrome, and below the status bar on a page drawn under it.
         CompositionLocalProvider(LocalFantasyMenuNames provides fantasyMenuNames) {
         Row(Modifier.fillMaxSize()) {
-            if (!selectionActive && !immersive) {
+            if (!selectionActive && !immersive && !menuAtBottom) {
                 NerveGearRail(
                     currentTab = currentTab,
                     expanded = railExpanded,

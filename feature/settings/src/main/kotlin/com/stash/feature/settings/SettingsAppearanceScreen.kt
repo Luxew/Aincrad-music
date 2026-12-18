@@ -39,6 +39,7 @@ import com.stash.core.data.prefs.AmbientStyle
 import com.stash.core.data.prefs.FullArtBlend
 import com.stash.core.data.prefs.FullArtPan
 import com.stash.core.data.prefs.LinkStartSetting
+import com.stash.core.data.prefs.MenuPosition
 import com.stash.core.data.prefs.NpTitleAlign
 import com.stash.core.data.prefs.TitleButton
 import com.stash.core.data.prefs.NowPlayingPreference
@@ -106,6 +107,7 @@ fun SettingsAppearanceScreen(
     val albumColours by viewModel.albumColours.collectAsStateWithLifecycle()
     val searchBrowseOn by viewModel.searchBrowseOn.collectAsStateWithLifecycle()
     val fantasyMenuNames by viewModel.fantasyMenuNames.collectAsStateWithLifecycle()
+    val menuPosition by viewModel.menuPosition.collectAsStateWithLifecycle()
     val linkStart by viewModel.linkStart.collectAsStateWithLifecycle()
     var titleButtonSheet by rememberSaveable { mutableStateOf(false) }
     // As the display size: the slider moves a draft, stored once on release.
@@ -175,6 +177,21 @@ fun SettingsAppearanceScreen(
                 subtitle = stringResource(R.string.settings_fantasy_menu_names_subtitle),
                 checked = fantasyMenuNames,
                 onCheckedChange = viewModel::onFantasyMenuNamesChanged,
+            )
+        }
+        // Where the NerveGear menu sits (owner, 17 December 2026): beside the page by default, or along the bottom. Shown
+        // once the stored choice has arrived, never a guessed one first.
+        val menuPositionSetting = menuPosition
+        if (menuPositionSetting != null) theme += {
+            LabeledSegmented(
+                title = stringResource(R.string.settings_menu_position_title),
+                subtitle = stringResource(R.string.settings_menu_position_subtitle),
+                options = listOf(
+                    stringResource(R.string.settings_menu_position_side),
+                    stringResource(R.string.settings_menu_position_bottom),
+                ), // MenuPosition order
+                selectedIndex = menuPositionSetting.ordinal,
+                onSelect = { viewModel.onMenuPositionChanged(MenuPosition.entries[it]) },
             )
         }
         SettingsGroupCard(rows = theme)
