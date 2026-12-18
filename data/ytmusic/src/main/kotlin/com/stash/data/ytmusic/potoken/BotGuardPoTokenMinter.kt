@@ -15,6 +15,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.annotation.MainThread
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -39,6 +40,8 @@ import java.util.Collections
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -56,8 +59,9 @@ import kotlin.coroutines.resumeWithException
  * WebView (~50 MB) while the app is in the background. Every failure is a
  * `null` — the caller proceeds without a token and the tail probe decides.
  */
-private class BotGuardPoTokenMinter(
-    private val context: Context,
+@Singleton
+class BotGuardPoTokenMinter @Inject constructor(
+    @ApplicationContext private val context: Context,
     okHttpClient: OkHttpClient,
 ) : PoTokenMinter {
 
