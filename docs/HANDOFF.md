@@ -1,5 +1,30 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 18 de diciembre de 2026 · `chore/debug-prerelease-workflow` (Claude Code)
+
+### Punto de partida
+
+- `feat/foundation` en `eb617d9` (PR #22). `main` sigue en `917d5fd` (13 de diciembre), antepasado de `feat/foundation`, así que la portada del repositorio no muestra la app.
+- Decidido por el propietario: llevar todo a `main` fusionando el PR #1 (con «Create a merge commit», si la CI pasa) y publicar el APK debug como pre-release pública `v0.1.0-debug`. GitHub no admite en Git archivos de más de 100 MB, y el APK pesa unos 180 MB; la herramienta de navegador de Claude Code solo adjunta 10 MB, así que el propietario eligió un workflow manual.
+
+### Cambios
+
+- `.github/workflows/debug-prerelease.yml` («Debug pre-release»): solo `workflow_dispatch`, con `run_id` y `tag` (por defecto `v0.1.0-debug`).
+  - Comprueba que `run_id` es un número y que la etiqueta tiene la forma `v0.1.0-debug`; las entradas llegan a los scripts solo por el entorno.
+  - Exige una ejecución terminada y en verde de «Foundation Android» de este repositorio, y etiqueta su `head_sha`.
+  - Descarga `aincrad-music-debug-apk` con `gh run download`, exige un único APK, lo renombra `aincrad-music-<tag>.apk` y calcula su SHA-256.
+  - Crea la pre-release con `gh release create --prerelease`, con notas en español: ejecución y commit de origen, firma debug, aviso de desinstalar y SHA-256.
+  - Sin acciones de terceros ni checkout. Permisos: `contents: read` para todo el workflow; el trabajo pide `contents: write` y `actions: read`.
+
+### Verificación
+
+- Local: `bash -n` de los cuatro bloques `run`, y prueba en seco de la comprobación de entradas (acepta `50199337776` y `v0.1.0-debug`; rechaza `1; rm -rf` y `v1$(id)`) y de las notas. No hay intérprete de YAML en esta máquina: la sintaxis del archivo la valida GitHub al llegar a `main`.
+- `workflow_dispatch` solo aparece cuando el archivo está en la rama por defecto, así que no se ha ejecutado todavía.
+
+### Pendiente
+
+- Fusionar este PR en `feat/foundation`, fusionar el PR #1 en `main` y lanzar el workflow con la ejecución de la CI del PR #1 sobre la cabeza final.
+
 ## 17 de diciembre de 2026 · `feat/app-icon-bottom-menu` (Claude Code)
 
 ### Punto de partida
