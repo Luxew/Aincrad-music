@@ -27,13 +27,20 @@
 ### Verificación
 
 - El archivo no tiene retornos de carro (0 CR).
-- No se ha podido probar el flujo antes de lanzarlo: solo corre a mano y no hay SDK de Android en esta máquina.
+- No se pudo probar el flujo antes de lanzarlo: solo corre a mano y no hay SDK de Android en esta máquina.
+- El propietario decidió lanzarlo desde `fix/prerelease-certificado` sin esperar a la fusión. La [ejecución 4](https://github.com/Luxew/Aincrad-music/actions/runs/50499029508) (commit `608ad87`) pasó en 33 s y publicó la [pre-release `v0.1.2-debug`](https://github.com/Luxew/Aincrad-music/releases/tag/v0.1.2-debug):
+  - apunta a `df6bbcb`, con la versión 0.1.2 (código 163);
+  - firmada con la clave estable, con SHA-256 del certificado `2c78cffa60c1c80fa5684b993d6dfbb09b62b74b986284490e50c699a096a4e1`;
+  - el APK `aincrad-music-v0.1.2-debug.apk` pesa 191.342.403 bytes, con SHA-256 `70de73ff9474ea4f4954087816b25e74f3ded542890b45b3c36fbd5172a3cf50`.
+- Comprobado sin sesión:
+  - `curl -I` al APK responde `302 Found` hacia `release-assets.githubusercontent.com`;
+  - `api.github.com/repos/Luxew/Aincrad-music/releases` lista `v0.1.2-debug` como pre-release, no borrador, por encima de `v0.1.1-debug` y `v0.1.0-debug`.
 - La causa exacta, qué imprimió el `apksigner` más nuevo, no se puede ver. El registro de la ejecución 3 solo muestra el error, porque la salida iba a un archivo.
 
 ### Pendiente
 
-- Lanzar «Debug pre-release» con este flujo, `run_id` 50321749649 y `tag` `v0.1.2-debug`.
-- Después, comprobar la release y anotar el SHA-256 del APK.
+- Fusionar este PR, después del #34 y el #35, para que `main` tenga el flujo arreglado.
+- Que el propietario pruebe `v0.1.2-debug` en el móvil. Hay que desinstalar `v0.1.1-debug` una última vez, porque cambia la clave.
 
 ## 19 de diciembre de 2026 · `chore/auditoria-smart-mix`: fase 0 de Smart Mix (Claude Code)
 
