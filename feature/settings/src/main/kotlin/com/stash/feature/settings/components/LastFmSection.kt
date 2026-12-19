@@ -32,7 +32,8 @@ private val LastFmRed = Color(0xFFD51007)
  *
  * Renders nothing in a build without a Last.fm API key (there is nothing the
  * listener can do about that). Once connected, the card carries Last.fm's own
- * settings: loving hearted songs, first-artist-only scrobbles, and the queue.
+ * settings: first-artist-only scrobbles and the queue (loving hearted songs only
+ * where [loveOffered], never in Aincrad Music).
  *
  * Pure presentation; the caller owns all state.
  */
@@ -53,6 +54,8 @@ fun LastFmAccountCard(
     modifier: Modifier = Modifier,
     loveStatus: com.stash.core.data.social.LikeMirrorStatus? = null,
     onLoveRetry: () -> Unit = {},
+    /** Whether the "love hearted songs" row shows: [com.stash.core.data.lastfm.LastFmMethodPolicy.lovesAllowed]. */
+    loveOffered: Boolean = com.stash.core.data.lastfm.LastFmMethodPolicy.lovesAllowed,
 ) {
     if (state == LastFmAuthState.NotConfigured) return
     val (statusText, tone) = when (state) {
@@ -72,13 +75,16 @@ fun LastFmAccountCard(
         modifier = modifier,
         extraContent = (state as? LastFmAuthState.Connected)?.let { connected ->
             {
-                LikeMirrorToggleRow(
-                    title = stringResource(R.string.settings_like_mirror_lastfm_title),
-                    checked = loveEnabled,
-                    onToggle = onLoveToggle,
-                    status = loveStatus,
-                    onRetry = onLoveRetry,
-                )
+                // Aincrad Music's Last.fm only scrobbles: hearts are no Last.fm loves (LastFmMethodPolicy).
+                if (loveOffered) {
+                    LikeMirrorToggleRow(
+                        title = stringResource(R.string.settings_like_mirror_lastfm_title),
+                        checked = loveEnabled,
+                        onToggle = onLoveToggle,
+                        status = loveStatus,
+                        onRetry = onLoveRetry,
+                    )
+                }
                 SettingsToggleRow(
                     title = stringResource(R.string.settings_lastfm_first_artist_only_title),
                     subtitle = stringResource(R.string.settings_lastfm_first_artist_only_desc),

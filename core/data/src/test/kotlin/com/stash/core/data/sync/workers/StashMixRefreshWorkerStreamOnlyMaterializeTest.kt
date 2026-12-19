@@ -61,7 +61,7 @@ class StashMixRefreshWorkerStreamOnlyMaterializeTest {
     private val lastFmCredentials: LastFmCredentials = mockk {
         // Skip the discovery/Last.fm queueing branch entirely — irrelevant to
         // the materializeMix swap under test.
-        coEvery { isConfigured } returns false
+        coEvery { canRead } returns false
     }
     private val sessionPreference: LastFmSessionPreference = mockk {
         coEvery { session } returns flowOf(null)

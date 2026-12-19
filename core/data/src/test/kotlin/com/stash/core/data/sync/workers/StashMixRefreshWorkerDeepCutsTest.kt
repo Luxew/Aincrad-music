@@ -42,7 +42,7 @@ class StashMixRefreshWorkerDeepCutsTest {
     private val seedGenerator: MixSeedGenerator = mockk()
     private val lastFmApiClient: LastFmApiClient = mockk(relaxed = true)
     private val lastFmCredentials: LastFmCredentials = mockk {
-        coEvery { isConfigured } returns true
+        coEvery { canRead } returns true
     }
     private val sessionPreference: LastFmSessionPreference = mockk {
         coEvery { session } returns flowOf(null)

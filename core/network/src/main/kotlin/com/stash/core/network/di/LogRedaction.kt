@@ -21,6 +21,8 @@ internal object LogRedaction {
         "user_auth_token",
         "app_secret",
         // Last.fm: a session key is a lasting credential; the signature and auth token travel with it.
+        // The API key is the owner's own (Aincrad Music ships none), so it is never logged either.
+        "api_key",
         "sk",
         "api_sig",
         "token",

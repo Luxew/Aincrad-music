@@ -34,17 +34,18 @@ class LogRedactionTest {
     }
 
     @Test
-    fun `a Last_fm session key, signature and auth token are never logged`() {
-        val line = "--> GET https://ws.audioscrobbler.com/2.0/?api_key=k&api_sig=0123abcd&method=user.getRecentTracks" +
+    fun `a Last_fm API key, session key, signature and auth token are never logged`() {
+        val line = "--> GET https://ws.audioscrobbler.com/2.0/?api_key=OWNKEY789&api_sig=0123abcd&method=auth.getSession" +
             "&sk=SESSIONKEY123&token=TOKEN456&user=rawnclark"
 
         val redacted = LogRedaction.redactSecrets(line)
 
         assertEquals(
-            "--> GET https://ws.audioscrobbler.com/2.0/?api_key=k&api_sig=██&method=user.getRecentTracks&sk=██&token=██&user=rawnclark",
+            "--> GET https://ws.audioscrobbler.com/2.0/?api_key=██&api_sig=██&method=auth.getSession&sk=██&token=██&user=rawnclark",
             redacted,
         )
         assertFalse(redacted.contains("SESSIONKEY123"))
+        assertFalse(redacted.contains("OWNKEY789"))
     }
 
     @Test

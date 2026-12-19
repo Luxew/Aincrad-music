@@ -71,6 +71,8 @@ class LastFmApiClientNegativeCacheTest {
         ),
         rateLimitGate = LastFmRateLimitGate(),
         cacheDao = cache,
+        // Reads retired in phase 5: the method lock (LastFmMethodPolicy) is lifted for this test only
+        allowsMethod = { true },
     )
 
     private val notFound = """{"error":6,"message":"Track not found","links":[]}"""

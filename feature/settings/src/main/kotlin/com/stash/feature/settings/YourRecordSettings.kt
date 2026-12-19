@@ -55,8 +55,11 @@ class YourRecordSettingsViewModel @Inject constructor(
 ) : ViewModel() {
     val state: StateFlow<YourRecordImportState> = imports.settings
 
-    /** This build can reach Last.fm: Your record's Last.fm row shows (the web shows it only where the server has Last.fm). */
-    val lastfmConfigured: Boolean = lastFmCredentials.isConfigured
+    /**
+     * This build can read Last.fm: Your record's Last.fm row shows (the web shows it only where the server has Last.fm). Never
+     * in Aincrad Music, whose Last.fm only scrobbles ([LastFmCredentials.canRead]).
+     */
+    val lastfmConfigured: Boolean = lastFmCredentials.canRead
 
     private val _removing = MutableStateFlow(false)
     val removing: StateFlow<Boolean> = _removing.asStateFlow()

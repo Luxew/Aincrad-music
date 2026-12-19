@@ -1,5 +1,75 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 19 de diciembre de 2026 · `feat/lastfm-candado`: fase 1 de Smart Mix, el candado de Last.fm (Claude Code)
+
+### Punto de partida
+
+- El propietario pidió empezar la fase 1, lo que aprueba la tabla de la auditoría (`docs/AUDITORIA_SMART_MIX.md`).
+- Las tres decisiones de su sección 6 (spotDL, la importación de Last.fm de Tu registro y Discogs) siguen abiertas. No frenan esta fase.
+- La auditoría ordena la fase 1 así: primero el candado (sus commits 1, 2 y 6), luego el estado del scrobble y la clave en Ajustes. El candado tiene que llegar antes de que haya clave.
+- Rama desde `feat/foundation` en `0df7638`. `main` está en `2c054b1` (PR #37) con el mismo árbol.
+
+### Cambios
+
+- **El candado (commit 1 de la auditoría).**
+  - `core/data/.../lastfm/LastFmMethodPolicy.kt` (nuevo): los cuatro métodos que se envían, `auth.getToken`, `auth.getSession`, `track.scrobble` y `track.updateNowPlaying`. `readsAllowed` y `lovesAllowed` son falsos.
+  - `LastFmApiClient`: los cuatro caminos de petición (`signedGet`, `signedPost`, `signedReadPost` y `unsignedGet`) llaman primero a `requireAllowed`, antes de la caché y de la red. Un método no permitido, o una petición sin método, falla con `LastFmMethodBlockedException`.
+  - `LastFmApiException.kt`: `LastFmMethodBlockedException(method)` hereda de `LastFmRateLimitedException`, que pasa a ser `open`.
+    - Es a propósito: sin clave, toda lectura ya fallaba así antes de la red («all keys throttled»), y todos los que llaman lo tratan como «Last.fm ocupado».
+    - Así nada se marca como «sin datos», ninguna canción se da por fallida y nada se borra. Con clave, la app se porta igual que hoy sin ella.
+  - El constructor que usa Hilt aplica la política. El constructor completo es `internal` y recibe `allowsMethod`; solo lo usan las pruebas de las lecturas que retira la fase 5.
+- **Lo que solo existe para leer Last.fm no se ofrece (commit 2).**
+  - `LastFmCredentials.canRead` es la clave más `readsAllowed`, que toma su valor de la política. La app nunca lo cambia.
+  - Pasan de `isConfigured` a `canRead`:
+    - `ArtBackfillWorker`: el pase de portadas, el que marca las canciones sin arte y el pase de metadatos de las pistas solo en streaming;
+    - `ArtistGenreWorker`, `TagEnrichmentWorker` y `TrackInfoEnrichmentWorker`;
+    - `StashMixRefreshWorker` (perfil de Last.fm, semillas por etiquetas y descubrimiento);
+    - el arte de respaldo de `DownloadManager`;
+    - `RecordLastfm` y la fila de Last.fm de Tu registro (`YourRecordSettings`).
+  - Siguen con `isConfigured` el scrobbler y el estado de la cuenta en Ajustes.
+- **«Me gusta» y registros (commit 6).**
+  - `LikeCoordinator` solo añade Last.fm como destino si `LastFmMethodPolicy.lovesAllowed`. Con la política, ni un interruptor antiguo encendido lo incluye, y lo que hubiera en cola para Last.fm se descarta (`dropAllBut`).
+  - `LastFmAccountCard` ya no muestra «Love on Last.fm» (`loveOffered`).
+  - `LogRedaction` tacha también `api_key`.
+  - `LastFmCredentials.toString()` ya no imprime la clave, el secreto ni las claves extra; antes la clase de datos los imprimía.
+- **Pruebas.**
+  - `LastFmApiClientMethodLockTest` (nueva), con el cliente que crea Hilt:
+    - conectar envía `auth.getToken` y `auth.getSession`;
+    - un scrobble y Now Playing se envían;
+    - los demás métodos públicos (22 llamadas, incluidas `track.love` y `track.unlove`) fallan con `LastFmMethodBlockedException`, sin ninguna petición y sin leer la caché;
+    - esos fallos cuentan como «limitado» para quien llama;
+    - la política tiene exactamente los cuatro métodos;
+    - una clave no permite leer, y las credenciales no la imprimen.
+  - `LikeCoordinatorTest`: dos casos nuevos sobre Aincrad Music. Last.fm no es destino aunque su interruptor esté encendido, y con solo ese interruptor un «me gusta» no envía nada.
+  - `ArtBackfillWorkerTest`: un caso nuevo. Con una clave para scrobbling no se pregunta a Last.fm, la portada de YouTube sigue llegando y una canción sin vídeo espera su turno, como sin clave.
+  - `LogRedactionTest`: la clave de la API también se tacha.
+  - Pruebas que cubren lecturas o «me gusta» que retira la fase 5:
+    - Las cinco pruebas del cliente que prueban lecturas pasan `allowsMethod = { true }`.
+    - Las de los workers usan `readsAllowed = true`, o simulan `canRead` en lugar de `isConfigured`.
+    - `LikeCoordinatorTest` pasa `lastFmLoves = true`.
+- AGENTS.md › Progreso, que además corrige dónde está `feat/foundation` y añade el PR #37 a `main`.
+
+### Verificación
+
+- Local, en Windows, con el toolchain de `%LOCALAPPDATA%\Aincrad\toolchains` (39 min 45 s, `BUILD SUCCESSFUL`):
+  - `:core:network:testDebugUnitTest --tests *LogRedactionTest`: 4 pruebas, 0 fallos;
+  - `:core:data:testDebugUnitTest` con `*LastFm*`, `*LikeCoordinatorTest`, `*LikeMirrorWorkerTest`, `*ArtBackfillWorkerTest`, `*ArtistGenreWorkerTest`, `*EnrichmentWorker*` y `*StashMixRefresh*`: 41 clases y 295 pruebas, 0 fallos, 0 errores, 0 omitidas;
+    - `LastFmApiClientMethodLockTest`: 6 de 6;
+    - `LikeCoordinatorTest`: 32 de 32, con los dos casos nuevos de Aincrad Music;
+    - `ArtBackfillWorkerTest`: 10 de 10, con el caso nuevo de la clave para scrobbling;
+  - compilan las pruebas de `:feature:settings`, `:feature:record` y `:data:download`.
+- No se ejecutó en local la suite completa ni `:app:assembleDebug`. La CI es la referencia (`unit`, `debug` y `native`).
+- Sin dispositivo: el candado no cambia nada visible mientras no haya clave, y la prueba en el móvil llega con la clave en Ajustes.
+
+### Pendiente
+
+- Fusionar este PR en `feat/foundation` cuando la CI pase, y después llevarlo a `main`.
+- Fase 1, siguientes PR:
+  - el estado del scrobble, con una migración de Room v83→v84 y reintento con WorkManager;
+  - la clave y el secreto en Ajustes › Last.fm, cifrados con Android Keystore y con prioridad sobre el build.
+- Antes de que la clave en Ajustes permita conectar la cuenta, hay que ocultar la mezcla «Recommended by Last.fm» con su tarjeta de Sync, y la fuente Last.fm del recap. Hoy no se ven porque no hay sesión.
+- Las radios, la ficha del artista y el recap siguen llamando a lecturas que ahora fallan como «ocupado», igual que hoy sin clave. Las sustituyen las fases 2 a 4.
+
 ## 19 de diciembre de 2026 · `fix/prerelease-certificado`: «Debug pre-release» con build-tools 35.0.0 (Claude Code)
 
 ### Punto de partida

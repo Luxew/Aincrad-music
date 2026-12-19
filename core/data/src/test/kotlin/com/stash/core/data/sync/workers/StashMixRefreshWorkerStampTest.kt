@@ -179,7 +179,7 @@ class StashMixRefreshWorkerStampTest {
             mixGenerator = mixGenerator,
             seedGenerator = seedGenerator,
             lastFmApiClient = lastFmApiClient,
-            lastFmCredentials = mockk<LastFmCredentials> { every { isConfigured } returns lastFmConfigured },
+            lastFmCredentials = mockk<LastFmCredentials> { every { canRead } returns lastFmConfigured },
             sessionPreference = mockk<LastFmSessionPreference> { every { session } returns flowOf(signedIn) },
             blocklistGuard = mockk<BlocklistGuard>(relaxed = true),
             trackSkipEventDao = mockk(relaxed = true),

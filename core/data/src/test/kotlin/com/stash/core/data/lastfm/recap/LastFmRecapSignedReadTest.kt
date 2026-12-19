@@ -86,6 +86,8 @@ class LastFmRecapSignedReadTest {
             credentials = LastFmCredentials(apiKey = "primary", apiSecret = secret),
             rateLimitGate = LastFmRateLimitGate(),
             cacheDao = mockk(relaxed = true),
+            // Reads retired in phase 5: the method lock (LastFmMethodPolicy) is lifted for this test only
+            allowsMethod = { true },
         )
         val now = Instant.parse("2026-10-19T12:00:00Z").toEpochMilli()
         return LastFmRecapRepository(

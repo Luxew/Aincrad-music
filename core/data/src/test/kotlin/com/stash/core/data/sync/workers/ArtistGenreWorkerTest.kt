@@ -39,7 +39,7 @@ class ArtistGenreWorkerTest {
     private val cacheDao: LastFmCacheDao = mockk(relaxed = true)
     private val api: LastFmApiClient = mockk()
 
-    private val configured = LastFmCredentials(apiKey = "key", apiSecret = "secret")
+    private val configured = LastFmCredentials(apiKey = "key", apiSecret = "secret", readsAllowed = true)
     private val now = 1_800_000_000_000L
 
     /** Every row the worker wrote, in order, across all its upserts. */
