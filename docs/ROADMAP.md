@@ -46,7 +46,7 @@ Las entradas anteriores de HANDOFF.md usan la numeración antigua.
 |---|---|
 | Pasos 1 a 5 | Hechos en CI (PR #1 a #21). En el móvil solo consta que el propietario vio que «la app funciona» (17 de diciembre, APK de la ejecución 44). |
 | Que sirva a diario (bloque A del plan del 18 de diciembre) | A.1 a A.5: vuelven yt-dlp y los tokens PO (PR #26). A.6: clave debug estable (PR #31); los dos secretos existen. A.7: actualizaciones desde este repositorio, versión 0.1.2 (PR #32). Todo está en `main` por el PR #33. |
-| Pre-release `v0.1.2-debug` | Pendiente: hay que comprobar que la CI firmó con la clave estable y publicarla. |
+| Pre-release `v0.1.2-debug` | [Publicada](https://github.com/Luxew/Aincrad-music/releases/tag/v0.1.2-debug) el 19 de diciembre desde la ejecución 57, firmada con la clave estable. Antes hubo que arreglar «Debug pre-release» (PR #36). |
 | Prueba en el móvil | Pendiente; la hace el propietario. Hay que desinstalar `v0.1.1-debug` una última vez, porque cambia la clave. |
 
 Qué probar en el móvil:
@@ -172,7 +172,7 @@ Queda:
 
 | Orden | Trabajo | Necesita del propietario |
 |---|---|---|
-| 1 | Publicar `v0.1.2-debug` | Sesión de GitHub para leer el certificado y lanzar el flujo. |
+| 1 | Publicar `v0.1.2-debug` (hecho el 19 de diciembre) | Nada más. |
 | 2 | Prueba en el móvil, en paralelo con la fase 0 | Probar. |
 | 3 | Fase 0 | Revisarla y aprobar la tabla. |
 | 4 | Fase 1 | Clave en Ajustes y prueba del scrobble. |
