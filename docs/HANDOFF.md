@@ -1,5 +1,40 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 19 de diciembre de 2026 · `fix/prerelease-certificado`: «Debug pre-release» con build-tools 35.0.0 (Claude Code)
+
+### Punto de partida
+
+- El propietario autorizó publicar `v0.1.2-debug` si la ejecución 57 firmó con la clave estable.
+- [Resumen de la ejecución 57](https://github.com/Luxew/Aincrad-music/actions/runs/50321749649), leído con sesión el 19 de diciembre:
+  - `Signer #1 certificate DN: CN=Aincrad Music Debug, O=Luxew`;
+  - SHA-256 del certificado: `2c78cffa60c1c80fa5684b993d6dfbb09b62b74b986284490e50c699a096a4e1`;
+  - `unit` con 12.286 pruebas, 0 fallos, 0 errores y 11 omitidas;
+  - los tres avisos conocidos de alineación de 4 KiB (`libffmpeg`, `libffprobe`, `libpython`);
+  - el artefacto `aincrad-music-debug-apk` pesa 180 MB, con digest `sha256:a6d3a1fb9bb3716c9f5ad28dafb2c550382467d6e1e1bc746076ae85cdf74801`.
+- La condición se cumple. Pero «Debug pre-release» ya se había lanzado el 18 de diciembre a las 10:26 ([ejecución 3](https://github.com/Luxew/Aincrad-music/actions/runs/50326503068)) y había fallado en el paso «Read the signing certificate» con «could not read the signing certificate».
+- Nadie lo había anotado.
+- Ese paso (PR #31) y el de la versión con `aapt2` (PR #32) no habían funcionado nunca.
+- Mi lanzamiento del 19 de diciembre no llegó a crear ninguna ejecución: siguen siendo 3.
+
+### Cambios
+
+- `.github/workflows/debug-prerelease.yml`:
+  - un paso nuevo, «Prepare build-tools», instala si hace falta `build-tools;35.0.0`, la misma versión con la que Foundation Android leyó el certificado de este APK;
+  - los pasos del certificado y de la versión usan esa carpeta y ya no la más nueva de la imagen;
+  - si no encuentra el certificado, escribe en el registro las líneas de firmante de `apksigner` (datos públicos) antes de fallar.
+- AGENTS.md › Progreso.
+
+### Verificación
+
+- El archivo no tiene retornos de carro (0 CR).
+- No se ha podido probar el flujo antes de lanzarlo: solo corre a mano y no hay SDK de Android en esta máquina.
+- La causa exacta, qué imprimió el `apksigner` más nuevo, no se puede ver. El registro de la ejecución 3 solo muestra el error, porque la salida iba a un archivo.
+
+### Pendiente
+
+- Lanzar «Debug pre-release» con este flujo, `run_id` 50321749649 y `tag` `v0.1.2-debug`.
+- Después, comprobar la release y anotar el SHA-256 del APK.
+
 ## 19 de diciembre de 2026 · `chore/auditoria-smart-mix`: fase 0 de Smart Mix (Claude Code)
 
 ### Punto de partida
