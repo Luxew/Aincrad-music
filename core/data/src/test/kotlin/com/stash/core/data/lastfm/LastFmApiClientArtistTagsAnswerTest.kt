@@ -49,6 +49,8 @@ class LastFmApiClientArtistTagsAnswerTest {
             credentials = LastFmCredentials(apiKey = "key", apiSecret = "secret"),
             rateLimitGate = gate,
             cacheDao = cacheDao,
+            // Reads retired in phase 5: the method lock (LastFmMethodPolicy) is lifted for this test only
+            allowsMethod = { true },
         )
     }
 

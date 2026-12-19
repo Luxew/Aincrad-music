@@ -114,8 +114,8 @@ class TrackInfoEnrichmentWorker @AssistedInject constructor(
     }
 
     override suspend fun doWork(): Result {
-        if (!credentials.isConfigured) {
-            Log.d(TAG, "Last.fm creds not configured — skipping")
+        if (!credentials.canRead) {
+            Log.d(TAG, "Last.fm reads are off (LastFmMethodPolicy) or no key — skipping")
             return Result.success()
         }
         val session = sessionPreference.session.first()

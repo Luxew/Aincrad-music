@@ -44,14 +44,31 @@ import javax.inject.Singleton
  * injected as strings so the app layer can source them from BuildConfig
  * (which in turn reads `local.properties` at build time). See the
  * Stash-level README section "Last.fm API setup" for how to obtain one.
+ *
+ * Aincrad Music sends only what [LastFmMethodPolicy] allows: auth, scrobble and Now Playing. Every
+ * other method fails with [LastFmMethodBlockedException] in the request helpers, before the response
+ * cache and the network ([requireAllowed]).
  */
 @Singleton
-class LastFmApiClient @Inject constructor(
+class LastFmApiClient internal constructor(
     private val okHttpClient: OkHttpClient,
     private val credentials: LastFmCredentials,
     private val rateLimitGate: LastFmRateLimitGate,
     private val cacheDao: com.stash.core.data.db.dao.LastFmCacheDao,
+    /**
+     * Whether a method may be sent: [LastFmMethodPolicy.allows] in the app. Only this module's tests of
+     * the reads retired in phase 5 pass anything else.
+     */
+    private val allowsMethod: (String) -> Boolean,
 ) {
+    @Inject
+    constructor(
+        okHttpClient: OkHttpClient,
+        credentials: LastFmCredentials,
+        rateLimitGate: LastFmRateLimitGate,
+        cacheDao: com.stash.core.data.db.dao.LastFmCacheDao,
+    ) : this(okHttpClient, credentials, rateLimitGate, cacheDao, LastFmMethodPolicy::allows)
+
     /** Round-robin cursor for spreading reads across [LastFmCredentials.readApiKeys]. */
     private val readKeyCounter = java.util.concurrent.atomic.AtomicInteger(0)
 
@@ -552,6 +569,9 @@ suspend fun updateNowPlaying(
      */
     val isConfigured: Boolean get() = credentials.isConfigured
 
+    /** Whether Last.fm lookups can be sent: [LastFmCredentials.canRead], so never in Aincrad Music. */
+    val canRead: Boolean get() = credentials.canRead
+
     /** Whether this build has Stash's Last.fm proxy to read through (a proxy-only read has nothing to ask without it). */
     val hasProxy: Boolean get() = !credentials.proxyUrl.isNullOrBlank()
 
@@ -562,6 +582,7 @@ suspend fun updateNowPlaying(
      */
     private suspend fun signedReadPost(params: Map<String, String>): JsonObject =
         withContext(Dispatchers.IO) {
+            requireAllowed(params)
             val signed = params.toMutableMap().apply {
                 put("api_sig", sign(this))
                 put("format", "json")
@@ -618,6 +639,16 @@ suspend fun updateNowPlaying(
 
     // ── Internal: signed request helpers ──────────────────────────────
 
+    /**
+     * Fails with [LastFmMethodBlockedException] unless [params]' `method` may be sent. Every request
+     * helper calls it first, before the response cache and the network, so a refused method reads and
+     * sends nothing. A request without a method is refused too.
+     */
+    private fun requireAllowed(params: Map<String, String>) {
+        val method = params["method"].orEmpty()
+        if (!allowsMethod(method)) throw LastFmMethodBlockedException(method)
+    }
+
     private fun sign(params: Map<String, String>): String {
         val sigBase = buildString {
             // Last.fm: params sorted alphabetically by key, concatenated
@@ -642,6 +673,7 @@ suspend fun updateNowPlaying(
     // the client straightforward and consistent.
     private suspend fun signedGet(params: Map<String, String>): JsonObject =
         withContext(Dispatchers.IO) {
+            requireAllowed(params)
             val signed = params.toMutableMap().apply {
                 put("api_sig", sign(this))
                 put("format", "json")
@@ -659,6 +691,7 @@ suspend fun updateNowPlaying(
 
     private suspend fun signedPost(params: Map<String, String>): JsonObject =
         withContext(Dispatchers.IO) {
+            requireAllowed(params)
             val signed = params.toMutableMap().apply {
                 put("api_sig", sign(this))
                 put("format", "json")
@@ -700,6 +733,7 @@ suspend fun updateNowPlaying(
         direct: Boolean = true,
     ): JsonObject =
         withContext(Dispatchers.IO) {
+            requireAllowed(params)
             val cacheKey = if (cacheable) lastFmCacheKey(params) else null
 
             // Cache hit comes BEFORE the breaker on purpose: cached generic
@@ -1100,8 +1134,25 @@ data class LastFmCredentials(
      * traffic can be attributed per build. Null/blank = no header.
      */
     val appVersion: String? = null,
+    /**
+     * Whether this build looks Last.fm up: [LastFmMethodPolicy.readsAllowed], false in Aincrad Music. The app
+     * never sets it; only the tests of the reads that phase 5 retires pass true.
+     */
+    val readsAllowed: Boolean = LastFmMethodPolicy.readsAllowed,
 ) {
     val isConfigured: Boolean get() = apiKey.isNotBlank() && apiSecret.isNotBlank()
+
+    /**
+     * Whether Last.fm lookups can be sent: a key and [readsAllowed], so never in Aincrad Music. What only
+     * exists to read Last.fm (Your record's import, Last.fm art, tags, genres and track info, and the mixes'
+     * Last.fm seeds) asks this rather than [isConfigured], so a key added for scrobbling never sets it off.
+     */
+    val canRead: Boolean get() = isConfigured && readsAllowed
+
+    /** Names no secret: a data class would print the key and the secret into any log that shows this. */
+    override fun toString(): String =
+        "LastFmCredentials(configured=$isConfigured, extraReadKeys=${extraReadApiKeys.size}, " +
+            "proxy=${!proxyUrl.isNullOrBlank()}, appVersion=$appVersion, readsAllowed=$readsAllowed)"
 
     /**
      * Keys eligible for unsigned READ requests: the primary plus any extras,

@@ -74,8 +74,18 @@ class LikeCoordinatorTest {
         coEvery { prefs.mirrorLikesLastFmNow() } returns lastFm
     }
 
-    private fun TestScope.coordinator(minGapMs: Long = 1_500L) = LikeCoordinator(
+    /**
+     * [lastFmLoves] true: these cases test the Last.fm loves that phase 5 retires. The app runs with
+     * [com.stash.core.data.lastfm.LastFmMethodPolicy.lovesAllowed], false (see the Aincrad Music case below).
+     */
+    private fun TestScope.coordinator(minGapMs: Long = 1_500L, lastFmLoves: Boolean = true) = LikeCoordinator(
         stashLiked, prefs, dispatcher, trackDao, resolver, outbox, scheduler, backgroundScope, minGapMs,
+        now = { testScheduler.currentTime },
+        lastFmLoves = lastFmLoves,
+    )
+
+    private fun TestScope.aincradCoordinator() = LikeCoordinator(
+        stashLiked, prefs, dispatcher, trackDao, resolver, outbox, scheduler, backgroundScope, 1_500L,
         now = { testScheduler.currentTime },
     )
 
@@ -169,6 +179,38 @@ class LikeCoordinatorTest {
 
         coVerify { stashLiked.remove(7L) }
         coVerify { dispatcher.unlike(any(), setOf(Destination.SPOTIFY)) }
+    }
+
+    // -- Aincrad Music: Last.fm only scrobbles -----------------------------------------------------------------------------
+
+    @Test fun `in Aincrad Music Last_fm is no like destination, even with the old switch on`() = runTest {
+        mirrorPrefs(spotify = true, yt = false, lastFm = true)
+        coEvery { trackDao.getById(7L) } returns entity()
+        coEvery { dispatcher.like(any(), any()) } returns ok(Destination.SPOTIFY)
+        coEvery { dispatcher.unlike(any(), any()) } returns ok(Destination.SPOTIFY)
+        val c = aincradCoordinator()
+
+        c.setLiked(7L, liked = true)
+        advanceTimeBy(10_000L); runCurrent()
+        c.setLiked(7L, liked = false)
+        advanceTimeBy(10_000L); runCurrent()
+
+        coVerify(exactly = 1) { dispatcher.like(match { it.id == 7L }, setOf(Destination.SPOTIFY)) }
+        coVerify(exactly = 1) { dispatcher.unlike(match { it.id == 7L }, setOf(Destination.SPOTIFY)) }
+        assertThat(storage.now.ops).isEmpty()
+    }
+
+    @Test fun `in Aincrad Music a heart with only the Last_fm switch on sends nothing anywhere`() = runTest {
+        mirrorPrefs(spotify = false, yt = false, lastFm = true)
+        coEvery { trackDao.getById(7L) } returns entity()
+        val c = aincradCoordinator()
+
+        c.setLiked(7L, liked = true)
+        advanceTimeBy(10_000L); runCurrent()
+
+        coVerify { stashLiked.add(7L) }
+        coVerify(exactly = 0) { dispatcher.like(any(), any()) }
+        assertThat(storage.now.ops).isEmpty()
     }
 
     // -- A browser's likes, through the link -------------------------------------------------------------------------------

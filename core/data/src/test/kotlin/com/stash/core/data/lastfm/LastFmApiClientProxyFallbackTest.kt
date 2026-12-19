@@ -60,6 +60,8 @@ class LastFmApiClientProxyFallbackTest {
             ),
             rateLimitGate = LastFmRateLimitGate(),
             cacheDao = cacheDao,
+            // Reads retired in phase 5: the method lock (LastFmMethodPolicy) is lifted for this test only
+            allowsMethod = { true },
         )
     }
 

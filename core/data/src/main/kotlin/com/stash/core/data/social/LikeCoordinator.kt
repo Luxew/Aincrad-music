@@ -3,6 +3,7 @@ package com.stash.core.data.social
 import android.util.Log
 import com.stash.core.data.db.dao.TrackDao
 import com.stash.core.data.db.dao.getByIdOrMerged
+import com.stash.core.data.lastfm.LastFmMethodPolicy
 import com.stash.core.data.mapper.toDomain
 import com.stash.core.data.prefs.LikePreferences
 import com.stash.core.data.social.spotify.SpotifyRateLimitException
@@ -67,6 +68,12 @@ class LikeCoordinator internal constructor(
     scope: CoroutineScope,
     private val minGapMs: Long,
     private val now: () -> Long = System::currentTimeMillis,
+    /**
+     * Whether hearts may go to Last.fm as loves: [LastFmMethodPolicy.lovesAllowed], false in Aincrad Music, whose
+     * Last.fm only scrobbles. Off, Last.fm is never a destination, whatever an old preference says, and anything
+     * queued for it is dropped. Only the tests of the loves that phase 5 retires pass true.
+     */
+    private val lastFmLoves: Boolean = LastFmMethodPolicy.lovesAllowed,
 ) {
     @Inject constructor(
         stashLikedRepository: StashLikedPlaylistRepository,
@@ -289,7 +296,7 @@ class LikeCoordinator internal constructor(
     private suspend fun enabledDestinations(): Set<Destination> = buildSet {
         if (likePreferences.mirrorLikesSpotifyNow()) add(Destination.SPOTIFY)
         if (likePreferences.mirrorLikesYtMusicNow()) add(Destination.YT_MUSIC)
-        if (likePreferences.mirrorLikesLastFmNow()) add(Destination.LAST_FM)
+        if (lastFmLoves && likePreferences.mirrorLikesLastFmNow()) add(Destination.LAST_FM)
     }
 
     private fun resting(destination: Destination): Boolean = restUntil[destination]?.let { now() < it } == true

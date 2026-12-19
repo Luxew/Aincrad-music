@@ -159,7 +159,7 @@ class StashMixRefreshWorkerConcurrencyTest {
             mixGenerator = mixGenerator,
             seedGenerator = mockk(relaxed = true),
             lastFmApiClient = lastFmApiClient,
-            lastFmCredentials = mockk<LastFmCredentials> { every { isConfigured } returns false },
+            lastFmCredentials = mockk<LastFmCredentials> { every { canRead } returns false },
             sessionPreference = mockk<LastFmSessionPreference> { every { session } returns flowOf(null) },
             blocklistGuard = mockk<BlocklistGuard>(relaxed = true),
             trackSkipEventDao = mockk(relaxed = true),

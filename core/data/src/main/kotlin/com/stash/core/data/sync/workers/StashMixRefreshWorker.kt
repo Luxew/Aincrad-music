@@ -416,7 +416,7 @@ class StashMixRefreshWorker @AssistedInject constructor(
         }
 
         val now = System.currentTimeMillis()
-        val lastFmConfigured = lastFmCredentials.isConfigured
+        val lastFmConfigured = lastFmCredentials.canRead
         val taste = readTaste()
 
         // A mix the person just made or refreshed: its engine starts now, beside the Last.fm profile reads and the

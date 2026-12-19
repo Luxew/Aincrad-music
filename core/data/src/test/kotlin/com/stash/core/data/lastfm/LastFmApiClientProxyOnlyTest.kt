@@ -54,6 +54,8 @@ class LastFmApiClientProxyOnlyTest {
             credentials = LastFmCredentials(apiKey = "key", apiSecret = "secret", proxyUrl = if (proxy) "https://$proxyHost/lastfm" else null),
             rateLimitGate = gate,
             cacheDao = cacheDao,
+            // Reads retired in phase 5: the method lock (LastFmMethodPolicy) is lifted for this test only
+            allowsMethod = { true },
         )
     }
 
@@ -114,6 +116,8 @@ class LastFmApiClientProxyOnlyTest {
             credentials = LastFmCredentials(apiKey = "key", apiSecret = "secret", proxyUrl = "https://$proxyHost/lastfm"),
             rateLimitGate = LastFmRateLimitGate(),
             cacheDao = cacheDao,
+            // Reads retired in phase 5: the method lock (LastFmMethodPolicy) is lifted for this test only
+            allowsMethod = { true },
         )
         val began = System.currentTimeMillis()
         val job = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { c.getTrackInfo("a", "t", proxyOnly = true) }
