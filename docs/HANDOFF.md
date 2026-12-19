@@ -1,5 +1,62 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 19 de diciembre de 2026 · `chore/auditoria-smart-mix`: fase 0 de Smart Mix (Claude Code)
+
+### Punto de partida
+
+- Fase 0 de v0.2 Smart Mix ([ROADMAP.md](ROADMAP.md#v02-smart-mix)), solo lectura.
+- Rama sobre `chore/plan-smart-mix`, que a su vez sale de `feat/foundation` en `df6bbcb`.
+
+### Cambios
+
+- Un solo archivo nuevo, [AUDITORIA_SMART_MIX.md](AUDITORIA_SMART_MIX.md), con:
+  - el mapa de los 21 métodos de Last.fm y quién los usa;
+  - la tabla KEEP / REPLACE / REMOVE-LATER / UNKNOWN, que incluye las piezas sociales y de servidores de Stash;
+  - el flujo desde la reproducción hasta el scrobble;
+  - las credenciales, sin valores;
+  - las interfaces de proveedores, sin código;
+  - 14 commits pequeños;
+  - los riesgos y las pruebas de regresión.
+- AGENTS.md › Progreso.
+- No se ha tocado código.
+
+### Lo que se hizo para auditar
+
+- Búsquedas con `git grep`:
+  - los métodos de la API;
+  - quién llama a cada función de `LastFmApiClient`;
+  - `LASTFM_*` en `app/build.gradle.kts`, `.github/` y Kotlin;
+  - cadenas hexadecimales de 32 caracteres, sin mostrar su valor;
+  - los hosts de Stash y el User-Agent `Stash/1.0`.
+- Lectura de:
+  - `LastFmScrobbler`;
+  - `ListeningRecorder`;
+  - `ListeningEventEntity`;
+  - `StashRadioEngine`;
+  - `RealArtistAboutEnricher`;
+  - `LastFmRecommendationSource`;
+  - `LogRedaction`;
+  - `data_extraction_rules.xml`;
+  - la copia archivada del flujo de release de Stash.
+- No se ejecutó la app ni se hizo ninguna petición de red.
+
+### Hallazgos para el propietario
+
+- Hoy no hay ninguna clave de Last.fm: ni en el árbol, ni en la CI, ni en un `local.properties` de esta copia. Stash la inyectaba desde los secretos de su CI de release.
+- `listening_events.scrobbled` no distingue entre una escucha enviada, una rechazada y una cuya canción se borró.
+- `StashRadioEngine` no usa servidores de Stash: usa Last.fm y, como respaldo, YouTube Music.
+- En debug, `LogRedaction` tapa `sk`, `api_sig` y `token`, pero no `api_key`.
+- `SpotifyAuthManager` lleva en el código las credenciales de cliente OAuth de spotDL. Son una credencial compartida de un tercero.
+
+### Pendiente
+
+- Que el propietario decida los tres puntos de la sección 6:
+  - spotDL;
+  - la importación de Last.fm en Tu registro;
+  - Discogs.
+- Que apruebe la tabla.
+- Después, la fase 1.
+
 ## 19 de diciembre de 2026 · `chore/plan-smart-mix`: plan unificado y v0.2 Smart Mix (Claude Code)
 
 ### Punto de partida
