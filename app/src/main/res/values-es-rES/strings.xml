@@ -48,5 +48,5 @@
     <string name="skills_quality_title">Calidad de audio</string>
     <string name="skills_quality_subtitle">Calidad de streaming y descarga, fuentes sin pérdida</string>
     <string name="party_unavailable_title">%1$s todavía no está disponible</string>
-    <string name="party_unavailable_body">Escuchar con amigos y con tus otros dispositivos está previsto para la versión 0.4. En esta pantalla todavía no funciona nada.</string>
+    <string name="party_unavailable_body">Escuchar con amigos y con tus otros dispositivos está previsto para la versión 0.5. En esta pantalla todavía no funciona nada.</string>
 </resources>

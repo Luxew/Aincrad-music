@@ -1,5 +1,177 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 19 de diciembre de 2026 · `fix/prerelease-certificado`: «Debug pre-release» con build-tools 35.0.0 (Claude Code)
+
+### Punto de partida
+
+- El propietario autorizó publicar `v0.1.2-debug` si la ejecución 57 firmó con la clave estable.
+- [Resumen de la ejecución 57](https://github.com/Luxew/Aincrad-music/actions/runs/50321749649), leído con sesión el 19 de diciembre:
+  - `Signer #1 certificate DN: CN=Aincrad Music Debug, O=Luxew`;
+  - SHA-256 del certificado: `2c78cffa60c1c80fa5684b993d6dfbb09b62b74b986284490e50c699a096a4e1`;
+  - `unit` con 12.286 pruebas, 0 fallos, 0 errores y 11 omitidas;
+  - los tres avisos conocidos de alineación de 4 KiB (`libffmpeg`, `libffprobe`, `libpython`);
+  - el artefacto `aincrad-music-debug-apk` pesa 180 MB, con digest `sha256:a6d3a1fb9bb3716c9f5ad28dafb2c550382467d6e1e1bc746076ae85cdf74801`.
+- La condición se cumple. Pero «Debug pre-release» ya se había lanzado el 18 de diciembre a las 10:26 ([ejecución 3](https://github.com/Luxew/Aincrad-music/actions/runs/50326503068)) y había fallado en el paso «Read the signing certificate» con «could not read the signing certificate».
+- Nadie lo había anotado.
+- Ese paso (PR #31) y el de la versión con `aapt2` (PR #32) no habían funcionado nunca.
+- Mi lanzamiento del 19 de diciembre no llegó a crear ninguna ejecución: siguen siendo 3.
+
+### Cambios
+
+- `.github/workflows/debug-prerelease.yml`:
+  - un paso nuevo, «Prepare build-tools», instala si hace falta `build-tools;35.0.0`, la misma versión con la que Foundation Android leyó el certificado de este APK;
+  - los pasos del certificado y de la versión usan esa carpeta y ya no la más nueva de la imagen;
+  - si no encuentra el certificado, escribe en el registro las líneas de firmante de `apksigner` (datos públicos) antes de fallar.
+- AGENTS.md › Progreso.
+
+### Verificación
+
+- El archivo no tiene retornos de carro (0 CR).
+- No se pudo probar el flujo antes de lanzarlo: solo corre a mano y no hay SDK de Android en esta máquina.
+- El propietario decidió lanzarlo desde `fix/prerelease-certificado` sin esperar a la fusión. La [ejecución 4](https://github.com/Luxew/Aincrad-music/actions/runs/50499029508) (commit `608ad87`) pasó en 33 s y publicó la [pre-release `v0.1.2-debug`](https://github.com/Luxew/Aincrad-music/releases/tag/v0.1.2-debug):
+  - apunta a `df6bbcb`, con la versión 0.1.2 (código 163);
+  - firmada con la clave estable, con SHA-256 del certificado `2c78cffa60c1c80fa5684b993d6dfbb09b62b74b986284490e50c699a096a4e1`;
+  - el APK `aincrad-music-v0.1.2-debug.apk` pesa 191.342.403 bytes, con SHA-256 `70de73ff9474ea4f4954087816b25e74f3ded542890b45b3c36fbd5172a3cf50`.
+- Comprobado sin sesión:
+  - `curl -I` al APK responde `302 Found` hacia `release-assets.githubusercontent.com`;
+  - `api.github.com/repos/Luxew/Aincrad-music/releases` lista `v0.1.2-debug` como pre-release, no borrador, por encima de `v0.1.1-debug` y `v0.1.0-debug`.
+- La causa exacta, qué imprimió el `apksigner` más nuevo, no se puede ver. El registro de la ejecución 3 solo muestra el error, porque la salida iba a un archivo.
+
+### Pendiente
+
+- Fusionar este PR, después del #34 y el #35, para que `main` tenga el flujo arreglado.
+- Que el propietario pruebe `v0.1.2-debug` en el móvil. Hay que desinstalar `v0.1.1-debug` una última vez, porque cambia la clave.
+
+## 19 de diciembre de 2026 · `chore/auditoria-smart-mix`: fase 0 de Smart Mix (Claude Code)
+
+### Punto de partida
+
+- Fase 0 de v0.2 Smart Mix ([ROADMAP.md](ROADMAP.md#v02-smart-mix)), solo lectura.
+- Rama sobre `chore/plan-smart-mix`, que a su vez sale de `feat/foundation` en `df6bbcb`.
+
+### Cambios
+
+- Un solo archivo nuevo, [AUDITORIA_SMART_MIX.md](AUDITORIA_SMART_MIX.md), con:
+  - el mapa de los 21 métodos de Last.fm y quién los usa;
+  - la tabla KEEP / REPLACE / REMOVE-LATER / UNKNOWN, que incluye las piezas sociales y de servidores de Stash;
+  - el flujo desde la reproducción hasta el scrobble;
+  - las credenciales, sin valores;
+  - las interfaces de proveedores, sin código;
+  - 14 commits pequeños;
+  - los riesgos y las pruebas de regresión.
+- AGENTS.md › Progreso.
+- No se ha tocado código.
+
+### Lo que se hizo para auditar
+
+- Búsquedas con `git grep`:
+  - los métodos de la API;
+  - quién llama a cada función de `LastFmApiClient`;
+  - `LASTFM_*` en `app/build.gradle.kts`, `.github/` y Kotlin;
+  - cadenas hexadecimales de 32 caracteres, sin mostrar su valor;
+  - los hosts de Stash y el User-Agent `Stash/1.0`.
+- Lectura de:
+  - `LastFmScrobbler`;
+  - `ListeningRecorder`;
+  - `ListeningEventEntity`;
+  - `StashRadioEngine`;
+  - `RealArtistAboutEnricher`;
+  - `LastFmRecommendationSource`;
+  - `LogRedaction`;
+  - `data_extraction_rules.xml`;
+  - la copia archivada del flujo de release de Stash.
+- No se ejecutó la app ni se hizo ninguna petición de red.
+
+### Hallazgos para el propietario
+
+- Hoy no hay ninguna clave de Last.fm: ni en el árbol, ni en la CI, ni en un `local.properties` de esta copia. Stash la inyectaba desde los secretos de su CI de release.
+- `listening_events.scrobbled` no distingue entre una escucha enviada, una rechazada y una cuya canción se borró.
+- `StashRadioEngine` no usa servidores de Stash: usa Last.fm y, como respaldo, YouTube Music.
+- En debug, `LogRedaction` tapa `sk`, `api_sig` y `token`, pero no `api_key`.
+- `SpotifyAuthManager` lleva en el código las credenciales de cliente OAuth de spotDL. Son una credencial compartida de un tercero.
+
+### Pendiente
+
+- Que el propietario decida los tres puntos de la sección 6:
+  - spotDL;
+  - la importación de Last.fm en Tu registro;
+  - Discogs.
+- Que apruebe la tabla.
+- Después, la fase 1.
+
+## 19 de diciembre de 2026 · `chore/plan-smart-mix`: plan unificado y v0.2 Smart Mix (Claude Code)
+
+### Punto de partida
+
+- El propietario pidió juntar su documento «Aincrad Smart Mix» v2.0 con la planificación anterior.
+- El 18 de diciembre otra conversación ya había juntado la especificación v1, el v2 y su propio plan, pero lo dejó guardado solo en esa conversación. Su bloque A está en `main`:
+  - yt-dlp y los tokens PO (PR #26);
+  - la clave debug estable (PR #31);
+  - las actualizaciones desde este repositorio (PR #32);
+  - el paso a `main` en el PR #33, fusionado como `27a7c3f`.
+- La planificación de la navegación NerveGear de esta conversación ya estaba cumplida por los PR #16 a #21, con el reparto decidido el 17 de diciembre.
+- `docs/ROADMAP.md` no recogía Smart Mix.
+
+### Decisiones del propietario (19 de diciembre)
+
+- El plan unificado vive en el repositorio: `docs/ROADMAP.md`, `docs/SMART_MIX.md` y AGENTS.md. Deja de valer el «solo en esta conversación» del 18 de diciembre.
+- Smart Mix pasa a ser v0.2. Cardinal Sync pasa a v0.3, Dual Blades / Sword Skills a v0.4 y Yui / Party / Memory Crystal a v0.5.
+- Se publica `v0.1.2-debug` si la CI del PR #33 firmó con la clave estable.
+
+### Cambios
+
+- `docs/SMART_MIX.md` (nuevo): resume el documento v2.0 con palabras propias. Cubre:
+  - el alcance;
+  - Last.fm solo de salida, con los cuatro métodos;
+  - el historial local y sus campos;
+  - las fuentes de apoyo y sus límites;
+  - las seis mezclas y sus pesos iniciales;
+  - qué es reproducible y qué va a «Descubrimiento»;
+  - la arquitectura, la privacidad y el coste;
+  - los criterios de aceptación, los riesgos y las referencias.
+
+  El `.docx` no entra en el repositorio.
+- `docs/ROADMAP.md`:
+  - el estado real de v0.1;
+  - un nuevo v0.2 Smart Mix con:
+    - las fases 0 a 6, qué hace falta para avanzar y qué necesita cada una del propietario;
+    - la regla «aislar, sustituir, probar y solo entonces retirar»;
+    - dónde aparece cada cosa en el menú NerveGear;
+    - los restos de Stash que quedan;
+    - el orden y cómo se comprueba;
+  - las versiones siguientes renumeradas;
+  - los pendientes que cruzan versiones: pulido, lo que puede esperar y los requisitos antes de una release.
+- AGENTS.md:
+  - en «Leer primero», `docs/SMART_MIX.md`;
+  - en Progreso:
+    - los PR #32 y #33;
+    - los dos secretos de firma;
+    - la ejecución 57;
+    - el plan unificado;
+    - el siguiente paso.
+- Renumeración en la app:
+  - el texto de la pantalla Party (`party_unavailable_body`, en inglés y en `es-rES`) dice ahora versión 0.5;
+  - los comentarios de `NerveGearSections.kt` y `TopLevelDestination.kt` dicen v0.5.
+  - Ninguna prueba lee ese texto.
+- Las entradas anteriores de este registro conservan la numeración antigua.
+
+### Verificación
+
+- Comprobado que existen en el código todas las clases que cita el plan:
+  - `LastFmApiClient`, `LastFmScrobbler` y `LastFmCredentialsModule`;
+  - `LastFmRecommendationSource`, `LastFmRadioEngine` y `StashRadioEngine`;
+  - `ArtistAboutEnricher` y `TagPoolBuilder`;
+  - `ListeningStatsCalculator`, `RecapDeck` y `GenreNormalizer`;
+  - `DuplicateRules`, `ArtistFamilies`, `Freshness` y `DailyShuffle`;
+  - `ic_stat_stash`, `stashSongLink`, `LocalCreateTrackLink` y `Stash/1.0`.
+- La CI del PR compila y prueba el cambio de texto de Party.
+
+### Pendiente
+
+- Leer el certificado en el resumen de la ejecución 57, que pide sesión en GitHub, y publicar `v0.1.2-debug`.
+- La prueba en el móvil, a cargo del propietario.
+- La fase 0 de Smart Mix: `docs/AUDITORIA_SMART_MIX.md`.
+
 ## 18 de diciembre de 2026 · `feat/actualizaciones-aincrad`: actualizaciones desde este repositorio (Claude Code)
 
 ### Punto de partida

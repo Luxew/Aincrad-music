@@ -67,17 +67,32 @@ jobs:
           mv "${files[0]}" "aincrad-music-$TAG.apk"
           echo "APK_SHA256=$(sha256sum "aincrad-music-$TAG.apk" | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
-      # Which key signed it, from the APK itself (the runner image's newest build-tools). AGP's own debug key, which the
-      # CI uses without the stable key's secrets, is named "CN=Android Debug".
+      # The same build-tools as Foundation Android, whose summary already shows this APK's certificate in the format read
+      # below. With the runner image's newest build-tools instead, run 3 of this workflow (18 December) stopped at
+      # "could not read the signing certificate" on an APK that Foundation Android had read fine with 35.0.0.
+      - name: Prepare build-tools
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          [[ -x "$tools/apksigner" && -x "$tools/aapt2" ]] \
+            || "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'build-tools;35.0.0'
+          [[ -x "$tools/apksigner" && -x "$tools/aapt2" ]] || { echo "::error::no build-tools 35.0.0"; exit 1; }
+          echo "TOOLS=$tools" >> "$GITHUB_ENV"
+
+      # Which key signed it, from the APK itself. AGP's own debug key, which the CI uses without the stable key's
+      # secrets, is named "CN=Android Debug".
       - name: Read the signing certificate
         run: |
           set -euo pipefail
-          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
-          [[ -x "${tools}apksigner" ]] || { echo "::error::no apksigner in $ANDROID_HOME/build-tools"; exit 1; }
-          "${tools}apksigner" verify --print-certs "aincrad-music-$TAG.apk" > certs.txt
+          "$TOOLS/apksigner" verify --print-certs "aincrad-music-$TAG.apk" > certs.txt
           dn=$(sed -n 's/^Signer #1 certificate DN: //p' certs.txt)
           digest=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' certs.txt)
-          [[ -n "$dn" && "$digest" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::could not read the signing certificate"; exit 1; }
+          if [[ -z "$dn" || ! "$digest" =~ ^[0-9a-f]{64}$ ]]; then
+            # Public facts only: the signer lines say which key signed the APK, so the reason shows in the log.
+            grep -i 'signer' certs.txt || echo "apksigner printed no signer lines"
+            echo "::error::could not read the signing certificate"
+            exit 1
+          fi
           if [[ "$dn" == *"CN=Android Debug"* ]]; then stable=false; else stable=true; fi
           { echo "CERT_SHA256=$digest"; echo "STABLE_KEY=$stable"; } >> "$GITHUB_ENV"
 
@@ -86,9 +101,7 @@ jobs:
       - name: Check the tag against the APK's version
         run: |
           set -euo pipefail
-          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
-          [[ -x "${tools}aapt2" ]] || { echo "::error::no aapt2 in $ANDROID_HOME/build-tools"; exit 1; }
-          "${tools}aapt2" dump badging "aincrad-music-$TAG.apk" > badging.txt
+          "$TOOLS/aapt2" dump badging "aincrad-music-$TAG.apk" > badging.txt
           package=$(grep -m1 '^package:' badging.txt)
           name=$(sed -n "s/.* versionName='\([^']*\)'.*/\1/p" <<< "$package")
           code=$(sed -n "s/.* versionCode='\([^']*\)'.*/\1/p" <<< "$package")
