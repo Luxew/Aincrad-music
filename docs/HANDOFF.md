@@ -1,5 +1,78 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 19 de diciembre de 2026 · `chore/plan-smart-mix`: plan unificado y v0.2 Smart Mix (Claude Code)
+
+### Punto de partida
+
+- El propietario pidió juntar su documento «Aincrad Smart Mix» v2.0 con la planificación anterior.
+- El 18 de diciembre otra conversación ya había juntado la especificación v1, el v2 y su propio plan, pero lo dejó guardado solo en esa conversación. Su bloque A está en `main`:
+  - yt-dlp y los tokens PO (PR #26);
+  - la clave debug estable (PR #31);
+  - las actualizaciones desde este repositorio (PR #32);
+  - el paso a `main` en el PR #33, fusionado como `27a7c3f`.
+- La planificación de la navegación NerveGear de esta conversación ya estaba cumplida por los PR #16 a #21, con el reparto decidido el 17 de diciembre.
+- `docs/ROADMAP.md` no recogía Smart Mix.
+
+### Decisiones del propietario (19 de diciembre)
+
+- El plan unificado vive en el repositorio: `docs/ROADMAP.md`, `docs/SMART_MIX.md` y AGENTS.md. Deja de valer el «solo en esta conversación» del 18 de diciembre.
+- Smart Mix pasa a ser v0.2. Cardinal Sync pasa a v0.3, Dual Blades / Sword Skills a v0.4 y Yui / Party / Memory Crystal a v0.5.
+- Se publica `v0.1.2-debug` si la CI del PR #33 firmó con la clave estable.
+
+### Cambios
+
+- `docs/SMART_MIX.md` (nuevo): resume el documento v2.0 con palabras propias. Cubre:
+  - el alcance;
+  - Last.fm solo de salida, con los cuatro métodos;
+  - el historial local y sus campos;
+  - las fuentes de apoyo y sus límites;
+  - las seis mezclas y sus pesos iniciales;
+  - qué es reproducible y qué va a «Descubrimiento»;
+  - la arquitectura, la privacidad y el coste;
+  - los criterios de aceptación, los riesgos y las referencias.
+
+  El `.docx` no entra en el repositorio.
+- `docs/ROADMAP.md`:
+  - el estado real de v0.1;
+  - un nuevo v0.2 Smart Mix con:
+    - las fases 0 a 6, qué hace falta para avanzar y qué necesita cada una del propietario;
+    - la regla «aislar, sustituir, probar y solo entonces retirar»;
+    - dónde aparece cada cosa en el menú NerveGear;
+    - los restos de Stash que quedan;
+    - el orden y cómo se comprueba;
+  - las versiones siguientes renumeradas;
+  - los pendientes que cruzan versiones: pulido, lo que puede esperar y los requisitos antes de una release.
+- AGENTS.md:
+  - en «Leer primero», `docs/SMART_MIX.md`;
+  - en Progreso:
+    - los PR #32 y #33;
+    - los dos secretos de firma;
+    - la ejecución 57;
+    - el plan unificado;
+    - el siguiente paso.
+- Renumeración en la app:
+  - el texto de la pantalla Party (`party_unavailable_body`, en inglés y en `es-rES`) dice ahora versión 0.5;
+  - los comentarios de `NerveGearSections.kt` y `TopLevelDestination.kt` dicen v0.5.
+  - Ninguna prueba lee ese texto.
+- Las entradas anteriores de este registro conservan la numeración antigua.
+
+### Verificación
+
+- Comprobado que existen en el código todas las clases que cita el plan:
+  - `LastFmApiClient`, `LastFmScrobbler` y `LastFmCredentialsModule`;
+  - `LastFmRecommendationSource`, `LastFmRadioEngine` y `StashRadioEngine`;
+  - `ArtistAboutEnricher` y `TagPoolBuilder`;
+  - `ListeningStatsCalculator`, `RecapDeck` y `GenreNormalizer`;
+  - `DuplicateRules`, `ArtistFamilies`, `Freshness` y `DailyShuffle`;
+  - `ic_stat_stash`, `stashSongLink`, `LocalCreateTrackLink` y `Stash/1.0`.
+- La CI del PR compila y prueba el cambio de texto de Party.
+
+### Pendiente
+
+- Leer el certificado en el resumen de la ejecución 57, que pide sesión en GitHub, y publicar `v0.1.2-debug`.
+- La prueba en el móvil, a cargo del propietario.
+- La fase 0 de Smart Mix: `docs/AUDITORIA_SMART_MIX.md`.
+
 ## 18 de diciembre de 2026 · `feat/actualizaciones-aincrad`: actualizaciones desde este repositorio (Claude Code)
 
 ### Punto de partida

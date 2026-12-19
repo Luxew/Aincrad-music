@@ -60,5 +60,5 @@
     <string name="skills_quality_title">Audio quality</string>
     <string name="skills_quality_subtitle">Streaming and download quality, lossless sources</string>
     <string name="party_unavailable_title">%1$s isn\'t available yet</string>
-    <string name="party_unavailable_body">Listening together with friends and with your other devices is planned for version 0.4. Nothing on this screen works yet.</string>
+    <string name="party_unavailable_body">Listening together with friends and with your other devices is planned for version 0.5. Nothing on this screen works yet.</string>
 </resources>

@@ -33,7 +33,7 @@ enum class TopLevelDestination(
 @Serializable data object StatusRoute
 /** Skills: the equalizer, transitions (Playback) and Audio & Quality. */
 @Serializable data object SkillsRoute
-/** Party: sessions and devices, planned for v0.4; until then an honest empty screen. */
+/** Party: sessions and devices, planned for v0.5; until then an honest empty screen. */
 @Serializable data object PartyRoute
 
 @Serializable data object HomeRoute
