@@ -148,7 +148,7 @@ fun SkillsSectionScreen(
 }
 
 /**
- * Party: sessions and devices, planned for v0.4 (ROADMAP.md). Until then it says so plainly and offers nothing: no
+ * Party: sessions and devices, planned for v0.5 (ROADMAP.md). Until then it says so plainly and offers nothing: no
  * button that does nothing, no state that pretends to be ready.
  */
 @Composable
