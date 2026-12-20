@@ -68,7 +68,7 @@ class UpdateCheckWorkerRunTest {
             .isEqualTo("Paste links from SoundCloud. Sync tab OVERHAUL!")
         assertThat(posted.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString())
             .isEqualTo("Paste links from SoundCloud. Sync tab OVERHAUL!\nTap to see what's new.")
-        assertThat(posted.smallIcon.resId).isEqualTo(R.drawable.ic_stat_stash)
+        assertThat(posted.smallIcon.resId).isEqualTo(R.drawable.ic_stat_aincrad)
         // Stored trimmed for the sheet, and remembered as notified under the same tag.
         val prefs = context.getSharedPreferences(AppUpdater.PREFS, Context.MODE_PRIVATE)
         assertThat(prefs.getString("available_tag", null)).isEqualTo("v0.9.123")

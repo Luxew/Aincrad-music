@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_surface">#FF0D0D18</color>              <!-- StashSurface -->
-    <color name="widget_on_surface">#FFE8E8F0</color>           <!-- StashTextPrimary -->
-    <color name="widget_on_surface_variant">#FFA0A0B8</color>   <!-- StashTextSecondary -->
+    <color name="widget_surface">#FF19232E</color>              <!-- StashSurface: Black Swordsman's panel -->
+    <color name="widget_on_surface">#FFF2F6FA</color>           <!-- StashTextPrimary -->
+    <color name="widget_on_surface_variant">#FFA8B5C1</color>   <!-- StashTextSecondary -->
     <color name="widget_accent">#FF9E9E9E</color>               <!-- the neutral idle accent on dark (D9: no purple) -->
-    <color name="widget_placeholder_background">#FF1A1A2E</color> <!-- StashElevatedSurface -->
+    <color name="widget_placeholder_background">#FF212C38</color> <!-- StashElevatedSurface -->
 </resources>

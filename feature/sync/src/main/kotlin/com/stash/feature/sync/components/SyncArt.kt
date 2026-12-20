@@ -289,7 +289,7 @@ internal fun SpotifyMark(size: Dp, modifier: Modifier = Modifier) {
     Canvas(modifier.size(size)) {
         val s = this.size.minDimension
         drawCircle(Color(0xFF1DB954))
-        val ink = Color(0xFF06060C)
+        val ink = Color.Black // Spotify's own mark: black arcs on the green
         // Three arcs, widest on top, each a shallow curve bowing upward.
         listOf(
             Triple(0.26f, 0.39f, 0.072f),
