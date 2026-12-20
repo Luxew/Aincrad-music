@@ -1,5 +1,27 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 20 de diciembre de 2026 · `chore/prerelease-0.1.3`: versión 0.1.3 para probar la fase 1 (Claude Code)
+
+### Punto de partida
+
+- La clave en Ajustes (PR #40) se fusionó en `feat/foundation` en `2c2a43f`, con la [ejecución 65](https://github.com/Luxew/Aincrad-music/actions/runs/50666634974) en verde. Su primer intento de `debug` falló en 29 s por un `429 Too Many Requests` de Maven Central al resolver los plugins de Gradle; se relanzó ese trabajo y pasó.
+- El PR #41 llevó a `main` el candado, el estado del scrobble y la clave: `2ce96e1`, con la [ejecución 66](https://github.com/Luxew/Aincrad-music/actions/runs/50670147951) en verde (`unit`, `debug`, `native`).
+- El propietario autorizó el 20 de diciembre publicar `v0.1.3-debug` para probar la fase 1 en su móvil.
+
+### Cambios
+
+- `app/build.gradle.kts`: `versionName` 0.1.3 y `versionCode` 164. «Debug pre-release» exige que la etiqueta coincida con el `versionName` del APK, y Android y el actualizador solo instalan un `versionCode` mayor.
+- `debug-prerelease.yml`: la etiqueta propuesta pasa a `v0.1.3-debug`.
+- AGENTS.md › Progreso.
+
+### Publicación
+
+- Tras fusionar este PR y llevar `feat/foundation` a `main`, «Debug pre-release» se lanza con el APK de la CI de ese último PR, que construye el mismo árbol que `main`. La ejecución, el certificado y los SHA-256 se apuntan en la tarea siguiente.
+
+### Pendiente
+
+- La prueba del propietario con `v0.1.3-debug`: su clave en Ajustes › Last.fm, conectar, Now Playing, un scrobble y el modo avión con varias escuchas. Se instala encima de `v0.1.2-debug`, firmada con la misma clave estable.
+
 ## 20 de diciembre de 2026 · `feat/lastfm-clave-ajustes`: fase 1 de Smart Mix, la clave de Last.fm en Ajustes (Claude Code)
 
 ### Punto de partida
@@ -51,8 +73,8 @@
 
 ### Pendiente
 
-- Fusionar este PR en `feat/foundation` cuando la CI pase, y llevar la fase 1 a `main`.
-- Una pre-release nueva para la prueba en el móvil, si el propietario la autoriza: añadir su clave en Ajustes › Last.fm, conectar, ver Now Playing, un scrobble, y el modo avión con varias escuchas (cada una llega una vez).
+- Hecho: PR #40, fusionado en `feat/foundation` en `2c2a43f` (ejecución 65), y en `main` con el PR #41 (`2ce96e1`, ejecución 66).
+- La prueba en el móvil, con `v0.1.3-debug` (autorizada el 20 de diciembre): añadir su clave en Ajustes › Last.fm, conectar, ver Now Playing, un scrobble, y el modo avión con varias escuchas (cada una llega una vez).
 - La clave del build sigue sirviendo a quien compile la app con la suya en `local.properties`.
 
 ## 19 de diciembre de 2026 · `feat/lastfm-estado-scrobble`: fase 1 de Smart Mix, el estado del scrobble (Claude Code)
