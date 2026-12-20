@@ -166,11 +166,16 @@ El bloque C.1 (`feat/sin-restos-stash`) quitó de Ajustes:
 - «Export for / Import from Stash on the web» y «Send to computer» (Stash de escritorio);
 - «Star Stash on GitHub», que pasa a «Aincrad Music en GitHub» y «Basado en Stash» (el crédito y la GPL).
 
+El bloque C.2 (`feat/textos-aincrad`) cambió los textos:
+
+- «Stash» como nombre de la app pasa a «Aincrad Music» en todos los idiomas, y en los textos fijos del código que se ven (avisos, notificaciones, Discord, ListenBrainz, la etiqueta del codificador y las letras `.lrc`);
+- los nombres de función pasan a «Aincrad»: «Aincrad Mixes», las radios «Aincrad» y «Aincrad Classic»;
+- siguen diciendo «Stash» los créditos y la GPL, lo que solo existe con servicios de Stash (su web, sus cuentas, su Tidal, sus donaciones, Listen Together, Community) y la carpeta «Stash» de Google Drive, que es el nombre real de la carpeta.
+
 Queda:
 
 - `ic_stat_stash`, el vinilo de Stash en la notificación;
 - la imagen de reserva de Discord, que apunta al repositorio de Stash;
-- los textos que aún dicen «Stash» como nombre de la app. Acerca de mantiene los créditos y el aviso GPL de Stash;
 - el User-Agent `Stash/1.0`, que se cambia en la fase 3;
 - el código sin entradas (`stashSongLink`, `LocalCreateTrackLink`, la hoja de compartir mezclas, las pantallas sociales), que se borra en la fase 5.
 

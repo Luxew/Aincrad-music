@@ -289,7 +289,7 @@ internal enum class OpenLinkKind(val title: String, val subtitle: String, val op
     TIDAL_ALBUM("Tidal album link · Open", "See the full album and play it"),
     TIDAL_TRACK("Tidal song link · Open", "See the full album, at this song"),
     /** A Tidal playlist, artist, mix or video: said at once, nothing to tap. */
-    TIDAL_UNSUPPORTED("Tidal link not supported yet", "Stash opens Tidal albums and songs", opens = false),
+    TIDAL_UNSUPPORTED("Tidal link not supported yet", "Aincrad Music opens Tidal albums and songs", opens = false),
 }
 
 internal fun openLinkKind(url: String): OpenLinkKind = when (MusicLinks.find(url)) {

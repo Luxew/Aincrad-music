@@ -66,9 +66,9 @@ internal object UnplayableMessages {
     fun skipped(codec: String?, title: String?): String {
         val song = title?.takeIf { it.isNotBlank() }?.let { "“$it”" }
         return when {
-            codec != null -> "Stash can't play $codec files on this phone yet, so it skipped ${song ?: "a song"}."
-            song != null -> "Stash couldn't play $song on this phone, so it skipped it."
-            else -> "Stash couldn't play a song on this phone, so it skipped it."
+            codec != null -> "Aincrad Music can't play $codec files on this phone yet, so it skipped ${song ?: "a song"}."
+            song != null -> "Aincrad Music couldn't play $song on this phone, so it skipped it."
+            else -> "Aincrad Music couldn't play a song on this phone, so it skipped it."
         }
     }
 
@@ -78,7 +78,7 @@ internal object UnplayableMessages {
      * one's format when the phone can't decode that format at all.
      */
     fun stopped(run: Int, queueSize: Int, codec: String?): String {
-        val why = codec?.let { "Stash can't play $it files on this phone yet." }
+        val why = codec?.let { "Aincrad Music can't play $it files on this phone yet." }
         return when {
             run >= queueSize && queueSize <= 1 && why != null -> why
             run >= queueSize -> listOfNotNull(why, "None of the songs in this queue can play right now.").joinToString(" ")

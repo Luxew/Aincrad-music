@@ -157,7 +157,7 @@ object SignalPathExplainer {
         val dspInPath = eqInPath || retuned
         val float = SampleFormat.FLOAT.label
         stages += SignalStage(
-            title = "Stash",
+            title = "Aincrad Music",
             detail = when {
                 bitPerfect -> "Untouched · EQ and normalization bypassed for bit-perfect"
                 retuned && eqInPath -> "${retunedTo(tuningHz!!)} · EQ / normalization in $float (no truncation)"

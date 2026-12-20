@@ -95,6 +95,9 @@ class HistoryMixesVectorsTest {
         assertWithMessage("$why: albums").that(items.map { it.album }).isEqualTo(want.map { it.jsonObject["album"]?.jsonPrimitive?.content })
     }
 
+    /** Aincrad Music says "library" where the web says "Stash" (block C.2); the rest of each line stays the web's. */
+    private fun library(web: String) = web.replace("your Stash", "your library")
+
     private fun cardSame(why: String, c: HistoryMixes.MixCard, want: JsonObject) {
         assertWithMessage("$why: card when").that(c.`when`).isEqualTo(want["when"]!!.jsonPrimitive.content)
         assertWithMessage("$why: card who").that(c.who).isEqualTo(want["who"]!!.jsonPrimitive.content)
@@ -209,7 +212,7 @@ class HistoryMixesVectorsTest {
             for ((s, w) in notIn.zip(wantLost)) itemSame("$name / lost ${s.songKey}", s, w["item"]!!.jsonObject)
             lost += notIn.size
             assertWithMessage("$name: its line").that(words.lostLine(notIn.size)).isEqualTo(c["lostLine"]!!.jsonPrimitive.content)
-            assertWithMessage("$name: its Play").that(res.getString(R.string.record_mixes_lost_play, words.songs(notIn.size))).isEqualTo(c["lostPlay"]!!.jsonPrimitive.content)
+            assertWithMessage("$name: its Play").that(res.getString(R.string.record_mixes_lost_play, words.songs(notIn.size))).isEqualTo(library(c["lostPlay"]!!.jsonPrimitive.content))
         }
         assertThat(artists).isAtLeast(50)
         assertThat(lost).isAtLeast(400)
@@ -245,11 +248,11 @@ class HistoryMixesVectorsTest {
         fun said(part: String, k: String) = w[part]!!.jsonObject[k]!!.jsonPrimitive.content
         assertThat(">${res.getString(R.string.record_mixes_top_artists)}</h2>").isEqualTo(said("page", ">Top artists</h2>"))
         assertThat(">${res.getString(R.string.record_mixes_top_songs)}</h2>").isEqualTo(said("page", ">Top songs</h2>"))
-        assertThat(">${res.getString(R.string.record_mixes_lost)}</h2>").isEqualTo(said("page", ">Not in your Stash yet</h2>"))
+        assertThat(">${res.getString(R.string.record_mixes_lost)}</h2>").isEqualTo(library(said("page", ">Not in your Stash yet</h2>")))
         assertThat(">${res.getString(R.string.record_mixes_show_more)}</button>").isEqualTo(said("page", ">Show more</button>"))
         assertThat("aria-label=\"${res.getString(R.string.record_mixes_artist_open, "{a.name}")}\"").isEqualTo(said("page", "aria-label=\"Open your most played songs by {a.name}\""))
         assertThat("aria-label=\"${res.getString(R.string.record_mixes_artist_play, "{a.name}")}\"").isEqualTo(said("page", "aria-label=\"Play your most played songs by {a.name}\""))
-        assertThat("aria-label=\"${res.getString(R.string.record_mixes_lost_play, "{songs(lost.length)}")}\"").isEqualTo(said("page", "aria-label=\"Play the {songs(lost.length)} not in your Stash yet\""))
+        assertThat("aria-label=\"${res.getString(R.string.record_mixes_lost_play, "{songs(lost.length)}")}\"").isEqualTo(library(said("page", "aria-label=\"Play the {songs(lost.length)} not in your Stash yet\"")))
         assertThat(res.getQuantityString(R.plurals.record_mixes_lost_line, 2, 2).removePrefix("2 songs"))
             .isEqualTo(said("page", "{songs(lost.length)} you loved and haven’t played in a year. Like one to keep it.").removePrefix("{songs(lost.length)}"))
         assertThat("aria-label=\"${res.getString(R.string.record_song_more, "{item.title}")}\"").isEqualTo(said("row", "aria-label=\"More for {item.title}\""))

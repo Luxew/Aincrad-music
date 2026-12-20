@@ -51,18 +51,18 @@
     <string name="record_way_spotify_time">Spotify enviao por correo nuns poucos días­</string>
     <string name="record_way_spotify_waiting">Esperando por Spotify • solicitado o %1$s</string>
     <string name="record_lastfm_progress">Páxina %1$s de %2$s • %3$s</string>
-    <string name="record_lastfm_done_part">%1$s listo, %2$s deles esta vez. As reproduccións que Spotify ou Stash xa tiñan foron contadas unha vez.</string>
+    <string name="record_lastfm_done_part">%1$s listo, %2$s deles esta vez. As reproduccións que Spotify ou Aincrad Music xa tiñan foron contadas unha vez.</string>
     <string name="record_lastfm_idle_had">%1$s listo de %2$s. Conecta Last.fm como %2$s para trae-los máis novos.</string>
     <string name="record_lastfm_idle_bring">Trae tódolos teus scrobbles como %1$s.</string>
     <string name="record_lastfm_after_spotify">Despois da importación de Spotify en curso</string>
-    <string name="record_lastfm_hours_note">Last.fm non di canto tempo escoitaches, entón Stash conta a duración de cada canción, de Spotify, a túa biblioteca ou o propio Last.fm.</string>
+    <string name="record_lastfm_hours_note">Last.fm non di canto tempo escoitaches, entón Aincrad Music conta a duración de cada canción, de Spotify, a túa biblioteca ou o propio Last.fm.</string>
     <string name="record_in_mixes_title">Usar o teu disco nas mesturas</string>
     <string name="record_kept_out_put_back_failed">Non se puido recuperar agora mesmo. Téntao de novo.</string>
     <string name="record_mix_card_from_to">Dende %1$s en %2$d ata %3$s en %4$d</string>
     <string name="record_lastfm_remove_failed">Non se puideron borrar agora. Téntao de novo.</string>
     <string name="record_intake_busy">Hai unha importación en curso. Engádeo cando remate.</string>
     <string name="record_import_taste">Calculando o teu gusto…</string>
-    <string name="record_in_mixes_subtitle">As túas mesturas, Daily Discover e as túas mesturas de Stash, apóianse nos artistas que che gustan dende hai anos e deixan fora as cancións que te saltas. Desctivado guíanse polo que reproduces aquí.</string>
+    <string name="record_in_mixes_subtitle">As túas mesturas, Daily Discover e as túas mesturas de Aincrad, apóianse nos artistas que che gustan dende hai anos e deixan fora as cancións que te saltas. Desctivado guíanse polo que reproduces aquí.</string>
     <string name="record_kept_out_on">As cancións que agochaches en Spotify ou que segues saltando permanecen fora das túad mesturas.Recupera unha é poderá soar nas túas próximas mesturas.</string>
     <string name="record_kept_out_off">Istas quedan fora do teu historial de mesturas. Recupera unha e poderá soar de novo.</string>
     <plurals name="record_done_playlists">
@@ -73,7 +73,7 @@
         <item quantity="one">%1$s canción que che gusta</item>
         <item quantity="other">%1$s cancións que che gustan</item>
     </plurals>
-    <string name="record_lastfm_reconnect_title">Last.fm pechou a sesión de Stash</string>
+    <string name="record_lastfm_reconnect_title">Last.fm pechou a sesión de Aincrad Music</string>
     <string name="record_lastfm_reconnect_body">Conecta a mesma conta de novo e seguirá dende onde parou. Outra conta comeza de novo e os scrobbles que xa están quedan.</string>
     <string name="record_way_lastfm_time">Uns minutos, unha vez que te conectes</string>
     <string name="record_mixes_shelf">Do teu disco</string>
@@ -97,7 +97,7 @@
     <string name="record_lastfm_unavailable_body">Téngao de novo dentro dun chisco. O que xa chegou ata agora queda.</string>
     <string name="record_card_hide_keep_mixes">Mostrar esta carta — as túas mezclas permanecen</string>
     <string name="record_stopped_body">A páxina quedou sen espacio ou bloqueouse. As túas reproduccións están a salvo.</string>
-    <string name="record_import_open_title">Abre o zip con Stash</string>
+    <string name="record_import_open_title">Abre o zip con Aincrad Music</string>
     <string name="record_mix_constants_sub">Cancións ás que voltas, ano tras ano</string>
     <string name="record_preview_import">Importar</string>
     <plurals name="record_plays">
@@ -111,7 +111,7 @@
     <string name="record_most_played">Máis reproducidos: %1$s</string>
     <string name="record_card_hidden_keep_mixes">Carta agochada. As túas mezclas permanecen en Pantalla Principal. Axustes › Apariencia › Disposición da Pantalla Principal tráea de volta.</string>
     <string name="record_invite_title">Preme o teu historial</string>
-    <string name="record_invite_body">Cada ano que escoitaches, nun sitio: dende Spotify, Last.fm ou Stash.</string>
+    <string name="record_invite_body">Cada ano que escoitaches, nun sitio: dende Spotify, Last.fm ou Aincrad Music.</string>
     <string name="record_invite_start">Comezar</string>
     <string name="record_invite_hide">Agochar Preme o teu historial</string>
     <string name="record_close">Pechar</string>
@@ -119,15 +119,15 @@
     <string name="record_note_share_dropped">Non se abriu o menú de compartit: o historial pechóuse primeiro.</string>
     <string name="record_share">Compartir</string>
     <string name="record_waiting_how">Outros xeitos</string>
-    <string name="record_import_intro">Cada ano que escoitaches, nun só sitio. As túas reproduccións en Stash xa están aquí: comeza con Spotify ou Last.fm, e engade as outras cando queiras.</string>
+    <string name="record_import_intro">Cada ano que escoitaches, nun só sitio. As túas reproduccións en Aincrad Music xa están aquí: comeza con Spotify ou Last.fm, e engade as outras cando queiras.</string>
     <string name="record_import_working_title">Traendo as túas escoitas</string>
-    <string name="record_lastfm_done">%1$s listo. As reproduccións que Spotify ou Stash xa tiñan foron contadas unha vez.</string>
+    <string name="record_lastfm_done">%1$s listo. As reproduccións que Spotify ou Aincrad Music xa tiñan foron contadas unha vez.</string>
     <string name="record_lastfm_done_none">Nada novo en Last.fm dende a derradeira vez. Estás actualizado.</string>
-    <string name="record_lastfm_idle_connect">Tódolos teus scrobbles, xunto co teu historial con Spotify e Stash.</string>
+    <string name="record_lastfm_idle_connect">Tódolos teus scrobbles, xunto co teu historial con Spotify e Aincrad Music.</string>
     <string name="record_mixes_show_all">Amosar todo</string>
     <string name="record_mix_saved">Gardado\"%1$s\" na túas listas de reproducción</string>
     <string name="record_lastfm_settings_title">Importar de Last.fm</string>
-    <string name="record_lastfm_remove_subtitle">O teu historial de Spotify e as túas reproduccións de Stash quedan.</string>
+    <string name="record_lastfm_remove_subtitle">O teu historial de Spotify e as túas reproduccións de Aincrad Music quedan.</string>
     <string name="record_lastfm_remove_body">Deixan o teu historial neste teléfono de. O teu historial de Spotify e o teu perfil de Last.fm quedan como están.</string>
     <string name="record_mix_artist">O teu %1$s</string>
     <string name="record_mix_artist_sub">As cancións que máis reproduciches, dende %1$d</string>
@@ -189,7 +189,7 @@
         <item quantity="one">%1$d canción</item>
         <item quantity="other">%1$d cancións</item>
     </plurals>
-    <string name="record_unfinished_notice">Abre Stash para tentalo de novo: nada será contado dúas veces.</string>
+    <string name="record_unfinished_notice">Abre Aincrad Music para tentalo de novo: nada será contado dúas veces.</string>
     <string name="record_done_nothing">O teu disco está actualizado</string>
     <string name="record_way_lastfm_what">Tódolos teus scrobbles.</string>
     <plurals name="record_lastfm_scrobbles">
@@ -212,7 +212,7 @@
     <string name="record_waiting_body">Solicitado o %1$s. Last.fm pode servir mentres tanto.</string>
     <string name="record_pressing_title">Premendo o teu disco</string>
     <string name="record_import_each">Engade cada un como chega.</string>
-    <string name="record_import_private">Stash le o arquivo neste teléfono. Nada se sube.</string>
+    <string name="record_import_private">Aincrad Music le o arquivo neste teléfono. Nada se sube.</string>
     <string name="record_preview_already">Xa está na túa biblioteca</string>
     <string name="record_lastfm_remove_busy">Hai unha importación en curso. Bórraos cando remate.</string>
     <string name="record_sources_label">Fontes no teu historial</string>
@@ -257,13 +257,13 @@
     </plurals>
     <string name="record_mixes_artist_open">Abri-las túas cancións máis escoitadas de %1$s</string>
     <string name="record_mixes_artist_play">Reproducir as túas cancións máis escoitadas de %1$s</string>
-    <string name="record_mixes_lost">Ainda non está no teu Stash</string>
+    <string name="record_mixes_lost">Ainda non está no teu Aincrad Music</string>
     <string name="record_stopped_title">O teu disco detívose</string>
     <plurals name="record_mixes_lost_line">
         <item quantity="one">%1$d canción que che encantaba e que non escoitaches durante un ano. Preme Gústame nunha para mantela.</item>
         <item quantity="other">%1$d cancións que che encantaban e que non escoitaches durante un ano. Preme Gústame nunha para mantela.</item>
     </plurals>
-    <string name="record_mixes_lost_play">Reproducir \"Ainda non no teu Stash\" %1$s</string>
+    <string name="record_mixes_lost_play">Reproducir \"Ainda non no teu Aincrad Music\" %1$s</string>
     <string name="record_like_failed">Non se puido engadir ás cancións favoritas</string>
     <string name="record_unlike_failed">Non se puido eliminar das cancións favoritas</string>
     <string name="record_song_added_to_queue">Engadido á cola</string>
@@ -306,7 +306,7 @@
     </plurals>
     <string name="record_preview_cancel">Cancelar</string>
     <string name="record_preview_add">Engadir outro arquivo</string>
-    <string name="record_preview_private">Nada está gardado ata que ti o importes. Stash le o arquivo neste teléfono. Nada se sube.</string>
+    <string name="record_preview_private">Nada está gardado ata que ti o importes. Aincrad Music le o arquivo neste teléfono. Nada se sube.</string>
     <string name="record_error_nothing_new_title">Xa engadiches este</string>
     <plurals name="record_done_plays">
         <item quantity="one">%1$s reproducción</item>

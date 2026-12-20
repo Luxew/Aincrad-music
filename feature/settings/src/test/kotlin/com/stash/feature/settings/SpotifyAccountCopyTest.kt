@@ -27,7 +27,7 @@ class SpotifyAccountCopyTest {
         val message = String.format(strings.getValue("settings_spotify_other_account_body"), "Rawn", "Sam")
 
         assertThat(message).isEqualTo(
-            "Stash is connected to Spotify as Rawn, but you just signed in as Sam. " +
+            "Aincrad Music is connected to Spotify as Rawn, but you just signed in as Sam. " +
                 "To reconnect Rawn, sign in again with Rawn's email or Google account. " +
                 "To switch to Sam, tap Disconnect on the Spotify card first.",
         )
@@ -37,7 +37,7 @@ class SpotifyAccountCopyTest {
         val message = String.format(strings.getValue("settings_spotify_other_account_body_unnamed"), "Rawn")
 
         assertThat(message).isEqualTo(
-            "Stash is connected to Spotify as Rawn, but you just signed in with a different account. " +
+            "Aincrad Music is connected to Spotify as Rawn, but you just signed in with a different account. " +
                 "To reconnect Rawn, sign in again with Rawn's email or Google account. " +
                 "To switch accounts, tap Disconnect on the Spotify card first.",
         )

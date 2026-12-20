@@ -104,7 +104,7 @@ class HiResOutputControllerTest {
         bufferTier = 1,
     )
 
-    private fun stashStage() = controller.signalPath.value!!.stages.first { it.title == "Stash" }.detail
+    private fun stashStage() = controller.signalPath.value!!.stages.first { it.title == "Aincrad Music" }.detail
 
     @Test fun `the signal path says when the music is retuned - by the stream, not the setting`() = runTest(dispatcher) {
         runCurrent()

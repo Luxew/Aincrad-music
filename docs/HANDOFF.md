@@ -1,5 +1,54 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 20 de diciembre de 2026 · `feat/textos-aincrad`: bloque C.2, la app se llama Aincrad Music en sus textos (Claude Code)
+
+### Punto de partida
+
+- Rama desde `feat/sin-restos-stash` (C.1, PR #44), porque toca los mismos recursos de Ajustes.
+- Inventario: 197 cadenas en inglés con «Stash» y sus traducciones en 17 idiomas, más unos 30 textos fijos en Kotlin que se ven o salen del móvil.
+
+### Reglas
+
+- Por defecto, «Stash» como nombre de la app pasa a «Aincrad Music».
+- Nombres de función, a «Aincrad»: `settings_stash_mixes_title` («Aincrad Mixes»), `record_in_mixes_subtitle`, `radio_engine_stash` y `radio_engine_classic` (y sus versiones de Ajustes).
+- «Not in your Stash yet» (`record_mixes_lost*`) habla de la biblioteca: «library» en inglés, «biblioteca» en español y en polaco.
+- Inglés: «a Stash» pasa a «an Aincrad Music». Francés: «de Stash» y «que Stash» pasan a «d’Aincrad Music» y «qu’Aincrad Music».
+- No cambian (lista en el script, por clave):
+  - el módulo `feature/community` entero;
+  - claves de la web de Stash, sus cuentas, el espejo de «me gusta», donaciones y apoyo, «Send to computer», QR, Listen Together, salas, DJ, sesiones, «Play on…», la sección Community de Inicio, `station_share_text`, `home_cd_discord` y los anuncios del ticker;
+  - Acerca de: «Based on Stash» y los avisos de código abierto;
+  - el Tidal de Stash y sus servidores (`settings_addons_tidal_check*`, `_stash_desc`, `_own_desc`, `_use_stash*`): el relé sigue apagado;
+  - `settings_cloud_gdrive_backup_default_subtitle`: la carpeta de Google Drive se llama de verdad «Stash» (`DriveFolders.ROOT_NAME`).
+- Textos fijos en Kotlin que cambian: `UnplayableMessages`, la etapa «Stash» de `SignalPath`, «Stash Liked Songs» de `LikeDestinationSheet`, el diagnóstico de trabajo en segundo plano, la cabecera del informe de fallos, el nombre en Discord, el aviso de enlaces de Tidal, `media_player` y `submission_client` de ListenBrainz, `Destination.STASH.serviceName`, el canal de notificación de actualizaciones, `ENCODER=`, `[by:]` de las letras, el filtro «Stash» de Me gusta, el aviso de la carpeta de descargas, el pie y el aviso de privacidad del recap de Last.fm y el aviso de Tidal de la búsqueda.
+- No cambian: User-Agent, cabeceras `X-Stash-*`, nombres de wakelock, rutas de carpetas, el nombre del mix sembrado «Stash Discover» (la migración lo busca por ese nombre) y los textos de pantallas que siguen apagadas (Made for you, compartir mezclas, Listen Together).
+
+### Cambios
+
+- 36 archivos de recursos: 833 líneas en 17 idiomas (inglés 108; alemán, francés, portugués de Brasil y chino 91; español 90; coreano 58; italiano 46; gallego 43; ruso 21; árabe, persa, filipino, hindi, maratí y polaco 17; indonesio 1). Siguen 430 líneas con «Stash», todas de la lista de arriba.
+- Una frase en español rehecha a mano: «Su versión más reciente necesita una versión de Aincrad Music más reciente que esta».
+- 20 archivos Kotlin con textos fijos, o con comentarios que los citan.
+- Pruebas actualizadas: `UndecodableAudioTest`, `PlayerRepositoryUndecodableTest`, `SignalPathExplainerTest`, `HiResOutputControllerTest`, `BackgroundWorkDiagnosticsContributorTest`, `UpdateCheckWorkerRunTest`, `AppUpdaterTest`, `MetadataEmbedderArgsTest`, `LyricsSidecarWriterTest`, `LastFmRecapViewModelTest`, `AddonScreensTest`, `AddFromLinkSharedTest`, `FlacUpgradeUiStateTest`, `SpotifyAccountCopyTest`, `CloudAccountCardsTest` y `TasteWordsTest`.
+- `LastfmWordsTest` y `HistoryMixesVectorsTest` comparan con los vectores de la web de Stash: siguen leyendo la web y aceptan el nombre de Aincrad («library» en «Not in your Stash yet») donde la web dice «Stash».
+- AGENTS.md › Progreso y docs/ROADMAP.md › Restos de Stash.
+
+### Resultados locales
+
+Con JDK 17 y `--max-workers=2`, solo las clases de prueba que tocan textos cambiados (`--tests`):
+
+- `core:data` (diagnóstico, notificaciones de actualización, informe de fallos): 4 clases, 41 pruebas, 0 fallos.
+- `core:media`: 4 clases, 58 pruebas, 1 fallo que no viene de este cambio. `SignalPathExplainerTest` › «a fractional reference keeps its decimal» encuentra la etapa por su nombre nuevo, pero este Windows escribe «431,5 Hz» con coma, y la prueba espera «431.5». La CI corre en inglés.
+- `data:download` (`MetadataEmbedderArgsTest`): 13 pruebas, 0 fallos. `data:lyrics` (`LyricsSidecarWriterTest`): 11, 0 fallos.
+- `feature:settings` (pantallas de complementos, búsqueda, nube, Spotify, FLAC): 7 clases, 99 pruebas, 0 fallos.
+- `feature:listening`: 2 clases, 28 pruebas, 1 fallo por la misma causa: «Your septiembre on Last.fm», con el nombre del mes en el idioma de este Windows.
+- `feature:record`: 5 clases, 27 pruebas. `HistoryMixesVectorsTest` falló al principio en una tercera comparación con la web («lostPlay»). Se arregló con la misma regla y se repitió: 11 pruebas, 0 fallos, `BUILD SUCCESSFUL in 4m 38s`.
+- Compilan sin errores `feature:library`, `feature:search`, `feature:home`, `feature:nowplaying` y `feature:sync`.
+- El módulo `app` no se compila aquí: su APK no se puede construir en Windows. La CI lo comprueba, junto con el resto de las pruebas.
+
+### Pendiente
+
+- La CI de este PR, fusionarlo y llevarlo a `main`.
+- C.3 (gráficos): `ic_stat_stash`, la imagen de reserva de Discord, el logotipo en el morado de Stash y los tonos fijos `#06060C` y `#0D0D18`.
+
 ## 20 de diciembre de 2026 · `feat/sin-restos-stash`: bloque C.1, fuera de Ajustes lo que solo sirve con Stash (Claude Code)
 
 ### Punto de partida
@@ -26,10 +75,11 @@
 - `gradlew :feature:settings:testDebugUnitTest` (JDK 17, `--max-workers=2`): `BUILD SUCCESSFUL in 11m 37s`. 51 clases y 424 pruebas, 0 fallos, 0 errores, 0 omitidas; `SettingsSearchTargetsTest` pasa sus 8, con las 2 nuevas.
 - El módulo `app` no se compiló aquí: su APK no se puede construir en Windows. Lo comprueba la CI.
 
-### Pendiente
+### Publicación
 
-- La CI de este PR, fusionarlo y llevarlo a `main`.
-- C.2 (textos: «Stash» como nombre de la app pasa a «Aincrad Music» en todos los idiomas; Acerca de mantiene los créditos) y C.3 (gráficos).
+- PR #44, con la [ejecución 69](https://github.com/Luxew/Aincrad-music/actions/runs/50679200277): el primer intento de `unit` y `debug` falló en unos 30 s por un `429 Too Many Requests` de Maven Central al resolver los plugins de Gradle. Se relanzaron esos dos trabajos y pasaron; `native` pasó a la primera.
+- Fusionado en `feat/foundation` en `a84d79f` («Create a merge commit»). El PR #45 lo llevó a `main` en `0bb98f8`, con la [ejecución 70](https://github.com/Luxew/Aincrad-music/actions/runs/50683760602) en verde (`unit`, `debug`, `native`); `main` y `feat/foundation` quedan con el mismo árbol.
+- Siguen C.2 (textos, entrada de arriba) y C.3 (gráficos).
 
 ## 20 de diciembre de 2026 · `chore/prerelease-0.1.3`: versión 0.1.3 para probar la fase 1 (Claude Code)
 

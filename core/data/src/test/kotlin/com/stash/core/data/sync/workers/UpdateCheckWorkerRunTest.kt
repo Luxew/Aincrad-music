@@ -63,7 +63,7 @@ class UpdateCheckWorkerRunTest {
         assertThat(run()).isInstanceOf(ListenableWorker.Result.Success::class.java)
 
         val posted = notifications.single()
-        assertThat(posted.extras.getString(Notification.EXTRA_TITLE)).isEqualTo("Stash 0.9.123 is ready")
+        assertThat(posted.extras.getString(Notification.EXTRA_TITLE)).isEqualTo("Aincrad Music 0.9.123 is ready")
         assertThat(posted.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
             .isEqualTo("Paste links from SoundCloud. Sync tab OVERHAUL!")
         assertThat(posted.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString())

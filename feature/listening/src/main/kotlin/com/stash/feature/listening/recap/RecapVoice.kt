@@ -20,7 +20,7 @@ enum class RecapSource(val routeValue: String) {
  * The words that change with a recap's source, so the same cards and share images say whose
  * listening it is. A Last.fm recap is labelled Last.fm everywhere (owner rule): its title ("Your
  * October on Last.fm"), its intro ("You scrobbled"), a "Scrobbles from Last.fm" credit on the
- * intro and summary, and every share image's footer ("Stash · Last.fm · October 2026"). It has no
+ * intro and summary, and every share image's footer ("Aincrad Music · Last.fm · October 2026"). It has no
  * end actions: its songs may not be in the library.
  */
 data class RecapVoice(val source: RecapSource) {
@@ -39,7 +39,7 @@ data class RecapVoice(val source: RecapSource) {
     val credit: String? get() = if (lastFm) LastFmRecapVoice.CREDIT else null
 
     /** The share images' footer. */
-    fun footer(longName: String): String = if (lastFm) "Stash · Last.fm · $longName" else "Stash · $longName"
+    fun footer(longName: String): String = if (lastFm) "Aincrad Music · Last.fm · $longName" else "Aincrad Music · $longName"
 
     /** The share image's file-name prefix. */
     val filePrefix: String get() = if (lastFm) "stash lastfm" else "stash"
@@ -77,7 +77,7 @@ internal object LastFmRecapVoice {
 
     fun failure(reason: LastFmRecapException.Reason?): String = when (reason) {
         LastFmRecapException.Reason.PRIVATE ->
-            "This Last.fm profile keeps its listening private, so Stash can't read it. You can change that in Last.fm's privacy settings."
+            "This Last.fm profile keeps its listening private, so Aincrad Music can't read it. You can change that in Last.fm's privacy settings."
         LastFmRecapException.Reason.NOT_FOUND -> "Last.fm doesn't know this profile any more."
         LastFmRecapException.Reason.OFFLINE -> "Couldn't reach Last.fm. Check your connection and try again."
         LastFmRecapException.Reason.BUSY -> "Last.fm is busy right now. Try again in a minute."

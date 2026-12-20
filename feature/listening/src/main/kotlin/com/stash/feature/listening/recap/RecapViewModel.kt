@@ -74,7 +74,7 @@ sealed interface RecapUiState {
         /** Whose listening this is (Stash's own or Last.fm's), and the words that go with it. */
         val voice: RecapVoice = RecapVoice.Stash,
     ) : RecapUiState {
-        /** The share images' footer: "Stash · October 2026" / "Stash · Last.fm · October 2026". */
+        /** The share images' footer: "Aincrad Music · October 2026" / "Aincrad Music · Last.fm · October 2026". */
         val footer: String get() = voice.footer(longName)
     }
 }

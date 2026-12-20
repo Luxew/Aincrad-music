@@ -367,7 +367,7 @@ class UpdateCheckWorker(
     }
 
     /**
-     * Posts a notification informing the user that a newer release is available: "Stash 0.9.123 is ready" over the
+     * Posts a notification informing the user that a newer release is available: "Aincrad Music 0.9.123 is ready" over the
      * release's first line ([headline]). Tapping it opens the update sheet ([inApp]: the release has an APK), or else
      * the GitHub releases page in the browser.
      *

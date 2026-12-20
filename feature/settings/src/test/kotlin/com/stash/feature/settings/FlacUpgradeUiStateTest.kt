@@ -83,7 +83,7 @@ class FlacUpgradeUiStateTest {
         assertThat(state(emptyList(), FlacSweepResult.LosslessDisabled).message)
             .isEqualTo("Set Download quality to Lossless in Audio & Quality first.")
         assertThat(state(emptyList(), FlacSweepResult.StreamingMode).message)
-            .isEqualTo("Stash is set to Online, so there are no downloads to upgrade.")
+            .isEqualTo("Aincrad Music is set to Online, so there are no downloads to upgrade.")
         // ... and is newer news than the last batch's result.
         assertThat(state(listOf(finished(3, 0, 0)), FlacSweepResult.NothingToUpgrade).message)
             .startsWith("Nothing to upgrade.")
