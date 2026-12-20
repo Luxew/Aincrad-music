@@ -777,10 +777,13 @@ fun SettingsLibraryStorageScreen(
             ) }
         }
 
-        // Send to computer: the downloads copied where a computer finds them over USB, for Stash for desktop.
-        storageRows += {
-            Column(modifier = Modifier.settingsTarget(SettingsKey.SEND_TO_COMPUTER).padding(horizontal = SettingsRowPadH, vertical = SettingsRowPadV)) {
-                SendToComputerSection()
+        // Send to computer: the downloads copied where a computer finds them over USB, for Stash for desktop. Off in
+        // Aincrad Music, which has no desktop app (StashCompanions).
+        if (StashCompanions.SHOWN) {
+            storageRows += {
+                Column(modifier = Modifier.settingsTarget(SettingsKey.SEND_TO_COMPUTER).padding(horizontal = SettingsRowPadH, vertical = SettingsRowPadV)) {
+                    SendToComputerSection()
+                }
             }
         }
 
@@ -807,7 +810,7 @@ fun SettingsLibraryStorageScreen(
         // -- Backup & transfer ---------------------------------------------------------
         SettingsSectionLabel(stringResource(R.string.settings_backup_section))
         SettingsGroupCard(
-            rows = listOf(
+            rows = listOfNotNull<@Composable () -> Unit>(
                 {
                     SettingsNavRow(
                         title = stringResource(R.string.settings_storage_export_backup_button),
@@ -822,19 +825,24 @@ fun SettingsLibraryStorageScreen(
                         onClick = { importLauncher.launch(BACKUP_FILE_TYPES) },
                     )
                 },
-                {
-                    SettingsNavRow(
-                        title = stringResource(R.string.web_library_export_button),
-                        subtitle = stringResource(R.string.web_library_export_subtitle),
-                        onClick = { if (webExportState !is WebLibraryExportState.Working) webExport.openPicker() },
-                    )
-                },
-                {
-                    SettingsNavRow(
-                        title = stringResource(R.string.web_library_import_button),
-                        onClick = { webImportLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "*/*")) },
-                    )
-                },
+                // Stash on the web (Stash's web player): off in Aincrad Music (StashCompanions).
+                if (StashCompanions.SHOWN) {
+                    {
+                        SettingsNavRow(
+                            title = stringResource(R.string.web_library_export_button),
+                            subtitle = stringResource(R.string.web_library_export_subtitle),
+                            onClick = { if (webExportState !is WebLibraryExportState.Working) webExport.openPicker() },
+                        )
+                    }
+                } else null,
+                if (StashCompanions.SHOWN) {
+                    {
+                        SettingsNavRow(
+                            title = stringResource(R.string.web_library_import_button),
+                            onClick = { webImportLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "*/*")) },
+                        )
+                    }
+                } else null,
             ),
         )
     }

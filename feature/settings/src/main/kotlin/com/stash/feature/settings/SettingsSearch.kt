@@ -50,16 +50,20 @@ fun searchSettings(
 /**
  * The index the hub searches: Your Stash's entries only when the app can open it ([yourStash]: the link is switched on in
  * this build), and "Check for updates" only when the build has a release channel ([updates]: the hub passes
- * UpdateCheckWorker.RELEASE_CHANNEL_ENABLED, which About also follows to show the row), so a result never leads nowhere.
+ * UpdateCheckWorker.RELEASE_CHANNEL_ENABLED, which About also follows to show the row), and the rows that only work with
+ * Stash's own products only when they are shown ([stashCompanions]: [StashCompanions.SHOWN]), so a result never leads
+ * nowhere.
  */
 internal fun searchableIndex(
     index: List<SettingsSearchEntry>,
     yourStash: Boolean,
     updates: Boolean = true,
     qobuz: Boolean = true,
+    stashCompanions: Boolean = true,
 ): List<SettingsSearchEntry> =
     index.filter {
         (yourStash || it.page != SettingsPage.YOUR_STASH) &&
+            (stashCompanions || it.key !in StashCompanions.SEARCH_KEYS) &&
             (updates || it.key != SettingsKey.CHECK_UPDATES) &&
             (qobuz || (it.key != SettingsKey.QOBUZ_ACCOUNT && it.key != SettingsKey.QOBUZ_DISCOVERY))
     }
@@ -179,6 +183,7 @@ internal fun settingsSearchIndex(s: (Int) -> String): List<SettingsSearchEntry> 
         SettingsSearchEntry(s(R.string.settings_share_latest_crash), SettingsPage.ABOUT, listOf("crash", "bug"), key = SettingsKey.LATEST_CRASH),
         SettingsSearchEntry(s(R.string.settings_license_label), SettingsPage.ABOUT, listOf("open source"), key = SettingsKey.LICENSE),
         SettingsSearchEntry(s(R.string.settings_open_source_notices), SettingsPage.ABOUT, listOf("licenses", "licences", "third party", "signalsmith", "mit", "ffmpeg", "gpl", "jellyfin"), key = SettingsKey.OPEN_SOURCE_NOTICES),
-        SettingsSearchEntry(s(R.string.settings_about_star), SettingsPage.ABOUT, listOf("star", "github", "source code", "repository"), key = SettingsKey.ABOUT_STAR),
+        SettingsSearchEntry(s(R.string.settings_about_source), SettingsPage.ABOUT, listOf("github", "source code", "repository", "star", "issues"), key = SettingsKey.ABOUT_SOURCE),
+        SettingsSearchEntry(s(R.string.settings_about_based_on_stash), SettingsPage.ABOUT, listOf("stash", "credits", "original", "upstream", "gpl"), key = SettingsKey.ABOUT_STASH),
     )
 }

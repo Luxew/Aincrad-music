@@ -51,6 +51,17 @@ class SettingsSearchTargetsTest {
         assertThat(visible).contains(SettingsKey.LOSSLESS_SOURCES)
     }
 
+    @Test fun `Aincrad hides from search what only works with Stash's own products`() {
+        val visible = searchableIndex(index, yourStash = false, stashCompanions = StashCompanions.SHOWN).map { it.key }
+        assertThat(visible).containsNoneOf(SettingsKey.SEND_TO_COMPUTER, SettingsKey.SUPPORTER_OFFER)
+        // About keeps Aincrad Music's source and the credit to Stash; backups stay.
+        assertThat(visible).containsAtLeast(SettingsKey.ABOUT_SOURCE, SettingsKey.ABOUT_STASH, SettingsKey.BACKUP)
+    }
+
+    @Test fun `with Stash's own products shown, search keeps every entry`() {
+        assertThat(searchableIndex(index, yourStash = true, stashCompanions = true)).isEqualTo(index)
+    }
+
     @Test fun `a row is brought a quarter of the way down the viewport and never past either end`() {
         // 1000 px viewport: a row 700 px below the top, with nothing scrolled, goes to 250 px from the top.
         assertThat(revealScrollOffset(current = 0, rowTop = 700f, viewportHeight = 1000f, max = 5000)).isEqualTo(450)

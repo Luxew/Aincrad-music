@@ -71,7 +71,6 @@ fun SettingsHubScreen(
     onOpenHomeLayout: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
-    supportCard: SupportCardViewModel = hiltViewModel(),
     accountVm: com.stash.feature.settings.account.AccountPageViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -108,6 +107,7 @@ fun SettingsHubScreen(
             yourStash = onOpenYourStash != null,
             updates = com.stash.core.data.sync.workers.UpdateCheckWorker.RELEASE_CHANNEL_ENABLED,
             qobuz = QobuzConfig.DEFAULT.enabled,
+            stashCompanions = StashCompanions.SHOWN,
         )
     }
     val pageTitles = remember(context) {
@@ -182,8 +182,12 @@ fun SettingsHubScreen(
         if (onOpenYourStash != null && searchQuery.isBlank()) {
             YourStashTopRow(accountVm, onOpenYourStash)
         }
-        val support by supportCard.state.collectAsStateWithLifecycle()
-        SupportBanner(state = support, onOpenUrl = onOpenUrl)
+        // Stash's Support card: off in Aincrad Music (StashCompanions).
+        if (StashCompanions.SHOWN) {
+            val supportCard: SupportCardViewModel = hiltViewModel()
+            val support by supportCard.state.collectAsStateWithLifecycle()
+            SupportBanner(state = support, onOpenUrl = onOpenUrl)
+        }
         SettingsSearchField(
             value = searchQuery,
             onValueChange = { searchQuery = it },

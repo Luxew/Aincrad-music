@@ -24,8 +24,11 @@ import com.stash.feature.settings.components.SettingsNavRow
 import com.stash.feature.settings.components.SettingsGroupCard
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
 
-/** Stash's source, where the GitHub star is. */
+/** Stash's source: Aincrad Music is built on it (GPL-3.0), and About credits it. */
 internal const val STASH_GITHUB_URL = "https://github.com/rawnaldclark/Stash"
+
+/** Aincrad Music's own source, where its issues and test APKs are. */
+internal const val AINCRAD_GITHUB_URL = "https://github.com/Luxew/Aincrad-music"
 
 /**
  * The About & Help spoke of the hub-and-spoke Settings redesign.
@@ -99,12 +102,25 @@ fun SettingsAboutScreen(
                 { SettingsInfoRow(label = stringResource(R.string.settings_version_label), value = installedVersion) },
                 { SettingsInfoRow(label = stringResource(R.string.settings_license_label), value = "GPL-3.0", modifier = Modifier.settingsTarget(SettingsKey.LICENSE)) },
                 {
-                    // The Support card also has a small "Star" beside Donate again (2026-11-04). This row stays: it
-                    // shows the address, and Settings search sends "star / github / source code" here.
+                    // Aincrad Music's own source (the GPL's offer of the code). Settings search sends "github / source
+                    // code" here.
                     SettingsNavRow(
-                        title = stringResource(R.string.settings_about_star),
-                        modifier = Modifier.settingsTarget(SettingsKey.ABOUT_STAR),
-                        subtitle = stringResource(R.string.settings_about_star_detail),
+                        title = stringResource(R.string.settings_about_source),
+                        modifier = Modifier.settingsTarget(SettingsKey.ABOUT_SOURCE),
+                        subtitle = stringResource(R.string.settings_about_source_detail),
+                        onClick = {
+                            val open = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(AINCRAD_GITHUB_URL))
+                            runCatching { context.startActivity(open) }
+                        },
+                    )
+                },
+                {
+                    // The credit to Stash, which Aincrad Music is built on. It replaced "Star Stash on GitHub" (block C.1):
+                    // the project is credited, not promoted.
+                    SettingsNavRow(
+                        title = stringResource(R.string.settings_about_based_on_stash),
+                        modifier = Modifier.settingsTarget(SettingsKey.ABOUT_STASH),
+                        subtitle = stringResource(R.string.settings_about_based_on_stash_detail),
                         onClick = {
                             val open = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(STASH_GITHUB_URL))
                             runCatching { context.startActivity(open) }

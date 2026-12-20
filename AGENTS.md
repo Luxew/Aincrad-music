@@ -96,7 +96,19 @@ Resumen de dónde está el proyecto; el plan y el orden están en docs/ROADMAP.m
     - La tarjeta dice de quién es la clave (propia o del build), deja cambiarla o quitarla, y cuenta las escuchas grabadas y las que Last.fm no aceptó.
     - Ningún registro muestra la clave ni el secreto: `toString` no los nombra y el almacén solo registra el tipo de error.
   - **Pendiente de la fase 1:** la prueba en el móvil del propietario con su clave, con `v0.1.3-debug`: conectar, Now Playing, un scrobble y el modo avión.
-- **`v0.1.3-debug` (20 de diciembre), autorizada por el propietario para probar la fase 1.** `chore/prerelease-0.1.3` sube la versión a 0.1.3 (código 164). «Debug pre-release» se lanza con el APK de la CI del PR de `feat/foundation` a `main` que la lleva; el resultado (ejecución, certificado y SHA-256) se apunta en la tarea siguiente.
+- **`v0.1.3-debug` publicada (20 de diciembre), autorizada por el propietario para probar la fase 1.**
+  - El PR #42 (`chore/prerelease-0.1.3`, ejecución 67 en verde) subió la versión a 0.1.3 (código 164) y se fusionó en `feat/foundation` en `aa6ba4d`. El PR #43 lo llevó a `main` en `eee9187` (ejecución 68 en verde).
+  - La [ejecución 5](https://github.com/Luxew/Aincrad-music/actions/runs/50677190806) de «Debug pre-release» publicó la [pre-release](https://github.com/Luxew/Aincrad-music/releases/tag/v0.1.3-debug) con el APK de la [ejecución 68](https://github.com/Luxew/Aincrad-music/actions/runs/50675064226):
+    - apunta a `aa6ba4d`, con el mismo árbol que `main`, y es la versión 0.1.3 (código 164);
+    - firmada con la clave estable, con SHA-256 del certificado `2c78cffa…a4e1`, el mismo de `v0.1.2-debug`;
+    - SHA-256 del APK `a269e8f61a471e871c14a0ce0f5f3dc01c63a8512868b5d90984ecf45f09ec6f`, de 191 MB.
+  - Comprobado sin sesión: la descarga responde 302 y la API de releases la lista como pre-release.
+- **Bloque C, restos de Stash (20 de diciembre): en curso.** Va en tres PR: interfaz (C.1), textos (C.2) y gráficos (C.3).
+  - **C.1** (`feat/sin-restos-stash`, CI pendiente). Ajustes deja de mostrar lo que solo sirve con productos de Stash o para su proyecto, con el interruptor `StashCompanions.SHOWN` apagado:
+    - la tarjeta «Support Stash» de arriba de Ajustes (donaciones, meta del mes y estrella en GitHub);
+    - Biblioteca y almacenamiento › «Export for / Import from Stash on the web» (el reproductor web de Stash) y «Send to computer» (Stash para escritorio);
+    - sus resultados en la búsqueda de Ajustes, y el de la oferta de apoyo de Fuentes sin pérdida.
+  - En Acerca de, «Star Stash on GitHub» pasa a dos filas: «Aincrad Music en GitHub» (el código fuente) y «Basado en Stash» (`github.com/rawnaldclark/Stash · GPL-3.0`), que mantiene el crédito. El código de esas piezas sigue, apagado, hasta la fase 5.
 - **`v0.1.2-debug` publicada (19 de diciembre), tras arreglar «Debug pre-release».** El 18 de diciembre su ejecución 3 se paró en «could not read the signing certificate», a pesar de que la ejecución 57 había leído bien el mismo APK.
   - Los pasos que leen el certificado (PR #31) y la versión (PR #32) usaban las build-tools más nuevas de la imagen del runner. La CI usa la 35.0.0.
   - Arreglo en `fix/prerelease-certificado`: el flujo instala y usa build-tools 35.0.0, como Foundation Android. Si vuelve a fallar, el registro muestra las líneas de firmante de `apksigner`.
@@ -105,4 +117,4 @@ Resumen de dónde está el proyecto; el plan y el orden están en docs/ROADMAP.m
     - firmada con la clave estable, con SHA-256 del certificado `2c78cffa…a4e1`;
     - SHA-256 del APK `70de73ff9474ea4f4954087816b25e74f3ded542890b45b3c36fbd5172a3cf50`, de 182 MB.
   - Comprobado sin sesión: la descarga responde 302 y la API de releases la lista como pre-release.
-- **Siguiente paso.** El propietario prueba `v0.1.3-debug` en el móvil. Se instala encima de `v0.1.2-debug` (misma clave estable), y esta puede avisar de ella desde Ajustes. Qué probar: archivos del móvil, YouTube Music y Spotify (conectar, sincronizar, reproducir y descargar), Link Start, los temas, el menú al lado y abajo, sin red, una llamada, quitar los auriculares y el aviso de actualización. Y la fase 1: añadir su clave en Ajustes › Last.fm, conectar, ver Now Playing, un scrobble, y el modo avión con varias escuchas (cada una llega una vez). Después sigue el bloque C y la fase 2. El orden completo y los restos de Stash que quedan están en docs/ROADMAP.md. Firmar y probar un APK release queda para antes de distribuir, que necesita autorización del propietario.
+- **Siguiente paso.** El propietario prueba `v0.1.3-debug` en el móvil. Se instala encima de `v0.1.2-debug` (misma clave estable), y esta puede avisar de ella desde Ajustes. Qué probar: archivos del móvil, YouTube Music y Spotify (conectar, sincronizar, reproducir y descargar), Link Start, los temas, el menú al lado y abajo, sin red, una llamada, quitar los auriculares y el aviso de actualización. Y la fase 1: añadir su clave en Ajustes › Last.fm, conectar, ver Now Playing, un scrobble, y el modo avión con varias escuchas (cada una llega una vez). En paralelo sigue el bloque C (C.1 en CI; luego los textos y los gráficos) y después la fase 2. El orden completo y los restos de Stash que quedan están en docs/ROADMAP.md. Firmar y probar un APK release queda para antes de distribuir, que necesita autorización del propietario.

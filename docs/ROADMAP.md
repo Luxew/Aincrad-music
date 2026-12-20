@@ -160,6 +160,12 @@ El PR #19 ya quitó de la interfaz:
 - «Made for you»;
 - la cinta de donantes.
 
+El bloque C.1 (`feat/sin-restos-stash`) quitó de Ajustes:
+
+- la tarjeta «Support Stash»;
+- «Export for / Import from Stash on the web» y «Send to computer» (Stash de escritorio);
+- «Star Stash on GitHub», que pasa a «Aincrad Music en GitHub» y «Basado en Stash» (el crédito y la GPL).
+
 Queda:
 
 - `ic_stat_stash`, el vinilo de Stash en la notificación;
