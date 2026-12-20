@@ -130,7 +130,7 @@ import kotlinx.serialization.json.Json
         com.stash.core.data.db.entity.SpotifyAccountEntity::class,
         com.stash.core.data.db.entity.ArtistFamilyEntity::class,
     ],
-    version = 83,
+    version = 84,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -2131,6 +2131,22 @@ abstract class StashDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v83 -> v84, Smart Mix phase 1 (design v2 §5.1): `listening_events.scrobble_status`, what became of each listen on
+         * Last.fm (see [com.stash.core.data.db.entity.ScrobbleStatus]). A play from another device is `ineligible` (its
+         * device scrobbles it); any other listen already handled (`scrobbled = 1`) is `sent`, since the old column never
+         * told a refusal apart; everything else stays `pending`. `scrobbled` and the queue are unchanged.
+         */
+        val MIGRATION_83_84 = object : Migration(83, 84) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `listening_events` ADD COLUMN `scrobble_status` TEXT NOT NULL DEFAULT 'pending'")
+                db.execSQL(
+                    "UPDATE `listening_events` SET `scrobble_status` = CASE WHEN `origin_device` IS NOT NULL THEN 'ineligible' " +
+                        "WHEN `scrobbled` = 1 THEN 'sent' ELSE 'pending' END",
+                )
+            }
+        }
+
         /** Edit order tables start empty, so existing playlists retain their native order. */
         val MIGRATION_73_74 = object : Migration(73, 74) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -2304,6 +2320,7 @@ abstract class StashDatabase : RoomDatabase() {
                 MIGRATION_80_81,
                 MIGRATION_81_82,
                 MIGRATION_82_83,
+                MIGRATION_83_84,
             )
         }
     }

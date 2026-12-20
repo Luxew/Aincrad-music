@@ -10,6 +10,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -113,6 +114,10 @@ class LastFmApiClient internal constructor(
      * Submit a completed play to Last.fm. [timestampEpochSeconds] is the
      * UNIX time when the track *started* playing, not when the scrobble
      * is submitted. Last.fm accepts events submitted hours/days late.
+     *
+     * A success is Last.fm's answer without an error, and says whether it
+     * recorded the play or ignored it ([LastFmScrobbleAck]): an ignored
+     * scrobble comes back with HTTP 200 too, and was counted as sent.
      */
     suspend fun scrobble(
         sessionKey: String,
@@ -120,7 +125,7 @@ class LastFmApiClient internal constructor(
         track: String,
         timestampEpochSeconds: Long,
         album: String? = null,
-    ): Result<Unit> = runCatching {
+    ): Result<LastFmScrobbleAck> = runCatching {
         val params = sortedMapOf(
             "method" to "track.scrobble",
             "api_key" to credentials.apiKey,
@@ -130,8 +135,7 @@ class LastFmApiClient internal constructor(
             "timestamp" to timestampEpochSeconds.toString(),
         )
         if (!album.isNullOrBlank()) params["album"] = album
-        signedPost(params)
-        Unit
+        LastFmScrobbleAck.from(signedPost(params))
     }
 
 /**
@@ -1162,4 +1166,45 @@ data class LastFmCredentials(
         get() = (listOf(apiKey) + extraReadApiKeys)
             .filter { it.isNotBlank() }
             .distinct()
+}
+
+/**
+ * Last.fm's answer to one scrobble it took without an error. [ignoredCode] is the scrobble's
+ * `ignoredMessage` code: 0 when Last.fm recorded it; 1 artist ignored, 2 track ignored, 3 timestamp too
+ * old, 4 timestamp too new, 5 daily scrobble limit exceeded (Last.fm API, track.scrobble).
+ */
+data class LastFmScrobbleAck(val ignoredCode: Int) {
+    /** Last.fm recorded the play. */
+    val recorded: Boolean get() = ignoredCode == 0
+
+    /** Ignored for the day's limit: the play itself is fine and goes again later. */
+    val overDailyLimit: Boolean get() = ignoredCode == IGNORED_DAILY_LIMIT
+
+    companion object {
+        val RECORDED = LastFmScrobbleAck(0)
+
+        const val IGNORED_DAILY_LIMIT = 5
+
+        /** An ignored scrobble whose reason the answer leaves out. */
+        const val IGNORED_UNKNOWN = -1
+
+        /**
+         * Reads `{"scrobbles":{"scrobble":{…,"ignoredMessage":{"code":"3"}},"@attr":{"accepted":0,"ignored":1}}}`:
+         * `scrobble` is an object for one play (an array for a batch, whose first is read). An answer without
+         * `scrobbles` is taken as recorded, as before this was read; one that counts an ignored scrobble without a
+         * code is ignored for an unknown reason.
+         */
+        internal fun from(root: JsonObject): LastFmScrobbleAck {
+            val scrobbles = root["scrobbles"] as? JsonObject ?: return RECORDED
+            val one = when (val s = scrobbles["scrobble"]) {
+                is JsonObject -> s
+                is JsonArray -> s.firstOrNull() as? JsonObject
+                else -> null
+            }
+            val code = ((one?.get("ignoredMessage") as? JsonObject)?.get("code") as? JsonPrimitive)?.content?.toIntOrNull() ?: 0
+            if (code != 0) return LastFmScrobbleAck(code)
+            val ignored = ((scrobbles["@attr"] as? JsonObject)?.get("ignored") as? JsonPrimitive)?.content?.toIntOrNull() ?: 0
+            return if (ignored > 0) LastFmScrobbleAck(IGNORED_UNKNOWN) else RECORDED
+        }
+    }
 }
