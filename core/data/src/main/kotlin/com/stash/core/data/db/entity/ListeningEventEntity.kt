@@ -56,7 +56,8 @@ data class ListeningEventEntity(
     val startedAt: Long,
 
     /**
-     * True once successfully scrobbled to Last.fm. Stays false when the
+     * True once the listen is no longer owed to Last.fm: sent, refused, or
+     * never eligible ([scrobbleStatus] says which). Stays false when the
      * user hasn't connected Last.fm, when scrobbling failed, or when the
      * feature isn't enabled — the scrobbler retries these on next launch.
      */
@@ -151,4 +152,43 @@ data class ListeningEventEntity(
     /** v83: an album's artist (with [playedFromName], the album); NULL for every other kind. */
     @ColumnInfo(name = "played_from_artist")
     val playedFromArtist: String? = null,
+
+    /**
+     * v84: what became of this listen on Last.fm, one of [ScrobbleStatus] (Smart Mix phase 1, design v2 §5.1).
+     * [scrobbled] still says "no longer owed to Last.fm" and drives the queue; this says why. The default follows
+     * the columns before it, so a row written without it is still right (see [ScrobbleStatus.defaultFor]).
+     */
+    @ColumnInfo(name = "scrobble_status", defaultValue = ScrobbleStatus.PENDING)
+    val scrobbleStatus: String = ScrobbleStatus.defaultFor(scrobbled, originDevice),
 )
+
+/**
+ * What became of one listen on Last.fm (v84, `listening_events.scrobble_status`). A listen is sent once: every
+ * state but [PENDING] takes it out of the queue for good.
+ */
+object ScrobbleStatus {
+    /** Waiting for Last.fm: not connected yet, offline, or Last.fm busy. Sent on the next pass that can. */
+    const val PENDING = "pending"
+
+    /** Last.fm recorded it. */
+    const val SENT = "sent"
+
+    /**
+     * Last.fm answered and did not record it: invalid parameters or resource (errors 6 and 7), or the scrobble came
+     * back ignored (artist or track ignored, timestamp too old or too new). Sending it again would get the same answer.
+     */
+    const val REJECTED = "rejected"
+
+    /**
+     * Never offered to Last.fm: a play from another device (that device scrobbles its own), a song deleted before it
+     * could be sent, or one with no artist or title.
+     */
+    const val INELIGIBLE = "ineligible"
+
+    /** The status a row starts with when nothing says otherwise: the one the v84 migration gives every older row. */
+    fun defaultFor(scrobbled: Boolean, originDevice: String?): String = when {
+        originDevice != null -> INELIGIBLE
+        scrobbled -> SENT
+        else -> PENDING
+    }
+}

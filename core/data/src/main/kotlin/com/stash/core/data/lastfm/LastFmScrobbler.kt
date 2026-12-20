@@ -5,6 +5,7 @@ import com.stash.core.common.primaryArtist
 import com.stash.core.data.db.dao.ListeningEventDao
 import com.stash.core.data.db.dao.TrackDao
 import com.stash.core.data.db.entity.ListeningEventEntity
+import com.stash.core.data.db.entity.ScrobbleStatus
 import com.stash.core.data.db.entity.TrackEntity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -21,18 +22,19 @@ import javax.inject.Singleton
 
 /**
  * Pulls pending listening events out of [ListeningEventDao], resolves
- * the Track metadata, and submits them to Last.fm as scrobbles. Marks
- * each event `scrobbled=true` on success; failures are retried at next
- * trigger (app start, new listen event, manual "Sync scrobbles" button).
+ * the Track metadata, and submits them to Last.fm as scrobbles. Each
+ * listen leaves the queue once, with what became of it
+ * ([ScrobbleStatus]: sent, rejected or ineligible); failures are retried
+ * at next trigger (app start, new listen event, manual "Sync scrobbles"
+ * button) and, when a pass is held, by [LastFmScrobbleWorker] once a
+ * connection is back, even with the app closed.
  *
  * Runs only when the user has connected Last.fm (session key present).
  * Safe to construct-and-inject unconditionally — [start] is a no-op
  * until a session key appears, so users without Last.fm pay nothing.
  *
- * The current implementation drains the queue every time a new listen
- * event is recorded (via a Flow of the pending count). That's fine for
- * this scale (< 100 pending at a time typically); for heavier loads a
- * WorkManager-backed retry-with-backoff would be appropriate.
+ * The queue drains every time a new listen event is recorded (via a
+ * Flow of the pending count).
  */
 @Singleton
 class LastFmScrobbler @Inject constructor(
@@ -42,6 +44,7 @@ class LastFmScrobbler @Inject constructor(
     private val trackDao: TrackDao,
     private val credentials: LastFmCredentials,
     private val rateLimitGate: LastFmRateLimitGate,
+    private val retryScheduler: ScrobbleRetryScheduler,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -85,18 +88,22 @@ class LastFmScrobbler @Inject constructor(
     suspend fun drainNow(): DrainResult {
         val session = runCatching { sessionPreference.session.firstOrNull() }.getOrNull()
             ?: return DrainResult(submitted = 0, sessionPresent = false)
-        val before = runCatching { listeningEventDao.pendingScrobbles(limit = Int.MAX_VALUE) }
-            .getOrElse { emptyList() }
-            .size
-        val end = drainQueue(session, manual = true)
-        val after = runCatching { listeningEventDao.pendingScrobbles(limit = Int.MAX_VALUE) }
-            .getOrElse { emptyList() }
-            .size
+        val pass = drainQueue(session, manual = true)
         return DrainResult(
-            submitted = (before - after).coerceAtLeast(0),
-            sessionPresent = end != PassEnd.SESSION_REVOKED,
-            held = end == PassEnd.HELD,
+            submitted = pass.sent,
+            sessionPresent = pass.end != PassEnd.SESSION_REVOKED,
+            held = pass.end == PassEnd.HELD,
+            refused = pass.refused,
         )
+    }
+
+    /**
+     * One pass for [LastFmScrobbleWorker], which runs once a connection is back: a probe like [drainNow], so the
+     * backoff does not hold it. Null without a session (disconnected meanwhile: nothing to retry).
+     */
+    internal suspend fun drainForRetry(): PassEnd? {
+        val session = runCatching { sessionPreference.session.firstOrNull() }.getOrNull() ?: return null
+        return drainQueue(session, manual = true, fromRetry = true).end
     }
 
     /**
@@ -124,14 +131,18 @@ class LastFmScrobbler @Inject constructor(
     /**
      * Result of a [drainNow] invocation, surfaced to the Settings UI.
      *
+     * @property submitted plays Last.fm recorded in this pass.
      * @property held true when the pass stopped on a failure (offline, Last.fm
      *   down) and left plays queued for a later retry, so the UI can say so
      *   instead of "No new scrobbles to send".
+     * @property refused plays this pass took out of the queue without
+     *   Last.fm recording them (rejected or ineligible, see [ScrobbleStatus]).
      */
     data class DrainResult(
         val submitted: Int,
         val sessionPresent: Boolean,
         val held: Boolean = false,
+        val refused: Int = 0,
     )
 
     /** How a drain pass ended. */
@@ -146,6 +157,9 @@ class LastFmScrobbler @Inject constructor(
         SESSION_REVOKED,
     }
 
+    /** One pass: how it ended, and the plays it took out of the queue (recorded, or refused for good). */
+    internal data class Pass(val end: PassEnd, val sent: Int = 0, val refused: Int = 0)
+
     /**
      * Submits up to 100 pending events per pass. Last.fm allows
      * `track.scrobble` to submit up to 50 events in one call via the
@@ -153,10 +167,15 @@ class LastFmScrobbler @Inject constructor(
      * submission works fine for the low volumes we expect here.
      */
     // Internal so tests can run an automatic pass ([manual] false) directly.
-    internal suspend fun drainQueue(session: LastFmSession, manual: Boolean = false): PassEnd =
-        drainLock.withLock { drainQueueLocked(session, manual) }
+    internal suspend fun drainQueue(session: LastFmSession, manual: Boolean = false, fromRetry: Boolean = false): Pass {
+        val pass = drainLock.withLock { drainQueueLocked(session, manual) }
+        // Held plays wait for the network to come back: the worker needs a connection and backs off on its own. Not
+        // from the worker's own pass, which asks for its retry by its result instead (WorkManager keeps one either way).
+        if (pass.end == PassEnd.HELD && !fromRetry) retryScheduler.schedule()
+        return pass
+    }
 
-    private suspend fun drainQueueLocked(session: LastFmSession, manual: Boolean): PassEnd {
+    private suspend fun drainQueueLocked(session: LastFmSession, manual: Boolean): Pass {
         // Offline, every submission in this pass is doomed, and a pass runs
         // on EVERY recorded listen. Backing off after consecutive failures
         // turns a session's worth of guaranteed-to-fail requests — each one
@@ -164,45 +183,64 @@ class LastFmScrobbler @Inject constructor(
         // into one probe per cooldown. Rows are never dropped, only deferred.
         // A manual sync is that probe, so it skips the check (see [drainNow]).
         val now = System.currentTimeMillis()
-        if (!manual && rateLimitGate.isOpen(SCROBBLE_GATE_KEY, now)) return PassEnd.HELD
+        if (!manual && rateLimitGate.isOpen(SCROBBLE_GATE_KEY, now)) return Pass(PassEnd.HELD)
 
         val pending = runCatching { listeningEventDao.pendingScrobbles(limit = 100) }
             .getOrElse {
                 Log.w(TAG, "Failed to load pending scrobbles", it)
-                return PassEnd.HELD
+                return Pass(PassEnd.HELD)
             }
+        var sent = 0
+        var refused = 0
         for (event in pending) {
             val track = runCatching { trackDao.getById(event.trackId) }.getOrNull()
-            if (track == null) {
-                // Track was deleted between recording and scrobbling — mark as
-                // scrobbled so we stop retrying a dead row.
-                runCatching { listeningEventDao.markScrobbled(event.id) }
+            // Track deleted between recording and scrobbling, or one Last.fm
+            // could only refuse (no artist or title): never sent, and out of the
+            // queue so a dead row is not retried forever.
+            if (track == null || track.title.isBlank() || track.artist.isBlank()) {
+                if (mark(event, ScrobbleStatus.INELIGIBLE)) refused++
                 continue
             }
             when (submit(session, event, track)) {
-                SubmitOutcome.HANDLED -> Unit
+                SubmitOutcome.SENT -> sent++
+                SubmitOutcome.REFUSED -> refused++
                 SubmitOutcome.RETRY_LATER -> {
                     // Stop at the first failure rather than marching the rest of
                     // the backlog into the same wall: nothing about row 2 can
                     // succeed for a reason row 1 did not already disprove. The
                     // remaining rows stay pending for the next trigger.
                     rateLimitGate.recordRateLimited(SCROBBLE_GATE_KEY, now)
-                    return PassEnd.HELD
+                    return Pass(PassEnd.HELD, sent, refused)
                 }
                 SubmitOutcome.SESSION_REVOKED -> {
                     forgetRevokedSession(session)
-                    return PassEnd.SESSION_REVOKED
+                    return Pass(PassEnd.SESSION_REVOKED, sent, refused)
                 }
             }
         }
         rateLimitGate.recordSuccess(SCROBBLE_GATE_KEY)
-        return PassEnd.DRAINED
+        return Pass(PassEnd.DRAINED, sent, refused)
     }
+
+    /** Takes [event] out of the queue as [status]; false when the write failed (it stays pending, and goes again). */
+    private suspend fun mark(event: ListeningEventEntity, status: String): Boolean =
+        try {
+            listeningEventDao.markScrobbled(event.id, status)
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "could not record scrobble status for event ${event.id}", e)
+            false
+        }
 
     /** What one [submit] means for the rest of the pass. */
     private enum class SubmitOutcome {
-        /** Scrobbled, or permanently refused for this row alone: the pass goes on. */
-        HANDLED,
+        /** Last.fm recorded it: the pass goes on. */
+        SENT,
+
+        /** Refused for good for this row alone (rejected by Last.fm): the pass goes on. */
+        REFUSED,
 
         /** A failure the next row would hit too (offline, outage, throttling). */
         RETRY_LATER,
@@ -223,9 +261,22 @@ class LastFmScrobbler @Inject constructor(
             album = track.album.takeIf { it.isNotBlank() },
             timestampEpochSeconds = event.startedAt / 1000,
         )
-        if (result.isSuccess) {
-            runCatching { listeningEventDao.markScrobbled(event.id) }
-            return SubmitOutcome.HANDLED
+        result.getOrNull()?.let { ack ->
+            return when {
+                ack.recorded -> {
+                    mark(event, ScrobbleStatus.SENT)
+                    SubmitOutcome.SENT
+                }
+                // The day's limit: the play is fine and goes again after it.
+                ack.overDailyLimit -> SubmitOutcome.RETRY_LATER
+                // Artist or track ignored, timestamp too old or too new: Last.fm
+                // would ignore it again, so it is not sent twice.
+                else -> {
+                    Log.w(TAG, "Last.fm ignored the scrobble for event ${event.id} (code ${ack.ignoredCode})")
+                    mark(event, ScrobbleStatus.REJECTED)
+                    SubmitOutcome.REFUSED
+                }
+            }
         }
         val error = result.exceptionOrNull()
         Log.w(TAG, "Scrobble failed for event ${event.id}", error)
@@ -240,8 +291,8 @@ class LastFmScrobbler @Inject constructor(
             // sit at the head of the queue, oldest first, and block every
             // later play for good.
             ERROR_INVALID_PARAMETERS, ERROR_INVALID_RESOURCE -> {
-                runCatching { listeningEventDao.markScrobbled(event.id) }
-                SubmitOutcome.HANDLED
+                mark(event, ScrobbleStatus.REJECTED)
+                SubmitOutcome.REFUSED
             }
             // Everything else (network, 5xx, 11/16 outages, 29 throttling, and
             // app-key errors that are not the user's to fix) leaves the row
