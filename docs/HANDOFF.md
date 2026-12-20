@@ -1,5 +1,36 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 20 de diciembre de 2026 · `feat/sin-restos-stash`: bloque C.1, fuera de Ajustes lo que solo sirve con Stash (Claude Code)
+
+### Punto de partida
+
+- Rama desde `aa6ba4d` (PR #42 fusionado en `feat/foundation`; `main` tiene el mismo árbol en `eee9187`).
+- El propietario pidió empezar el bloque C mientras prueba `v0.1.3-debug`. El PR #19 ya había quitado compartir, Listen Together, Community, «Made for you» y la cinta de donantes.
+- Inventario de lo que seguía visible con el nombre o los productos de Stash:
+  - Ajustes: la tarjeta «Support Stash» arriba del todo (`SupportBanner`, siempre visible), «Star Stash on GitHub» en Acerca de, y en Biblioteca y almacenamiento «Export for / Import from Stash on the web» y «Send to computer» (para Stash de escritorio). «Your Stash» ya estaba oculto (`WEB_LINK_ENABLED` apagado), igual que la oferta de apoyo de Fuentes sin pérdida, aunque la búsqueda aún la encontraba.
+  - Textos: unas 230 cadenas en inglés nombran «Stash» (182 en Ajustes), más sus traducciones (unas 110 por idioma en Ajustes de fr, pt-BR, de, es-ES y zh-CN), y unas 130 cadenas fijas en Kotlin. Van en C.2.
+  - La meta de donaciones que pide la tarjeta ya no salía a la red: `DonationGoalRepository.injectedUrl()` queda vacía con `ShareConfig.STASH_WORKER_ENABLED` apagado.
+
+### Cambios
+
+- `StashCompanions` (nuevo, `feature/settings`): `SHOWN = false` y las claves de búsqueda que solo llevan a esas filas (`SEND_TO_COMPUTER`, `SUPPORTER_OFFER`).
+- `SettingsHubScreen`: la tarjeta de apoyo solo con `SHOWN`; su `SupportCardViewModel` ya no se crea al abrir Ajustes. La búsqueda pasa `stashCompanions = StashCompanions.SHOWN`.
+- `SettingsSearch.searchableIndex`: nuevo `stashCompanions` (por defecto `true`, como los demás filtros), que quita esas claves.
+- `SettingsLibraryStorageScreen`: las dos filas de Stash on the web y «Send to computer», solo con `SHOWN`.
+- `SettingsAboutScreen`: «Star Stash on GitHub» pasa a «Aincrad Music on GitHub» (`github.com/Luxew/Aincrad-music`, clave `ABOUT_SOURCE`) y «Based on Stash» (`github.com/rawnaldclark/Stash · GPL-3.0`, clave `ABOUT_STASH`). Cadenas en inglés y en `values-es-rES`; las direcciones no se traducen.
+- `SettingsSearchTargetsTest`: dos pruebas nuevas (Aincrad oculta esas claves y mantiene las de Acerca de; con `stashCompanions = true` no se quita nada).
+- AGENTS.md › Progreso (también la publicación de `v0.1.3-debug`) y docs/ROADMAP.md › Restos de Stash.
+
+### Resultados locales
+
+- `gradlew :feature:settings:testDebugUnitTest` (JDK 17, `--max-workers=2`): `BUILD SUCCESSFUL in 11m 37s`. 51 clases y 424 pruebas, 0 fallos, 0 errores, 0 omitidas; `SettingsSearchTargetsTest` pasa sus 8, con las 2 nuevas.
+- El módulo `app` no se compiló aquí: su APK no se puede construir en Windows. Lo comprueba la CI.
+
+### Pendiente
+
+- La CI de este PR, fusionarlo y llevarlo a `main`.
+- C.2 (textos: «Stash» como nombre de la app pasa a «Aincrad Music» en todos los idiomas; Acerca de mantiene los créditos) y C.3 (gráficos).
+
 ## 20 de diciembre de 2026 · `chore/prerelease-0.1.3`: versión 0.1.3 para probar la fase 1 (Claude Code)
 
 ### Punto de partida
@@ -16,7 +47,13 @@
 
 ### Publicación
 
-- Tras fusionar este PR y llevar `feat/foundation` a `main`, «Debug pre-release» se lanza con el APK de la CI de ese último PR, que construye el mismo árbol que `main`. La ejecución, el certificado y los SHA-256 se apuntan en la tarea siguiente.
+- Tras fusionar este PR y llevar `feat/foundation` a `main`, «Debug pre-release» se lanza con el APK de la CI de ese último PR, que construye el mismo árbol que `main`.
+- Hecho. El PR #42 pasó la [ejecución 67](https://github.com/Luxew/Aincrad-music/actions/runs/50672647911) en verde y se fusionó en `feat/foundation` en `aa6ba4d`. El PR #43 pasó la [ejecución 68](https://github.com/Luxew/Aincrad-music/actions/runs/50675064226) en 16 min 40 s y se fusionó en `main` en `eee9187`, con el mismo árbol que `aa6ba4d`.
+- La [ejecución 5](https://github.com/Luxew/Aincrad-music/actions/runs/50677190806) de «Debug pre-release» (`run_id` 50675064226, etiqueta `v0.1.3-debug`) pasó todos sus pasos y publicó la [pre-release](https://github.com/Luxew/Aincrad-music/releases/tag/v0.1.3-debug). El primer intento de lanzarla desde el navegador cerró el formulario sin crear ninguna ejecución; el segundo creó solo esta.
+  - La etiqueta apunta a `aa6ba4d`; versión 0.1.3, código 164.
+  - Firmada con la clave estable: SHA-256 del certificado `2c78cffa60c1c80fa5684b993d6dfbb09b62b74b986284490e50c699a096a4e1`.
+  - SHA-256 del APK `a269e8f61a471e871c14a0ce0f5f3dc01c63a8512868b5d90984ecf45f09ec6f` (191 399 551 bytes), el mismo que da GitHub para el archivo.
+  - Sin sesión, la descarga responde 302.
 
 ### Pendiente
 
