@@ -55,7 +55,7 @@ class AddonScreensTest {
     @get:Rule
     val rule = createComposeRule()
 
-    // ------------------------------------------------------------------------------------------ the "Not made by Stash" sheet
+    // ------------------------------------------------------------------------------------------ the "Not made by Aincrad Music" sheet
 
     private fun showSheet(sees: Set<AddonSees>, more: Boolean = false, onConfirm: () -> Unit = {}, onDismiss: () -> Unit = {}) = rule.setContent {
         MaterialTheme { NotMadeByStashContent("Hi-Fi Relay", "relay.example.org", sees, onConfirm, onDismiss, more) }
@@ -64,8 +64,8 @@ class AddonScreensTest {
     @Test fun `the sheet says where it runs, what its server sees and what it never gets`() {
         showSheet(setOf(AddonSees.PLAYS, AddonSees.NEXT_UP, AddonSees.SAVES))
         rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)).assertExists()
-        rule.onNodeWithText("Not made by Stash").assertExists()
-        rule.onNodeWithText("Hi-Fi Relay runs on relay.example.org. Stash doesn't run it or check it.").assertExists()
+        rule.onNodeWithText("Not made by Aincrad Music").assertExists()
+        rule.onNodeWithText("Hi-Fi Relay runs on relay.example.org. Aincrad Music doesn't run it or check it.").assertExists()
         rule.onNodeWithText("Its server will see").assertExists()
         rule.onNodeWithText("The name, artist, album, length and recording code of each song you play, of the next song in your queue and of each song you save, and your internet address.").assertExists()
         rule.onNodeWithText("It never gets").assertExists()
@@ -101,8 +101,8 @@ class AddonScreensTest {
         // review-885 round 2, N5: the registry still reads the manifest of every entry that is not
         // switched off by the user or turned off by Stash, so its server sees the phone's address.
         val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
-        val nothing = "Stash isn't asking this add-on for anything now, so its server sees nothing."
-        val address = "Stash isn't asking this add-on for songs now. It still checks on the add-on now and then, so its server sees your internet address and nothing else."
+        val nothing = "Aincrad Music isn't asking this add-on for anything now, so its server sees nothing."
+        val address = "Aincrad Music isn't asking this add-on for songs now. It still checks on the add-on now and then, so its server sees your internet address and nothing else."
         val mine = AddonOverview.Row(
             key = "addon:mine", kind = AddonOverview.Kind.ADDON, name = "Mine", host = "mine.example", mark = AddonOverview.Mark.NOT_MADE_BY_STASH,
             status = AddonOverview.Status.WORKING, on = true, canSwitch = true, canRemove = true, playsSongs = true, userAdded = true,
@@ -137,7 +137,7 @@ class AddonScreensTest {
     @Test fun `asking again because it wants more says so, with Allow`() {
         showSheet(setOf(AddonSees.PLAYS, AddonSees.NEXT_UP, AddonSees.SAVES), more = true)
         rule.onNodeWithText("Wants to see more").assertExists()
-        rule.onNodeWithText("Hi-Fi Relay, on relay.example.org, now asks for more than you agreed to. Stash doesn't run it or check it.").assertExists()
+        rule.onNodeWithText("Hi-Fi Relay, on relay.example.org, now asks for more than you agreed to. Aincrad Music doesn't run it or check it.").assertExists()
         rule.onNodeWithText("Allow").assertExists()
         rule.onAllNodesWithText("Add anyway").assertCountEquals0()
     }
@@ -269,7 +269,7 @@ class AddonScreensTest {
         // address that ends in someone else's domain.
         val long = relay.copy(host = "stashfm.app.login.accounts.secure.example-hosting.net")
         showList(state(tidal, long))
-        val line = "Not made by Stash · stashfm.app.login.accounts.secure.example-hosting.net"
+        val line = "Not made by Aincrad Music · stashfm.app.login.accounts.secure.example-hosting.net"
         val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
         rule.onNodeWithText(line, useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         val input = layouts.single().layoutInput
@@ -286,10 +286,10 @@ class AddonScreensTest {
         rule.onNodeWithText("Official").assertExists()
         rule.onNodeWithText("Hi-Fi Relay").assertExists()
         // The address is always beside an add-on Stash doesn't run: its name is its own word.
-        rule.onNodeWithText("Not made by Stash · relay.example.org").assertExists()
+        rule.onNodeWithText("Not made by Aincrad Music · relay.example.org").assertExists()
         rule.onNodeWithText("When none of these has a song: JioSaavn, then YouTube.").assertExists()
         // Three rows: the order can be changed, so the page says how, and each row has its handle.
-        rule.onNodeWithText("Stash asks these for a song from top to bottom. Drag to change the order.").assertExists()
+        rule.onNodeWithText("Aincrad Music asks these for a song from top to bottom. Drag to change the order.").assertExists()
         assertThat(rule.onAllNodesWithTag(ADDON_DRAG_HANDLE_TAG).fetchSemanticsNodes()).hasSize(3)
         rule.onNodeWithText("Add from a link").assertExists()
         rule.onNodeWithText("Paste · Scan").assertExists()
@@ -342,7 +342,7 @@ class AddonScreensTest {
         val newLink = relay.copy(key = "addon:link", name = "Link", status = AddonOverview.Status.NEEDS_NEW_LINK)
         val off = relay.copy(key = "addon:off", name = "Off one", status = AddonOverview.Status.OFF, on = false)
         showList(state(tidal, blocked, wantsMore, newLink, off))
-        rule.onNodeWithText("Stash turned this add-on off. It was reported as harmful.").assertExists()
+        rule.onNodeWithText("Aincrad Music turned this add-on off. It was reported as harmful.").assertExists()
         rule.onAllNodesWithContentDescription("Use Hi-Fi Relay").assertCountEquals0()
         rule.onNodeWithText("Wants to see more: review").assertExists()
         rule.onNodeWithText("Needs a new link").assertExists()
@@ -363,14 +363,14 @@ class AddonScreensTest {
     @Test fun `an add-on Stash turned off has Remove on its row, and Remove asks first`() {
         val blocked = relay.copy(status = AddonOverview.Status.TURNED_OFF_BY_STASH, blockReason = BlockReason.BROKEN, on = false, canSwitch = false)
         showList(state(tidal, blocked))
-        rule.onNodeWithText("Stash turned this add-on off. It was reported as not working.").assertExists()
+        rule.onNodeWithText("Aincrad Music turned this add-on off. It was reported as not working.").assertExists()
         // Only that row has one: Tidal, and an add-on that is merely off, are switched, not removed, here.
         rule.onAllNodesWithContentDescription("Remove Tidal").assertCountEquals0()
         rule.onNodeWithContentDescription("Remove Hi-Fi Relay").performClick()
         // The tap asked; nothing was removed.
         assertThat(removed).isEmpty()
         rule.onNodeWithText("Remove Hi-Fi Relay?").assertExists()
-        rule.onNodeWithText("Stash stops asking it for songs and forgets what it found there. Songs you already downloaded stay.").assertExists()
+        rule.onNodeWithText("Aincrad Music stops asking it for songs and forgets what it found there. Songs you already downloaded stay.").assertExists()
         rule.onNodeWithText("Cancel").performSemanticsAction(SemanticsActions.OnClick)
         assertThat(removed).isEmpty()
         rule.onAllNodesWithText("Remove Hi-Fi Relay?").assertCountEquals0()
@@ -386,7 +386,7 @@ class AddonScreensTest {
 
     @Test fun `add-ons that couldn't be read are said to be unread, not missing`() {
         showList(state(tidal, unreadable = true))
-        rule.onNodeWithText("Stash couldn't read the add-ons you added just now, so they aren't shown here. They are still saved. Close Stash and open it again.").assertExists()
+        rule.onNodeWithText("Aincrad Music couldn't read the add-ons you added just now, so they aren't shown here. They are still saved. Close Aincrad Music and open it again.").assertExists()
     }
 
     @Test fun `an official add-on not added yet is offered, and a lyrics add-on has its own group`() {
@@ -468,7 +468,7 @@ class AddonScreensTest {
         )
         rule.onNodeWithText("Version 1.2.0").assertExists()
         // The address is beside the mark here too, and the rest of the link is nowhere.
-        rule.onNodeWithText("Not made by Stash · relay.example.org").assertExists()
+        rule.onNodeWithText("Not made by Aincrad Music · relay.example.org").assertExists()
         rule.onNodeWithText("Working").assertExists()
         rule.onNodeWithText("Plays songs").assertExists()
         rule.onNodeWithText("Lossless").assertExists()
@@ -486,7 +486,7 @@ class AddonScreensTest {
         // review-885 N11: switched off, or turned off by Stash, the page still said "Its server will see…".
         val sees = setOf(AddonSees.PLAYS, AddonSees.NEXT_UP)
         val line = "The name, artist, album, length and recording code of each song you play and of the next song in your queue, and your internet address."
-        val nothing = "Stash isn't asking this add-on for anything now, so its server sees nothing."
+        val nothing = "Aincrad Music isn't asking this add-on for anything now, so its server sees nothing."
 
         // Switched off by the user: nothing now, and what it will see once it is back on.
         showPage(relay.copy(status = AddonOverview.Status.OFF, on = false, sees = sees))
@@ -500,7 +500,7 @@ class AddonScreensTest {
     @Test fun `the page of an add-on Stash turned off says its server sees nothing, and of one waiting for a review only the address`() {
         val sees = setOf(AddonSees.PLAYS, AddonSees.NEXT_UP)
         showPage(relay.copy(status = AddonOverview.Status.TURNED_OFF_BY_STASH, on = false, canSwitch = false, sees = sees, blockReason = BlockReason.HARMFUL))
-        val nothing = "Stash isn't asking this add-on for anything now, so its server sees nothing."
+        val nothing = "Aincrad Music isn't asking this add-on for anything now, so its server sees nothing."
         rule.onNodeWithText(nothing).assertExists()
         rule.onAllNodesWithText("Its server will see").assertCountEquals0()
         rule.onAllNodesWithText("When it is on, its server will see").assertCountEquals0()
@@ -511,7 +511,7 @@ class AddonScreensTest {
         pageRow = relay.copy(status = AddonOverview.Status.WANTS_MORE, sees = sees)
         rule.waitForIdle()
         rule.onAllNodesWithText(nothing).assertCountEquals0()
-        rule.onNodeWithText("Stash isn't asking this add-on for songs now. It still checks on the add-on now and then, so its server sees your internet address and nothing else.").assertExists()
+        rule.onNodeWithText("Aincrad Music isn't asking this add-on for songs now. It still checks on the add-on now and then, so its server sees your internet address and nothing else.").assertExists()
         rule.onAllNodesWithText("Its server will see").assertCountEquals0()
         rule.onAllNodesWithText("When it is on, its server will see").assertCountEquals0()
 
@@ -527,7 +527,7 @@ class AddonScreensTest {
         rule.setContent {
             MaterialTheme { NotMadeByStashContent("relay.example.org radio", "relay.example.org", setOf(AddonSees.PLAYS), {}, {}) }
         }
-        val intro = "relay.example.org radio runs on relay.example.org. Stash doesn't run it or check it."
+        val intro = "relay.example.org radio runs on relay.example.org. Aincrad Music doesn't run it or check it."
         val text = rule.onNodeWithText(intro).fetchSemanticsNode().config[SemanticsProperties.Text].single()
         val bold = text.spanStyles.single()
         assertThat(text.text.substring(bold.start, bold.end)).isEqualTo("relay.example.org")
@@ -546,18 +546,18 @@ class AddonScreensTest {
                 "The link you added stopped working. Ask whoever runs this add-on for a new one, then replace it here.",
             ),
             AddonOverview.Status.NEEDS_NEWER_STASH to listOf(
-                "Needs a newer Stash",
-                "Its newest version needs a newer Stash than this one. Update Stash to keep using it.",
+                "Needs a newer Aincrad Music",
+                "Its newest version needs a newer Aincrad Music than this one. Update Aincrad Music to keep using it.",
             ),
             AddonOverview.Status.WANTS_MORE to listOf(
                 "Wants to see more: review",
-                "It now asks for more than you agreed to. Stash won't use it until you review it.",
+                "It now asks for more than you agreed to. Aincrad Music won't use it until you review it.",
             ),
-            AddonOverview.Status.NOT_REACHABLE to listOf("Not reachable right now", "Stash couldn't reach it. It will try again by itself."),
+            AddonOverview.Status.NOT_REACHABLE to listOf("Not reachable right now", "Aincrad Music couldn't reach it. It will try again by itself."),
             // With no time known (it can't be: the gate gives one), the sentence stops at what it did.
             AddonOverview.Status.SENT_WRONG_FILE to listOf(
                 "Sent a file that wasn't what it said.",
-                "Stash plays your next source instead, then tries this add-on again.",
+                "Aincrad Music plays your next source instead, then tries this add-on again.",
             ),
         )
         for ((status, lines) in said) {
@@ -568,16 +568,16 @@ class AddonScreensTest {
 
         // The ones Stash won't use: no switch to flip, and Remove is there.
         val notUsed = listOf(
-            AddonOverview.Status.ONLY_BITCHORD to listOf("This add-on only works in BitChord.", "Stash stopped using it. You can remove it."),
+            AddonOverview.Status.ONLY_BITCHORD to listOf("This add-on only works in BitChord.", "Aincrad Music stopped using it. You can remove it."),
             AddonOverview.Status.CHANGED to listOf(
                 "No longer the add-on you added",
-                "Its link now leads to a different add-on, so Stash stopped using it. Remove it, and add it again only if you trust where it comes from.",
+                "Its link now leads to a different add-on, so Aincrad Music stopped using it. Remove it, and add it again only if you trust where it comes from.",
             ),
             AddonOverview.Status.REPLACED to listOf(
-                "Stash has this one built in",
-                "Stash now has its own add-on by this name and uses that one. This copy isn't used; you can remove it.",
+                "Aincrad Music has this one built in",
+                "Aincrad Music now has its own add-on by this name and uses that one. This copy isn't used; you can remove it.",
             ),
-            AddonOverview.Status.TURNED_OFF_BY_STASH to listOf("Stash turned this add-on off. It was reported as a fake."),
+            AddonOverview.Status.TURNED_OFF_BY_STASH to listOf("Aincrad Music turned this add-on off. It was reported as a fake."),
         )
         for ((status, lines) in notUsed) {
             pageRow = relay.copy(status = status, blockReason = BlockReason.IMPERSONATION, on = false, canSwitch = false)
@@ -592,7 +592,7 @@ class AddonScreensTest {
         pageLive = AddonPageViewModel.Live(paused = true)
         rule.waitForIdle()
         rule.onNodeWithText("Paused for now").assertExists()
-        rule.onNodeWithText("It asked Stash to wait, or it failed a few times in a row. Stash will try it again shortly.").assertExists()
+        rule.onNodeWithText("It asked Aincrad Music to wait, or it failed a few times in a row. Aincrad Music will try it again shortly.").assertExists()
     }
 
     @Test fun `Remove on the page asks first, and says what goes and what stays`() {
@@ -601,7 +601,7 @@ class AddonScreensTest {
         // The tap asked; nothing was removed.
         assertThat(pageRemoved).isEmpty()
         rule.onNodeWithText("Remove Hi-Fi Relay?").assertExists()
-        rule.onNodeWithText("Stash stops asking it for songs and forgets what it found there. Songs you already downloaded stay.").assertExists()
+        rule.onNodeWithText("Aincrad Music stops asking it for songs and forgets what it found there. Songs you already downloaded stay.").assertExists()
         dialogButton("Cancel").performSemanticsAction(SemanticsActions.OnClick)
         assertThat(pageRemoved).isEmpty()
         rule.onAllNodesWithText("Remove Hi-Fi Relay?").assertCountEquals0()
@@ -655,7 +655,7 @@ class AddonScreensTest {
         showPage(relay.copy(status = AddonOverview.Status.WANTS_MORE, sees = setOf(AddonSees.PLAYS, AddonSees.NEXT_UP, AddonSees.SAVES)))
         rule.onNodeWithText("Review").performClick()
         assertThat(pageAgreed).isEqualTo(0)
-        rule.onNodeWithText("Hi-Fi Relay, on relay.example.org, now asks for more than you agreed to. Stash doesn't run it or check it.").assertExists()
+        rule.onNodeWithText("Hi-Fi Relay, on relay.example.org, now asks for more than you agreed to. Aincrad Music doesn't run it or check it.").assertExists()
         // The button's own click, wherever the sheet has slid to in a test window.
         rule.onNodeWithText("Allow").performSemanticsAction(SemanticsActions.OnClick)
         assertThat(pageAgreed).isEqualTo(1)
@@ -726,10 +726,10 @@ class AddonScreensTest {
         showAdd(AddFromLinkViewModel.Step.Ready(preview()))
         rule.onNodeWithText("Hi-Fi Relay").assertExists()
         rule.onNodeWithText("Version 1.2.0").assertExists()
-        rule.onNodeWithText("Not made by Stash · relay.example.org").assertExists()
+        rule.onNodeWithText("Not made by Aincrad Music · relay.example.org").assertExists()
         rule.onNodeWithText("Plays songs").assertExists()
         rule.onNodeWithText("Lossless").assertExists()
-        rule.onNodeWithText("Stash asks it for songs Tidal doesn't have. Drag it up to ask it first.").assertExists()
+        rule.onNodeWithText("Aincrad Music asks it for songs Tidal doesn't have. Drag it up to ask it first.").assertExists()
         // The rest of the link (a token can be in it) is never on screen.
         rule.onAllNodesWithText("s3cret-tok", substring = true).assertCountEquals0()
     }
@@ -737,13 +737,13 @@ class AddonScreensTest {
     @Test fun `with no other source switched on, the preview says the add-on is asked for every song`() {
         // No Qobuz account, and Tidal switched off or not there: "after your other sources" would be untrue.
         showAdd(AddFromLinkViewModel.Step.Ready(preview()), lands = AddFromLinkViewModel.Lands.ALONE)
-        rule.onNodeWithText("No other source is switched on, so Stash asks it for every song you stream or download.").assertExists()
+        rule.onNodeWithText("No other source is switched on, so Aincrad Music asks it for every song you stream or download.").assertExists()
         rule.onAllNodesWithText("Drag it up", substring = true).assertCountEquals0()
     }
 
     @Test fun `after another source that is on, the preview says so`() {
         showAdd(AddFromLinkViewModel.Step.Ready(preview()), lands = AddFromLinkViewModel.Lands.AFTER_OTHERS)
-        rule.onNodeWithText("Stash asks it after your other sources. Drag it up to ask it first.").assertExists()
+        rule.onNodeWithText("Aincrad Music asks it after your other sources. Drag it up to ask it first.").assertExists()
     }
 
     @Test fun `an add-on Stash doesn't run is added only by Add anyway on the sheet`() {
@@ -848,13 +848,13 @@ class AddonScreensTest {
         // The plan's words (§2.1).
         assertThat(said[AddonLinks.Refusal.NOT_AN_ADDON]).isEqualTo("That link isn't an add-on.")
         assertThat(said[AddonLinks.Refusal.ONLY_BITCHORD]).isEqualTo("This add-on only works in BitChord.")
-        assertThat(said[AddonLinks.Refusal.NEEDS_NEWER_STASH]).isEqualTo("This add-on needs a newer Stash.")
-        assertThat(said[AddonLinks.Refusal.BLOCKED_HARMFUL]).isEqualTo("Stash turned this add-on off. It was reported as harmful.")
+        assertThat(said[AddonLinks.Refusal.NEEDS_NEWER_STASH]).isEqualTo("This add-on needs a newer Aincrad Music.")
+        assertThat(said[AddonLinks.Refusal.BLOCKED_HARMFUL]).isEqualTo("Aincrad Music turned this add-on off. It was reported as harmful.")
         // A reason from a later list than this app knows: still refused, with the plain sentence.
-        assertThat(said[AddonLinks.Refusal.BLOCKED]).isEqualTo("Stash turned this add-on off.")
-        assertThat(context.getString(blockedText(BlockReason.OTHER))).isEqualTo("Stash turned this add-on off.")
+        assertThat(said[AddonLinks.Refusal.BLOCKED]).isEqualTo("Aincrad Music turned this add-on off.")
+        assertThat(context.getString(blockedText(BlockReason.OTHER))).isEqualTo("Aincrad Music turned this add-on off.")
         assertThat(said[AddonLinks.Refusal.UNREACHABLE]).isEqualTo("Couldn't reach that add-on. Check the link and your connection.")
-        assertThat(said[AddonLinks.Refusal.NOTHING_TO_PLAY]).isEqualTo("This add-on offers nothing Stash can play yet.")
+        assertThat(said[AddonLinks.Refusal.NOTHING_TO_PLAY]).isEqualTo("This add-on offers nothing Aincrad Music can play yet.")
         assertThat(said[AddonLinks.Refusal.NOT_HTTPS]).isEqualTo("Add-on links must start with https://.")
         assertThat(said[AddonLinks.Refusal.LOCAL_ADDRESS]).isEqualTo("Add-ons can't use addresses on your own network.")
         assertThat(said[AddonLinks.Refusal.COULD_NOT_SAVE]).isEqualTo("Couldn't save. Try again.")

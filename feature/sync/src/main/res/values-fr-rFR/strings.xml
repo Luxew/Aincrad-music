@@ -84,7 +84,7 @@
     </plurals>
     <!-- Refresh Mode Dialog & Chips -->
     <string name="sync_switch_to_refresh_title">Passer au mode « Actualiser » ?</string>
-    <string name="sync_switch_to_refresh_body">Le mode « Actualiser » synchronise vos playlists et vos titres aimés : un titre supprimé du service est également supprimé ici. Son téléchargement est supprimé une fois que tous les comptes sont réglés sur « Actualiser » ; tant qu’un compte conserve des titres, rien n’est supprimé. Les titres que vous avez ajoutés dans Stash sont conservés. Les Mix suivent leur propre réglage Stack.</string>
+    <string name="sync_switch_to_refresh_body">Le mode « Actualiser » synchronise vos playlists et vos titres aimés : un titre supprimé du service est également supprimé ici. Son téléchargement est supprimé une fois que tous les comptes sont réglés sur « Actualiser » ; tant qu’un compte conserve des titres, rien n’est supprimé. Les titres que vous avez ajoutés dans Aincrad Music sont conservés. Les Mix suivent leur propre réglage Stack.</string>
     <string name="sync_switch_to_refresh_confirm">Passer au mode « Actualiser »</string>
     <string name="sync_mix_mode_title">Quand un titre quitte une playlist</string>
     <string name="sync_mode_refresh">Actualiser</string>

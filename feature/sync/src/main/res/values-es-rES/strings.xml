@@ -452,7 +452,7 @@
     <string name="sync_source_stat_liked">ME GUSTA</string>
     <string name="sync_undo_nothing">No hay nada que deshacer.</string>
     <string name="sync_studio_only_title">Solo grabaciones de estudio</string>
-    <string name="sync_switch_to_refresh_body">Actualizar refleja tus playlists y Canciones que te gustan: una canción eliminada en el servicio se elimina también aquí. Su descarga se borra cuando todas las cuentas están en modo Actualizar; mientras alguna cuenta conserve canciones, no se borra nada. Las canciones que añadiste en Stash se conservan. Los mixes siguen su propia opción de apilado.</string>
+    <string name="sync_switch_to_refresh_body">Actualizar refleja tus playlists y Canciones que te gustan: una canción eliminada en el servicio se elimina también aquí. Su descarga se borra cuando todas las cuentas están en modo Actualizar; mientras alguna cuenta conserve canciones, no se borra nada. Las canciones que añadiste en Aincrad Music se conservan. Los mixes siguen su propia opción de apilado.</string>
     <string name="sync_stack_explainer">Activa el apilamiento en un mix para conservar todas las canciones que trae. Cada sincronización añade las nuevas y no elimina ninguna.</string>
     <string name="sync_other_account_mixes_off">Desactivado: no se leen sus mixes, así que Inicio no muestra dos de cada.</string>
     <string name="downloads_state_paused">En pausa</string>

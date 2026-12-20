@@ -482,7 +482,7 @@ class MetadataEmbedder @Inject constructor(
                 add(tagFlag); add("ISRC=${sanitize(it)}")
             }
 
-            add(tagFlag); add("ENCODER=Stash ${appVersion.versionName}")
+            add(tagFlag); add("ENCODER=Aincrad Music ${appVersion.versionName}")
 
             // Opus / Ogg cover art: build a FLAC Picture block from the JPEG
             // bytes, base64-encode it (NO_WRAP — ffmpeg's metadata value parser

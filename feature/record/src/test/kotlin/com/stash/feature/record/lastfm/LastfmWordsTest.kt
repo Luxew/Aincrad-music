@@ -27,6 +27,9 @@ class LastfmWordsTest {
     private val res = ApplicationProvider.getApplicationContext<Context>().resources
     private val words = Json.parseToJsonElement(requireNotNull(javaClass.getResource("/lastfm/words.json")).readText()).jsonObject
 
+    /** The web's words with Aincrad Music's name where the web says "Stash" (block C.2). */
+    private fun ours(web: String) = web.replace(Regex("\\bStash\\b"), "Aincrad Music")
+
     @Test fun `the done line, for a top-up, a whole read, a run carried on, one that found nothing, and part still missing`() {
         val cases = words["done"]!!.jsonArray.map { it.jsonObject }
         assertThat(cases.size).isAtLeast(15)
@@ -36,9 +39,9 @@ class LastfmWordsTest {
             val total = (c["total"] as? JsonPrimitive)?.takeIf { it.content != "null" }?.int
             val missing = c["missing"]!!.jsonPrimitive.boolean
             assertWithMessage("added $added, total $total, missing $missing").that(LastfmText.doneLine(res, added, total, missing))
-                .isEqualTo(c["line"]!!.jsonPrimitive.content)
+                .isEqualTo(ours(c["line"]!!.jsonPrimitive.content))
         }
-        assertThat(res.getString(R.string.record_lastfm_done_missing)).isEqualTo(words["missing"]!!.jsonPrimitive.content)
+        assertThat(res.getString(R.string.record_lastfm_done_missing)).isEqualTo(ours(words["missing"]!!.jsonPrimitive.content))
     }
 
     @Test fun `the sheet's line with Last fm open says where the scrobbles and the lengths come from, as the web's does`() {
@@ -47,8 +50,8 @@ class LastfmWordsTest {
     }
 
     @Test fun `the reconnect line and the hours note`() {
-        assertThat(res.getString(R.string.record_lastfm_reconnect_body)).isEqualTo(words["reconnect"]!!.jsonPrimitive.content)
-        assertThat(res.getString(R.string.record_lastfm_hours_note)).isEqualTo(words["hours"]!!.jsonPrimitive.content)
+        assertThat(res.getString(R.string.record_lastfm_reconnect_body)).isEqualTo(ours(words["reconnect"]!!.jsonPrimitive.content))
+        assertThat(res.getString(R.string.record_lastfm_hours_note)).isEqualTo(ours(words["hours"]!!.jsonPrimitive.content))
     }
 
     @Test fun `the idle lines - another account starts over beside what came in, and the same account is named to connect`() {

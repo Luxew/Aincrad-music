@@ -38,7 +38,7 @@
     <string name="settings_attach_most_recent_crash">Adjuntar el informe del último cierre inesperado de la aplicación</string>
     <string name="settings_no_recent_crashes">No hay bloqueos recientes.</string>
     <string name="settings_no_crash_report_toast">No hay ningún informe de cierre inesperado para compartir.</string>
-    <string name="settings_crash_report_subject">Informe de bloqueo de Stash</string>
+    <string name="settings_crash_report_subject">Informe de bloqueo de Aincrad Music</string>
     <string name="settings_share_crash_report_chooser">Compartir informe de bloqueo</string>
     <string name="settings_no_app_share_report_toast">No hay ninguna aplicación disponible para compartir el informe.</string>
     <string name="settings_share_diagnostics_bundle">Compartir diagnósticos</string>
@@ -88,7 +88,7 @@
     <string name="settings_enable">Activar</string>
     <string name="settings_disable">Desactivar</string>
     <string name="settings_discord_risk_title">Antes de conectar Discord</string>
-    <string name="settings_discord_risk_body">Discord no ofrece una forma oficial de establecer tu estado desde una aplicación instalada en el dispositivo, por lo que Stash inicia sesión en tu nombre y utiliza la sesión de tu cuenta. Las normas de Discord consideran esto un self-bot y permiten que Discord tome medidas contra tu cuenta.\n\nEstas normas se aplican principalmente contra el spam, no contra las actualizaciones de estado, por lo que es poco probable que se tomen medidas contra tu cuenta. Aun así, es tu cuenta y la decisión es tuya.\n\nAl desconectar, se borra tu estado y se elimina el token de este dispositivo.</string>
+    <string name="settings_discord_risk_body">Discord no ofrece una forma oficial de establecer tu estado desde una aplicación instalada en el dispositivo, por lo que Aincrad Music inicia sesión en tu nombre y utiliza la sesión de tu cuenta. Las normas de Discord consideran esto un self-bot y permiten que Discord tome medidas contra tu cuenta.\n\nEstas normas se aplican principalmente contra el spam, no contra las actualizaciones de estado, por lo que es poco probable que se tomen medidas contra tu cuenta. Aun así, es tu cuenta y la decisión es tuya.\n\nAl desconectar, se borra tu estado y se elimina el token de este dispositivo.</string>
     <string name="settings_discord_risk_connect">Conectar de todos modos</string>
     <string name="settings_discord_finish_connecting">Finalizar conexión</string>
     <!-- Settings > Accounts > Discord Login & Token -->
@@ -108,7 +108,7 @@
     <string name="settings_account_not_connected">Sin conectar</string>
     <string name="settings_like_mirror_row_title">Dar Me gusta también en %1$s</string>
     <string name="settings_like_mirror_lastfm_title">Dar Love también en Last.fm</string>
-    <string name="settings_like_mirror_row_subtitle">Las canciones que marques con un corazón en Stash a partir de ahora</string>
+    <string name="settings_like_mirror_row_subtitle">Las canciones que marques con un corazón en Aincrad Music a partir de ahora</string>
     <string name="settings_like_status_up_to_date">Al día</string>
     <string name="settings_like_status_waiting">Pendientes: %1$d</string>
     <string name="settings_like_status_offline">Pendientes: %1$d · esperando conexión</string>
@@ -128,10 +128,10 @@
     <string name="settings_account_connect">Conectar</string>
     <!-- Settings > Accounts > DisconnectAccountDialog -->
     <string name="settings_disconnect_account_title">¿Desconectar %1$s?</string>
-    <string name="settings_disconnect_account_body">Stash cierra la sesión de %1$s en este dispositivo y deja de sincronizarlo. Las canciones de %1$s que aún están pendientes de descarga se eliminan de la cola.\n\nLas canciones que ya descargaste permanecen en tu biblioteca y puedes reconectar cuando quieras.</string>
+    <string name="settings_disconnect_account_body">Aincrad Music cierra la sesión de %1$s en este dispositivo y deja de sincronizarlo. Las canciones de %1$s que aún están pendientes de descarga se eliminan de la cola.\n\nLas canciones que ya descargaste permanecen en tu biblioteca y puedes reconectar cuando quieras.</string>
     <!-- Settings > Accounts > LikeMirrorWarningDialog -->
     <string name="settings_like_mirror_warning_title">¿Reflejar Me gusta en %1$s?</string>
-    <string name="settings_like_mirror_risk_body">Marcar con un corazón una canción en Stash también le dará un Me gusta en %1$s, y quitar el corazón retirará ese Me gusta, pero nunca uno que ya estuviera allí. Solo se reflejarán los Me gusta que añadas a partir de ahora.\n\nEsto usa el endpoint privado del reproductor web de %1$s, no una API oficial. Puede dejar de funcionar en cualquier momento y, en raras ocasiones, el acceso no oficial puede hacer que una cuenta sea marcada.</string>
+    <string name="settings_like_mirror_risk_body">Marcar con un corazón una canción en Aincrad Music también le dará un Me gusta en %1$s, y quitar el corazón retirará ese Me gusta, pero nunca uno que ya estuviera allí. Solo se reflejarán los Me gusta que añadas a partir de ahora.\n\nEsto usa el endpoint privado del reproductor web de %1$s, no una API oficial. Puede dejar de funcionar en cualquier momento y, en raras ocasiones, el acceso no oficial puede hacer que una cuenta sea marcada.</string>
     <string name="settings_like_mirror_warning_confirm">Entiendo</string>
     <!-- Settings > Accounts > YouTubeHistorySyncSection -->
     <!-- Settings > Accounts > YouTubeProfileSheet -->
@@ -144,11 +144,11 @@
     <string name="settings_yt_status_protocol_broken">Deshabilitado por errores — se reactivará en la próxima actualización</string>
     <string name="settings_yt_status_disabled">Desactivado</string>
     <string name="settings_yt_sync_dialog_title">¿Añadir tus reproducciones al historial de YouTube Music?</string>
-    <string name="settings_yt_sync_dialog_body">Las canciones que terminas en Stash aparecen en tu historial de YouTube Music, así sus recomendaciones aprenden de ellas.</string>
-    <string name="settings_yt_sync_dialog_risk_body">Esto usa un punto de conexión no oficial de YouTube. Podría dejar de funcionar y hay una pequeña posibilidad de que YouTube aplique un límite de solicitudes a tu cuenta. Stash se pausa solo si detecta errores.</string>
+    <string name="settings_yt_sync_dialog_body">Las canciones que terminas en Aincrad Music aparecen en tu historial de YouTube Music, así sus recomendaciones aprenden de ellas.</string>
+    <string name="settings_yt_sync_dialog_risk_body">Esto usa un punto de conexión no oficial de YouTube. Podría dejar de funcionar y hay una pequeña posibilidad de que YouTube aplique un límite de solicitudes a tu cuenta. Aincrad Music se pausa solo si detecta errores.</string>
     <!-- Settings > Accounts > LikeMirrorSection -->
     <!-- Settings > Accounts > LastFmSection -->
-    <string name="settings_lastfm_waiting_approval_body">Aprueba Stash en last.fm y toca Finalizar.</string>
+    <string name="settings_lastfm_waiting_approval_body">Aprueba Aincrad Music en last.fm y toca Finalizar.</string>
     <string name="settings_lastfm_finish_connecting">Finalizar</string>
     <string name="settings_lastfm_connected_as">Conectado como %1$s</string>
     <string name="settings_lastfm_first_artist_only_title">Scrobblear solo el primer artista</string>
@@ -224,7 +224,7 @@
     <string name="settings_home_section_community_desc">Playlists y canciones que les gustan a otros oyentes de Stash. Tus publicaciones muestran tu nombre.</string>
     <string name="settings_home_section_listening_desc">Reproducidos recientemente y tu Historial. Aparece después de tu primera escucha.</string>
     <string name="settings_home_show_liked_title">Mostrar canciones que te gustan en Inicio</string>
-    <string name="settings_home_show_liked_subtitle">Tus Me gusta de Stash, Spotify y YouTube como una sola tarjeta en tus playlists</string>
+    <string name="settings_home_show_liked_subtitle">Tus Me gusta de Aincrad Music, Spotify y YouTube como una sola tarjeta en tus playlists</string>
     <string name="settings_home_section_discover">Daily Discover y tus mixes</string>
     <string name="settings_home_section_your_playlists">Tus playlists</string>
     <string name="settings_home_section_new_releases">Novedades</string>
@@ -364,7 +364,7 @@
     <string name="settings_lyrics_recheck_title">Volver a buscar letras sincronizadas por palabra en la biblioteca</string>
     <string name="settings_lyrics_recheck_desc">Busca letras sincronizadas para las canciones que aún no las tienen. Se ejecuta lentamente en segundo plano.</string>
     <string name="settings_lyrics_recheck_dialog_title">¿Volver a revisar tu biblioteca?</string>
-    <string name="settings_lyrics_recheck_dialog_body">Stash consultará los servicios de letras para cada canción que aún no tenga letras sincronizadas por palabra, una cada pocos segundos, por lo que una biblioteca grande puede tardar horas. Solo se ejecuta por Wi-Fi cuando la batería tiene suficiente carga, y puedes cancelarlo en cualquier momento. Las canciones para las que no encuentre letras conservarán las que ya tienen.</string>
+    <string name="settings_lyrics_recheck_dialog_body">Aincrad Music consultará los servicios de letras para cada canción que aún no tenga letras sincronizadas por palabra, una cada pocos segundos, por lo que una biblioteca grande puede tardar horas. Solo se ejecuta por Wi-Fi cuando la batería tiene suficiente carga, y puedes cancelarlo en cualquier momento. Las canciones para las que no encuentre letras conservarán las que ya tienen.</string>
     <string name="settings_lyrics_recheck_dialog_confirm">Volver a revisar</string>
     <string name="settings_lyrics_recheck_progress">Comprobando… %1$,d / %2$,d</string>
     <string name="settings_lyrics_recheck_starting">Comprobando…</string>
@@ -385,7 +385,7 @@
     <string name="settings_download_mode_wifi_any_desc">Con Wi-Fi, cargando o no.</string>
     <string name="settings_download_mode_any_network_label">Cualquier red</string>
     <string name="settings_download_mode_any_network_desc">También con datos móviles.</string>
-    <string name="settings_stash_mixes_title">Stash Mixes (beta)</string>
+    <string name="settings_stash_mixes_title">Aincrad Mixes (beta)</string>
     <string name="settings_stash_mixes_subtitle_enabled">Daily Discover, Deep Cuts y First Listen se actualizan por su cuenta</string>
     <string name="settings_stash_mixes_subtitle_disabled">Mixes ocultos; no se buscan en segundo plano</string>
     <string name="settings_qobuz_discovery_title">Descubrimiento de Qobuz en Inicio</string>
@@ -746,8 +746,8 @@
     <string name="settings_mirror_first_merge_changed">Tus Me gusta cambiaron desde que respondiste. Comprueba las cifras otra vez.</string>
     <string name="settings_mirror_merge_combine_detail">Conservar ambos: %d Me gusta en todos los dispositivos</string>
     <string name="settings_cloud_gdrive_add_songs_title">Añadir canciones desde Google Drive</string>
-    <string name="settings_cloud_gdrive_add_songs_subtitle">Stash solo ve las canciones que elijas.</string>
-    <string name="settings_cloud_gdrive_account_unidentified">Google no dijo qué cuenta es, así que Stash no puede distinguirla de tus otras cuentas de Google Drive.</string>
+    <string name="settings_cloud_gdrive_add_songs_subtitle">Aincrad Music solo ve las canciones que elijas.</string>
+    <string name="settings_cloud_gdrive_account_unidentified">Google no dijo qué cuenta es, así que Aincrad Music no puede distinguirla de tus otras cuentas de Google Drive.</string>
     <string name="settings_cloud_gdrive_add_account_title">Añadir otra cuenta de Google</string>
     <string name="settings_cloud_gdrive_already_connected">Ya está conectada como %1$s.</string>
     <string name="settings_cloud_gdrive_save_here_title">Guardar y respaldar en esta cuenta</string>
@@ -769,13 +769,13 @@
     <string name="settings_addons_not_loaded">No se puede acceder ahora mismo</string>
     <string name="settings_addons_status_new_link">Necesita un enlace nuevo</string>
     <string name="settings_addons_status_wrong_file_short">Envió un archivo que no era lo que decía.</string>
-    <string name="settings_addons_status_wrong_file_detail">Stash reproduce tu siguiente origen y luego vuelve a intentar este complemento.</string>
+    <string name="settings_addons_status_wrong_file_detail">Aincrad Music reproduce tu siguiente origen y luego vuelve a intentar este complemento.</string>
     <string name="settings_addons_status_wants_more">Quiere ver más: revisa</string>
-    <string name="settings_addons_status_wants_more_detail">Ahora pide más de lo que aceptaste. Stash no lo usará hasta que lo revises.</string>
-    <string name="settings_addons_remove_body">Stash deja de pedirle canciones y olvida lo que encontró allí. Las canciones que ya descargaste se quedan.</string>
-    <string name="settings_addons_refused_newer">Este complemento necesita una versión más reciente de Stash.</string>
-    <string name="settings_spotify_others_main_unchecked_body_unnamed">Stash no pudo comparar esta cuenta con la cuenta de Spotify que tiene conectada, así que no se guardó nada. Inténtalo de nuevo en un momento o reconecta esa cuenta primero.</string>
-    <string name="settings_spotify_others_name_hint">Se muestra en las tarjetas de Stash, solo en este dispositivo.</string>
+    <string name="settings_addons_status_wants_more_detail">Ahora pide más de lo que aceptaste. Aincrad Music no lo usará hasta que lo revises.</string>
+    <string name="settings_addons_remove_body">Aincrad Music deja de pedirle canciones y olvida lo que encontró allí. Las canciones que ya descargaste se quedan.</string>
+    <string name="settings_addons_refused_newer">Este complemento necesita una versión más reciente de Aincrad Music.</string>
+    <string name="settings_spotify_others_main_unchecked_body_unnamed">Aincrad Music no pudo comparar esta cuenta con la cuenta de Spotify que tiene conectada, así que no se guardó nada. Inténtalo de nuevo en un momento o reconecta esa cuenta primero.</string>
+    <string name="settings_spotify_others_name_hint">Se muestra en las tarjetas de Aincrad Music, solo en este dispositivo.</string>
     <string name="settings_spotify_cookie_label">cookie sp_dc</string>
     <string name="settings_spotify_cookie_placeholder">Pega aquí tu cookie sp_dc</string>
     <string name="settings_spotify_username_hint">Búscalo en spotify.com/account, en «Username»</string>
@@ -792,8 +792,8 @@
     <string name="settings_picker_choose_playlists_desc">Elige playlists</string>
     <string name="settings_spotify_others_add_signin_title">Añadir una cuenta de Spotify</string>
     <string name="settings_spotify_others_again_hint">Inicia sesión como %1$s, con el mismo correo o cuenta de Google de antes.</string>
-    <string name="settings_spotify_others_already_connected_body">Esa es %1$s, la cuenta de Spotify que Stash ya tiene conectada. Para añadir otra, inicia sesión con una cuenta distinta. Si «Continuar con Google» te volvió a iniciar sesión, usa el correo de la otra cuenta.</string>
-    <string name="settings_spotify_others_already_connected_body_unnamed">Esa es la cuenta de Spotify que Stash ya tiene conectada. Para añadir otra, inicia sesión con una cuenta distinta. Si «Continuar con Google» te volvió a iniciar sesión, usa el correo de la otra cuenta.</string>
+    <string name="settings_spotify_others_already_connected_body">Esa es %1$s, la cuenta de Spotify que Aincrad Music ya tiene conectada. Para añadir otra, inicia sesión con una cuenta distinta. Si «Continuar con Google» te volvió a iniciar sesión, usa el correo de la otra cuenta.</string>
+    <string name="settings_spotify_others_already_connected_body_unnamed">Esa es la cuenta de Spotify que Aincrad Music ya tiene conectada. Para añadir otra, inicia sesión con una cuenta distinta. Si «Continuar con Google» te volvió a iniciar sesión, usa el correo de la otra cuenta.</string>
     <string name="settings_spotify_others_remove_confirm">Eliminar</string>
     <string name="settings_spotify_others_signed_in_again">%1$s ha vuelto a iniciar sesión.</string>
     <string name="settings_send_computer_taking">Tu ordenador las está recogiendo: %1$d de %2$d</string>
@@ -807,8 +807,8 @@
     <string name="settings_send_computer_copying_desc">Las está copiando a un lugar donde tu ordenador pueda acceder a ellas.</string>
     <string name="settings_addons_refused_different">Ese enlace es de otro complemento. Añádelo desde Complementos.</string>
     <string name="settings_addons_refused_needs_password">Este complemento necesita su contraseña.</string>
-    <string name="settings_addons_refused_bad_password">Esa contraseña tiene caracteres que Stash no puede enviar.</string>
-    <string name="settings_addons_sheet_runs_on">%1$s se ejecuta en %2$s. Stash no lo ejecuta ni lo comprueba.</string>
+    <string name="settings_addons_refused_bad_password">Esa contraseña tiene caracteres que Aincrad Music no puede enviar.</string>
+    <string name="settings_addons_sheet_runs_on">%1$s se ejecuta en %2$s. Aincrad Music no lo ejecuta ni lo comprueba.</string>
     <string name="settings_listening_history_clear_failed">No se pudo borrar tu historial. Inténtalo de nuevo.</string>
     <plurals name="settings_listening_history_cleared_plays">
         <item quantity="one">%d reproducción borrada</item>
@@ -878,32 +878,32 @@
     </plurals>
     <string name="settings_addons_title">Complementos</string>
     <string name="settings_addons_hub_empty">Añade canciones de otros sitios</string>
-    <string name="settings_addons_order_hint">Stash los pregunta de arriba abajo para encontrar una canción. Arrastra para cambiar el orden.</string>
+    <string name="settings_addons_order_hint">Aincrad Music los pregunta de arriba abajo para encontrar una canción. Arrastra para cambiar el orden.</string>
     <string name="settings_addons_order_footer">Cuando ninguno tiene la canción: JioSaavn y después YouTube.</string>
     <string name="settings_addons_status_changed">Ya no es el complemento que añadiste</string>
-    <string name="settings_addons_status_changed_detail">Su enlace lleva ahora a otro complemento, así que Stash dejó de usarlo. Elimínalo y vuelve a añadirlo solo si confías en su origen.</string>
-    <string name="settings_addons_status_replaced">Stash ya tiene este complemento integrado</string>
-    <string name="settings_addons_status_replaced_detail">Stash ahora tiene su propio complemento con este nombre y usa ese. Esta copia no se usa: puedes eliminarla.</string>
+    <string name="settings_addons_status_changed_detail">Su enlace lleva ahora a otro complemento, así que Aincrad Music dejó de usarlo. Elimínalo y vuelve a añadirlo solo si confías en su origen.</string>
+    <string name="settings_addons_status_replaced">Aincrad Music ya tiene este complemento integrado</string>
+    <string name="settings_addons_status_replaced_detail">Aincrad Music ahora tiene su propio complemento con este nombre y usa ese. Esta copia no se usa: puedes eliminarla.</string>
     <string name="settings_addons_could_not_save">No se pudo guardar. Inténtalo de nuevo.</string>
     <string name="settings_addons_version">Versión %1$s</string>
     <string name="settings_addons_page_sees">Qué puede ver</string>
-    <string name="settings_addons_page_sees_nothing_now">Stash ahora no le pide nada a este complemento, así que su servidor no ve nada.</string>
+    <string name="settings_addons_page_sees_nothing_now">Aincrad Music ahora no le pide nada a este complemento, así que su servidor no ve nada.</string>
     <string name="settings_addons_remove_title">¿Eliminar %1$s?</string>
     <string name="settings_addons_tidal_stash_desc">La fuente Tidal propia de Stash. Lossless y Hi-Res para todos, con una cuota diaria.</string>
     <string name="settings_addons_tidal_own_server">Servidor</string>
     <string name="settings_addons_tidal_own_token">Token guardado</string>
-    <string name="settings_addons_add_desc">Pega, comparte o escanea el enlace de un complemento. Stash te muestra qué es antes de añadir nada.</string>
+    <string name="settings_addons_add_desc">Pega, comparte o escanea el enlace de un complemento. Aincrad Music te muestra qué es antes de añadir nada.</string>
     <string name="settings_addons_replace_desc">Pega o escanea el nuevo enlace de este complemento. Conserva su sitio en el orden de reproducción.</string>
-    <string name="settings_addons_preview_uses">Stash usará</string>
-    <string name="settings_addons_preview_after_tidal">Stash le pide las canciones que Tidal no tiene. Arrástralo arriba para preguntarle primero.</string>
-    <string name="settings_addons_preview_after_others">Stash le pregunta después de tus otras fuentes. Arrástralo arriba para preguntarle primero.</string>
-    <string name="settings_addons_preview_alone">No hay ninguna otra fuente activada, así que Stash le pide todas las canciones que reproduces o descargas.</string>
+    <string name="settings_addons_preview_uses">Aincrad Music usará</string>
+    <string name="settings_addons_preview_after_tidal">Aincrad Music le pide las canciones que Tidal no tiene. Arrástralo arriba para preguntarle primero.</string>
+    <string name="settings_addons_preview_after_others">Aincrad Music le pregunta después de tus otras fuentes. Arrástralo arriba para preguntarle primero.</string>
+    <string name="settings_addons_preview_alone">No hay ninguna otra fuente activada, así que Aincrad Music le pide todas las canciones que reproduces o descargas.</string>
     <string name="settings_addons_password_desc">Este complemento pide una contraseña. Te la dio quien lo mantiene.</string>
     <string name="settings_addons_cancel">Cancelar</string>
     <string name="settings_addons_refused_not_addon">Ese enlace no es un complemento.</string>
     <string name="settings_addons_refused_only_bitchord">Este complemento solo funciona en BitChord.</string>
     <string name="settings_addons_refused_unreachable">No se pudo acceder a ese complemento. Revisa el enlace y tu conexión.</string>
-    <string name="settings_addons_refused_phone">Este complemento se ejecuta en el dispositivo. Stash todavía no puede añadir esos.</string>
+    <string name="settings_addons_refused_phone">Este complemento se ejecuta en el dispositivo. Aincrad Music todavía no puede añadir esos.</string>
     <string name="settings_addons_refused_already">Ya tienes este complemento.</string>
     <plurals name="settings_mirror_held_unlikes">
         <item quantity="one">El reflejo retiene %1$d «Ya no me gusta» de este dispositivo. Envíalo a %2$s, o conservas ese Me gusta?</item>
@@ -932,16 +932,16 @@
     <string name="update_sheet_installing">Instalando… Android te pide confirmar.</string>
     <string name="update_sheet_try_again">Inténtalo de nuevo</string>
     <string name="update_sheet_github">Obtenerla desde GitHub</string>
-    <string name="update_failed_not_an_update">Esta descarga no es una actualización de Stash, así que no se instaló nada.</string>
+    <string name="update_failed_not_an_update">Esta descarga no es una actualización de Aincrad Music, así que no se instaló nada.</string>
     <string name="update_failed_already_newer">Ya tienes esta versión o una más reciente.</string>
     <string name="update_failed_download">No se pudo descargar la actualización. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="update_failed_install">Android no pudo instalar la actualización. Inténtalo de nuevo u obténla desde GitHub.</string>
     <string name="settings_youtube_how_to_get_cookies_steps">1. Abre una ventana privada o de incógnito\n2. Ve a music.youtube.com e inicia sesión\n3. Pulsa F12 para abrir DevTools\n4. Ve a la pestaña Network y haz clic en cualquier solicitud\n5. Busca \'Cookie\' en Request Headers\n6. Copia el valor completo de la cookie\n\nDebe contener: SAPISID, LOGIN_INFO, SID</string>
     <string name="settings_youtube_profile_title">Perfil</string>
     <string name="settings_youtube_profile_default">Tu cuenta</string>
-    <string name="settings_youtube_profile_subtitle">El perfil desde el que Stash sincroniza tu biblioteca</string>
+    <string name="settings_youtube_profile_subtitle">El perfil desde el que Aincrad Music sincroniza tu biblioteca</string>
     <string name="settings_youtube_profile_sheet_title">¿Qué perfil tiene tu música?</string>
-    <string name="settings_youtube_profile_sheet_desc">Los perfiles de YouTube de tu cuenta de Google. Stash sincroniza el que elijas.</string>
+    <string name="settings_youtube_profile_sheet_desc">Los perfiles de YouTube de tu cuenta de Google. Aincrad Music sincroniza el que elijas.</string>
     <string name="settings_youtube_profile_load_failed">No se pudieron cargar tus perfiles</string>
     <string name="settings_youtube_profile_enter_id_button">¿No aparece tu perfil? Ingresa su ID</string>
     <string name="settings_summary_cellular_on">Datos móviles activados</string>
@@ -1019,7 +1019,7 @@
     </plurals>
     <string name="settings_mirror_merge_yes_remove">Sí, eliminarlos</string>
     <string name="settings_addons_get_section">Obtener complementos</string>
-    <string name="settings_addons_blocked_harmful">Stash desactivó este complemento. Se informó de que es dañino.</string>
+    <string name="settings_addons_blocked_harmful">Aincrad Music desactivó este complemento. Se informó de que es dañino.</string>
     <string name="settings_tuning_hz_suffix">Hz</string>
     <string name="update_sheet_permission_step_2">Activa «Permitir desde esta fuente».</string>
     <string name="settings_album_colours_title">Colores del álbum</string>
@@ -1053,16 +1053,16 @@
     <string name="settings_addons_sheet_add">Añadir igualmente</string>
     <string name="settings_addons_sheet_replace">Sustituir igualmente</string>
     <string name="settings_addons_sheet_more_title">Quiere ver más</string>
-    <string name="settings_addons_sheet_more_intro">%1$s, en %2$s, ahora pide más de lo que aceptaste. Stash no lo ejecuta ni lo comprueba.</string>
+    <string name="settings_addons_sheet_more_intro">%1$s, en %2$s, ahora pide más de lo que aceptaste. Aincrad Music no lo ejecuta ni lo comprueba.</string>
     <string name="settings_addons_page_does">Qué hace</string>
     <string name="settings_web_link_remove_device_title">¿Eliminar %s?</string>
     <string name="settings_your_record_show_subtitle">«Presiona tu disco» está oculto en Inicio.</string>
     <string name="settings_flac_upgrade_checking">Buscando actualizaciones…</string>
     <string name="settings_flac_upgrade_waiting">Esperando para ejecutarse. Empieza solo cuando puede, por Wi-Fi si la sincronización está en «Solo Wi-Fi».</string>
     <string name="settings_flac_upgrade_stopped">Se detuvo antes de terminar.</string>
-    <string name="settings_flac_upgrade_streaming_mode">Stash está en modo En línea, así que no hay descargas que actualizar.</string>
+    <string name="settings_flac_upgrade_streaming_mode">Aincrad Music está en modo En línea, así que no hay descargas que actualizar.</string>
     <string name="settings_addons_link_label">Enlace del complemento</string>
-    <string name="settings_addons_refused_nothing">Este complemento todavía no ofrece nada que Stash pueda reproducir.</string>
+    <string name="settings_addons_refused_nothing">Este complemento todavía no ofrece nada que Aincrad Music pueda reproducir.</string>
     <string name="settings_addons_sheet_sees_label">Su servidor verá</string>
     <string name="settings_addons_sees_play_next_save">El nombre, el artista, el álbum, la duración y el código de grabación de cada canción que reproduces, de la siguiente de tu cola y de cada una que guardas, y tu dirección IP.</string>
     <plurals name="web_library_import_playlists_updated">
@@ -1076,8 +1076,8 @@
         <item quantity="other">%,d playlists</item>
     </plurals>
     <string name="settings_web_link_waiting_computer">"Esperando a tu equipo… · "</string>
-    <string name="settings_addons_blocked_broken">Stash desactivó este complemento. Se informó de que no funciona.</string>
-    <string name="settings_addons_blocked_impersonation">Stash desactivó este complemento. Se informó de que es falso.</string>
+    <string name="settings_addons_blocked_broken">Aincrad Music desactivó este complemento. Se informó de que no funciona.</string>
+    <string name="settings_addons_blocked_impersonation">Aincrad Music desactivó este complemento. Se informó de que es falso.</string>
     <string name="settings_addons_use_plays">Reproduce canciones</string>
     <string name="settings_send_computer_button">Enviar al ordenador</string>
     <string name="update_sheet_permission_title">Un paso más, solo esta vez</string>
@@ -1128,7 +1128,7 @@
     <string name="settings_send_computer_waiting_desc">Abre Stash en tu ordenador: empezará a recogerlas por su cuenta.</string>
     <string name="settings_send_computer_finished_desc">Puedes desconectar el dispositivo. Tus descargas se quedan también en él.</string>
     <string name="settings_web_link_sent_you_summary">%1$s te envió %2$s</string>
-    <string name="update_sheet_title">Stash %1$s ya está disponible</string>
+    <string name="update_sheet_title">Aincrad Music %1$s ya está disponible</string>
     <string name="settings_full_art_blend_title">Mezcla de portada completa</string>
     <string name="settings_home_section_record_mixes">Desde tu disco</string>
     <string name="settings_open_source_notices_close">Cerrar</string>
@@ -1144,12 +1144,12 @@
     <string name="settings_mirror_merge_use_theirs">Usar los de %s</string>
     <string name="settings_mirror_merge_use_mine">Usar los de este dispositivo</string>
     <string name="settings_addons_status_new_link_detail">El enlace que añadiste dejó de funcionar. Pide uno nuevo a quien lo mantiene y sustitúyelo aquí.</string>
-    <string name="settings_addons_status_newer">Necesita una versión más reciente de Stash</string>
-    <string name="settings_addons_status_newer_detail">Su versión más reciente necesita un Stash más reciente que este. Actualiza Stash para seguir usándolo.</string>
+    <string name="settings_addons_status_newer">Necesita una versión más reciente de Aincrad Music</string>
+    <string name="settings_addons_status_newer_detail">Su versión más reciente necesita una versión de Aincrad Music más reciente que esta. Actualiza Aincrad Music para seguir usándolo.</string>
     <string name="settings_addons_status_wrong_file">Envió un archivo que no era lo que decía. No se usará hasta %1$s.</string>
-    <string name="settings_addons_unreadable">Stash no pudo leer los complementos que acabas de añadir, así que no se muestran aquí. Siguen guardados. Cierra Stash y vuelve a abrirlo.</string>
-    <string name="settings_addons_status_paused_detail">Le pidió a Stash que esperara, o falló varias veces seguidas. Stash lo intentará de nuevo en breve.</string>
-    <string name="settings_addons_status_unreachable_detail">Stash no pudo acceder a él. Lo intentará de nuevo por su cuenta.</string>
+    <string name="settings_addons_unreadable">Aincrad Music no pudo leer los complementos que acabas de añadir, así que no se muestran aquí. Siguen guardados. Cierra Aincrad Music y vuelve a abrirlo.</string>
+    <string name="settings_addons_status_paused_detail">Le pidió a Aincrad Music que esperara, o falló varias veces seguidas. Aincrad Music lo intentará de nuevo en breve.</string>
+    <string name="settings_addons_status_unreachable_detail">Aincrad Music no pudo acceder a él. Lo intentará de nuevo por su cuenta.</string>
     <string name="settings_youtube_profile_brand_account">Cuenta de marca</string>
     <string name="settings_youtube_profile_in_use_desc">En uso</string>
     <string name="settings_youtube_profile_use_button">Usar este perfil</string>
@@ -1195,13 +1195,13 @@
     </plurals>
     <string name="settings_your_record_section">Tu disco</string>
     <string name="settings_your_record_remove">Eliminar historial importado</string>
-    <string name="settings_your_record_remove_subtitle">Tu disco vuelve a tus reproducciones en Stash.</string>
-    <string name="settings_your_record_remove_body">Todo lo importado para tu disco, desde Spotify y Last.fm, se elimina de este dispositivo. Tus reproducciones en Stash se quedan. Las playlists y canciones que te gustan que importaste se quedan en tu biblioteca.</string>
+    <string name="settings_your_record_remove_subtitle">Tu disco vuelve a tus reproducciones en Aincrad Music.</string>
+    <string name="settings_your_record_remove_body">Todo lo importado para tu disco, desde Spotify y Last.fm, se elimina de este dispositivo. Tus reproducciones en Aincrad Music se quedan. Las playlists y canciones que te gustan que importaste se quedan en tu biblioteca.</string>
     <string name="settings_your_record_cancel">Cancelar</string>
     <string name="settings_your_record_shown">«Presiona tu disco» ha vuelto a Inicio</string>
     <string name="soundcloud_public_profile">O usa un perfil público</string>
     <string name="soundcloud_profile_url">URL del perfil</string>
-    <string name="diagnostics_share_subject">Diagnósticos de Stash</string>
+    <string name="diagnostics_share_subject">Diagnósticos de Aincrad Music</string>
     <plurals name="settings_cloud_disconnect_dialog_removed">
         <item quantity="one">%1$d canción que solo se reproduce desde %2$s abandona tu biblioteca, junto con su historial de reproducción.</item>
         <item quantity="many">%1$d canciones que solo se transmiten desde %2$s abandonan tu biblioteca, junto con su historial de reproducción.</item>
@@ -1209,18 +1209,18 @@
     </plurals>
     <string name="settings_spotify_others_open">Abre sus ajustes</string>
     <string name="settings_spotify_others_add_title">Añadir otra cuenta de Spotify</string>
-    <string name="settings_spotify_others_add_subtitle">Stash lee sus playlists y las canciones con Me gusta. Los corazones siguen yendo a %1$s.</string>
+    <string name="settings_spotify_others_add_subtitle">Aincrad Music lee sus playlists y las canciones con Me gusta. Los corazones siguen yendo a %1$s.</string>
     <string name="settings_spotify_others_sync_now_body">Trae ahora las playlists y las canciones con Me gusta de %1$s, o con la próxima sincronización.</string>
     <string name="settings_spotify_others_read_only">Solo lectura: los corazones van a %1$s</string>
-    <string name="settings_spotify_other_account_body">Stash está conectado a Spotify como %1$s, pero acabas de iniciar sesión como %2$s. Para reconectar %1$s, vuelve a iniciar sesión con el correo o la cuenta de Google de %1$s. Para cambiar a %2$s, toca primero Desconectar en la tarjeta de Spotify.</string>
-    <string name="settings_spotify_other_account_body_unnamed">Stash está conectado a Spotify como %1$s, pero acabas de iniciar sesión con otra cuenta. Para reconectar %1$s, vuelve a iniciar sesión con el correo o la cuenta de Google de %1$s. Para cambiar de cuenta, toca primero Desconectar en la tarjeta de Spotify.</string>
+    <string name="settings_spotify_other_account_body">Aincrad Music está conectado a Spotify como %1$s, pero acabas de iniciar sesión como %2$s. Para reconectar %1$s, vuelve a iniciar sesión con el correo o la cuenta de Google de %1$s. Para cambiar a %2$s, toca primero Desconectar en la tarjeta de Spotify.</string>
+    <string name="settings_spotify_other_account_body_unnamed">Aincrad Music está conectado a Spotify como %1$s, pero acabas de iniciar sesión con otra cuenta. Para reconectar %1$s, vuelve a iniciar sesión con el correo o la cuenta de Google de %1$s. Para cambiar de cuenta, toca primero Desconectar en la tarjeta de Spotify.</string>
     <string name="settings_spotify_others_signed_out">Sesión cerrada. Vuelve a iniciar sesión para seguir sincronizando.</string>
-    <string name="settings_spotify_others_add_subtitle_unnamed">Stash lee sus playlists y las canciones con Me gusta.</string>
+    <string name="settings_spotify_others_add_subtitle_unnamed">Aincrad Music lee sus playlists y las canciones con Me gusta.</string>
     <string name="settings_spotify_others_google_hint">Usa «Continuar con Google» solo si la otra cuenta de Spotify usa una cuenta de Google distinta, o inicia sesión con el correo.</string>
     <string name="settings_spotify_others_error_invalid">Ese inicio de sesión no funcionó. Inténtalo de nuevo.</string>
     <string name="settings_spotify_others_error_not_saved">No se pudo terminar en este dispositivo. Inténtalo de nuevo.</string>
     <string name="settings_spotify_others_main_unchecked_title">No se pudo comprobar esta cuenta</string>
-    <string name="settings_spotify_others_main_unchecked_body">Stash no pudo comparar esta cuenta con %1$s, la cuenta de Spotify que tiene conectada, así que no se guardó nada. Inténtalo de nuevo en un momento o reconecta %1$s primero.</string>
+    <string name="settings_spotify_others_main_unchecked_body">Aincrad Music no pudo comparar esta cuenta con %1$s, la cuenta de Spotify que tiene conectada, así que no se guardó nada. Inténtalo de nuevo en un momento o reconecta %1$s primero.</string>
     <string name="settings_spotify_others_different_body">Esa es otra cuenta de Spotify. Para que %1$s siga sincronizando, inicia sesión como %1$s, con el mismo correo o cuenta de Google de antes.</string>
     <string name="settings_spotify_others_name_title">Ponle nombre a esta cuenta</string>
     <string name="settings_spotify_others_sync_now">Sincronizar ahora</string>
@@ -1233,11 +1233,11 @@
     <string name="settings_spotify_others_mixes_subtitle">Daily Mix, Discover Weekly y compañía. Desactivado, Inicio no muestra dos de cada.</string>
     <string name="settings_spotify_others_remove">Eliminar %1$s</string>
     <string name="settings_spotify_others_remove_title">¿Eliminar %1$s?</string>
-    <string name="settings_spotify_others_remove_body">Stash cierra la sesión de %1$s en este dispositivo y saca de tu biblioteca sus playlists, sus álbumes y sus canciones con Me gusta. Las canciones que has descargado se quedan en este dispositivo.\n\nAñade %1$s otra vez cuando quieras para recuperar sus playlists.</string>
+    <string name="settings_spotify_others_remove_body">Aincrad Music cierra la sesión de %1$s en este dispositivo y saca de tu biblioteca sus playlists, sus álbumes y sus canciones con Me gusta. Las canciones que has descargado se quedan en este dispositivo.\n\nAñade %1$s otra vez cuando quieras para recuperar sus playlists.</string>
     <string name="settings_spotify_others_removed">%1$s eliminada. Sus canciones descargadas se quedan en este dispositivo.</string>
-    <string name="settings_spotify_disconnect_all_body">Stash cierra la sesión de todas tus cuentas de Spotify en este dispositivo (%1$s) y deja de sincronizarlas. Las playlists de tus otras cuentas salen de tu biblioteca, y las canciones de Spotify que aún estaban esperando descargarse se quitan de la cola.\n\nLas canciones que ya habías descargado se quedan en este dispositivo.</string>
+    <string name="settings_spotify_disconnect_all_body">Aincrad Music cierra la sesión de todas tus cuentas de Spotify en este dispositivo (%1$s) y deja de sincronizarlas. Las playlists de tus otras cuentas salen de tu biblioteca, y las canciones de Spotify que aún estaban esperando descargarse se quitan de la cola.\n\nLas canciones que ya habías descargado se quedan en este dispositivo.</string>
     <string name="settings_spotify_already_other_body">%1$s ya es una de tus otras cuentas de Spotify. Para conectarla aquí, elimina primero %1$s y luego vuelve a conectarla.</string>
-    <string name="settings_disconnect_spotify_refresh_note">Spotify se sincroniza en modo Actualizar: si conectas otra cuenta, su primera sincronización saca de Stash las playlists de esta cuenta. «Deshacer última sincronización» en el historial las devuelve, hasta la siguiente sincronización.</string>
+    <string name="settings_disconnect_spotify_refresh_note">Spotify se sincroniza en modo Actualizar: si conectas otra cuenta, su primera sincronización saca de Aincrad Music las playlists de esta cuenta. «Deshacer última sincronización» en el historial las devuelve, hasta la siguiente sincronización.</string>
     <string name="settings_spotify_others_liked_subtitle">Se muestra junto con tus otras canciones con Me gusta de Spotify</string>
     <string name="settings_spotify_others_name_skip">Omitir</string>
     <string name="settings_spotify_disconnect_stopped_title">Spotify sigue conectado</string>
@@ -1247,8 +1247,8 @@
     <string name="settings_cloud_section_title">Almacenamiento en la nube</string>
     <string name="settings_cloud_folder_remove_failed">No se pudo eliminar esta carpeta. Inténtalo de nuevo.</string>
     <string name="settings_cloud_folder_add_title">Añadir una carpeta de música</string>
-    <string name="settings_cloud_disconnect_dialog_body_intro">Stash olvida este inicio de sesión en este dispositivo.</string>
-    <string name="settings_cloud_rescan_subtitle">Detecta las canciones que se añaden, cambian o se eliminan en tu nube. Stash también lo comprueba dos veces al día.</string>
+    <string name="settings_cloud_disconnect_dialog_body_intro">Aincrad Music olvida este inicio de sesión en este dispositivo.</string>
+    <string name="settings_cloud_rescan_subtitle">Detecta las canciones que se añaden, cambian o se eliminan en tu nube. Aincrad Music también lo comprueba dos veces al día.</string>
     <string name="settings_cloud_last_checked">comprobado %s</string>
     <string name="settings_cloud_gdrive_backup_title">Respaldar mis descargas en Google Drive</string>
     <string name="settings_cloud_folder_picker_empty_root">No hay carpetas aquí.</string>
@@ -1265,7 +1265,7 @@
     </plurals>
     <string name="settings_your_record_import">Importar desde Spotify</string>
     <string name="settings_your_record_newer">Traer una copia más nueva</string>
-    <string name="settings_your_record_import_subtitle">Tu historial de escucha desde una descarga de datos de Spotify. Stash lee el archivo en este dispositivo. No se sube nada.</string>
+    <string name="settings_your_record_import_subtitle">Tu historial de escucha desde una descarga de datos de Spotify. Aincrad Music lee el archivo en este dispositivo. No se sube nada.</string>
     <string name="settings_spotify_others_sign_in_again">Volver a iniciar sesión</string>
     <string name="settings_spotify_others_sync_now_title">¿Sincronizar ahora?</string>
     <string name="settings_cloud_disconnect_dialog_saves_move">Guardar en Google Drive usará %1$s.</string>
@@ -1285,9 +1285,9 @@
         <item quantity="many">%d canciones</item>
         <item quantity="other">%d canciones</item>
     </plurals>
-    <string name="settings_spotify_others_full_body">Stash sincroniza hasta %1$d cuentas de Spotify más. Elimina una para poder añadir otra.</string>
+    <string name="settings_spotify_others_full_body">Aincrad Music sincroniza hasta %1$d cuentas de Spotify más. Elimina una para poder añadir otra.</string>
     <string name="soundcloud_connect_failed">No se pudo conectar. Inténtalo de nuevo o usa un perfil público.</string>
-    <string name="settings_spotify_others_unidentified_body">Spotify no dijo qué cuenta es, así que Stash no puede distinguirla de las tuyas. Inténtalo de nuevo en un momento.</string>
+    <string name="settings_spotify_others_unidentified_body">Spotify no dijo qué cuenta es, así que Aincrad Music no puede distinguirla de las tuyas. Inténtalo de nuevo en un momento.</string>
     <string name="settings_spotify_others_not_removed">No se pudo cerrar la sesión de %1$s en este dispositivo, así que no se eliminó. Inténtalo de nuevo.</string>
     <string name="settings_spotify_others_added_first_sync">%1$s añadida. Su música llega con tu primera sincronización.</string>
     <string name="settings_spotify_others_syncing">Sincronizando ahora.</string>
@@ -1410,13 +1410,13 @@
     <string name="update_sheet_hide">Ocultar</string>
     <string name="update_sheet_close">Cerrar</string>
     <string name="update_sheet_progress">%1$d de %2$s</string>
-    <string name="update_sheet_downloading_note">Puedes seguir usando Stash. La actualización se instala cuando termine la descarga.</string>
+    <string name="update_sheet_downloading_note">Puedes seguir usando Aincrad Music. La actualización se instala cuando termine la descarga.</string>
     <string name="update_sheet_ready">Descargada y comprobada. Toca Instalar ahora y después Actualizar cuando Android lo pida.</string>
     <string name="update_sheet_install_now">Instalar ahora</string>
     <string name="settings_data_saver_subtitle">Con datos móviles y Wi-Fi con límite: transmisiones de menor calidad, imágenes más pequeñas y sin precarga. Las descargas no cambian.</string>
     <string name="settings_mode_online">En línea</string>
     <string name="settings_mode_offline">Sin conexión</string>
-    <string name="settings_battery_saver_note">Con el ahorro de batería activado, Stash pausa sus animaciones en bucle y la precarga en segundo plano.</string>
+    <string name="settings_battery_saver_note">Con el ahorro de batería activado, Aincrad Music pausa sus animaciones en bucle y la precarga en segundo plano.</string>
     <string name="settings_search_battery_saver">Ahorro de batería</string>
     <string name="settings_duplicates_last_run">Ordenado el %1$s: %2$d combinaciones, %3$d canciones de mixes sin usar eliminadas.</string>
     <string name="settings_your_stash_section_devices">Dispositivos</string>
@@ -1432,11 +1432,11 @@
     <string name="settings_addons_official">Oficial</string>
     <string name="settings_addons_official_claimed">Tu complemento %1$s dice que es este. Elimínalo para añadir este.</string>
     <string name="settings_addons_official_claimed_unnamed">Uno de tus complementos dice que es este. Elimínalo para añadir este.</string>
-    <string name="settings_addons_not_made">No lo creó Stash</string>
-    <string name="settings_addons_not_made_host">No lo creó Stash · %1$s</string>
+    <string name="settings_addons_not_made">No lo creó Aincrad Music</string>
+    <string name="settings_addons_not_made_host">No lo creó Aincrad Music · %1$s</string>
     <string name="settings_addons_switch_desc">Usa %1$s</string>
-    <string name="settings_addons_status_only_bitchord_detail">Stash dejó de usarlo. Puedes eliminarlo.</string>
-    <string name="settings_addons_blocked">Stash desactivó este complemento.</string>
+    <string name="settings_addons_status_only_bitchord_detail">Aincrad Music dejó de usarlo. Puedes eliminarlo.</string>
+    <string name="settings_addons_blocked">Aincrad Music desactivó este complemento.</string>
     <string name="settings_tuning_value_standard">Estándar</string>
     <string name="update_sheet_open_settings">Abrir ajustes</string>
     <string name="settings_full_art_section">Portada completa</string>
@@ -1444,7 +1444,7 @@
     <string name="settings_spotify_others_full_title">No cabe otra cuenta</string>
     <string name="settings_picker_playlists">Playlists</string>
     <string name="settings_library_health_section_duplicates">Duplicados</string>
-    <string name="settings_addons_page_sees_address_only">Stash ahora no le pide canciones a este complemento. Aun así lo consulta de vez en cuando, así que su servidor ve tu dirección IP y nada más.</string>
+    <string name="settings_addons_page_sees_address_only">Aincrad Music ahora no le pide canciones a este complemento. Aun así lo consulta de vez en cuando, así que su servidor ve tu dirección IP y nada más.</string>
     <string name="settings_addons_replace">Sustituir</string>
     <plurals name="settings_cloud_gdrive_already_connected_adding">
         <item quantity="one">Ya está conectada como %1$s. Añadiendo %2$d canción.</item>

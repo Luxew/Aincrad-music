@@ -214,7 +214,7 @@
         <item quantity="other">há %d dias</item>
     </plurals>
     <string name="sync_switch_to_refresh_title">Mudar para Atualizar?</string>
-    <string name="sync_switch_to_refresh_body">Atualizar espelha suas playlists e músicas curtidas: uma música removida no serviço é removida aqui também. Seu download é excluído quando todas as contas estão configuradas para Atualizar; enquanto alguma conta mantiver as músicas, nada é excluído. Músicas que você adicionou no Stash são mantidas. Mixes seguem sua própria configuração de Stack.</string>
+    <string name="sync_switch_to_refresh_body">Atualizar espelha suas playlists e músicas curtidas: uma música removida no serviço é removida aqui também. Seu download é excluído quando todas as contas estão configuradas para Atualizar; enquanto alguma conta mantiver as músicas, nada é excluído. Músicas que você adicionou no Aincrad Music são mantidas. Mixes seguem sua própria configuração de Stack.</string>
     <string name="sync_firstrun_title">Traga sua música</string>
     <string name="sync_firstrun_body">Conecte uma conta e sincronize. Cada playlist, mix e música curtida aparece na Início e na Biblioteca.</string>
     <string name="sync_connect_spotify">Conectar Spotify</string>

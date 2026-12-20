@@ -716,7 +716,7 @@ internal object ShareSpec {
 
 /**
  * Draws [card] off screen at exactly 1080 x 1920 (no chrome; safe zones kept; [footer]
- * "Stash · October 2026" or "Stash · Last.fm · October 2026"), records it into a graphics layer and hands back a software bitmap
+ * "Aincrad Music · October 2026" or "Aincrad Music · Last.fm · October 2026"), records it into a graphics layer and hands back a software bitmap
  * (null on failure). Images come preloaded in [job] (Coil hardware bitmaps can't be read back).
  */
 @Composable

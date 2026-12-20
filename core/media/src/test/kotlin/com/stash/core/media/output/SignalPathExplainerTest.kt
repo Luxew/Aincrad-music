@@ -34,7 +34,7 @@ class SignalPathExplainerTest {
 
     @Test fun `tuning shows on the Stash line and the headline`() {
         val v = SignalPathExplainer.explain(flac2496, matched(96_000, SampleFormat.INT24), dspActive = false, tuningHz = 432f)!!
-        val stash = v.stages.first { it.title == "Stash" }
+        val stash = v.stages.first { it.title == "Aincrad Music" }
         assertThat(stash.detail).isEqualTo("Retuned to A = 432 Hz in 32-bit float (no truncation)")
         assertThat(stash.ok).isFalse()
         assertThat(v.quality).isEqualTo(SignalQuality.ENHANCED)
@@ -43,12 +43,12 @@ class SignalPathExplainerTest {
 
     @Test fun `a fractional reference keeps its decimal`() {
         val v = SignalPathExplainer.explain(flac1644, matched(44_100, SampleFormat.INT24), false, tuningHz = 431.5f)!!
-        assertThat(v.stages.first { it.title == "Stash" }.detail).startsWith("Retuned to A = 431.5 Hz")
+        assertThat(v.stages.first { it.title == "Aincrad Music" }.detail).startsWith("Retuned to A = 431.5 Hz")
     }
 
     @Test fun `tuning with the EQ names both`() {
         val v = SignalPathExplainer.explain(flac2496, matched(96_000, SampleFormat.INT24), dspActive = true, tuningHz = 444f)!!
-        assertThat(v.stages.first { it.title == "Stash" }.detail)
+        assertThat(v.stages.first { it.title == "Aincrad Music" }.detail)
             .isEqualTo("Retuned to A = 444 Hz · EQ / normalization in 32-bit float (no truncation)")
         assertThat(v.headline).isEqualTo("Lossless + retuned + your EQ")
     }
@@ -64,7 +64,7 @@ class SignalPathExplainerTest {
 
     @Test fun `standard tuning reads as untouched`() {
         val v = SignalPathExplainer.explain(flac2496, matched(96_000, SampleFormat.INT24), false, tuningHz = null)!!
-        assertThat(v.stages.first { it.title == "Stash" }.detail).startsWith("Untouched")
+        assertThat(v.stages.first { it.title == "Aincrad Music" }.detail).startsWith("Untouched")
         assertThat(v.headline).isEqualTo("Hi-Res, not resampled")
         // A 440 that slips through is still standard.
         val same = SignalPathExplainer.explain(flac2496, matched(96_000, SampleFormat.INT24), false, tuningHz = 440f)!!
@@ -75,7 +75,7 @@ class SignalPathExplainerTest {
         val opus = SourceFormat("Opus", lossless = false, sampleRate = 48_000, bitsPerSample = null, channelCount = 2)
         val v = SignalPathExplainer.explain(opus, matched(48_000, SampleFormat.INT24), false, tuningHz = 432f)!!
         assertThat(v.quality).isEqualTo(SignalQuality.LOSSY)
-        assertThat(v.stages.first { it.title == "Stash" }.detail).startsWith("Retuned to A = 432 Hz")
+        assertThat(v.stages.first { it.title == "Aincrad Music" }.detail).startsWith("Retuned to A = 432 Hz")
     }
 
     @Test fun `no output yet means nothing to explain`() {
@@ -109,7 +109,7 @@ class SignalPathExplainerTest {
             dspActive = true, // EQ on, but bit-perfect bypasses it
         )!!
         assertThat(v.quality).isEqualTo(SignalQuality.BIT_PERFECT)
-        assertThat(v.stages.first { it.title == "Stash" }.detail).contains("bypassed")
+        assertThat(v.stages.first { it.title == "Aincrad Music" }.detail).contains("bypassed")
     }
 
     @Test fun `bit-perfect into a 16-bit-only DAC with a 24-bit source is not claimed bit-perfect`() {
@@ -134,7 +134,7 @@ class SignalPathExplainerTest {
     @Test fun `active EQ is shown as processing, not hidden`() {
         val v = SignalPathExplainer.explain(flac1644, out(rate = 44_100, mixerRate = 44_100), dspActive = true)!!
         assertThat(v.quality).isEqualTo(SignalQuality.ENHANCED)
-        assertThat(v.stages.first { it.title == "Stash" }.ok).isFalse()
+        assertThat(v.stages.first { it.title == "Aincrad Music" }.ok).isFalse()
     }
 
     @Test fun `lossy source wins over everything`() {

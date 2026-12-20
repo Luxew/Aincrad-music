@@ -114,7 +114,7 @@ class DiscordRpcCoordinator @Inject constructor(
         active.requestActivity(
             DiscordActivity(
                 applicationId = DiscordRpcConfig.CLIENT_ID,
-                name = "Stash",
+                name = "Aincrad Music",
                 platform = "android",
                 type = DiscordActivityType.Listening.value,
                 details = title,
