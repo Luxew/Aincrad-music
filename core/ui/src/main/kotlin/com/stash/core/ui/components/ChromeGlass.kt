@@ -91,7 +91,7 @@ object ChromeGlassDefaults {
     /** backdrop-filter: blur(20px). */
     val BlurRadius: Dp = 20.dp
 
-    /** --bar-bg on dark: #0d0d18 at 70 %. */
+    /** --bar-bg on dark (the web's #0d0d18): Black Swordsman's panel at 70 %. */
     val TintDark = StashSurface.copy(alpha = 0.70f)
 
     /** --bar-bg with data-black (AMOLED): #000 at 78 %. */

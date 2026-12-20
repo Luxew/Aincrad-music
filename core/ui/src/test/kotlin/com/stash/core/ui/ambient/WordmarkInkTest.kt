@@ -10,6 +10,8 @@ import org.junit.Test
  * web code itself, scratchpad pal2.mts / pal3.mts), plus the contrast floor it promises. Aincrad Music
  * draws on NerveGear's grounds (Black Swordsman, Aincrad Original), so the three cases that sit on the
  * contrast edge step one further than on Stash's grounds; their hexes are recomputed with the same rule.
+ * The light ink is Aincrad Original's text (#343d43) since block C.3, not the web's aubergine, so the light cases
+ * are recomputed with the same rule too (where the mood is known), or checked by what the rule promises.
  */
 class WordmarkInkTest {
 
@@ -22,22 +24,29 @@ class WordmarkInkTest {
 
     @Test fun `no palette is the plain ink`() {
         assertEquals("#ffffff", hex(wordmarkInk(null, light = false)))
-        assertEquals("#1e0742", hex(wordmarkInk(null, light = true)))
+        assertEquals("#343d43", hex(wordmarkInk(null, light = true)))
     }
 
     @Test fun `a playing song tints the wordmark as the web does`() {
         val orange = ambientPaletteFromPixels(solid(226, 115, 58))!!
         assertEquals("#f9cdb6", hex(wordmarkInk(orange, light = false)))
-        assertEquals("#53292f", hex(wordmarkInk(orange, light = true)))
+        assertTinted(orange)
         val teal = ambientPaletteFromPixels(solid(20, 163, 148))!!
         assertEquals("#b4faf3", hex(wordmarkInk(teal, light = false)))
-        assertEquals("#1f4558", hex(wordmarkInk(teal, light = true)))
+        assertTinted(teal)
         val yellow = ambientPaletteFromPixels(solid(240, 220, 40))!!
         assertEquals("#fdf5b2", hex(wordmarkInk(yellow, light = false)))
-        assertEquals("#4f412e", hex(wordmarkInk(yellow, light = true)))
+        assertTinted(yellow)
         // The idle palette is neutral since D9: 60 % toward its grey inks.
         assertEquals("#e8e8e8", hex(wordmarkInk(AmbientPalette.Default, light = false)))
-        assertEquals("#3a3149", hex(wordmarkInk(AmbientPalette.Default, light = true)))
+        assertEquals("#434749", hex(wordmarkInk(AmbientPalette.Default, light = true)))
+    }
+
+    /** On light a playing song moves the ink off the plain ink, and the result still holds 4.5:1 on every light ground. */
+    private fun assertTinted(p: AmbientPalette) {
+        val ink = wordmarkInk(p, light = true)
+        assertTrue("tinted on light: ${hex(ink)}", hex(ink) != hex(WordmarkPlainLight))
+        for (bg in WordmarkBasesLight) assertTrue("${hex(ink)} on ${hex(bg)}", contrastRatio(ink, bg) >= 4.5)
     }
 
     @Test fun `a mood too dark for the dark bases steps back toward white`() {
@@ -52,10 +61,10 @@ class WordmarkInkTest {
 
     @Test fun `a mood too pale for the light bases steps back toward the dark ink`() {
         val pale = AmbientPalette.Default.copy(textLight = Color(0xFFF0F0A0))
-        assertEquals("#726468", hex(wordmarkInk(pale, light = true)))
+        assertEquals("#636a5a", hex(wordmarkInk(pale, light = true)))
         val white = AmbientPalette.Default.copy(textLight = Color.White)
-        // Aincrad Original's background (#f1f3f5) is a little darker than Stash's lavender: one more step.
-        assertEquals("#6d5e84", hex(wordmarkInk(white, light = true)))
+        // From Aincrad Original's text (#343d43), both pale moods step back to 25 % before they hold 4.5:1.
+        assertEquals("#676e72", hex(wordmarkInk(white, light = true)))
     }
 
     @Test fun `every tint holds 4 point 5 to 1 on every base it sits on`() {

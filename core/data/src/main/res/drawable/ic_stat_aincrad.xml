@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Aincrad Music's notification icon: the launcher's themed-icon shape (ic_launcher_monochrome, the ring and the eighth
+  note) as one flat white shape, since Android draws a status-bar icon from its alpha only. The viewport is the
+  launcher's 108 grid cropped to the 75.6 square around the ring, so the ring (radius 30 plus half its stroke) fills
+  the 20 dp live area of a 24 dp status-bar icon. Replaces Stash's vinyl record (ic_stat_stash) in block C.3.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="75.6"
+    android:viewportHeight="75.6">
+    <group
+        android:translateX="-16.2"
+        android:translateY="-16.2">
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3.5"
+            android:pathData="M54,24 A30,30 0 1,1 54,84 A30,30 0 1,1 54,24 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M43.473,66.435 A6.5,4.6 -22 1,0 55.527,61.565 A6.5,4.6 -22 1,0 43.473,66.435 Z
+                M53.5,40 H56.5 V63 H53.5 Z
+                M56.5,40 L64.5,46 L64.5,53.5 L62,51 L56.5,47 Z" />
+    </group>
+</vector>

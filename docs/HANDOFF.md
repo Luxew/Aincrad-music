@@ -1,5 +1,39 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 20 de diciembre de 2026 · `feat/graficos-aincrad`: bloque C.3, gráficos y tonos de Aincrad (Claude Code)
+
+### Punto de partida
+
+- Rama desde `4d2fe31`, la punta de `feat/textos-aincrad` (C.2, PR #46, ya fusionado en `feat/foundation` en `4515395`), porque `DiscordRpcCoordinator` y la prueba de la notificación de actualización también cambian allí.
+- Inventario:
+  - `ic_stat_stash`, el vinilo de Stash, en las notificaciones de actualización (`UpdateCheckWorker` y `AppUpdater`). Las demás notificaciones usan iconos de Android.
+  - La imagen de reserva de Discord apuntaba al `ic_launcher_foreground.png` del repositorio de Stash.
+  - El logotipo claro usaba el morado de Stash: `WordmarkPlainLight = #1E0742`.
+  - El widget en modo claro usaba los morados de Stash (`#1A0B2E`, `#5B4680`, `#EEE7FC`) y en oscuro sus azules (`#0D0D18`, `#E8E8F0`, `#A0A0B8`, `#1A1A2E`).
+  - Tonos fijos `#06060C` y `#0D0D18`: el botón Online/Offline sobre portada, la marca de Spotify en Sync, las caras de Listen Together, dos vistas previas y un comentario de `ChromeGlass`; además el fondo de la página de Tu registro.
+
+### Cambios
+
+- `core/data/.../drawable/ic_stat_aincrad.xml` (nuevo): el anillo y la nota de `ic_launcher_monochrome`, recortados a 75,6 de la cuadrícula de 108 para llenar la zona útil de 20 dp, con el anillo a 3,5 de trazo. Sustituye a `ic_stat_stash.xml`, que se borra. `UpdateCheckWorker`, `AppUpdater` y `UpdateCheckWorkerRunTest` lo usan.
+- `docs/brand/aincrad-music-discord.png` (nuevo, 512 px, 15 KB): el icono del lanzador (fondo `#0B1119`, anillo y disco dorados `#EAA600`, nota `#484848`), dibujado con System.Drawing por `docs/brand/render-discord-icon.ps1` a partir de las mismas medidas que `ic_launcher_foreground.xml`. `DiscordRpcCoordinator.FALLBACK_ICON_URL` lo pide a `raw.githubusercontent.com/Luxew/Aincrad-music/refs/heads/main/...`, así que funciona cuando llega a `main`.
+- `WordmarkInk.kt`: `WordmarkPlainLight = StashTextPrimaryLight` (`#343D43`). `WordmarkInkTest`: la tinta clara sin canción es `#343d43`; los casos de color conocido se recalculan con la misma regla (`#434749`, `#636a5a`, `#676e72`; un script de node con las fórmulas de `ColorMath.kt` reproduce primero los valores antiguos con `#1E0742`). Los tres de portada comprueban que la tinta cambia y mantiene 4,5:1 en los dos fondos claros.
+- `widget_colors.xml`: claro a `#343D43`, `#505C64` y `#E8ECEF`; oscuro a `#19232E`, `#F2F6FA`, `#A8B5C1` y `#212C38` (los de `Color.kt`).
+- `StreamingModeChip`: sobre portada, `StashTextPrimary` y `StashBackground` en lugar de `#F4F4F8` y `#06060C`. `SessionUi.FACE_INK`: `StashBackground`. `SyncArt.SpotifyMark`: arcos negros, como la marca de Spotify. `SelectionBars`: las vistas previas sobre `#0B1119`. `ChromeGlass`: comentario.
+- `RecordScreen.RECORD_GROUND_ARGB` se queda en `#06060c`: es el fondo del CSS ya compilado de la página de Tu registro, y así no parpadea. El comentario ahora lo explica.
+- AGENTS.md › Progreso y docs/ROADMAP.md › Restos de Stash.
+
+### Resultados locales
+
+- `:core:ui` `WordmarkInkTest`: 6 pruebas, 0 fallos.
+- `:core:data` `UpdateCheckWorkerRunTest`, `AppUpdaterTest` y `DiscordRpcClientTest`: 28 pruebas, 0 fallos.
+- `:feature:nowplaying`, `:feature:sync` y `:feature:record` compilan (`compileDebugKotlin`).
+- BUILD SUCCESSFUL en 22 min 47 s. El módulo `app` (colores del widget) no se compila en Windows: lo comprueba la CI.
+
+### Pendiente
+
+- La CI de este PR, fusionarlo y llevarlo a `main`. Hasta entonces Discord no encuentra la imagen de reserva.
+- Ver en el móvil el icono de la notificación de actualización, el widget en los dos modos y el logotipo claro.
+
 ## 20 de diciembre de 2026 · `feat/textos-aincrad`: bloque C.2, la app se llama Aincrad Music en sus textos (Claude Code)
 
 ### Punto de partida
@@ -44,10 +78,11 @@ Con JDK 17 y `--max-workers=2`, solo las clases de prueba que tocan textos cambi
 - Compilan sin errores `feature:library`, `feature:search`, `feature:home`, `feature:nowplaying` y `feature:sync`.
 - El módulo `app` no se compila aquí: su APK no se puede construir en Windows. La CI lo comprueba, junto con el resto de las pruebas.
 
-### Pendiente
+### Publicación
 
-- La CI de este PR, fusionarlo y llevarlo a `main`.
-- C.3 (gráficos): `ic_stat_stash`, la imagen de reserva de Discord, el logotipo en el morado de Stash y los tonos fijos `#06060C` y `#0D0D18`.
+- PR #46, con la [ejecución 71](https://github.com/Luxew/Aincrad-music/actions/runs/50686788054) en verde a la primera (`unit`, `debug`, `native`). En inglés, la CI no tuvo los dos fallos de idioma de este Windows.
+- Fusionado en `feat/foundation` en `4515395` («Create a merge commit»). El PR #47 lo lleva a `main`.
+- Sigue C.3 (gráficos, entrada de arriba).
 
 ## 20 de diciembre de 2026 · `feat/sin-restos-stash`: bloque C.1, fuera de Ajustes lo que solo sirve con Stash (Claude Code)
 

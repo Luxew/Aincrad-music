@@ -3,8 +3,8 @@
      core/ui Color.kt; the live widget reads StashLightColorScheme / StashDarkColorScheme in code. -->
 <resources>
     <color name="widget_surface">#FFFFFFFF</color>              <!-- StashSurfaceLight -->
-    <color name="widget_on_surface">#FF1A0B2E</color>           <!-- StashTextPrimaryLight -->
-    <color name="widget_on_surface_variant">#FF5B4680</color>   <!-- StashTextSecondaryLight -->
+    <color name="widget_on_surface">#FF343D43</color>           <!-- StashTextPrimaryLight: Aincrad Original's text -->
+    <color name="widget_on_surface_variant">#FF505C64</color>   <!-- StashTextSecondaryLight -->
     <color name="widget_accent">#FF4D4D4D</color>               <!-- the neutral idle accent on light (D9: no purple) -->
-    <color name="widget_placeholder_background">#FFEEE7FC</color> <!-- StashElevatedSurfaceLight -->
+    <color name="widget_placeholder_background">#FFE8ECEF</color> <!-- StashElevatedSurfaceLight -->
 </resources>
