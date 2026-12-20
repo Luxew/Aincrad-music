@@ -144,6 +144,11 @@
          this title for it). -->
     <string name="settings_about_star">Star Stash on GitHub</string>
     <string name="settings_about_star_detail">github.com/rawnaldclark/Stash</string>
+    <!-- About: Aincrad Music's own source code, and the credit to Stash, which it is built on (block C.1). -->
+    <string name="settings_about_source">Aincrad Music on GitHub</string>
+    <string name="settings_about_source_detail" translatable="false">github.com/Luxew/Aincrad-music</string>
+    <string name="settings_about_based_on_stash">Based on Stash</string>
+    <string name="settings_about_based_on_stash_detail" translatable="false">github.com/rawnaldclark/Stash · GPL-3.0</string>
 
     <!-- Settings > Accounts & Sync -->
     <string name="settings_accounts_connections_section">Connections</string>

@@ -979,6 +979,8 @@
     <string name="settings_send_computer_copying">Preparando las canciones: %1$d de %2$d</string>
     <string name="settings_about_star">Dejar una estrella a Stash en GitHub</string>
     <string name="settings_about_star_detail">github.com/rawnaldclark/Stash</string>
+    <string name="settings_about_source">Aincrad Music en GitHub</string>
+    <string name="settings_about_based_on_stash">Basado en Stash</string>
     <string name="settings_album_colours_subtitle">Los botones, los interruptores y los detalles adoptan el color de la canción que suena</string>
     <string name="settings_home_section_because_you_like_desc">Canciones parecidas a las que más reproduces últimamente. Aparece cuando llevas un tiempo escuchando.</string>
     <string name="settings_tuning_preset_baroque">%1$s · Barroco</string>
