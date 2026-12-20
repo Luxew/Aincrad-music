@@ -123,7 +123,7 @@ class AddFromLinkSharedTest {
         rule.onAllNodesWithText(first).assertCountEquals0()
         // The second link was read and its preview is the one shown; the first link's read was dropped.
         rule.onNodeWithText("Two").assertExists()
-        rule.onNodeWithText("Not made by Stash · two.example.org").assertExists()
+        rule.onNodeWithText("Not made by Aincrad Music · two.example.org").assertExists()
         coVerify(exactly = 1) { links.preview(second, null) }
         coVerify(exactly = 1) { links.preview(first, null) }
         assertThat(firstCancelled).isTrue()

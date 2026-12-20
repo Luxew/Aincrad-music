@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="record_card_hidden">Kartu disembunyikan. Anda dapat menampilkannya kembali melalui Pengaturan › Tampilan › Tata Letak Beranda.</string>
-    <string name="record_invite_body">Semua tahun perjalanan mendengarkan musik Anda, dalam satu tempat: dari Spotify, Last.fm, atau Stash.</string>
+    <string name="record_invite_body">Semua tahun perjalanan mendengarkan musik Anda, dalam satu tempat: dari Spotify, Last.fm, atau Aincrad Music.</string>
     <string name="record_note_none_downloaded">Tidak ada satu pun lagu ini yang telah diunduh. Hubungkan untuk memutarnya.</string>
     <string name="record_note_too_many_saves">Terlalu banyak file dalam satu kunjungan. Tutup Rekaman Anda, lalu buka kembali untuk menyimpan lebih banyak file.</string>
     <string name="record_note_share_dropped">Menu berbagi tidak terbuka karena Rekaman Anda sudah ditutup terlebih dahulu.</string>

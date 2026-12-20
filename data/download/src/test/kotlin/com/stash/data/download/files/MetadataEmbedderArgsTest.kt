@@ -74,7 +74,7 @@ class MetadataEmbedderArgsTest {
             albumArtFile = null,
             appVersion = versionProvider,
         )
-        assertTrue("ENCODER=Stash 0.9.35" in args.zipMetadataValues())
+        assertTrue("ENCODER=Aincrad Music 0.9.35" in args.zipMetadataValues())
     }
 
     @Test fun `attaches art when albumArtFile is non-null and exists`() {

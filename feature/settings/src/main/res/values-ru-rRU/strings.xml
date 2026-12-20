@@ -14,7 +14,7 @@
     <string name="settings_share_latest_crash">Отправить последний отчёт об ошибке</string>
     <string name="settings_no_recent_crashes">Нет недавних сбоев.</string>
     <string name="settings_no_crash_report_toast">Нет отчётов для отправки.</string>
-    <string name="settings_crash_report_subject">Отчёт об ошибке Stash</string>
+    <string name="settings_crash_report_subject">Отчёт об ошибке Aincrad Music</string>
     <string name="settings_share_crash_report_chooser">Отправить отчёт об ошибке</string>
     <string name="settings_no_app_share_report_toast">Нет доступных приложений для отправки отчёта.</string>
     <string name="settings_share_diagnostics_bundle">Отправить диагностику</string>
@@ -36,7 +36,7 @@
     <string name="settings_cancel">Отменить</string>
     <string name="settings_disable">Выключить</string>
     <string name="settings_discord_risk_title">Прежде, чем вы привяжете Discord</string>
-    <string name="settings_discord_risk_body">У Discord нет официального способа, с помощью которого мобильное приложение могло бы менять ваш статус, поэтому Stash входит в ваш аккаунт и использует собственную сессию. Правила Discord называют это \"self-bot\" и разрешают применять к такому аккаунту меры.\n\nМеры обычно направлены против спама, а не против обновления статуса, так что это маловероятно — но аккаунт ваш, и решать вам.\n\nПри отвязке статус очищается, а токен удаляется с этого устройства.</string>
+    <string name="settings_discord_risk_body">У Discord нет официального способа, с помощью которого мобильное приложение могло бы менять ваш статус, поэтому Aincrad Music входит в ваш аккаунт и использует собственную сессию. Правила Discord называют это \"self-bot\" и разрешают применять к такому аккаунту меры.\n\nМеры обычно направлены против спама, а не против обновления статуса, так что это маловероятно — но аккаунт ваш, и решать вам.\n\nПри отвязке статус очищается, а токен удаляется с этого устройства.</string>
     <string name="settings_discord_risk_connect">Привязать</string>
     <string name="settings_discord_finish_connecting">Завершить привязку</string>
     <!-- Settings > Accounts > Discord Login & Token -->
@@ -49,7 +49,7 @@
     <string name="settings_account_connect">Привязать</string>
     <!-- Settings > Accounts > DisconnectAccountDialog -->
     <string name="settings_disconnect_account_title">Отвязать %1$s?</string>
-    <string name="settings_disconnect_account_body">Stash выйдет из %1$s на данном устройстве и перестанет его синхронизировать. Треки из %1$s ожидающие загрузки будут удалены из очереди. \n\nТреки, которые вы уже загрузили, остаются в вашей медиатеке.</string>
+    <string name="settings_disconnect_account_body">Aincrad Music выйдет из %1$s на данном устройстве и перестанет его синхронизировать. Треки из %1$s ожидающие загрузки будут удалены из очереди. \n\nТреки, которые вы уже загрузили, остаются в вашей медиатеке.</string>
     <!-- Settings > Accounts > LikeMirrorWarningDialog -->
     <!-- Settings > Accounts > YouTubeHistorySyncSection -->
     <!-- Settings > Accounts > YouTubeProfileSheet -->
@@ -105,7 +105,7 @@
     <string name="settings_lyrics_apple_music">Apple Music</string>
     <!-- Settings > Library & Storage -->
     <string name="settings_library_section">Медиатека</string>
-    <string name="settings_stash_mixes_title">Миксы Stash (бета)</string>
+    <string name="settings_stash_mixes_title">Миксы Aincrad (бета)</string>
     <string name="settings_library_health_title">Состояние библиотеки</string>
     <string name="settings_listening_history_title">История прослушиваний</string>
     <string name="settings_backup_status_exporting_title">Экспортируем базу данных</string>

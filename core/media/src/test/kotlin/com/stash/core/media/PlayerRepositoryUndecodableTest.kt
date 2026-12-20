@@ -162,7 +162,7 @@ class PlayerRepositoryUndecodableTest {
 
         verify(exactly = 1) { controller.seekToNextMediaItem() }
         verify(exactly = 1) { controller.play() }
-        assertThat(messages).containsExactly("Stash can't play ALAC files on this phone yet, so it skipped “T1”.")
+        assertThat(messages).containsExactly("Aincrad Music can't play ALAC files on this phone yet, so it skipped “T1”.")
         val noted = diagnostics.recentErrors().first()
         assertThat(noted.code).isEqualTo("ERROR_CODE_DECODING_FORMAT_UNSUPPORTED")
         assertThat(noted.branch).isEqualTo("UNDECODABLE ALAC (stream instead, or skip)")
@@ -191,7 +191,7 @@ class PlayerRepositoryUndecodableTest {
         repo.playerListener.onPlayWhenReadyChanged(true, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
         idle()
         verify(exactly = 1) { controller.seekToNextMediaItem() }
-        assertThat(messages).containsExactly("Stash can't play ALAC files on this phone yet, so it skipped “T1”.")
+        assertThat(messages).containsExactly("Aincrad Music can't play ALAC files on this phone yet, so it skipped “T1”.")
     }
 
     @Test fun `one update that reads the tracks and presses play checks the song once`() {
@@ -217,8 +217,8 @@ class PlayerRepositoryUndecodableTest {
         verify(exactly = 1) { controller.pause() }
         assertThat(index).isEqualTo(StreamErrorCascadeGuard.LOCAL_SKIP_LIMIT - 1)
         assertThat(messages).containsExactly(
-            "Stash can't play ALAC files on this phone yet, so it skipped “T1”.",
-            "Stash can't play ALAC files on this phone yet. Paused after 10 songs in a row that couldn't play.",
+            "Aincrad Music can't play ALAC files on this phone yet, so it skipped “T1”.",
+            "Aincrad Music can't play ALAC files on this phone yet. Paused after 10 songs in a row that couldn't play.",
         ).inOrder()
     }
 
@@ -230,8 +230,8 @@ class PlayerRepositoryUndecodableTest {
         verify(exactly = 2) { controller.seekToNextMediaItem() }
         verify(exactly = 1) { controller.pause() }
         assertThat(messages).containsExactly(
-            "Stash can't play ALAC files on this phone yet, so it skipped “T1”.",
-            "Stash can't play ALAC files on this phone yet. None of the songs in this queue can play right now.",
+            "Aincrad Music can't play ALAC files on this phone yet, so it skipped “T1”.",
+            "Aincrad Music can't play ALAC files on this phone yet. None of the songs in this queue can play right now.",
         ).inOrder()
     }
 
@@ -245,8 +245,8 @@ class PlayerRepositoryUndecodableTest {
 
         verify(exactly = 2) { controller.seekToNextMediaItem() }
         assertThat(messages).containsExactly(
-            "Stash can't play ALAC files on this phone yet, so it skipped “T1”.",
-            "Stash can't play ALAC files on this phone yet, so it skipped “T3”.",
+            "Aincrad Music can't play ALAC files on this phone yet, so it skipped “T1”.",
+            "Aincrad Music can't play ALAC files on this phone yet, so it skipped “T3”.",
         ).inOrder()
     }
 
@@ -258,7 +258,7 @@ class PlayerRepositoryUndecodableTest {
         verify(exactly = 1) { controller.seekToNextMediaItem() }
         // Not the cascade's same-song retry (a seek back into it): the codec won't change on a second try.
         verify(exactly = 0) { controller.seekTo(any<Int>(), any<Long>()) }
-        assertThat(messages).containsExactly("Stash can't play ALAC files on this phone yet, so it skipped “T5”.")
+        assertThat(messages).containsExactly("Aincrad Music can't play ALAC files on this phone yet, so it skipped “T5”.")
         assertThat(diagnostics.recentErrors().first().branch).isEqualTo("UNDECODABLE ALAC (skip)")
     }
 
@@ -272,7 +272,7 @@ class PlayerRepositoryUndecodableTest {
         idle()
 
         verify(exactly = 1) { controller.seekToNextMediaItem() }
-        assertThat(messages).containsExactly("Stash can't play ALAC files on this phone yet, so it skipped “T1”.")
+        assertThat(messages).containsExactly("Aincrad Music can't play ALAC files on this phone yet, so it skipped “T1”.")
     }
 
     @Test fun `a decode that fails partway is said without blaming the format`() {
@@ -282,7 +282,7 @@ class PlayerRepositoryUndecodableTest {
         idle()
 
         verify(exactly = 1) { controller.seekToNextMediaItem() }
-        assertThat(messages).containsExactly("Stash couldn't play “T1” on this phone, so it skipped it.")
+        assertThat(messages).containsExactly("Aincrad Music couldn't play “T1” on this phone, so it skipped it.")
     }
 
     @Test fun `a missing file is skipped as before, without a format notice`() {

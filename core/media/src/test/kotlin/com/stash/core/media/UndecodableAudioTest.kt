@@ -77,23 +77,23 @@ class UndecodableAudioTest {
 
     @Test fun `a skipped song names the codec the phone can't decode, else says it couldn't play`() {
         assertThat(UnplayableMessages.skipped("ALAC", "Hotel California"))
-            .isEqualTo("Stash can't play ALAC files on this phone yet, so it skipped “Hotel California”.")
+            .isEqualTo("Aincrad Music can't play ALAC files on this phone yet, so it skipped “Hotel California”.")
         assertThat(UnplayableMessages.skipped(null, "Hotel California"))
-            .isEqualTo("Stash couldn't play “Hotel California” on this phone, so it skipped it.")
+            .isEqualTo("Aincrad Music couldn't play “Hotel California” on this phone, so it skipped it.")
         assertThat(UnplayableMessages.skipped("ALAC", null))
-            .isEqualTo("Stash can't play ALAC files on this phone yet, so it skipped a song.")
-        assertThat(UnplayableMessages.skipped(null, " ")).isEqualTo("Stash couldn't play a song on this phone, so it skipped it.")
+            .isEqualTo("Aincrad Music can't play ALAC files on this phone yet, so it skipped a song.")
+        assertThat(UnplayableMessages.skipped(null, " ")).isEqualTo("Aincrad Music couldn't play a song on this phone, so it skipped it.")
     }
 
     @Test fun `a stop says whether it was the whole queue or a run, and the codec when one is to blame`() {
         assertThat(UnplayableMessages.stopped(run = 1, queueSize = 1, codec = "ALAC"))
-            .isEqualTo("Stash can't play ALAC files on this phone yet.")
+            .isEqualTo("Aincrad Music can't play ALAC files on this phone yet.")
         assertThat(UnplayableMessages.stopped(run = 3, queueSize = 3, codec = null))
             .isEqualTo("None of the songs in this queue can play right now.")
         assertThat(UnplayableMessages.stopped(run = 3, queueSize = 3, codec = "ALAC"))
-            .isEqualTo("Stash can't play ALAC files on this phone yet. None of the songs in this queue can play right now.")
+            .isEqualTo("Aincrad Music can't play ALAC files on this phone yet. None of the songs in this queue can play right now.")
         assertThat(UnplayableMessages.stopped(run = 10, queueSize = 2_000, codec = "ALAC"))
-            .isEqualTo("Stash can't play ALAC files on this phone yet. Paused after 10 songs in a row that couldn't play.")
+            .isEqualTo("Aincrad Music can't play ALAC files on this phone yet. Paused after 10 songs in a row that couldn't play.")
         assertThat(UnplayableMessages.stopped(run = 10, queueSize = 2_000, codec = null))
             .isEqualTo("Paused after 10 songs in a row that couldn't play.")
     }

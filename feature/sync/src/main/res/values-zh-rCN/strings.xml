@@ -459,7 +459,7 @@
     <plurals name="sync_history_not_read_detail">
         <item quantity="other">无法读取 %1$d 个歌单：%2$s（保持原样）</item>
     </plurals>
-    <string name="sync_switch_to_refresh_body">“刷新”会镜像你的歌单和已点赞的歌曲：在服务上被移除的歌曲，这里也会被移除。当所有账号都设为“刷新”后，其下载内容会被删除；只要还有账号保留歌曲，就不会删除任何内容。你在 Stash 中添加的歌曲会保留。混音遵循自己的“堆叠”设置。</string>
+    <string name="sync_switch_to_refresh_body">“刷新”会镜像你的歌单和已点赞的歌曲：在服务上被移除的歌曲，这里也会被移除。当所有账号都设为“刷新”后，其下载内容会被删除；只要还有账号保留歌曲，就不会删除任何内容。你在 Aincrad Music 中添加的歌曲会保留。混音遵循自己的“堆叠”设置。</string>
     <string name="sync_lastfm_explainer">根据你最常播放和收听的歌曲，生成一个由 Last.fm 推荐曲目组成的轮换歌单。每次刷新都会换入新的推荐；曲目会与 YouTube Music / Spotify 匹配，并像普通同步一样下载，同时遵守你的网络设置。</string>
     <string name="sync_undo_dialog_body">你的曲库会回到上次同步之前的状态：它隐藏的歌单会回来，它添加的歌单会被隐藏，它清空的歌单会按原来的顺序重新填满%1$s。\n\n你自己添加或移除的曲目，以及你改动过的下载开关，都会保留。已被删除的下载文件无法找回。\n\n随后自动同步会暂停，直到你点按“同步”，以免重复执行。</string>
 </resources>

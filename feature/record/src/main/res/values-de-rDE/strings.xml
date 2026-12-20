@@ -13,7 +13,7 @@
     <string name="record_most_played">Am meisten gehört: %1$s</string>
     <string name="record_open">Deine Platte öffnen</string>
     <string name="record_invite_title">Presse deine Platte</string>
-    <string name="record_invite_body">Jedes Jahr, das du gehört hast, an einem Ort: von Spotify, Last.fm oder Stash.</string>
+    <string name="record_invite_body">Jedes Jahr, das du gehört hast, an einem Ort: von Spotify, Last.fm oder Aincrad Music.</string>
     <string name="record_invite_start">Los geht’s</string>
     <string name="record_invite_hide">„Presse deine Platte“ ausblenden</string>
     <string name="record_close">Schließen</string>
@@ -45,7 +45,7 @@
     <string name="record_ready_title">Bereit zum Pressen</string>
     <string name="record_ready_body">Nichts wird gespeichert, bis du importierst.</string>
     <string name="record_ready_review">Ansehen</string>
-    <string name="record_import_intro">Jedes Jahr, das du gehört hast, an einem Ort. Deine Wiedergaben in Stash sind schon da: Fang mit Spotify oder Last.fm an und füge das andere hinzu, wann immer du willst.</string>
+    <string name="record_import_intro">Jedes Jahr, das du gehört hast, an einem Ort. Deine Wiedergaben in Aincrad Music sind schon da: Fang mit Spotify oder Last.fm an und füge das andere hinzu, wann immer du willst.</string>
     <string name="record_import_ask_title">Fordere deine Daten bei Spotify an</string>
     <string name="record_import_ask_body">Setze auf der Datenschutzseite von Spotify beide Häkchen: %1$s (etwa 5 Tage: Playlists, Likes und dein letztes Jahr) und %2$s (bis zu 30 Tage: alles, seit deinem ersten Song).</string>
     <string name="record_import_account_data">Kontodaten</string>
@@ -54,11 +54,11 @@
     <string name="record_import_asked">Angefragt am %1$s</string>
     <string name="record_import_email_title">Spotify schickt dir eine Zip-Datei</string>
     <string name="record_import_email_body">Für jede gibt es eine. Lade sie herunter, sobald sie da ist; öffnen musst du sie nicht.</string>
-    <string name="record_import_open_title">Öffne die Zip-Datei mit Stash</string>
-    <string name="record_import_open_body">Wähle in der E-Mail oder in deinen Dateien „Öffnen mit“ oder „Teilen“ und dann Stash. Oder wähle die Datei hier aus.</string>
+    <string name="record_import_open_title">Öffne die Zip-Datei mit Aincrad Music</string>
+    <string name="record_import_open_body">Wähle in der E-Mail oder in deinen Dateien „Öffnen mit“ oder „Teilen“ und dann Aincrad Music. Oder wähle die Datei hier aus.</string>
     <string name="record_import_choose">Dateien auswählen</string>
     <string name="record_import_each">Füge jede hinzu, sobald sie da ist.</string>
-    <string name="record_import_private">Stash liest die Datei auf diesem Handy. Nichts wird hochgeladen.</string>
+    <string name="record_import_private">Aincrad Music liest die Datei auf diesem Handy. Nichts wird hochgeladen.</string>
     <string name="record_import_private_lastfm">Deine Scrobbel-Einträge kommen von Last.fm. Songlängen werden über den Songnamen nachgeschlagen.</string>
     <string name="record_import_working_title">Dein Hörverlauf kommt dazu</string>
     <string name="record_import_opening">Deine Dateien werden geöffnet…</string>
@@ -120,7 +120,7 @@
     <string name="record_preview_import">Importieren</string>
     <string name="record_preview_cancel">Abbrechen</string>
     <string name="record_preview_add">Weitere Datei hinzufügen</string>
-    <string name="record_preview_private">Nichts wird gespeichert, bis du importierst. Stash liest die Datei auf diesem Handy. Nichts wird hochgeladen.</string>
+    <string name="record_preview_private">Nichts wird gespeichert, bis du importierst. Aincrad Music liest die Datei auf diesem Handy. Nichts wird hochgeladen.</string>
     <string name="record_error_nothing_new_title">Die hast du schon hinzugefügt</string>
     <string name="record_error_nothing_new_body">Darin ist nichts Neues. Wenn du eine neuere Kopie hast, füge die hinzu.</string>
     <string name="record_error_not_export_title">Das ist kein Spotify-Export</string>
@@ -138,7 +138,7 @@
     <string name="record_error_too_big_title">Das ist viel zu groß für einen Spotify-Export</string>
     <string name="record_error_too_big_body">Spotify-Exporte sind viel kleiner, deshalb wurde die Datei nicht gelesen. Es wurde nichts hinzugefügt.</string>
     <string name="record_unfinished_title">Dein Import wurde nicht abgeschlossen</string>
-    <string name="record_unfinished_notice">Öffne Stash, um es noch einmal zu versuchen: Nichts wird doppelt gezählt.</string>
+    <string name="record_unfinished_notice">Öffne Aincrad Music, um es noch einmal zu versuchen: Nichts wird doppelt gezählt.</string>
     <string name="record_unfinished_dismiss">Schließen</string>
     <string name="record_error_choose_another">Andere Datei auswählen</string>
     <string name="record_error_try_again">Erneut versuchen</string>
@@ -171,12 +171,12 @@
     </plurals>
     <string name="record_lastfm_asking">Last.fm wird gefragt…</string>
     <string name="record_lastfm_progress">Seite %1$s von %2$s · %3$s</string>
-    <string name="record_lastfm_done">%1$s importiert. Wiedergaben, die Spotify oder Stash bereits erfasst hatten, wurden nur einmal gezählt.</string>
+    <string name="record_lastfm_done">%1$s importiert. Wiedergaben, die Spotify oder Aincrad Music bereits erfasst hatten, wurden nur einmal gezählt.</string>
     <string name="record_lastfm_done_none">Seit dem letzten Mal nichts Neues auf Last.fm. Du bist auf dem neuesten Stand.</string>
-    <string name="record_lastfm_done_part">%1$s importiert, %2$s davon diesmal. Wiedergaben, die Spotify oder Stash schon hatten, wurden nur einmal gezählt.</string>
+    <string name="record_lastfm_done_part">%1$s importiert, %2$s davon diesmal. Wiedergaben, die Spotify oder Aincrad Music schon hatten, wurden nur einmal gezählt.</string>
     <string name="record_lastfm_done_none_yet">Noch keine Scrobbel-Einträge auf Last.fm. Alles, was du ab jetzt scrobbelst, kommt beim nächsten Mal dazu.</string>
-    <string name="record_lastfm_done_missing">Last.fm hat einen Teil deines Verlaufs nicht geschickt; Stash fragt beim nächsten Mal erneut.</string>
-    <string name="record_lastfm_idle_connect">Alle deine Scrobbel-Einträge auf deiner Platte, zusammen mit Spotify und Stash.</string>
+    <string name="record_lastfm_done_missing">Last.fm hat einen Teil deines Verlaufs nicht geschickt; Aincrad Music fragt beim nächsten Mal erneut.</string>
+    <string name="record_lastfm_idle_connect">Alle deine Scrobbel-Einträge auf deiner Platte, zusammen mit Spotify und Aincrad Music.</string>
     <string name="record_lastfm_idle_had">%1$s von %2$s importiert. Verbinde Last.fm als %2$s, um neuere hinzuzufügen.</string>
     <string name="record_lastfm_idle_bring">Füge alle Scrobbel-Einträge von %1$s hinzu.</string>
     <string name="record_lastfm_idle_bring_beside">Füge alle Scrobbel-Einträge von %1$s hinzu. Die Scrobbel-Einträge, die schon auf deiner Platte sind, bleiben.</string>
@@ -189,8 +189,8 @@
     <string name="record_lastfm_stop">Anhalten</string>
     <string name="record_lastfm_see">Deine Platte ansehen</string>
     <string name="record_lastfm_after_spotify">Nach dem laufenden Spotify-Import</string>
-    <string name="record_lastfm_hours_note">Last.fm sagt nicht, wie lange du gehört hast, deshalb zählt Stash die Länge jedes Songs – aus Spotify, deiner Bibliothek oder von Last.fm selbst.</string>
-    <string name="record_lastfm_reconnect_title">Last.fm hat Stash abgemeldet</string>
+    <string name="record_lastfm_hours_note">Last.fm sagt nicht, wie lange du gehört hast, deshalb zählt Aincrad Music die Länge jedes Songs – aus Spotify, deiner Bibliothek oder von Last.fm selbst.</string>
+    <string name="record_lastfm_reconnect_title">Last.fm hat Aincrad Music abgemeldet</string>
     <string name="record_lastfm_reconnect_body">Verbinde dasselbe Konto erneut, dann geht es dort weiter, wo es aufgehört hat. Ein anderes Konto fängt von vorn an, und die Scrobbel-Einträge, die schon da sind, bleiben.</string>
     <string name="record_lastfm_reconnect">Erneut verbinden</string>
     <string name="record_lastfm_busy_title">Last.fm ist ausgelastet</string>
@@ -202,7 +202,7 @@
     <string name="record_lastfm_working_title">Deine Scrobbel-Einträge von Last.fm kommen dazu</string>
     <string name="record_lastfm_settings_title">Aus Last.fm importieren</string>
     <string name="record_lastfm_remove">Deine Last.fm-Scrobbles entfernen</string>
-    <string name="record_lastfm_remove_subtitle">Dein Spotify-Verlauf und deine Wiedergaben in Stash bleiben.</string>
+    <string name="record_lastfm_remove_subtitle">Dein Spotify-Verlauf und deine Wiedergaben in Aincrad Music bleiben.</string>
     <string name="record_lastfm_remove_title">Deine Last.fm-Scrobbles entfernen?</string>
     <string name="record_lastfm_remove_body">Sie werden auf diesem Handy von deiner Platte entfernt. Dein Spotify-Verlauf und dein Last.fm-Profil bleiben, wie sie sind.</string>
     <string name="record_lastfm_remove_confirm">Entfernen</string>
@@ -218,7 +218,7 @@
     <string name="record_intake_busy">Gerade läuft ein Import. Füge die Datei danach hinzu.</string>
     <string name="record_import_taste">Dein Geschmack wird ermittelt…</string>
     <string name="record_in_mixes_title">Deine Platte in Mixes nutzen</string>
-    <string name="record_in_mixes_subtitle">Deine Mixes, Daily Discover und deine Stash-Mixes setzen auf die Künstler, die du seit Jahren liebst, und lassen die Songs weg, die du überspringst. Wenn sie ausgeschaltet sind, richten sie sich danach, was du hier hörst.</string>
+    <string name="record_in_mixes_subtitle">Deine Mixes, Daily Discover und deine Aincrad-Mixes setzen auf die Künstler, die du seit Jahren liebst, und lassen die Songs weg, die du überspringst. Wenn sie ausgeschaltet sind, richten sie sich danach, was du hier hörst.</string>
     <string name="record_kept_out_title">Aus deinen Mixes gelassen (%1$s)</string>
     <string name="record_kept_out_on">Songs, die du auf Spotify ausgeblendet hast oder immer wieder überspringst, bleiben aus deinen Mixes draußen. Hol einen zurück, dann kann er in deine Mixes.</string>
     <string name="record_kept_out_off">Diese bleiben aus den Mixes deiner Platte. Hol einen zurück, und er kann dort wieder laufen.</string>
@@ -329,12 +329,12 @@
     <string name="record_mixes_artist_open">Deine meistgehörten Songs von %1$s öffnen</string>
     <string name="record_mixes_artist_play">Deine meistgehörten Songs von %1$s abspielen</string>
     <string name="record_mixes_top_songs">Top-Songs</string>
-    <string name="record_mixes_lost">Noch nicht in deinem Stash</string>
+    <string name="record_mixes_lost">Noch nicht in deinem Aincrad Music</string>
     <plurals name="record_mixes_lost_line">
         <item quantity="one">%1$d Song, den du geliebt und seit einem Jahr nicht gehört hast. Markiere ihn mit „Gefällt mir“, um ihn zu behalten.</item>
         <item quantity="other">%1$d Songs, die du geliebt und seit einem Jahr nicht gehört hast. Markiere einen mit „Gefällt mir“, um ihn zu behalten.</item>
     </plurals>
-    <string name="record_mixes_lost_play">„Noch nicht in deinem Stash“ abspielen (%1$s)</string>
+    <string name="record_mixes_lost_play">„Noch nicht in deinem Aincrad Music“ abspielen (%1$s)</string>
     <string name="record_mixes_show_more">Mehr anzeigen</string>
     <string name="record_song_more">Mehr zu %1$s</string>
     <string name="record_song_like">Gefällt mir</string>

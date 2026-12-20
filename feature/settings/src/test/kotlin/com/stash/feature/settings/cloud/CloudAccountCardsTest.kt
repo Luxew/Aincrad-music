@@ -318,7 +318,7 @@ class CloudAccountCardsTest {
 
         rule.onNodeWithText("Disconnect ron@example.com?").assertExists()
         rule.onNodeWithText(
-            "Stash forgets this sign-in on this phone. 3 songs that only stream from ron@example.com leave your library, with their play history. " +
+            "Aincrad Music forgets this sign-in on this phone. 3 songs that only stream from ron@example.com leave your library, with their play history. " +
                 "2 downloaded songs stay on this phone. Songs waiting to be saved to it won't be. " +
                 "Backup turns off until you turn it on for another account. Save to Google Drive will use sam@example.com. " +
                 "Your files in Google Drive are not touched.",
@@ -338,7 +338,7 @@ class CloudAccountCardsTest {
 
         rule.onNodeWithText("Disconnect Google Drive?").assertExists()
         rule.onNodeWithText(
-            "Stash forgets this sign-in on this phone. 1 song that only streams from Google Drive leaves your library, with its play history. " +
+            "Aincrad Music forgets this sign-in on this phone. 1 song that only streams from Google Drive leaves your library, with its play history. " +
                 "Songs waiting to be saved to it won't be. Your files in Google Drive are not touched.",
         ).assertExists()
     }

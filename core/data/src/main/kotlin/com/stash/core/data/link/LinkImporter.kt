@@ -296,7 +296,7 @@ class LinkImporter @Inject constructor(
         /** A Tidal link of a kind the app cannot open yet ([MusicLink.TidalUnsupported.kind]: playlist, artist, mix, video). */
         fun tidalUnsupported(kind: String) = "Tidal $kind links aren't supported yet."
 
-        const val TIDAL_OPEN_ALBUM = "Open Tidal album links from Search, or share them to Stash."
+        const val TIDAL_OPEN_ALBUM = "Open Tidal album links from Search, or share them to Aincrad Music."
         const val NOT_MUSIC = "That link isn't a Spotify or YouTube playlist, album or song."
         const val CANT_OPEN = "Couldn't open this link. Check your connection and try again."
         const val CANT_OPEN_PLAYLIST = "Couldn't open this playlist. It may be private."
