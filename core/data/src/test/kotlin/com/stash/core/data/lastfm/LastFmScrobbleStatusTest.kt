@@ -10,7 +10,9 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -34,7 +36,10 @@ class LastFmScrobbleStatusTest {
     private val retries = FakeScrobbleRetryScheduler()
     private val sessionPreference: LastFmSessionPreference = mockk(relaxed = true)
 
-    private fun scrobbler(hasSession: Boolean = true): LastFmScrobbler {
+    private fun scrobbler(
+        hasSession: Boolean = true,
+        credentials: LastFmCredentialsSource = LastFmCredentialsSource.fixed(LastFmCredentials(apiKey = "k", apiSecret = "s")),
+    ): LastFmScrobbler {
         every { sessionPreference.session } returns flowOf(if (hasSession) session else null)
         every { sessionPreference.firstArtistOnly } returns flowOf(false)
         return LastFmScrobbler(
@@ -42,7 +47,7 @@ class LastFmScrobbleStatusTest {
             sessionPreference = sessionPreference,
             listeningEventDao = dao,
             trackDao = trackDao,
-            credentials = LastFmCredentials(apiKey = "k", apiSecret = "s"),
+            credentials = credentials,
             rateLimitGate = LastFmRateLimitGate(),
             retryScheduler = retries,
         )
@@ -160,6 +165,52 @@ class LastFmScrobbleStatusTest {
 
         lastFmAnswers(emptyMap())
         assertThat(s.drainForRetry()).isEqualTo(LastFmScrobbler.PassEnd.DRAINED)
+        coVerify { dao.markScrobbled(1L, ScrobbleStatus.SENT) }
+    }
+
+    @Test
+    fun `without a key plays wait, nothing goes out, and the key saved in Settings sends them`() = runTest {
+        coEvery { dao.pendingScrobbles(any()) } returns (1L..2L).map { event(it) }
+        coEvery { trackDao.getById(any()) } answers { track(firstArg()) }
+        lastFmAnswers(emptyMap())
+        val credentials = LastFmCredentialsSource(LastFmCredentials(apiKey = "", apiSecret = ""), FakeLastFmUserKeyStore(), clearSession = {})
+        val s = scrobbler(credentials = credentials)
+
+        val waiting = s.drainNow()
+        s.notifyNowPlaying("a1", "t1")
+
+        assertThat(waiting.submitted).isEqualTo(0)
+        assertThat(waiting.held).isTrue()
+        assertThat(s.drainForRetry()).isNull()
+        coVerify(exactly = 0) { apiClient.scrobble(any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { apiClient.updateNowPlaying(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { dao.markScrobbled(any(), any()) }
+        // A connection would not fix a missing key: no retry is asked for.
+        assertThat(retries.scheduled).isEqualTo(0)
+
+        assertThat(credentials.saveOwnKey(TestLastFmKeys.OWN_KEY, TestLastFmKeys.OWN_SECRET)).isEqualTo(LastFmKeySave.SAVED)
+        val sent = s.drainNow()
+
+        assertThat(sent.submitted).isEqualTo(2)
+        coVerify { dao.markScrobbled(1L, ScrobbleStatus.SENT) }
+        coVerify { dao.markScrobbled(2L, ScrobbleStatus.SENT) }
+    }
+
+    @Test
+    fun `at startup a pass waits for the saved key instead of signing without one`() = runTest {
+        coEvery { dao.pendingScrobbles(any()) } returns listOf(event(1L))
+        coEvery { trackDao.getById(any()) } answers { track(firstArg()) }
+        lastFmAnswers(emptyMap())
+        val store = FakeLastFmUserKeyStore(loadedNow = false)
+        val s = scrobbler(credentials = LastFmCredentialsSource(LastFmCredentials(apiKey = "", apiSecret = ""), store, clearSession = {}))
+
+        val pass = async { s.drainNow() }
+        runCurrent()
+        coVerify(exactly = 0) { apiClient.scrobble(any(), any(), any(), any(), any()) }
+        store.saved.value = TestLastFmKeys.own()
+        store.loaded.complete(Unit)
+
+        assertThat(pass.await().submitted).isEqualTo(1)
         coVerify { dao.markScrobbled(1L, ScrobbleStatus.SENT) }
     }
 

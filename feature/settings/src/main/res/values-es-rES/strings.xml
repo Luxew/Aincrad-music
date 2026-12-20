@@ -1493,4 +1493,33 @@
     <string name="settings_addons_link_check">Leer el enlace</string>
     <string name="settings_addons_link_checking">Leyendo el complemento…</string>
     <string name="settings_addons_clipboard_empty">No hay nada que pegar. Copia antes el enlace del complemento.</string>
+
+    <!-- Clave de API de Last.fm escrita en Ajustes (fase 1 de Smart Mix). -->
+    <string name="settings_lastfm_key_needed">Añade tu clave de API de Last.fm para conectar.</string>
+    <string name="settings_lastfm_key_add">Añadir clave</string>
+    <string name="settings_lastfm_key_own">Clave de API: la tuya, cifrada en este móvil</string>
+    <string name="settings_lastfm_key_build">Clave de API: la incluida en la app</string>
+    <string name="settings_lastfm_key_change">Cambiar</string>
+    <string name="settings_lastfm_key_use_own">Usar la mía</string>
+    <string name="settings_lastfm_key_remove">Quitar</string>
+    <string name="settings_lastfm_key_dialog_title">Clave de API de Last.fm</string>
+    <string name="settings_lastfm_key_dialog_body">Tu clave de API y tu secreto compartido, de tu cuenta de API en last.fm/api/accounts. Se guardan cifrados en este móvil con Android Keystore y solo sirven para conectar, hacer scrobble y mostrar lo que suena. Con otra clave se cierra la sesión de Last.fm.</string>
+    <string name="settings_lastfm_key_field">Clave de API</string>
+    <string name="settings_lastfm_secret_field">Secreto compartido</string>
+    <string name="settings_lastfm_key_invalid">Eso no parece una clave y un secreto de Last.fm: letras y números, normalmente 32 de cada uno.</string>
+    <string name="settings_lastfm_key_failed">No se pudo guardar la clave en este móvil. Inténtalo de nuevo.</string>
+    <string name="settings_lastfm_key_save">Guardar</string>
+    <string name="settings_lastfm_key_saving">Guardando…</string>
+    <plurals name="settings_lastfm_tally_sent">
+        <item quantity="one">%d escucha grabada en Last.fm</item>
+        <item quantity="many">%d escuchas grabadas en Last.fm</item>
+        <item quantity="other">%d escuchas grabadas en Last.fm</item>
+    </plurals>
+    <plurals name="settings_lastfm_tally_rejected">
+        <item quantity="one">%d escucha que Last.fm no aceptó</item>
+        <item quantity="many">%d escuchas que Last.fm no aceptó</item>
+        <item quantity="other">%d escuchas que Last.fm no aceptó</item>
+    </plurals>
+    <string name="settings_lastfm_key_remove_title">¿Quitar tu clave de Last.fm?</string>
+    <string name="settings_lastfm_key_remove_body">Last.fm se desconecta hasta que vuelvas a añadir una clave. Las escuchas siguen en cola.</string>
 </resources>

@@ -1,5 +1,60 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 20 de diciembre de 2026 · `feat/lastfm-clave-ajustes`: fase 1 de Smart Mix, la clave de Last.fm en Ajustes (Claude Code)
+
+### Punto de partida
+
+- Rama desde `be3a9f1` (el estado del scrobble, PR #39, fusionado en `feat/foundation` en `3fe880f` con la ejecución 64 en verde).
+- El plan (fase 1.2, documento v2 §4.3) pide escribir la clave de API y el secreto en Ajustes › Last.fm, cifrados con Android Keystore y con prioridad sobre los del build. Así la pre-release pública no lleva ningún secreto. Es el commit 5 de la auditoría; su commit 6 (`api_key` en `LogRedaction` y Last.fm fuera de los «me gusta») ya llegó con el candado.
+- El propietario conserva su clave de Last.fm existente; no se crea otra. La clave del build sigue tal cual (`LASTFM_API_KEY` y `LASTFM_API_SECRET` desde `local.properties` o el entorno) y en la CI está vacía.
+- Antes de que una clave permita conectar había que ocultar lo que solo lee Last.fm: con la cuenta conectada, la mezcla «Recommended by Last.fm» y la fuente Last.fm del recap se encendían y fallaban contra el candado.
+
+### Cambios
+
+- **Lo que solo lee Last.fm, oculto.**
+  - `LastFmRecommendationSource`: sin lecturas (`LastFmMethodPolicy.readsAllowed`) la receta no se crea ni se activa, conectado o no. Una mezcla que dejara Stash se desactiva y su lista se oculta, sin borrarse. `LastFmRecommendationState.offered` es falso, y la tarjeta de Sync (`SyncHistoryScreen`) solo sale si es verdadero.
+  - `LastFmRecapAccount.user` es siempre nulo sin lecturas: el recap no ofrece la fuente Last.fm.
+- **La clave del propietario.**
+  - `LastFmUserKey` (`LastFmUserKeyStore.kt`): clave y secreto sin los espacios de un pegado. Solo pasan de 16 a 64 letras y dígitos; Last.fm da 32 hexadecimales. `toString` no nombra ninguno.
+  - `EncryptedLastFmUserKeyStore`: sella `v1\nclave\nsecreto` con `TinkEncryptionManager` (AES-256-GCM, la clave maestra en Android Keystore, el mismo keyset que las cuentas) y guarda solo los bytes sellados, en Base64, en el DataStore `lastfm_own_key`. Una clave que no abre (Keystore perdido, archivo dañado) se lee como ninguna; el registro dice solo el tipo de error.
+  - El archivo queda fuera de la copia en la nube y de la transferencia entre dispositivos (`data_extraction_rules.xml`; `allowBackup` ya es falso) y de la copia propia de la app (`DatabaseBackupManager.NEVER_BACKED_UP`).
+  - `LastFmCredentialsSource` da la clave en uso: la del propietario gana a la del build, que conserva sus demás ajustes. `current`, `ready()` (espera a leer la clave guardada), `configured` y `origin` (`OWN`, `BUILD`, `NONE`).
+  - `saveOwnKey` devuelve `SAVED`, `INVALID` o `FAILED`. Guardar o quitar una clave que cambia la `api_key` en uso borra la sesión de Last.fm: las sesiones van atadas a la clave que las creó. Corregir solo el secreto la conserva.
+- **El cliente y el scrobbler.**
+  - `LastFmApiClient` lee la clave en cada petición, así que un cambio vale en la siguiente sin reiniciar. Las pruebas siguen pasando credenciales fijas.
+  - `LastFmScrobbler` espera a `ready()` antes de firmar: al arrancar, la sesión puede llegar antes que la clave guardada. Sin clave, la pasada queda retenida sin pedir reintento (la red no lo arregla), el worker no tiene nada que hacer y Now Playing no sale.
+- **Ajustes › Last.fm.**
+  - Sin clave, la tarjeta pide «Añadir clave» en lugar de desaparecer.
+  - Una fila dice de quién es la clave (la tuya, cifrada en este móvil; o la incluida en la app) con «Cambiar» o «Usar la mía», y «Quitar» con confirmación.
+  - El diálogo pide la clave y el secreto (oculto). Los campos piden al teclado que no aprenda lo escrito y viven en `remember`, no en el estado guardado. Un error dice si no parece una clave o si no se pudo guardar.
+  - Conectado: las escuchas grabadas en Last.fm y las que no aceptó (`scrobbleStatusCounts()`). «Sincronizar ahora» dice cuántas no aceptó si ninguna se grabó.
+  - `LastFmKeyViewModel` (nuevo) lleva la clave y el recuento; `SettingsViewModel` usa `configured` y pide la autorización con la clave en uso.
+  - Textos en inglés y en español de España.
+- AGENTS.md › Progreso.
+
+### Verificación
+
+- Pruebas nuevas:
+  - `LastFmCredentialsSourceTest`: la propia gana a la del build, que conserva lo demás; sin ninguna no hay configuración; un cambio vale al momento; los espacios de un pegado; cuándo se cierra la sesión; quitarla; lo que no parece una clave; un fallo al guardar; `ready()` espera; nada impreso muestra la clave ni el secreto.
+  - `EncryptedLastFmUserKeyStoreTest` (DataStore real en un archivo temporal, con un sellador de prueba): vuelve tras reiniciar, el archivo no lleva la clave ni el secreto en claro, se borra, y una clave que no abre o una entrada dañada se leen como ninguna.
+  - `LastFmApiClientKeyChangeTest`: la clave guardada firma la petición siguiente y al quitarla vuelve la del build, con la firma de cada secreto; el secreto no viaja.
+  - `LastFmScrobbleStatusTest`: sin clave las escuchas esperan, nada sale y no se pide reintento, y al guardarla salen; al arrancar, la pasada espera a la clave guardada.
+  - `LastFmRecommendationSourceTest`: sin lecturas la mezcla no se crea ni conectado, una mezcla de Stash se oculta sin borrarse, y el estado dice que no se ofrece.
+  - `LastFmRecapAccountTest`: sin lecturas no hay usuario de Last.fm.
+  - `LastFmKeyViewModelTest` (`:feature:settings`): origen y recuento, guardar, los dos errores, quitar, y un recuento que no se puede leer.
+  - `DatabaseBackupExportScopeTest` exige que `lastfm_own_key` quede fuera de las copias.
+- Local, en Windows, con el toolchain de `%LOCALAPPDATA%\Aincrad\toolchains` (41 min 29 s, `BUILD SUCCESSFUL`):
+  - `:core:data:testDebugUnitTest` con `*LastFm*` y `*DatabaseBackupExportScopeTest`: 29 clases y 214 pruebas, 0 fallos, 0 errores, 0 omitidas. Entre ellas `LastFmCredentialsSourceTest` 11 de 11, `EncryptedLastFmUserKeyStoreTest` 8 de 8, `LastFmApiClientKeyChangeTest` 2 de 2, `LastFmScrobbleStatusTest` 10 de 10, `LastFmRecommendationSourceTest` 13 de 13, `LastFmRecapAccountTest` 6 de 6 y `DatabaseBackupExportScopeTest` 19 de 19.
+  - `:feature:settings:testDebugUnitTest` con `LastFmKeyViewModelTest`: 5 de 5. Compilan las pruebas de `:feature:settings`, y `:feature:sync`, `:feature:listening` y `:data:download`.
+- No se ejecutó en local la suite completa ni `:app:assembleDebug`. La CI es la referencia.
+- Sin dispositivo: falta la prueba del propietario con su clave.
+
+### Pendiente
+
+- Fusionar este PR en `feat/foundation` cuando la CI pase, y llevar la fase 1 a `main`.
+- Una pre-release nueva para la prueba en el móvil, si el propietario la autoriza: añadir su clave en Ajustes › Last.fm, conectar, ver Now Playing, un scrobble, y el modo avión con varias escuchas (cada una llega una vez).
+- La clave del build sigue sirviendo a quien compile la app con la suya en `local.properties`.
+
 ## 19 de diciembre de 2026 · `feat/lastfm-estado-scrobble`: fase 1 de Smart Mix, el estado del scrobble (Claude Code)
 
 ### Punto de partida
@@ -53,7 +108,7 @@
 
 ### Pendiente
 
-- Fusionar este PR en `feat/foundation` cuando la CI pase. Después, llevar a `main` el candado y este PR con un solo PR desde `feat/foundation`.
+- Hecho: PR #39, fusionado en `feat/foundation` en `3fe880f` con la [ejecución 64](https://github.com/Luxew/Aincrad-music/actions/runs/50660140738) en verde (`unit`, `debug`, `native`). Llega a `main` con el candado y la clave en Ajustes.
 - Fase 1: la clave y el secreto en Ajustes › Last.fm, cifrados con Android Keystore y con prioridad sobre el build. Con ella llegan Ajustes › Last.fm (mostrar los rechazados con `scrobbleStatusCounts()`) y la prueba en el móvil: conectar, Now Playing, un scrobble y el modo avión.
 - Antes de esa clave: ocultar la mezcla «Recommended by Last.fm» con su tarjeta de Sync, y la fuente Last.fm del recap.
 - Mejora posible, fuera de la fase 1: enviar en lotes de hasta 50 escuchas por petición (`track.scrobble` lo admite). Hoy se envía una por petición.

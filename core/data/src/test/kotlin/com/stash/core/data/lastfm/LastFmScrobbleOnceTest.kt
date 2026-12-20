@@ -102,7 +102,7 @@ class LastFmScrobbleOnceTest {
             sessionPreference = sessionPreference,
             listeningEventDao = dao,
             trackDao = db.trackDao(),
-            credentials = credentials,
+            credentials = LastFmCredentialsSource.fixed(credentials),
             rateLimitGate = gate,
             retryScheduler = retries,
         )

@@ -64,14 +64,12 @@ class LastFmScrobblerBackoffTest {
         val sessionPreference = h.sessionPreference
         every { sessionPreference.session } returns flowOf(session)
         every { sessionPreference.firstArtistOnly } returns flowOf(false)
-        val credentials: LastFmCredentials = mockk()
-        every { credentials.isConfigured } returns true
         return LastFmScrobbler(
             apiClient = h.apiClient,
             sessionPreference = sessionPreference,
             listeningEventDao = h.listeningEventDao,
             trackDao = h.trackDao,
-            credentials = credentials,
+            credentials = LastFmCredentialsSource.fixed(LastFmCredentials(apiKey = "k", apiSecret = "s")),
             rateLimitGate = h.gate,
             retryScheduler = h.retries,
         )

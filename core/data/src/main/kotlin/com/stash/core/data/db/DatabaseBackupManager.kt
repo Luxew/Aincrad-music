@@ -83,6 +83,8 @@ private val NEVER_BACKED_UP = listOf(
     "qbdlx_creds.preferences_pb",
     "auth_tokens.preferences_pb",
     "lastfm_session.preferences_pb",
+    // The listener's own Last.fm key and secret, sealed with this phone's Keystore (LastFmUserKeyStore).
+    "lastfm_own_key.preferences_pb",
     "listenbrainz.preferences_pb",
     "tidal_install_pass.preferences_pb",
     "owed_tag_lookups.preferences_pb",

@@ -17,22 +17,28 @@ class LastFmRecapAccountTest {
     }
 
     @Test fun `the connected account, with its own session key`() = runTest {
-        val account = LastFmRecapAccount(MutableStateFlow(LastFmSession("rawnclark", "sk")), LastFmRecapDebugUser.None)
+        val account = LastFmRecapAccount(MutableStateFlow(LastFmSession("rawnclark", "sk")), LastFmRecapDebugUser.None, readsAllowed = true)
         assertThat(account.user.first()).isEqualTo(LastFmRecapUser("rawnclark", "sk"))
         assertThat(account.username.first()).isEqualTo("rawnclark")
     }
 
     @Test fun `not connected - no recap user`() = runTest {
-        val account = LastFmRecapAccount(MutableStateFlow<LastFmSession?>(null), LastFmRecapDebugUser.None)
+        val account = LastFmRecapAccount(MutableStateFlow<LastFmSession?>(null), LastFmRecapDebugUser.None, readsAllowed = true)
         assertThat(account.user.first()).isNull()
     }
 
     @Test fun `the debug test user wins, and never carries the session key`() = runTest {
         val debug = Debug("someone")
-        val account = LastFmRecapAccount(MutableStateFlow(LastFmSession("rawnclark", "sk")), debug)
+        val account = LastFmRecapAccount(MutableStateFlow(LastFmSession("rawnclark", "sk")), debug, readsAllowed = true)
         assertThat(account.user.first()).isEqualTo(LastFmRecapUser("someone", null))
         debug.flow.value = null
         assertThat(account.user.first()).isEqualTo(LastFmRecapUser("rawnclark", "sk"))
+    }
+
+    @Test fun `without Last_fm lookups there is no recap user, connected or not`() = runTest {
+        val account = LastFmRecapAccount(MutableStateFlow(LastFmSession("rawnclark", "sk")), Debug("someone"), readsAllowed = false)
+        assertThat(account.user.first()).isNull()
+        assertThat(account.username.first()).isNull()
     }
 
     @Test fun `the user's string form never prints the session key`() {
