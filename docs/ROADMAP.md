@@ -172,10 +172,17 @@ El bloque C.2 (`feat/textos-aincrad`) cambió los textos:
 - los nombres de función pasan a «Aincrad»: «Aincrad Mixes», las radios «Aincrad» y «Aincrad Classic»;
 - siguen diciendo «Stash» los créditos y la GPL, lo que solo existe con servicios de Stash (su web, sus cuentas, su Tidal, sus donaciones, Listen Together, Community) y la carpeta «Stash» de Google Drive, que es el nombre real de la carpeta.
 
+El bloque C.3 (`feat/graficos-aincrad`) cambió los gráficos:
+
+- la notificación lleva el anillo y la nota de Aincrad (`ic_stat_aincrad`) en lugar del vinilo de Stash;
+- Discord muestra el icono de Aincrad cuando la canción no tiene portada (`docs/brand/aincrad-music-discord.png`);
+- el logotipo en modo claro usa el texto de Aincrad Original (`#343D43`) en lugar del morado de Stash (`#1E0742`);
+- el widget y los tonos fijos `#06060C` y `#0D0D18` pasan a los de NerveGear.
+
 Queda:
 
-- `ic_stat_stash`, el vinilo de Stash en la notificación;
-- la imagen de reserva de Discord, que apunta al repositorio de Stash;
+- la página de Tu registro, un paquete web ya compilado de Stash con su propio fondo `#06060c`: cambiarlo obliga a recompilar ese paquete;
+- el logotipo de Stash (`wordmark_stash`) en la pantalla de cuentas de Stash, que está oculta;
 - el User-Agent `Stash/1.0`, que se cambia en la fase 3;
 - el código sin entradas (`stashSongLink`, `LocalCreateTrackLink`, la hoja de compartir mezclas, las pantallas sociales), que se borra en la fase 5.
 

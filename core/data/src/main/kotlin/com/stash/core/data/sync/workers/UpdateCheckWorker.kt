@@ -471,7 +471,7 @@ class UpdateCheckWorker(
             .setContentTitle(title)
             .setContentText(headline.ifEmpty { tap })
             .setStyle(NotificationCompat.BigTextStyle().bigText(if (headline.isEmpty()) tap else "$headline\n$tap"))
-            .setSmallIcon(R.drawable.ic_stat_stash)
+            .setSmallIcon(R.drawable.ic_stat_aincrad)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
             .build()

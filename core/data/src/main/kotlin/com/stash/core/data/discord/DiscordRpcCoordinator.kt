@@ -137,7 +137,11 @@ class DiscordRpcCoordinator @Inject constructor(
     }
 
     companion object {
+        /**
+         * The large image when a song has no cover: Aincrad Music's launcher icon (docs/brand/aincrad-music-discord.png,
+         * drawn from ic_launcher_foreground at 512 px), served from the repository's main branch.
+         */
         private const val FALLBACK_ICON_URL =
-            "https://raw.githubusercontent.com/rawnaldclark/Stash/refs/heads/master/app/src/main/res/drawable/ic_launcher_foreground.png"
+            "https://raw.githubusercontent.com/Luxew/Aincrad-music/refs/heads/main/docs/brand/aincrad-music-discord.png"
     }
 }

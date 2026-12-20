@@ -220,7 +220,7 @@ private fun LabeledAction(
 
 // ── Previews ───────────────────────────────────────────────────────────────
 
-@Preview(name = "SelectionTopBar", showBackground = true, backgroundColor = 0xFF06060C)
+@Preview(name = "SelectionTopBar", showBackground = true, backgroundColor = 0xFF0B1119)
 @Composable
 private fun PreviewSelectionTopBar() {
     StashTheme {
@@ -228,7 +228,7 @@ private fun PreviewSelectionTopBar() {
     }
 }
 
-@Preview(name = "SelectionBottomBar", showBackground = true, backgroundColor = 0xFF06060C)
+@Preview(name = "SelectionBottomBar", showBackground = true, backgroundColor = 0xFF0B1119)
 @Composable
 private fun PreviewSelectionBottomBar() {
     StashTheme {

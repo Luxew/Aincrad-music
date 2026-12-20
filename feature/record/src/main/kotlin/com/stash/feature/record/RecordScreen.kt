@@ -77,7 +77,10 @@ import kotlinx.coroutines.launch
 /** The record's ground: its own background (the fork's theme.css `--bg`, Stash's dark background), behind the system bars too. */
 private val RecordGround = StashBackground
 
-/** [RecordGround] for the WebView, which paints before the page does. */
+/**
+ * The WebView's ground before the page paints: the bundled record page's own background (`#06060c` in its built CSS,
+ * from Stash's web). It matches the page so nothing flashes; recolouring it means rebuilding that bundle.
+ */
 internal val RECORD_GROUND_ARGB = 0xFF06060C.toInt()
 
 /**

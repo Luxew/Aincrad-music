@@ -36,7 +36,9 @@ import com.stash.core.common.constants.StashConstants
 import com.stash.core.ui.R
 import com.stash.core.ui.ambient.LocalAlbumChrome
 import com.stash.core.ui.ambient.rememberLiveReducedMotion
+import com.stash.core.ui.theme.StashBackground
 import com.stash.core.ui.theme.StashMotion
+import com.stash.core.ui.theme.StashTextPrimary
 import com.stash.core.ui.theme.StashTheme
 
 /**
@@ -74,9 +76,10 @@ fun StreamingModeChip(
 
     // What the control wears in each place (dp values from the design page's "Sizes and colours").
     val onlineTint = if (overCover) colors.onSurface else colors.onSurfaceVariant
-        val disc = if (overCover) Color(0xFFF4F4F8) else colors.onSurface
-    val arrowInk = if (overCover) Color(0xFF06060C) else colors.background
-    val text = if (overCover) Color(0xFFF4F4F8) else colors.onSurface
+    // Over a cover: Black Swordsman's text and ground (Stash's #f4f4f8 and #06060c before block C.3).
+    val disc = if (overCover) StashTextPrimary else colors.onSurface
+    val arrowInk = if (overCover) StashBackground else colors.background
+    val text = if (overCover) StashTextPrimary else colors.onSurface
     val restHeight = if (overCover) 48.dp else 40.dp
     val offlineHeight = if (overCover) 48.dp else 36.dp
 

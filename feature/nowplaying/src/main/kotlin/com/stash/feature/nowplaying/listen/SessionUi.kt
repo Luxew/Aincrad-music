@@ -81,6 +81,7 @@ import com.stash.core.model.share.SharedTrack
 import coil3.compose.AsyncImage
 import com.stash.core.ui.components.StashSwitch
 import com.stash.core.ui.components.personColor
+import com.stash.core.ui.theme.StashBackground
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.nowplaying.R
 import kotlinx.coroutines.delay
@@ -105,7 +106,7 @@ internal fun nameList(names: List<String>): String = when {
 internal fun ListenTogetherState.InRoom.nameOf(id: String): String? = members.firstOrNull { it.id == id }?.name ?: names[id]
 
 internal val HOST_RING = Color(0xFFFBBF24)
-private val FACE_INK = Color(0xFF0D0D18)
+private val FACE_INK = StashBackground
 
 @Composable
 fun PersonAvatar(memberId: String, name: String?, size: Dp, modifier: Modifier = Modifier, isHost: Boolean = false) {

@@ -5,11 +5,12 @@ import com.stash.core.ui.theme.StashBackground
 import com.stash.core.ui.theme.StashBackgroundLight
 import com.stash.core.ui.theme.StashSurface
 import com.stash.core.ui.theme.StashSurfaceLight
+import com.stash.core.ui.theme.StashTextPrimaryLight
 
 /*
  * The wordmark's one ink, a port of stash-web player/src/lib/ui/palette.ts (`WORDMARK`, `wordmarkInk`;
  * its `contrast`, `mixHex` and `relLum` live in ColorMath.kt). Idle or paused it is the plain ink
- * (white on dark, the light wordmark's aubergine on light); while a song plays it is the plain ink mixed 60 % toward the song's
+ * (white on dark, Aincrad Original's text on light); while a song plays it is the plain ink mixed 60 % toward the song's
  * mood colour (textDark, or the light scheme's textLight), stepped back toward the plain ink in 0.05
  * steps until it holds 4.5:1 on every ground it can sit on.
  */
@@ -17,8 +18,11 @@ import com.stash.core.ui.theme.StashSurfaceLight
 /** The dark wordmark's plain ink. */
 val WordmarkPlainDark = Color.White
 
-/** The light wordmark's plain ink (palette.ts WORDMARK.light.plain, the old light wordmark's base fill). */
-val WordmarkPlainLight = Color(0xFF1E0742)
+/**
+ * The light wordmark's plain ink: Aincrad Original's text (#343d43). The web's WORDMARK.light.plain is Stash's
+ * aubergine #1e0742; Aincrad Music left it in block C.3.
+ */
+val WordmarkPlainLight = StashTextPrimaryLight
 
 /** The grounds the dark wordmark sits on: Black Swordsman's background and panel, and AMOLED black. */
 val WordmarkBasesDark = listOf(StashBackground, StashSurface, Color.Black)

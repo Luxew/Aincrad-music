@@ -342,7 +342,7 @@ class AppUpdater internal constructor(
         val notification = NotificationCompat.Builder(context, SyncNotificationManager.CHANNEL_UPDATE)
             .setContentTitle(context.getString(R.string.update_ready_notification_title, update.version))
             .setContentText(context.getString(R.string.update_ready_notification_text))
-            .setSmallIcon(R.drawable.ic_stat_stash)
+            .setSmallIcon(R.drawable.ic_stat_aincrad)
             .setAutoCancel(true)
             .setContentIntent(tap)
             .build()
