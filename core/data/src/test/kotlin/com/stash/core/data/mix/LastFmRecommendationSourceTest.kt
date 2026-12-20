@@ -20,6 +20,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -82,8 +83,28 @@ class LastFmRecommendationSourceTest {
             sourcePreference = sourcePreference,
             stashMixPreference = stashMixPreference,
             context = ApplicationProvider.getApplicationContext(),
+            // Stash's behaviour; Aincrad Music's (no Last.fm lookups) is at the end.
+            readsAllowed = true,
         )
+        this.sessionPreference = sessionPreference
+        this.sourcePreference = sourcePreference
+        this.stashMixPreference = stashMixPreference
     }
+
+    private lateinit var sessionPreference: LastFmSessionPreference
+    private lateinit var sourcePreference: LastFmSourcePreference
+    private lateinit var stashMixPreference: StashMixPreference
+
+    /** The source as Aincrad Music builds it: Last.fm only scrobbles, so the mix is not offered. */
+    private fun aincradSource() = LastFmRecommendationSource(
+        recipeDao = db.stashMixRecipeDao(),
+        playlistDao = db.playlistDao(),
+        sessionPreference = sessionPreference,
+        sourcePreference = sourcePreference,
+        stashMixPreference = stashMixPreference,
+        context = ApplicationProvider.getApplicationContext(),
+        readsAllowed = false,
+    )
 
     /** Stash-Mixes master switch seen by the mocked preference. */
     private var stashMixesOn = true
@@ -217,5 +238,41 @@ class LastFmRecommendationSourceTest {
         source.reconcile()
 
         assertFalse(recipe()!!.isActive)
+    }
+
+    @Test fun `without Last_fm lookups the mix is never created, even connected and enabled`() = runTest {
+        sessionFlow.value = LastFmSession("scrobbler", "key")
+        enabledFlow.value = true
+        val aincrad = aincradSource()
+
+        aincrad.reconcile(kickRefresh = true)
+        aincrad.setRecommendationsEnabled(true)
+
+        assertNull(recipe())
+        val state = aincrad.observeState().first()
+        assertFalse("Sync shows no Last.fm card", state.offered)
+        assertTrue(state.connected)
+    }
+
+    @Test fun `without Last_fm lookups a mix left by Stash is hidden, not deleted`() = runTest {
+        sessionFlow.value = LastFmSession("scrobbler", "key")
+        val playlistId = materializePlaylist()
+        source.reconcile()
+        assertTrue(recipe()!!.isActive)
+
+        aincradSource().reconcile()
+
+        val kept = recipe()
+        assertNotNull("the recipe stays", kept)
+        assertFalse(kept!!.isActive)
+        assertEquals(playlistId, kept.playlistId)
+        val playlist = playlistDao().getById(playlistId)
+        assertNotNull("the playlist and its tracks stay", playlist)
+        assertFalse(playlist!!.isActive)
+        assertEquals(12, playlist.trackCount)
+    }
+
+    @Test fun `the state defaults to not offered, as Aincrad Music builds it`() {
+        assertFalse(LastFmRecommendationState().offered)
     }
 }

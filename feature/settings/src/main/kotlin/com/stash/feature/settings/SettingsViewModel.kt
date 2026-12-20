@@ -30,7 +30,7 @@ import com.stash.core.model.DownloadNetworkMode
 import com.stash.core.model.UiScale
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.stash.core.data.lastfm.LastFmApiClient
-import com.stash.core.data.lastfm.LastFmCredentials
+import com.stash.core.data.lastfm.LastFmCredentialsSource
 import com.stash.core.data.lastfm.LastFmScrobbler
 import com.stash.core.data.lastfm.LastFmSession
 import com.stash.core.data.lastfm.LastFmSessionPreference
@@ -130,7 +130,8 @@ class SettingsViewModel @Inject constructor(
     private val discordRpcCoordinator: com.stash.core.data.discord.DiscordRpcCoordinator,
     private val lastFmApiClient: LastFmApiClient,
     private val lastFmSessionPreference: LastFmSessionPreference,
-    private val lastFmCredentials: LastFmCredentials,
+    /** The Last.fm key in force: the listener's own from Settings over the build's. */
+    private val lastFmCredentials: LastFmCredentialsSource,
     private val listeningEventDao: ListeningEventDao,
     private val lastFmScrobbler: LastFmScrobbler,
     private val youTubeHistoryPreference: YouTubeHistoryPreference,
@@ -682,6 +683,7 @@ class SettingsViewModel @Inject constructor(
         homeSectionsPreference.communityOn,
         storagePreference.libraryLayout,
         reorganizeLibraryCoordinator.state,
+        lastFmCredentials.configured,
     ) { values ->
         // Read strictly in the order the flows are declared above. See [Values]:
         // there are no positional indices to renumber, and requireExhausted()
@@ -730,11 +732,12 @@ class SettingsViewModel @Inject constructor(
         val communityOn = v.next<Boolean>()
         val libraryLayout = v.next<com.stash.core.data.prefs.LibraryLayout>()
         val reorganizeState = v.next<ReorganizeLibraryState>()
+        val lastFmConfigured = v.next<Boolean>()
         v.requireExhausted()
 
         val lastFmState: LastFmAuthState = local.lastFmAuthOverride
             ?: when {
-                !lastFmCredentials.isConfigured -> LastFmAuthState.NotConfigured
+                !lastFmConfigured -> LastFmAuthState.NotConfigured
                 lastFmSession != null -> LastFmAuthState.Connected(
                     username = lastFmSession.username,
                     pendingScrobbles = pendingScrobbles,
@@ -1098,6 +1101,8 @@ class SettingsViewModel @Inject constructor(
      */
     fun onConnectLastFm(onUrlReady: (String) -> Unit) {
         viewModelScope.launch {
+            // The key the token is asked with, once the saved one has been read; the browser approves that same key.
+            val apiKey = lastFmCredentials.ready().apiKey
             val tokenResult = lastFmApiClient.getAuthToken()
             tokenResult.fold(
                 onSuccess = { token ->
@@ -1105,7 +1110,7 @@ class SettingsViewModel @Inject constructor(
                         it.copy(lastFmAuthOverride = LastFmAuthState.AwaitingAuth(token))
                     }
                     val url = "https://www.last.fm/api/auth/?api_key=" +
-                        "${lastFmCredentials.apiKey}&token=$token"
+                        "$apiKey&token=$token"
                     onUrlReady(url)
                 },
                 onFailure = { t ->

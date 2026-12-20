@@ -41,10 +41,9 @@ import javax.inject.Singleton
  * Once the session key is stored, [scrobble] submits play events. Every
  * WRITE call is signed: md5(concat of sorted params + shared secret).
  *
- * This client needs a valid Last.fm API key + shared secret. They're
- * injected as strings so the app layer can source them from BuildConfig
- * (which in turn reads `local.properties` at build time). See the
- * Stash-level README section "Last.fm API setup" for how to obtain one.
+ * This client needs a valid Last.fm API key + shared secret: the listener's own, typed in Settings › Last.fm and
+ * sealed with Android Keystore, or else the build's (BuildConfig, from `local.properties`). [LastFmCredentialsSource]
+ * picks one, and every request reads it anew, so a key saved or removed applies at once.
  *
  * Aincrad Music sends only what [LastFmMethodPolicy] allows: auth, scrobble and Now Playing. Every
  * other method fails with [LastFmMethodBlockedException] in the request helpers, before the response
@@ -53,7 +52,8 @@ import javax.inject.Singleton
 @Singleton
 class LastFmApiClient internal constructor(
     private val okHttpClient: OkHttpClient,
-    private val credentials: LastFmCredentials,
+    /** The credentials in force, read for each request: [LastFmCredentialsSource.current] in the app. */
+    private val credentialsOf: () -> LastFmCredentials,
     private val rateLimitGate: LastFmRateLimitGate,
     private val cacheDao: com.stash.core.data.db.dao.LastFmCacheDao,
     /**
@@ -65,10 +65,21 @@ class LastFmApiClient internal constructor(
     @Inject
     constructor(
         okHttpClient: OkHttpClient,
+        credentials: LastFmCredentialsSource,
+        rateLimitGate: LastFmRateLimitGate,
+        cacheDao: com.stash.core.data.db.dao.LastFmCacheDao,
+    ) : this(okHttpClient, { credentials.current }, rateLimitGate, cacheDao, LastFmMethodPolicy::allows)
+
+    /** Fixed credentials (tests). */
+    internal constructor(
+        okHttpClient: OkHttpClient,
         credentials: LastFmCredentials,
         rateLimitGate: LastFmRateLimitGate,
         cacheDao: com.stash.core.data.db.dao.LastFmCacheDao,
-    ) : this(okHttpClient, credentials, rateLimitGate, cacheDao, LastFmMethodPolicy::allows)
+        allowsMethod: (String) -> Boolean = LastFmMethodPolicy::allows,
+    ) : this(okHttpClient, { credentials }, rateLimitGate, cacheDao, allowsMethod)
+
+    private val credentials: LastFmCredentials get() = credentialsOf()
 
     /** Round-robin cursor for spreading reads across [LastFmCredentials.readApiKeys]. */
     private val readKeyCounter = java.util.concurrent.atomic.AtomicInteger(0)

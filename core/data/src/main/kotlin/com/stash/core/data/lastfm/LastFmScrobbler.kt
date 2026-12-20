@@ -42,7 +42,8 @@ class LastFmScrobbler @Inject constructor(
     private val sessionPreference: LastFmSessionPreference,
     private val listeningEventDao: ListeningEventDao,
     private val trackDao: TrackDao,
-    private val credentials: LastFmCredentials,
+    /** The key in force, read when a pass starts: a key saved in Settings applies without a restart. */
+    private val credentials: LastFmCredentialsSource,
     private val rateLimitGate: LastFmRateLimitGate,
     private val retryScheduler: ScrobbleRetryScheduler,
 ) {
@@ -57,9 +58,11 @@ class LastFmScrobbler @Inject constructor(
      */
     private val drainLock = Mutex()
 
-    /** Must be called once from Application.onCreate. */
+    /**
+     * Must be called once from Application.onCreate. Runs with or without a key: one typed in Settings later applies
+     * from the next pass ([drainQueue] checks it), and there is no session to drain until it connects.
+     */
     fun start() {
-        if (!credentials.isConfigured) return
         scope.launch {
             combine(
                 sessionPreference.session,
@@ -102,6 +105,8 @@ class LastFmScrobbler @Inject constructor(
      * backoff does not hold it. Null without a session (disconnected meanwhile: nothing to retry).
      */
     internal suspend fun drainForRetry(): PassEnd? {
+        // Without a key a connection fixes nothing: no retry.
+        if (!credentials.ready().isConfigured) return null
         val session = runCatching { sessionPreference.session.firstOrNull() }.getOrNull() ?: return null
         return drainQueue(session, manual = true, fromRetry = true).end
     }
@@ -113,6 +118,7 @@ class LastFmScrobbler @Inject constructor(
      * now-playing as best-effort.
      */
     suspend fun notifyNowPlaying(artist: String, track: String, album: String? = null) {
+        if (!credentials.ready().isConfigured) return
         val session = runCatching { sessionPreference.session.firstOrNull() }.getOrNull()
             ?: return
         val submitArtist = scrobbleArtist(artist)
@@ -168,6 +174,10 @@ class LastFmScrobbler @Inject constructor(
      */
     // Internal so tests can run an automatic pass ([manual] false) directly.
     internal suspend fun drainQueue(session: LastFmSession, manual: Boolean = false, fromRetry: Boolean = false): Pass {
+        // Waits for the saved key to be read: at startup the session can come first, and a pass signed with the
+        // build's blank key would fail. Without a key (removed, or one that no longer opens) plays stay queued,
+        // and no retry is asked for: a connection would not fix it.
+        if (!credentials.ready().isConfigured) return Pass(PassEnd.HELD)
         val pass = drainLock.withLock { drainQueueLocked(session, manual) }
         // Held plays wait for the network to come back: the worker needs a connection and backs off on its own. Not
         // from the worker's own pass, which asks for its retry by its result instead (WorkManager keeps one either way).

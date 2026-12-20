@@ -1981,4 +1981,31 @@
     <string name="account_problem_old_key">This phone has the key from before you signed out everywhere. Sign in on it again first.</string>
     <string name="account_problem_everywhere_unfinished">Sign out everywhere hasn\'t finished. Run it again from this phone first.</string>
     <string name="account_problem_still_working">Still finishing the last try. Wait a moment, then try again.</string>
+
+    <!-- Last.fm API key typed in Settings (Smart Mix phase 1). -->
+    <string name="settings_lastfm_key_needed">Add your Last.fm API key to connect.</string>
+    <string name="settings_lastfm_key_add">Add key</string>
+    <string name="settings_lastfm_key_own">API key: yours, encrypted on this phone</string>
+    <string name="settings_lastfm_key_build">API key: the one built into this app</string>
+    <string name="settings_lastfm_key_change">Change</string>
+    <string name="settings_lastfm_key_use_own">Use mine</string>
+    <string name="settings_lastfm_key_remove">Remove</string>
+    <string name="settings_lastfm_key_dialog_title">Last.fm API key</string>
+    <string name="settings_lastfm_key_dialog_body">Your API key and shared secret, from your API account on last.fm/api/accounts. They\'re encrypted on this phone with Android Keystore and only used to connect, scrobble and show Now Playing. A different key signs you out of Last.fm.</string>
+    <string name="settings_lastfm_key_field">API key</string>
+    <string name="settings_lastfm_secret_field">Shared secret</string>
+    <string name="settings_lastfm_key_invalid">That doesn\'t look like a Last.fm key and secret: letters and digits, usually 32 of each.</string>
+    <string name="settings_lastfm_key_failed">The key couldn\'t be saved on this phone. Try again.</string>
+    <string name="settings_lastfm_key_save">Save</string>
+    <string name="settings_lastfm_key_saving">Saving…</string>
+    <plurals name="settings_lastfm_tally_sent">
+        <item quantity="one">%d listen recorded on Last.fm</item>
+        <item quantity="other">%d listens recorded on Last.fm</item>
+    </plurals>
+    <plurals name="settings_lastfm_tally_rejected">
+        <item quantity="one">%d listen Last.fm didn\'t accept</item>
+        <item quantity="other">%d listens Last.fm didn\'t accept</item>
+    </plurals>
+    <string name="settings_lastfm_key_remove_title">Remove your Last.fm key?</string>
+    <string name="settings_lastfm_key_remove_body">Last.fm disconnects until a key is added again. Listens stay queued.</string>
 </resources>

@@ -81,16 +81,21 @@ Resumen de dónde está el proyecto; el plan y el orden están en docs/ROADMAP.m
     - Last.fm deja de ser destino de «me gusta»: el coordinador no lo incluye, lo que hubiera en cola para él se descarta, y Ajustes ya no muestra su interruptor.
     - Ningún registro lleva la clave: `api_key` se tacha en los registros HTTP y `LastFmCredentials.toString()` no imprime la clave ni el secreto.
     - Las pruebas de las lecturas y los «me gusta» que retira la fase 5 levantan el candado solo para sí mismas.
-  - **Estado del scrobble** (`feat/lastfm-estado-scrobble`, CI pendiente):
+  - **Estado del scrobble** (`feat/lastfm-estado-scrobble`, PR #39, fusionado en `3fe880f` con la ejecución 64 de la CI en verde):
     - Migración de Room v83→v84: `listening_events.scrobble_status` dice qué pasó con cada escucha en Last.fm (`ScrobbleStatus`): pendiente, enviada, rechazada o no elegible. Las escuchas ya tratadas pasan a «enviada», las de otro dispositivo a «no elegible» y el resto queda pendiente. `scrobbled` y la cola no cambian.
     - `LastFmApiClient.scrobble` lee la respuesta de Last.fm (`LastFmScrobbleAck`). Una escucha ignorada también llega con HTTP 200, y antes contaba como enviada.
     - Ignorada por artista, por pista o por fecha (códigos 1 a 4), o con los errores 6 y 7: rechazada. El límite diario (código 5): pendiente, como sin red.
     - No elegible, sin petición: una canción borrada antes de enviarse, o una sin artista o sin título.
     - Una pasada retenida (sin red, Last.fm caído u ocupado) programa `LastFmScrobbleWorker`. Este espera conexión, reintenta con espera exponencial desde 30 s y funciona con la app cerrada. Corre bajo el mismo cerrojo que las otras pasadas, así que cada escucha sale una sola vez.
     - «Sincronizar ahora» cuenta las escuchas que Last.fm grabó (`submitted`) y las que salieron sin grabarse (`refused`). `ListeningEventDao.scrobbleStatusCounts()` da los totales por estado, para Ajustes.
-  - **Pendiente de la fase 1:**
-    - la clave y el secreto en Ajustes › Last.fm, cifrados con Android Keystore;
-    - Antes de que la clave en Ajustes permita conectar la cuenta, hay que ocultar las superficies que solo leen Last.fm: la mezcla «Recommended by Last.fm» con su tarjeta de Sync, y la fuente Last.fm del recap.
+  - **Clave en Ajustes** (`feat/lastfm-clave-ajustes`, CI pendiente):
+    - Primero se ocultan las superficies que solo leen Last.fm, para que conectar no las encienda: la mezcla «Recommended by Last.fm» no se crea ni se activa y su tarjeta de Sync no sale (`LastFmRecommendationState.offered`); el recap no tiene usuario de Last.fm (`LastFmRecapAccount.user` siempre nulo). Una mezcla que Stash dejara se oculta, no se borra.
+    - Ajustes › Last.fm pide la clave de API y el secreto compartido de la cuenta del propietario. Se guardan sellados con Tink bajo una clave de Android Keystore (`EncryptedLastFmUserKeyStore`, DataStore `lastfm_own_key`), fuera de las copias de Android y de la copia propia de la app. Nada pasa por Git, la CI ni el APK.
+    - `LastFmCredentialsSource` decide la clave en uso: la del propietario gana a la del build. Un cambio vale en la petición siguiente, sin reiniciar. Otra clave cierra la sesión de Last.fm, porque las sesiones van atadas a la clave que las creó. Quitarla vuelve a la del build, o a ninguna.
+    - Sin clave, las escuchas esperan en cola y no se pide reintento; al guardarla salen. Al arrancar, el scrobbler espera a leer la clave guardada antes de firmar.
+    - La tarjeta dice de quién es la clave (propia o del build), deja cambiarla o quitarla, y cuenta las escuchas grabadas y las que Last.fm no aceptó.
+    - Ningún registro muestra la clave ni el secreto: `toString` no los nombra y el almacén solo registra el tipo de error.
+  - **Pendiente de la fase 1:** la prueba en el móvil del propietario con su clave: conectar, Now Playing, un scrobble y el modo avión.
 - **`v0.1.2-debug` publicada (19 de diciembre), tras arreglar «Debug pre-release».** El 18 de diciembre su ejecución 3 se paró en «could not read the signing certificate», a pesar de que la ejecución 57 había leído bien el mismo APK.
   - Los pasos que leen el certificado (PR #31) y la versión (PR #32) usaban las build-tools más nuevas de la imagen del runner. La CI usa la 35.0.0.
   - Arreglo en `fix/prerelease-certificado`: el flujo instala y usa build-tools 35.0.0, como Foundation Android. Si vuelve a fallar, el registro muestra las líneas de firmante de `apksigner`.
