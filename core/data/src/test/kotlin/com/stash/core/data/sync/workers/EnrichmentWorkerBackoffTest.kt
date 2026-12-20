@@ -42,7 +42,7 @@ class EnrichmentWorkerBackoffTest {
     private val trackDao: TrackDao = mockk(relaxed = true)
     private val trackTagDao: TrackTagDao = mockk(relaxed = true)
     private val apiClient: LastFmApiClient = mockk()
-    private val credentials = LastFmCredentials(apiKey = "key", apiSecret = "secret")
+    private val credentials = LastFmCredentials(apiKey = "key", apiSecret = "secret", readsAllowed = true)
     private val sessionPreference: LastFmSessionPreference = mockk {
         every { session } returns flowOf(LastFmSession(username = "me", sessionKey = "sk"))
     }

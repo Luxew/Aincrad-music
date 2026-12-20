@@ -526,10 +526,15 @@ fun SettingsAccountsScreen(
             when {
                 !result.sessionPresent -> stringResource(R.string.settings_lastfm_connect_first)
                 result.held && result.submitted == 0 -> stringResource(R.string.settings_lastfm_reach_error)
+                // Sent, and Last.fm took none of them (too old, or an artist or track it ignores).
+                result.submitted == 0 && result.refused > 0 ->
+                    pluralStringResource(R.plurals.settings_lastfm_tally_rejected, result.refused, result.refused)
                 result.submitted == 0 -> stringResource(R.string.settings_lastfm_no_new_scrobbles)
                 else -> pluralStringResource(R.plurals.settings_lastfm_scrobbles_sent, result.submitted, result.submitted)
             }
         }
+        val lastFmKeyViewModel: LastFmKeyViewModel = hiltViewModel()
+        val lastFmKey by lastFmKeyViewModel.state.collectAsStateWithLifecycle()
         LastFmAccountCard(
             modifier = Modifier.settingsTarget(SettingsKey.LASTFM),
             state = uiState.lastFmState,
@@ -548,6 +553,10 @@ fun SettingsAccountsScreen(
             onLoveToggle = { viewModel.onMirrorToggleRequested(Destination.LAST_FM, it) },
             loveStatus = lastFmLikeStatus,
             onLoveRetry = { viewModel.onRetryLikeMirror(Destination.LAST_FM) },
+            keyState = lastFmKey,
+            onSaveKey = lastFmKeyViewModel::save,
+            onRemoveKey = lastFmKeyViewModel::remove,
+            onKeyDialogClosed = lastFmKeyViewModel::onDialogClosed,
         )
 
         val listenBrainzState by viewModel.listenBrainzState.collectAsStateWithLifecycle()

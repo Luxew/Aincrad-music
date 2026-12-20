@@ -10,6 +10,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -40,18 +41,46 @@ import javax.inject.Singleton
  * Once the session key is stored, [scrobble] submits play events. Every
  * WRITE call is signed: md5(concat of sorted params + shared secret).
  *
- * This client needs a valid Last.fm API key + shared secret. They're
- * injected as strings so the app layer can source them from BuildConfig
- * (which in turn reads `local.properties` at build time). See the
- * Stash-level README section "Last.fm API setup" for how to obtain one.
+ * This client needs a valid Last.fm API key + shared secret: the listener's own, typed in Settings › Last.fm and
+ * sealed with Android Keystore, or else the build's (BuildConfig, from `local.properties`). [LastFmCredentialsSource]
+ * picks one, and every request reads it anew, so a key saved or removed applies at once.
+ *
+ * Aincrad Music sends only what [LastFmMethodPolicy] allows: auth, scrobble and Now Playing. Every
+ * other method fails with [LastFmMethodBlockedException] in the request helpers, before the response
+ * cache and the network ([requireAllowed]).
  */
 @Singleton
-class LastFmApiClient @Inject constructor(
+class LastFmApiClient internal constructor(
     private val okHttpClient: OkHttpClient,
-    private val credentials: LastFmCredentials,
+    /** The credentials in force, read for each request: [LastFmCredentialsSource.current] in the app. */
+    private val credentialsOf: () -> LastFmCredentials,
     private val rateLimitGate: LastFmRateLimitGate,
     private val cacheDao: com.stash.core.data.db.dao.LastFmCacheDao,
+    /**
+     * Whether a method may be sent: [LastFmMethodPolicy.allows] in the app. Only this module's tests of
+     * the reads retired in phase 5 pass anything else.
+     */
+    private val allowsMethod: (String) -> Boolean,
 ) {
+    @Inject
+    constructor(
+        okHttpClient: OkHttpClient,
+        credentials: LastFmCredentialsSource,
+        rateLimitGate: LastFmRateLimitGate,
+        cacheDao: com.stash.core.data.db.dao.LastFmCacheDao,
+    ) : this(okHttpClient, { credentials.current }, rateLimitGate, cacheDao, LastFmMethodPolicy::allows)
+
+    /** Fixed credentials (tests). */
+    internal constructor(
+        okHttpClient: OkHttpClient,
+        credentials: LastFmCredentials,
+        rateLimitGate: LastFmRateLimitGate,
+        cacheDao: com.stash.core.data.db.dao.LastFmCacheDao,
+        allowsMethod: (String) -> Boolean = LastFmMethodPolicy::allows,
+    ) : this(okHttpClient, { credentials }, rateLimitGate, cacheDao, allowsMethod)
+
+    private val credentials: LastFmCredentials get() = credentialsOf()
+
     /** Round-robin cursor for spreading reads across [LastFmCredentials.readApiKeys]. */
     private val readKeyCounter = java.util.concurrent.atomic.AtomicInteger(0)
 
@@ -96,6 +125,10 @@ class LastFmApiClient @Inject constructor(
      * Submit a completed play to Last.fm. [timestampEpochSeconds] is the
      * UNIX time when the track *started* playing, not when the scrobble
      * is submitted. Last.fm accepts events submitted hours/days late.
+     *
+     * A success is Last.fm's answer without an error, and says whether it
+     * recorded the play or ignored it ([LastFmScrobbleAck]): an ignored
+     * scrobble comes back with HTTP 200 too, and was counted as sent.
      */
     suspend fun scrobble(
         sessionKey: String,
@@ -103,7 +136,7 @@ class LastFmApiClient @Inject constructor(
         track: String,
         timestampEpochSeconds: Long,
         album: String? = null,
-    ): Result<Unit> = runCatching {
+    ): Result<LastFmScrobbleAck> = runCatching {
         val params = sortedMapOf(
             "method" to "track.scrobble",
             "api_key" to credentials.apiKey,
@@ -113,8 +146,7 @@ class LastFmApiClient @Inject constructor(
             "timestamp" to timestampEpochSeconds.toString(),
         )
         if (!album.isNullOrBlank()) params["album"] = album
-        signedPost(params)
-        Unit
+        LastFmScrobbleAck.from(signedPost(params))
     }
 
 /**
@@ -552,6 +584,9 @@ suspend fun updateNowPlaying(
      */
     val isConfigured: Boolean get() = credentials.isConfigured
 
+    /** Whether Last.fm lookups can be sent: [LastFmCredentials.canRead], so never in Aincrad Music. */
+    val canRead: Boolean get() = credentials.canRead
+
     /** Whether this build has Stash's Last.fm proxy to read through (a proxy-only read has nothing to ask without it). */
     val hasProxy: Boolean get() = !credentials.proxyUrl.isNullOrBlank()
 
@@ -562,6 +597,7 @@ suspend fun updateNowPlaying(
      */
     private suspend fun signedReadPost(params: Map<String, String>): JsonObject =
         withContext(Dispatchers.IO) {
+            requireAllowed(params)
             val signed = params.toMutableMap().apply {
                 put("api_sig", sign(this))
                 put("format", "json")
@@ -618,6 +654,16 @@ suspend fun updateNowPlaying(
 
     // ── Internal: signed request helpers ──────────────────────────────
 
+    /**
+     * Fails with [LastFmMethodBlockedException] unless [params]' `method` may be sent. Every request
+     * helper calls it first, before the response cache and the network, so a refused method reads and
+     * sends nothing. A request without a method is refused too.
+     */
+    private fun requireAllowed(params: Map<String, String>) {
+        val method = params["method"].orEmpty()
+        if (!allowsMethod(method)) throw LastFmMethodBlockedException(method)
+    }
+
     private fun sign(params: Map<String, String>): String {
         val sigBase = buildString {
             // Last.fm: params sorted alphabetically by key, concatenated
@@ -642,6 +688,7 @@ suspend fun updateNowPlaying(
     // the client straightforward and consistent.
     private suspend fun signedGet(params: Map<String, String>): JsonObject =
         withContext(Dispatchers.IO) {
+            requireAllowed(params)
             val signed = params.toMutableMap().apply {
                 put("api_sig", sign(this))
                 put("format", "json")
@@ -659,6 +706,7 @@ suspend fun updateNowPlaying(
 
     private suspend fun signedPost(params: Map<String, String>): JsonObject =
         withContext(Dispatchers.IO) {
+            requireAllowed(params)
             val signed = params.toMutableMap().apply {
                 put("api_sig", sign(this))
                 put("format", "json")
@@ -700,6 +748,7 @@ suspend fun updateNowPlaying(
         direct: Boolean = true,
     ): JsonObject =
         withContext(Dispatchers.IO) {
+            requireAllowed(params)
             val cacheKey = if (cacheable) lastFmCacheKey(params) else null
 
             // Cache hit comes BEFORE the breaker on purpose: cached generic
@@ -1100,8 +1149,25 @@ data class LastFmCredentials(
      * traffic can be attributed per build. Null/blank = no header.
      */
     val appVersion: String? = null,
+    /**
+     * Whether this build looks Last.fm up: [LastFmMethodPolicy.readsAllowed], false in Aincrad Music. The app
+     * never sets it; only the tests of the reads that phase 5 retires pass true.
+     */
+    val readsAllowed: Boolean = LastFmMethodPolicy.readsAllowed,
 ) {
     val isConfigured: Boolean get() = apiKey.isNotBlank() && apiSecret.isNotBlank()
+
+    /**
+     * Whether Last.fm lookups can be sent: a key and [readsAllowed], so never in Aincrad Music. What only
+     * exists to read Last.fm (Your record's import, Last.fm art, tags, genres and track info, and the mixes'
+     * Last.fm seeds) asks this rather than [isConfigured], so a key added for scrobbling never sets it off.
+     */
+    val canRead: Boolean get() = isConfigured && readsAllowed
+
+    /** Names no secret: a data class would print the key and the secret into any log that shows this. */
+    override fun toString(): String =
+        "LastFmCredentials(configured=$isConfigured, extraReadKeys=${extraReadApiKeys.size}, " +
+            "proxy=${!proxyUrl.isNullOrBlank()}, appVersion=$appVersion, readsAllowed=$readsAllowed)"
 
     /**
      * Keys eligible for unsigned READ requests: the primary plus any extras,
@@ -1111,4 +1177,45 @@ data class LastFmCredentials(
         get() = (listOf(apiKey) + extraReadApiKeys)
             .filter { it.isNotBlank() }
             .distinct()
+}
+
+/**
+ * Last.fm's answer to one scrobble it took without an error. [ignoredCode] is the scrobble's
+ * `ignoredMessage` code: 0 when Last.fm recorded it; 1 artist ignored, 2 track ignored, 3 timestamp too
+ * old, 4 timestamp too new, 5 daily scrobble limit exceeded (Last.fm API, track.scrobble).
+ */
+data class LastFmScrobbleAck(val ignoredCode: Int) {
+    /** Last.fm recorded the play. */
+    val recorded: Boolean get() = ignoredCode == 0
+
+    /** Ignored for the day's limit: the play itself is fine and goes again later. */
+    val overDailyLimit: Boolean get() = ignoredCode == IGNORED_DAILY_LIMIT
+
+    companion object {
+        val RECORDED = LastFmScrobbleAck(0)
+
+        const val IGNORED_DAILY_LIMIT = 5
+
+        /** An ignored scrobble whose reason the answer leaves out. */
+        const val IGNORED_UNKNOWN = -1
+
+        /**
+         * Reads `{"scrobbles":{"scrobble":{…,"ignoredMessage":{"code":"3"}},"@attr":{"accepted":0,"ignored":1}}}`:
+         * `scrobble` is an object for one play (an array for a batch, whose first is read). An answer without
+         * `scrobbles` is taken as recorded, as before this was read; one that counts an ignored scrobble without a
+         * code is ignored for an unknown reason.
+         */
+        internal fun from(root: JsonObject): LastFmScrobbleAck {
+            val scrobbles = root["scrobbles"] as? JsonObject ?: return RECORDED
+            val one = when (val s = scrobbles["scrobble"]) {
+                is JsonObject -> s
+                is JsonArray -> s.firstOrNull() as? JsonObject
+                else -> null
+            }
+            val code = ((one?.get("ignoredMessage") as? JsonObject)?.get("code") as? JsonPrimitive)?.content?.toIntOrNull() ?: 0
+            if (code != 0) return LastFmScrobbleAck(code)
+            val ignored = ((scrobbles["@attr"] as? JsonObject)?.get("ignored") as? JsonPrimitive)?.content?.toIntOrNull() ?: 0
+            return if (ignored > 0) LastFmScrobbleAck(IGNORED_UNKNOWN) else RECORDED
+        }
+    }
 }

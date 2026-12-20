@@ -300,7 +300,7 @@ class ArtBackfillWorker @AssistedInject constructor(
         }
         Log.i(TAG, "backfilling art for ${candidates.size} tracks")
 
-        var lastFmUsable = credentials.isConfigured
+        var lastFmUsable = credentials.canRead
         var filled = 0
         val unfillable = mutableListOf<Long>()
         var transientInARow = 0
@@ -314,7 +314,7 @@ class ArtBackfillWorker @AssistedInject constructor(
                         Log.w(TAG, "fillMissingAlbumArtUrl failed for trackId=${row.id}", e)
                     }
             } else if (lookup?.kind == Lookup.ANSWERED || lookup?.kind == Lookup.UNLOOKABLE ||
-                (lookup == null && !credentials.isConfigured)
+                (lookup == null && !credentials.canRead)
             ) {
                 // Every source had its say and none had art. (A row the outage
                 // stop left unasked isn't one: it is tried next run.)
@@ -387,8 +387,8 @@ class ArtBackfillWorker @AssistedInject constructor(
      * every run.
      */
     private suspend fun runStreamableMetadataPass(startedAt: Long) {
-        if (!credentials.isConfigured) {
-            Log.d(TAG, "Last.fm not configured — skipping stream-only metadata backfill")
+        if (!credentials.canRead) {
+            Log.d(TAG, "Last.fm reads are off (LastFmMethodPolicy) or no key — skipping stream-only metadata backfill")
             return
         }
         val candidates = backoff.candidateRows(

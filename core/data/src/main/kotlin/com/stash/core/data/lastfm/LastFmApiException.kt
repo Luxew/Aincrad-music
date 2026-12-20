@@ -49,9 +49,22 @@ class LastFmApiException(
  * or every read key's breaker open so the client didn't send it at all. (Last.fm's own error 29
  * arrives as a [LastFmApiException] with [LastFmApiException.RATE_LIMIT_EXCEEDED].)
  *
- * Extends [IllegalStateException], as the plain `error(...)` it replaces did.
+ * Extends [IllegalStateException], as the plain `error(...)` it replaces did. Open for
+ * [LastFmMethodBlockedException].
  */
-class LastFmRateLimitedException(message: String) : IllegalStateException(message)
+open class LastFmRateLimitedException(message: String) : IllegalStateException(message)
+
+/**
+ * A Last.fm method that [LastFmMethodPolicy] does not let out: nothing was sent and no cached answer was
+ * read. [method] is Last.fm's name for it (e.g. `track.getInfo`).
+ *
+ * Extends [LastFmRateLimitedException] on purpose. A read refused before the network is what a build
+ * without read keys has always thrown ("all keys throttled"), and every caller already handles it
+ * without recording "no data", marking a track as failed or deleting anything: with the policy in
+ * place, a build that has a key behaves exactly as one without.
+ */
+class LastFmMethodBlockedException(val method: String) :
+    LastFmRateLimitedException("Last.fm $method is not sent: Aincrad Music only connects, scrobbles and sends Now Playing")
 
 /**
  * A read that may only go through Stash's Last.fm proxy (a bulk lookup that must never land on the app's own key) found no proxy

@@ -2,6 +2,10 @@ package com.stash.core.data.di
 
 import com.stash.core.data.audio.FFmpegBridge
 import com.stash.core.data.audio.FFmpegBridgeImpl
+import com.stash.core.data.lastfm.EncryptedLastFmUserKeyStore
+import com.stash.core.data.lastfm.LastFmUserKeyStore
+import com.stash.core.data.lastfm.ScrobbleRetryScheduler
+import com.stash.core.data.lastfm.WorkManagerScrobbleRetryScheduler
 import com.stash.core.data.prefs.AutoplayRadioPreference
 import com.stash.core.data.prefs.AutoplayRadioPreferencesManager
 import com.stash.core.data.prefs.CrossfadePreference
@@ -41,6 +45,15 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindMusicRepository(impl: MusicRepositoryImpl): MusicRepository
+
+    /** The Last.fm scrobble retry: WorkManager, waiting for a connection (LastFmScrobbleWorker). */
+    @Binds
+    @Singleton
+    abstract fun bindScrobbleRetryScheduler(impl: WorkManagerScrobbleRetryScheduler): ScrobbleRetryScheduler
+
+    @Binds
+    @Singleton
+    abstract fun bindLastFmUserKeyStore(impl: EncryptedLastFmUserKeyStore): LastFmUserKeyStore
 
     @Binds
     @Singleton

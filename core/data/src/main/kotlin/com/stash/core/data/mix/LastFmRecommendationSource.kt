@@ -5,6 +5,7 @@ import android.util.Log
 import com.stash.core.data.db.dao.PlaylistDao
 import com.stash.core.data.db.dao.StashMixRecipeDao
 import com.stash.core.data.db.entity.StashMixRecipeEntity
+import com.stash.core.data.lastfm.LastFmMethodPolicy
 import com.stash.core.data.lastfm.LastFmSessionPreference
 import com.stash.core.data.lastfm.LastFmSourcePreference
 import com.stash.core.data.prefs.StashMixPreference
@@ -31,12 +32,18 @@ import javax.inject.Singleton
  *                       null until the first refresh has created it.
  * @property lastRefreshedAt  Epoch-millis of the last successful recipe
  *                       refresh; null never-refreshed.
+ * @property offered     Whether this build offers the mix at all: it is built
+ *                       from Last.fm lookups, so only where
+ *                       [LastFmMethodPolicy.readsAllowed] (never in Aincrad
+ *                       Music, whose Last.fm only scrobbles). Sync shows no
+ *                       Last.fm card without it.
  */
 data class LastFmRecommendationState(
     val connected: Boolean = false,
     val enabled: Boolean = true,
     val trackCount: Int? = null,
     val lastRefreshedAt: Long? = null,
+    val offered: Boolean = LastFmMethodPolicy.readsAllowed,
 )
 
 /**
@@ -70,16 +77,38 @@ data class LastFmRecommendationState(
  * exclude builtin ids by set membership. Managing our row outside the
  * builtin machinery keeps those assumptions valid while behaving identically
  * to a user-built mix on every screen.
+ *
+ * **Not offered in Aincrad Music.** The mix is made of Last.fm lookups, and
+ * Aincrad's Last.fm only scrobbles ([LastFmMethodPolicy]). Without
+ * [readsAllowed] the recipe is never created or activated, an existing one
+ * (from a Stash install) is deactivated without deleting anything, and the
+ * state says [LastFmRecommendationState.offered] false so Sync shows no card.
+ * Discover Mix and My Taste take its place (Smart Mix, phase 4).
  */
 @Singleton
-class LastFmRecommendationSource @Inject constructor(
+class LastFmRecommendationSource internal constructor(
     private val recipeDao: StashMixRecipeDao,
     private val playlistDao: PlaylistDao,
     private val sessionPreference: LastFmSessionPreference,
     private val sourcePreference: LastFmSourcePreference,
     private val stashMixPreference: StashMixPreference,
-    @ApplicationContext private val context: Context,
+    private val context: Context,
+    /** [LastFmMethodPolicy.readsAllowed] in the app; only tests of the Stash behaviour pass true. */
+    private val readsAllowed: Boolean,
 ) {
+    @Inject
+    constructor(
+        recipeDao: StashMixRecipeDao,
+        playlistDao: PlaylistDao,
+        sessionPreference: LastFmSessionPreference,
+        sourcePreference: LastFmSourcePreference,
+        stashMixPreference: StashMixPreference,
+        @ApplicationContext context: Context,
+    ) : this(
+        recipeDao, playlistDao, sessionPreference, sourcePreference, stashMixPreference, context,
+        LastFmMethodPolicy.readsAllowed,
+    )
+
     companion object {
         const val TAG = "LastFmRecSource"
 
@@ -125,6 +154,7 @@ class LastFmRecommendationSource @Inject constructor(
                         enabled = inputs.enabled,
                         trackCount = null,
                         lastRefreshedAt = inputs.lastRefreshedAt,
+                        offered = readsAllowed,
                     ),
                 )
             } else {
@@ -137,6 +167,7 @@ class LastFmRecommendationSource @Inject constructor(
                         // card shouldn't quote a stale number.
                         trackCount = playlist?.takeIf { it.isActive }?.trackCount,
                         lastRefreshedAt = inputs.lastRefreshedAt,
+                        offered = readsAllowed,
                     )
                 }
             }
@@ -154,6 +185,12 @@ class LastFmRecommendationSource @Inject constructor(
      *   refresh scheduling.
      */
     suspend fun reconcile(kickRefresh: Boolean = false) {
+        if (!readsAllowed) {
+            // Never created here; one left by a Stash install is only hidden.
+            applyActivation(active = false, kickRefresh = false)
+            Log.i(TAG, "reconcile: not offered (Last.fm only scrobbles)")
+            return
+        }
         ensureRecipe()
         val connected = sessionPreference.session.first() != null
         val enabled = sourcePreference.recommendationsEnabled.first()
@@ -170,7 +207,8 @@ class LastFmRecommendationSource @Inject constructor(
      */
     suspend fun setRecommendationsEnabled(enabled: Boolean) {
         sourcePreference.setRecommendationsEnabled(enabled)
-        applyActivation(active = enabled && sessionPreference.session.first() != null, kickRefresh = enabled)
+        val active = readsAllowed && enabled && sessionPreference.session.first() != null
+        applyActivation(active = active, kickRefresh = active)
         Log.i(TAG, "setRecommendationsEnabled($enabled)")
     }
 

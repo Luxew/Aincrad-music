@@ -143,7 +143,7 @@ class RecordLastfm internal constructor(
         markNow = { store.info.value.lastfm },
         markFlow = store.info.map { it.lastfm },
         accountFlow = session.session.map { it?.let { s -> LastfmAccount(s.username, s.sessionKey) } }.distinctUntilChanged(),
-        configured = api.isConfigured,
+        configured = api.canRead,
         remote = ClientLastfmRemote(api, pacer),
         writes = writes,
         spotifyBusy = { imports.state.value is ImportState.Working },

@@ -152,7 +152,8 @@ fun SyncHistoryScreen(
             }
 
             // Last.fm can't import playlists; its source is the "Recommended by Last.fm" mix (#255).
-            if (lastFmState.connected) {
+            // Not offered where Last.fm only scrobbles (Aincrad Music): the mix is made of Last.fm lookups.
+            if (lastFmState.offered && lastFmState.connected) {
                 item(key = "lastfm") {
                     val hasTracks = (lastFmState.trackCount ?: 0) > 0
                     SourcePreferencesCard(

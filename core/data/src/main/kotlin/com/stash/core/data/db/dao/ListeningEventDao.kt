@@ -8,6 +8,7 @@ import androidx.room.Transaction
 import com.stash.core.data.db.SQLITE_BIND_LIMIT
 import com.stash.core.data.db.chunkedForBind
 import com.stash.core.data.db.entity.ListeningEventEntity
+import com.stash.core.data.db.entity.ScrobbleStatus
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -86,13 +87,21 @@ interface ListeningEventDao {
     )
     suspend fun backfillMissingTrackStats()
 
+    /**
+     * Takes a listen out of the Last.fm queue for good, saying why ([status], one of
+     * [com.stash.core.data.db.entity.ScrobbleStatus] but `pending`).
+     */
     @Query(
         """
-        UPDATE listening_events SET scrobbled = 1
+        UPDATE listening_events SET scrobbled = 1, scrobble_status = :status
         WHERE id = :eventId
         """
     )
-    suspend fun markScrobbled(eventId: Long)
+    suspend fun markScrobbled(eventId: Long, status: String = ScrobbleStatus.SENT)
+
+    /** How many listens are in each Last.fm state, for Settings (states with none are absent). */
+    @Query("SELECT scrobble_status AS status, COUNT(*) AS count FROM listening_events GROUP BY scrobble_status")
+    fun scrobbleStatusCounts(): Flow<List<ScrobbleStatusCount>>
 
     /**
      * Unscrobbled events awaiting Last.fm submission, oldest first so the
@@ -366,3 +375,6 @@ interface ListeningEventDao {
     suspend fun anyListenSince(trackIds: List<Long>, sinceMs: Long): Boolean =
         trackIds.distinct().chunked(SQLITE_BIND_LIMIT).any { anyListenSinceRaw(it, sinceMs) }
 }
+
+/** One row of [ListeningEventDao.scrobbleStatusCounts]: a [com.stash.core.data.db.entity.ScrobbleStatus] and how many listens have it. */
+data class ScrobbleStatusCount(val status: String, val count: Int)

@@ -13,8 +13,11 @@ import javax.inject.Singleton
  * from the app's BuildConfig. Keeps `core/data` from needing to know
  * about BuildConfig directly — it only sees [LastFmCredentials].
  *
- * Empty strings are a valid configuration: the Settings UI checks
- * [LastFmCredentials.isConfigured] before offering the Connect button.
+ * These are the build's: empty in the public build, which carries no secret.
+ * The key in force is [com.stash.core.data.lastfm.LastFmCredentialsSource]'s,
+ * where the listener's own key, typed in Settings › Last.fm and sealed with
+ * Android Keystore, wins over these. Without either, Settings asks for a key
+ * before offering Connect.
  */
 @Module
 @InstallIn(SingletonComponent::class)

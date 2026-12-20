@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.stash.core.data.lastfm.LastFmMethodPolicy
 import com.stash.core.data.lastfm.LastFmSession
 import com.stash.core.data.lastfm.LastFmSessionPreference
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -74,24 +75,34 @@ data class LastFmRecapUser(val name: String, val sessionKey: String?) {
  * in a debug build the adb-set test username when there is one. Null = not connected: no Last.fm
  * recap is offered. Reads are unsigned (public profiles); only a private profile reading itself
  * signs with its own session key.
+ *
+ * Always null in Aincrad Music: the Last.fm recap is made of Last.fm lookups, and Aincrad's Last.fm only
+ * scrobbles ([LastFmMethodPolicy.readsAllowed]). So Your listening offers no "On Last.fm" recaps and the
+ * recap has no Last.fm source; the recap comes from the local history (Smart Mix, phase 2).
  */
 @Singleton
 class LastFmRecapAccount internal constructor(
     session: Flow<LastFmSession?>,
     debugUser: LastFmRecapDebugUser,
+    /** [LastFmMethodPolicy.readsAllowed] in the app; only tests of the Stash behaviour pass true. */
+    readsAllowed: Boolean,
 ) {
     @Inject
     constructor(session: LastFmSessionPreference, debugUser: LastFmRecapDebugUser) :
-        this(session.session, debugUser)
+        this(session.session, debugUser, LastFmMethodPolicy.readsAllowed)
 
     val user: Flow<LastFmRecapUser?> =
-        combine(session, debugUser.username) { connected, debug ->
-            when {
-                debug != null -> LastFmRecapUser(debug, sessionKey = null)
-                connected != null && connected.username.isNotBlank() -> LastFmRecapUser(connected.username, connected.sessionKey)
-                else -> null
-            }
-        }.distinctUntilChanged()
+        if (!readsAllowed) {
+            flowOf(null)
+        } else {
+            combine(session, debugUser.username) { connected, debug ->
+                when {
+                    debug != null -> LastFmRecapUser(debug, sessionKey = null)
+                    connected != null && connected.username.isNotBlank() -> LastFmRecapUser(connected.username, connected.sessionKey)
+                    else -> null
+                }
+            }.distinctUntilChanged()
+        }
 
     val username: Flow<String?> = user.map { it?.name }.distinctUntilChanged()
 }

@@ -54,7 +54,7 @@ class StashMixRefreshWorkerTasteTest {
     private val mixGenerator: MixGenerator = mockk(relaxed = true)
     private val seedGenerator: MixSeedGenerator = mockk()
     private val lastFmApiClient: LastFmApiClient = mockk(relaxed = true)
-    private val lastFmCredentials: LastFmCredentials = mockk { coEvery { isConfigured } returns true }
+    private val lastFmCredentials: LastFmCredentials = mockk { coEvery { canRead } returns true }
     private val sessionPreference: LastFmSessionPreference = mockk { coEvery { session } returns flowOf(null) }
     private val blocklistGuard: BlocklistGuard = mockk { coEvery { isBlockedByTrackId(any()) } returns false }
     private val trackSkipEventDao: TrackSkipEventDao = mockk(relaxed = true)
@@ -169,7 +169,7 @@ class StashMixRefreshWorkerTasteTest {
     }
 
     @Test fun `a find the taste keeps out is never linked, without a taste every find is`() = runTest {
-        coEvery { lastFmCredentials.isConfigured } returns false
+        coEvery { lastFmCredentials.canRead } returns false
         coEvery { recipeDao.getById(1L) } returns recipe
         coEvery { recipeDao.getActive() } returns listOf(recipe)
         coEvery { mixGenerator.generate(any(), any(), any()) } returns emptyList()
@@ -187,7 +187,7 @@ class StashMixRefreshWorkerTasteTest {
     }
 
     @Test fun `a find kept out leaves before the window is cut, so the mix still fills its places`() = runTest {
-        coEvery { lastFmCredentials.isConfigured } returns false
+        coEvery { lastFmCredentials.canRead } returns false
         coEvery { recipeDao.getById(1L) } returns recipe
         coEvery { recipeDao.getActive() } returns listOf(recipe)
         coEvery { mixGenerator.generate(any(), any(), any()) } returns emptyList()

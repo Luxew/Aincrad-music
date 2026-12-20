@@ -99,8 +99,8 @@ class ArtistGenreWorker @AssistedInject constructor(
     internal var pause: suspend (Long) -> Unit = { delay(it) }
 
     override suspend fun doWork(): Result {
-        if (!credentials.isConfigured) {
-            Log.d(TAG, "Last.fm credentials not configured; skipping")
+        if (!credentials.canRead) {
+            Log.d(TAG, "Last.fm reads are off (LastFmMethodPolicy) or no key; skipping")
             return Result.success()
         }
         if (!runLock.tryLock()) {

@@ -88,12 +88,14 @@ class ArtBackfillWorkerTest {
         db.close()
     }
 
-    private fun worker() = TestListenableWorkerBuilder<ArtBackfillWorker>(context)
+    /** [credentials] read Last.fm by default: these cases test the art reads that phase 5 retires. */
+    private fun worker(credentials: LastFmCredentials = LastFmCredentials(apiKey = "k", apiSecret = "s", readsAllowed = true)) =
+        TestListenableWorkerBuilder<ArtBackfillWorker>(context)
         .setWorkerFactory(object : WorkerFactory() {
             override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =
                 ArtBackfillWorker(
                     appContext, workerParameters, db.trackDao(), db.playlistDao(), api,
-                    LastFmCredentials(apiKey = "k", apiSecret = "s"),
+                    credentials,
                     mockk<AudioDurationExtractor>(relaxed = true),
                     backoff, schedule,
                 ).also { w -> w.clock = { now } }
@@ -134,6 +136,23 @@ class ArtBackfillWorkerTest {
         assertThat(art(deepCut)).isEqualTo("https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg")
         assertThat(art(voiceNote)).isNull()
         assertThat(backoff.backedOff(LastFmEnrichmentBackoff.Pass.ART_BACKFILL, now)).containsExactly(voiceNote)
+    }
+
+    /**
+     * Aincrad Music: a Last.fm key is for scrobbling only (LastFmMethodPolicy). Art comes from YouTube and Last.fm is never
+     * asked, as in a build without a key: a song YouTube has no art for waits out its back-off.
+     */
+    @Test fun `with a scrobbling key Last fm is never asked and YouTube art still fills`() = runBlocking<Unit> {
+        val withVideo = downloaded("Nobody", "Missing", youtubeId = "dQw4w9WgXcQ")
+        val withoutVideo = downloaded("Billie Eilish", "Bad Guy (Official Video)")
+        answers["Billie Eilish" to "Bad Guy"] = Result.success(info("https://img/badguy.png", 194_000))
+
+        worker(LastFmCredentials(apiKey = "k", apiSecret = "s")).doWork()
+
+        assertThat(asked).isEmpty()
+        assertThat(art(withVideo)).isEqualTo("https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg")
+        assertThat(art(withoutVideo)).isNull()
+        assertThat(backoff.backedOff(LastFmEnrichmentBackoff.Pass.ART_BACKFILL, now)).containsExactly(withoutVideo)
     }
 
     /**

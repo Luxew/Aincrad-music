@@ -1477,7 +1477,7 @@ class DownloadManager @Inject constructor(
         //      404 is walked down by ArtFallbackInterceptor. Only usable
         //      when best.videoId is non-blank.
         val resolvedArtUrl: String? = best.thumbnailUrl
-            ?: (if (lastFmCredentials.isConfigured) {
+            ?: (if (lastFmCredentials.canRead) {
                 runCatching {
                     lastFmApiClient.getTrackInfo(track.artist, track.title).getOrNull()?.bestImageUrl
                 }.getOrNull()

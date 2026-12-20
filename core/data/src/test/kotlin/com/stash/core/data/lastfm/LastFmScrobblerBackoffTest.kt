@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.stash.core.data.db.dao.ListeningEventDao
 import com.stash.core.data.db.dao.TrackDao
 import com.stash.core.data.db.entity.ListeningEventEntity
+import com.stash.core.data.db.entity.ScrobbleStatus
 import com.stash.core.data.db.entity.TrackEntity
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -56,21 +57,21 @@ class LastFmScrobblerBackoffTest {
         val trackDao: TrackDao = mockk(relaxed = true),
         val gate: LastFmRateLimitGate = LastFmRateLimitGate(),
         val sessionPreference: LastFmSessionPreference = mockk(relaxed = true),
+        val retries: FakeScrobbleRetryScheduler = FakeScrobbleRetryScheduler(),
     )
 
     private fun scrobbler(h: Harness): LastFmScrobbler {
         val sessionPreference = h.sessionPreference
         every { sessionPreference.session } returns flowOf(session)
         every { sessionPreference.firstArtistOnly } returns flowOf(false)
-        val credentials: LastFmCredentials = mockk()
-        every { credentials.isConfigured } returns true
         return LastFmScrobbler(
             apiClient = h.apiClient,
             sessionPreference = sessionPreference,
             listeningEventDao = h.listeningEventDao,
             trackDao = h.trackDao,
-            credentials = credentials,
+            credentials = LastFmCredentialsSource.fixed(LastFmCredentials(apiKey = "k", apiSecret = "s")),
             rateLimitGate = h.gate,
+            retryScheduler = h.retries,
         )
     }
 
@@ -123,7 +124,7 @@ class LastFmScrobblerBackoffTest {
         s.drainQueue(session) // an automatic pass fails and opens the breaker
         coEvery {
             h.apiClient.scrobble(any(), any(), any(), any(), any())
-        } returns Result.success(Unit)
+        } returns Result.success(LastFmScrobbleAck.RECORDED)
         coEvery { h.listeningEventDao.pendingScrobbles(any()) } returnsMany listOf(listOf(event(1)), listOf(event(1)), emptyList())
 
         val result = s.drainNow() // the network is back; the user taps
@@ -150,7 +151,7 @@ class LastFmScrobblerBackoffTest {
         coEvery { h.trackDao.getById(any()) } answers { track(firstArg()) }
         coEvery {
             h.apiClient.scrobble(any(), any(), any(), any(), any())
-        } returns Result.success(Unit)
+        } returns Result.success(LastFmScrobbleAck.RECORDED)
 
         scrobbler(h).drainNow()
 
@@ -176,7 +177,7 @@ class LastFmScrobblerBackoffTest {
         h.gate.recordSuccess(LastFmScrobbler.SCROBBLE_GATE_KEY)
         coEvery {
             h.apiClient.scrobble(any(), any(), any(), any(), any())
-        } returns Result.success(Unit)
+        } returns Result.success(LastFmScrobbleAck.RECORDED)
         s.drainNow()
 
         coVerify(exactly = 2) { h.apiClient.scrobble(any(), any(), any(), any(), any()) }
@@ -188,7 +189,7 @@ class LastFmScrobblerBackoffTest {
         val all = (1L..3L).map { event(it) }
         val scrobbled = mutableSetOf<Long>()
         coEvery { h.listeningEventDao.pendingScrobbles(any()) } answers { all.filter { it.id !in scrobbled } }
-        coEvery { h.listeningEventDao.markScrobbled(any()) } answers { scrobbled += firstArg<Long>() }
+        coEvery { h.listeningEventDao.markScrobbled(any(), any()) } answers { scrobbled += firstArg<Long>() }
         coEvery { h.trackDao.getById(any()) } answers { track(firstArg()) }
         // The first submission hangs until both passes have started.
         val lastFmAnswers = CompletableDeferred<Unit>()
@@ -196,7 +197,7 @@ class LastFmScrobblerBackoffTest {
             h.apiClient.scrobble(any(), any(), any(), any(), any())
         } coAnswers {
             lastFmAnswers.await()
-            Result.success(Unit)
+            Result.success(LastFmScrobbleAck.RECORDED)
         }
 
         val s = scrobbler(h)
@@ -225,7 +226,7 @@ class LastFmScrobblerBackoffTest {
         coVerify(exactly = 1) { h.apiClient.scrobble(any(), any(), any(), any(), any()) }
         coVerify(exactly = 1) { h.sessionPreference.clear() }
         // The plays stay queued for after the user reconnects.
-        coVerify(exactly = 0) { h.listeningEventDao.markScrobbled(any()) }
+        coVerify(exactly = 0) { h.listeningEventDao.markScrobbled(any(), any()) }
     }
 
     @Test
@@ -235,7 +236,7 @@ class LastFmScrobblerBackoffTest {
         coEvery { h.trackDao.getById(any()) } answers { track(firstArg()) }
         coEvery {
             h.apiClient.scrobble(any(), any(), any(), any(), any())
-        } returns Result.success(Unit)
+        } returns Result.success(LastFmScrobbleAck.RECORDED)
         coEvery {
             h.apiClient.scrobble(any(), "a1", any(), any(), any())
         } returns Result.failure(LastFmApiException(6, "Invalid parameters"))
@@ -243,8 +244,9 @@ class LastFmScrobblerBackoffTest {
         scrobbler(h).drainNow()
 
         coVerify(exactly = 3) { h.apiClient.scrobble(any(), any(), any(), any(), any()) }
-        coVerify { h.listeningEventDao.markScrobbled(1L) }
-        coVerify { h.listeningEventDao.markScrobbled(3L) }
+        coVerify { h.listeningEventDao.markScrobbled(1L, ScrobbleStatus.REJECTED) }
+        coVerify { h.listeningEventDao.markScrobbled(2L, ScrobbleStatus.SENT) }
+        coVerify { h.listeningEventDao.markScrobbled(3L, ScrobbleStatus.SENT) }
         coVerify(exactly = 0) { h.sessionPreference.clear() }
     }
 
@@ -262,6 +264,6 @@ class LastFmScrobblerBackoffTest {
         s.drainQueue(session) // breaker open
 
         coVerify(exactly = 1) { h.apiClient.scrobble(any(), any(), any(), any(), any()) }
-        coVerify(exactly = 0) { h.listeningEventDao.markScrobbled(any()) }
+        coVerify(exactly = 0) { h.listeningEventDao.markScrobbled(any(), any()) }
     }
 }
