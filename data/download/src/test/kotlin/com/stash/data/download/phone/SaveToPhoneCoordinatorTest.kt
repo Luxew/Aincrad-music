@@ -8,20 +8,25 @@ import com.stash.core.common.TrackCanonical
 import com.stash.core.data.db.StashDatabase
 import com.stash.core.data.db.dao.PhoneCopyDao
 import com.stash.core.data.db.entity.PhoneCopyWish
+import com.stash.core.data.db.entity.PlaylistEntity
+import com.stash.core.data.db.entity.PlaylistTrackCrossRef
 import com.stash.core.data.db.entity.TrackEntity
 import com.stash.core.data.prefs.PhoneCopyPreference
 import com.stash.core.data.repository.DownloadRequestResult
 import com.stash.core.data.repository.MusicRepository
 import com.stash.core.model.MusicSource
+import com.stash.core.model.PlaylistType
 import com.stash.core.model.Track
 import com.stash.data.download.files.NoAnswerException
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -81,7 +86,32 @@ class SaveToPhoneCoordinatorTest {
             }
         }
 
+        override var takesTexts = true
+        val texts = LinkedHashMap<String, PhoneFile>()
+        /** The next small file fails, for a reason that isn't the room left. */
+        var refusesTexts = false
+        var textWrites = 0
+
+        override fun texts(): List<PhoneFile> {
+            if (!answers) throw NoAnswerException()
+            return texts.values.toList()
+        }
+
+        override fun writeText(folder: String, name: String, text: String, over: String?): PhoneFile? {
+            textWrites++
+            if (refusesTexts) throw IllegalArgumentException("Primary directory Music not allowed")
+            if (text.length > room) throw IOException("write failed: ENOSPC (No space left on device)")
+            val uri = over ?: "content://media/${next++}"
+            check(texts.values.none { it.uri != uri && it.folder == folder && it.name == name }) { "$name is taken" }
+            contents[uri] = text.toByteArray()
+            return PhoneFile(uri, folder, over?.let { texts.getValue(it).name } ?: name, text.length.toLong()).also { texts[uri] = it }
+        }
+
+        /** The text of the file called [name], or null when there is none. */
+        fun text(name: String): String? = texts.values.singleOrNull { it.name == name }?.let { contents.getValue(it.uri).decodeToString() }
+
         override fun delete(uri: String): Boolean {
+            if (texts.remove(uri) != null) return contents.remove(uri) != null
             contents.remove(uri)
             return files.remove(uri) != null
         }
@@ -120,6 +150,8 @@ class SaveToPhoneCoordinatorTest {
     /** The downloads' files, by path. One that isn't here can't be read. */
     private val downloads = HashMap<String, ByteArray>()
     private var closed = 0
+    private val keptDownloaded = mutableListOf<Long>()
+    private var queues = 0
 
     @Before fun setUp() {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), StashDatabase::class.java)
@@ -132,7 +164,7 @@ class SaveToPhoneCoordinatorTest {
                 PhoneSong(PhoneNames.extensionOf(song.filePath, song.fileFormat), bytes.size.toLong(), { bytes.inputStream() }, { closed++ })
             }
         }
-        phone = SaveToPhoneCoordinator(dao, db.trackDao(), music, preference, source, runner, folder, { swaps }, { free })
+        phone = SaveToPhoneCoordinator(dao, db.trackDao(), music, preference, source, runner, folder, { swaps }, { free }, { keptDownloaded += it.id; queues })
     }
 
     @After fun tearDown() {
@@ -312,7 +344,7 @@ class SaveToPhoneCoordinatorTest {
     @Test fun `a download that changes while it is copied leaves no wrong copy`() = runBlocking<Unit> {
         val id = song("Song")
         val short = PhoneSongSource { PhoneSong("opus", 10, { ByteArray(6).inputStream() }) }
-        phone = SaveToPhoneCoordinator(dao, db.trackDao(), music, preference, short, runner, folder, { swaps }, { free })
+        phone = SaveToPhoneCoordinator(dao, db.trackDao(), music, preference, short, runner, folder, { swaps }, { free }, { 0 })
         ask(id)
         phone.run()
         assertThat(folder.files).isEmpty()
@@ -402,5 +434,217 @@ class SaveToPhoneCoordinatorTest {
         val id = song("New")
         withTimeout(20_000) { runner.starts.first { it > 0 } }
         assertThat(dao.pending(true).map { it.trackId }).containsExactly(id)
+    }
+
+    // ── Lyrics ──────────────────────────────────────────────────────────
+
+    private fun words(id: Long, text: String, at: Long) = sql(
+        "INSERT OR REPLACE INTO lyrics (track_id, synced_lrc, instrumental, source, fetched_at, sync_offset_ms) VALUES ($id, '$text', 0, 'test', $at, 0)",
+    )
+
+    @Test fun `a copy has its lyrics next to it, those that come later too`() = runBlocking<Unit> {
+        val early = song("Early")
+        val late = song("Late")
+        words(early, "[00:01.00]One", at = 1)
+        ask(early, late)
+        phone.run()
+        assertThat(folder.texts.values.map { it.folder + it.name }).containsExactly("Music/Aincrad Music/Artist/Album/Artist - Early.lrc")
+        assertThat(folder.text("Artist - Early.lrc")).isEqualTo("[ti:Early]\n[ar:Artist]\n[al:Album]\n[length:3:20]\n[by:Aincrad Music]\n[00:01.00]One")
+
+        words(late, "[00:01.00]Two", at = 2)
+        words(early, "[00:01.00]Better", at = 3)
+        phone.run()
+        assertThat(folder.texts).hasSize(2)
+        assertThat(folder.text("Artist - Early.lrc")).endsWith("Better")
+        val writes = folder.textWrites
+        phone.run()
+        assertThat(folder.textWrites).isEqualTo(writes)
+
+        phone.remove(listOf(early))
+        assertThat(folder.texts.values.map { it.name }).containsExactly("Artist - Late.lrc")
+    }
+
+    @Test fun `a renamed song takes its lyrics with it`() = runBlocking<Unit> {
+        val id = song("Song")
+        words(id, "[00:01.00]One", at = 1)
+        ask(id)
+        phone.run()
+        sql("UPDATE tracks SET title = 'Song (Live)', metadata_embedded_at = 9 WHERE id = $id")
+        phone.run()
+        assertThat(folder.names()).containsExactly("Artist - Song (Live).opus")
+        assertThat(folder.texts.values.map { it.name }).containsExactly("Artist - Song (Live).lrc")
+    }
+
+    @Test fun `lyrics the phone won't take don't stop the songs, and aren't tried for ever`() = runBlocking<Unit> {
+        val id = song("Song")
+        words(id, "[00:01.00]One", at = 1)
+        folder.refusesTexts = true
+        ask(id)
+        phone.run()
+        assertThat(folder.files).hasSize(1)
+        assertThat(phone.failed.first()).isEqualTo(0)
+        phone.run()
+        assertThat(folder.textWrites).isEqualTo(1)
+    }
+
+    @Test fun `Android 10 gets the songs only`() = runBlocking<Unit> {
+        folder.takesTexts = false
+        val id = song("Song")
+        words(id, "[00:01.00]One", at = 1)
+        val list = playlist("List", id)
+        phone.savePlaylist(list)
+        phone.run()
+        phone.run()
+        assertThat(folder.files).hasSize(1)
+        assertThat(folder.textWrites).isEqualTo(0)
+        assertThat(phone.isPlaylistSaved(list).first()).isTrue()
+    }
+
+    // ── Albums and playlists ────────────────────────────────────────────
+
+    private suspend fun playlist(name: String, vararg songs: Long): Long {
+        val id = db.playlistDao().insert(PlaylistEntity(name = name, source = MusicSource.BOTH, sourceId = name, type = PlaylistType.CUSTOM))
+        songs.forEachIndexed { i, song -> add(id, song, i) }
+        every { music.getTracksByPlaylist(id) } returns flowOf(songs.map(::track))
+        return id
+    }
+
+    private suspend fun add(playlist: Long, song: Long, position: Int) =
+        db.playlistDao().insertCrossRef(PlaylistTrackCrossRef(playlistId = playlist, trackId = song, position = position))
+
+    private fun listed(name: String) = folder.text(name)!!.lines().filter { it.isNotEmpty() && !it.startsWith("#") }
+
+    @Test fun `a saved playlist has its list, and both follow what changes in it`() = runBlocking<Unit> {
+        val one = song("One")
+        val two = song("Two")
+        val coming = song("Coming", downloaded = false)
+        val list = playlist("De viaje", two, one, coming)
+        queues = 1
+        assertThat(phone.savePlaylist(list)).isEqualTo(SaveToPhoneResult(copying = 2, downloading = 1))
+        assertThat(keptDownloaded).containsExactly(list)
+        phone.run()
+        assertThat(folder.texts.values.single().folder).isEqualTo("Music/Aincrad Music/Playlists/")
+        assertThat(listed("De viaje.m3u8")).containsExactly("../Artist/Album/Artist - Two.opus", "../Artist/Album/Artist - One.opus").inOrder()
+
+        // One lands, another is added, a third leaves the playlist.
+        sql("UPDATE tracks SET is_downloaded = 1, file_path = '/music/Coming.opus' WHERE id = $coming")
+        val added = song("Added")
+        add(list, added, 3)
+        sql("UPDATE playlist_tracks SET removed_at = 1 WHERE track_id = $two")
+        val uri = folder.texts.keys.single()
+        phone.run()
+        assertThat(listed("De viaje.m3u8")).containsExactly(
+            "../Artist/Album/Artist - One.opus", "../Artist/Album/Artist - Coming.opus", "../Artist/Album/Artist - Added.opus",
+        ).inOrder()
+        assertThat(folder.texts.keys).containsExactly(uri)
+        // What left the playlist is still the listener's song.
+        assertThat(folder.names()).contains("Artist - Two.opus")
+
+        val writes = folder.textWrites
+        phone.run()
+        assertThat(folder.textWrites).isEqualTo(writes)
+
+        sql("UPDATE playlists SET name = 'Verano' WHERE id = $list")
+        phone.run()
+        assertThat(folder.texts.values.map { it.name }).containsExactly("Verano.m3u8")
+        assertThat(folder.text("Verano.m3u8")).contains("#PLAYLIST:Verano")
+    }
+
+    @Test fun `two playlists of one name both have their list`() = runBlocking<Unit> {
+        val a = playlist("Mix", song("One"))
+        val b = db.playlistDao().insert(PlaylistEntity(name = "Mix", source = MusicSource.BOTH, sourceId = "other", type = PlaylistType.CUSTOM))
+        add(b, song("Two"), 0)
+        phone.savePlaylist(a)
+        phone.savePlaylist(b)
+        phone.run()
+        assertThat(folder.texts.values.map { it.name }).containsExactly("Mix.m3u8", "Mix (2).m3u8")
+        phone.run()
+        assertThat(folder.textWrites).isEqualTo(2)
+    }
+
+    @Test fun `a playlist taken off the phone goes with its songs, but not with another list's`() = runBlocking<Unit> {
+        val shared = song("Shared")
+        val own = song("Own")
+        val a = playlist("A", shared, own)
+        val b = playlist("B", shared)
+        phone.savePlaylist(a)
+        phone.savePlaylist(b)
+        phone.run()
+        phone.removePlaylist(a)
+        assertThat(folder.names()).containsExactly("Artist - Shared.opus")
+        assertThat(folder.texts.values.map { it.name }).containsExactly("B.m3u8")
+        assertThat(phone.isPlaylistSaved(a).first()).isFalse()
+        phone.run()
+        assertThat(folder.files).hasSize(1)
+    }
+
+    @Test fun `a list deleted from another app is not made again, and its songs stay`() = runBlocking<Unit> {
+        val list = playlist("List", song("One"))
+        phone.savePlaylist(list)
+        phone.run()
+        folder.texts.clear()
+        add(list, song("Two"), 1)
+        phone.run()
+        assertThat(phone.isPlaylistSaved(list).first()).isFalse()
+        assertThat(folder.names()).containsExactly("Artist - One.opus")
+        assertThat(folder.texts).isEmpty()
+    }
+
+    @Test fun `a full phone says so for a list too, and writes it once there is room`() = runBlocking<Unit> {
+        val list = playlist("List", song("One"))
+        phone.savePlaylist(list)
+        folder.room = 12
+        phone.run()
+        assertThat(folder.files).hasSize(1)
+        assertThat(folder.texts).isEmpty()
+        assertThat(phone.state.value.missingBytes).isNotNull()
+        folder.room = Long.MAX_VALUE
+        phone.retry()
+        phone.run()
+        assertThat(folder.texts).hasSize(1)
+        assertThat(phone.state.value.missingBytes).isNull()
+    }
+
+    @Test fun `an album is its songs, without a list`() = runBlocking<Unit> {
+        val one = song("One")
+        val two = song("Two")
+        val album = playlist("Album", one, two)
+        assertThat(phone.saveAlbum(album)).isEqualTo(SaveToPhoneResult(copying = 2))
+        assertThat(phone.isAlbumSaved(album).first()).isFalse()
+        phone.run()
+        assertThat(phone.isAlbumSaved(album).first()).isTrue()
+        assertThat(folder.texts).isEmpty()
+        phone.removeAlbum(album)
+        assertThat(folder.files).isEmpty()
+    }
+
+    @Test fun `one song that breaks doesn't take the selection with it`() = runBlocking<Unit> {
+        val broken = song("Broken")
+        val fine = song("Fine")
+        coEvery { music.ensureTrackPersisted(match { it.id == broken }) } throws IllegalStateException("gone")
+        assertThat(ask(broken, fine)).isEqualTo(SaveToPhoneResult(copying = 1, refused = 1))
+        phone.run()
+        assertThat(folder.names()).containsExactly("Artist - Fine.opus")
+    }
+
+    @Test fun `the watcher writes the lyrics and the lists that fall behind`() = runBlocking<Unit> {
+        val id = song("One")
+        val list = playlist("List", id)
+        phone.savePlaylist(list)
+        phone.run()
+        val before = runner.starts.value
+        phone.start()
+        sql("UPDATE playlists SET name = 'Renamed' WHERE id = $list")
+        db.invalidationTracker.refreshVersionsAsync()
+        withTimeout(20_000) { runner.starts.first { it > before } }
+        phone.run()
+        assertThat(folder.texts.values.map { it.name }).containsExactly("Renamed.m3u8")
+
+        val then = runner.starts.value
+        words(id, "[00:01.00]One", at = 1)
+        db.invalidationTracker.refreshVersionsAsync()
+        withTimeout(20_000) { runner.starts.first { it > then } }
+        phone.run()
+        assertThat(folder.text("Artist - One.lrc")).endsWith("One")
     }
 }

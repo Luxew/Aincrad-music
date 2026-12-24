@@ -428,6 +428,7 @@ fun LibraryScreen(
             SelectionAction("play_next", com.stash.core.ui.components.playNextLabel(listenRole, "Play next"), Icons.Default.PlaylistPlay) {
                 viewModel.playSelectedNext(selectedTracks); selection.clear()
             },
+            com.stash.core.ui.components.saveToPhoneAction(selectedTracks) { selection.clear() },
             // Lands in the selection bar's More overflow (6 > 4) — by design.
             SelectionAction("upgrade_flac", "Upgrade to FLAC", Icons.Default.HighQuality) {
                 showFlacConfirm = true
@@ -1793,6 +1794,12 @@ private fun PlaylistsGrid(
                     },
                 )
             }
+            // Save to phone: its songs and its list, for any other player. Not a Stash Mix, whose songs change every day.
+            if (playlist.type != PlaylistType.STASH_MIX) {
+                com.stash.core.ui.components.SaveToPhoneRow(com.stash.core.ui.components.PhoneSaveTarget.Playlist(playlist.id)) {
+                    selectedPlaylist = null
+                }
+            }
             // An active follow is read-only (spec §6): no image edits, and Unfollow replaces Remove/Delete.
             val followed = playlist.id in followedPlaylistIds
             // Image options — only for custom playlists
@@ -2709,6 +2716,9 @@ private fun AlbumsGrid(
                         selectedAlbum = null
                     },
                 )
+            }
+            com.stash.core.ui.components.SaveToPhoneRow(com.stash.core.ui.components.PhoneSaveTarget.Album(album.playlistId)) {
+                selectedAlbum = null
             }
             // Saved albums left the Playlists tab, so taking one out of the library is here now.
             BottomSheetActionRow(

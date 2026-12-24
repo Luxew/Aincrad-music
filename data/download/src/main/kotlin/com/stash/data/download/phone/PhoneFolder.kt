@@ -30,6 +30,18 @@ interface PhoneFolder {
      */
     fun writeSong(folder: String, name: String, source: InputStream, replaces: List<String>, keepGoing: () -> Boolean): PhoneFile?
 
+    /** Whether lyrics and playlists can go next to the songs: Android 10 takes only audio into the Music folder. */
+    val takesTexts: Boolean
+
+    /** The lyrics and playlists this app put there and that are still there. Throws when the phone doesn't answer. */
+    fun texts(): List<PhoneFile>
+
+    /**
+     * Writes [text] into [folder] as [name], or over the file at [over] (which is [name] already). The file says the name it
+     * really got; null when the phone took none.
+     */
+    fun writeText(folder: String, name: String, text: String, over: String? = null): PhoneFile?
+
     /** Removes one file; false when it was not there any more. */
     fun delete(uri: String): Boolean
 
@@ -38,17 +50,39 @@ interface PhoneFolder {
 }
 
 /**
- * [PhoneFolder] through MediaStore's audio collection: this app's own files, which it may list, write and delete with no
- * permission (Android 10 and later). A file is pending, unseen by other apps, until all of it is there.
+ * [PhoneFolder] through MediaStore: this app's own files, which it may list, write and delete with no permission (Android 10
+ * and later). A file is pending, unseen by other apps, until all of it is there.
  */
 @RequiresApi(Build.VERSION_CODES.Q)
 class PhoneMusicFolder(private val resolver: ContentResolver) : PhoneFolder {
     private val songs: Uri = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
 
+    /** Every kind of file; lyrics and playlists have no collection of their own. */
+    private val files: Uri = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+
     override fun songs(folder: String?): List<PhoneFile> =
         // As a pattern a folder's own "_" and "%" match more than itself; what isn't in it is left out here.
-        if (folder == null) rows(PhoneNames.ROOT + "%", pending = false)
-        else rows(folder, pending = false).filter { it.folder.equals(folder, ignoreCase = true) }
+        if (folder == null) rows(songs, PhoneNames.ROOT + "%", pending = false)
+        else rows(songs, folder, pending = false).filter { it.folder.equals(folder, ignoreCase = true) }
+
+    override val takesTexts: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+
+    override fun texts(): List<PhoneFile> =
+        if (!takesTexts) emptyList()
+        else rows(files, PhoneNames.ROOT + "%", pending = false).filter { it.name.substringAfterLast('.').lowercase() in TEXT_MIMES }
+
+    override fun writeText(folder: String, name: String, text: String, over: String?): PhoneFile? {
+        if (!takesTexts) return null
+        val bytes = text.toByteArray()
+        fun put(uri: Uri): Long? = resolver.openOutputStream(uri, "wt")?.use { it.write(bytes); bytes.size.toLong() }
+        if (over != null) {
+            // In place: a playlist changes often, and other players keep it by its file.
+            val uri = Uri.parse(over)
+            put(uri) ?: return null
+            return (read(files, uri) ?: PhoneFile(over, folder, name, 0)).copy(bytes = bytes.size.toLong())
+        }
+        return create(files, folder, name, textMimeOf(name.substringAfterLast('.', "").lowercase()), emptyList(), ::put)
+    }
 
     override fun writeSong(
         folder: String,
@@ -56,19 +90,29 @@ class PhoneMusicFolder(private val resolver: ContentResolver) : PhoneFolder {
         source: InputStream,
         replaces: List<String>,
         keepGoing: () -> Boolean,
+    ): PhoneFile? = create(songs, folder, name, mimeOf(name.substringAfterLast('.', "")), replaces) { copy(source, it, keepGoing) }
+
+    /** A new file in [collection], pending until [write] has put all of it there (the bytes; null or none: no file). */
+    private fun create(
+        collection: Uri,
+        folder: String,
+        name: String,
+        mime: String,
+        replaces: List<String>,
+        write: (Uri) -> Long?,
     ): PhoneFile? {
         val inserted = resolver.insert(
-            songs,
+            collection,
             ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, name)
                 put(MediaStore.MediaColumns.RELATIVE_PATH, folder)
-                put(MediaStore.MediaColumns.MIME_TYPE, mimeOf(name.substringAfterLast('.', "")))
+                put(MediaStore.MediaColumns.MIME_TYPE, mime)
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             },
         ) ?: return null
-        val uri = ContentUris.withAppendedId(songs, ContentUris.parseId(inserted))
+        val uri = ContentUris.withAppendedId(collection, ContentUris.parseId(inserted))
         try {
-            val written = copy(source, uri, keepGoing)
+            val written = write(uri)
             if (written == null || written == 0L) {
                 resolver.delete(uri, null, null)
                 return null
@@ -76,11 +120,11 @@ class PhoneMusicFolder(private val resolver: ContentResolver) : PhoneFolder {
             resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
             // Only now: whatever failed before this, the old copy was still there.
             for (old in replaces) delete(old)
-            var file = read(uri) ?: PhoneFile(uri.toString(), folder, name, written)
+            var file = read(collection, uri) ?: PhoneFile(uri.toString(), folder, name, written)
             if (file.name != name && replaces.isNotEmpty()) {
                 // MediaStore numbered it, the old copy having its name; that name is free now.
                 runCatching { resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, name) }, null, null) }
-                file = read(uri) ?: file
+                file = read(collection, uri) ?: file
             }
             return file.copy(bytes = written)
         } catch (e: Throwable) {
@@ -110,18 +154,19 @@ class PhoneMusicFolder(private val resolver: ContentResolver) : PhoneFolder {
         runCatching { resolver.delete(Uri.parse(uri), null, null) > 0 }.getOrDefault(false)
 
     override fun clearUnfinished() {
-        for (file in rows(PhoneNames.ROOT + "%", pending = true)) delete(file.uri)
+        // The songs are among the files too, where those can be asked for.
+        for (file in rows(if (takesTexts) files else songs, PhoneNames.ROOT + "%", pending = true)) delete(file.uri)
     }
 
-    private fun read(uri: Uri): PhoneFile? =
-        resolver.query(uri, COLUMNS, null, null, null)?.use { c -> if (c.moveToFirst()) file(c) else null }
+    private fun read(collection: Uri, uri: Uri): PhoneFile? =
+        resolver.query(uri, COLUMNS, null, null, null)?.use { c -> if (c.moveToFirst()) file(collection, c) else null }
 
-    private fun rows(folders: String, pending: Boolean): List<PhoneFile> {
+    private fun rows(collection: Uri, folders: String, pending: Boolean): List<PhoneFile> {
         val where = "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? AND ${MediaStore.MediaColumns.IS_PENDING} = ?"
         val args = arrayOf(folders, if (pending) "1" else "0")
         val cursor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             resolver.query(
-                songs,
+                collection,
                 COLUMNS,
                 Bundle().apply {
                     putString(ContentResolver.QUERY_ARG_SQL_SELECTION, where)
@@ -132,14 +177,14 @@ class PhoneMusicFolder(private val resolver: ContentResolver) : PhoneFolder {
             )
         } else {
             @Suppress("DEPRECATION")
-            resolver.query(MediaStore.setIncludePending(songs), COLUMNS, where, args, null)
+            resolver.query(MediaStore.setIncludePending(collection), COLUMNS, where, args, null)
         }
         cursor ?: throw NoAnswerException()
-        return cursor.use { c -> buildList { while (c.moveToNext()) add(file(c)) } }
+        return cursor.use { c -> buildList { while (c.moveToNext()) add(file(collection, c)) } }
     }
 
-    private fun file(c: android.database.Cursor) = PhoneFile(
-        uri = ContentUris.withAppendedId(songs, c.getLong(0)).toString(),
+    private fun file(collection: Uri, c: android.database.Cursor) = PhoneFile(
+        uri = ContentUris.withAppendedId(collection, c.getLong(0)).toString(),
         folder = c.getString(1).orEmpty(),
         name = c.getString(2).orEmpty(),
         bytes = c.getLong(3),
@@ -169,6 +214,21 @@ class PhoneMusicFolder(private val resolver: ContentResolver) : PhoneFolder {
             "amr" to "audio/amr",
             "awb" to "audio/amr-wb",
         )
+
+        /**
+         * The types MediaStore takes for lyrics and playlists in the Music folder; any other has to go to Documents or
+         * Download. The first one is for the phones that don't know the extension.
+         */
+        private val TEXT_MIMES = mapOf(
+            "lrc" to listOf("application/lrc"),
+            "m3u8" to listOf("application/x-mpegurl", "audio/mpegurl", "audio/x-mpegurl", "application/vnd.apple.mpegurl"),
+        )
+
+        /** The phone's own type for [ext] when MediaStore takes it there, so the name is kept as it is. */
+        internal fun textMimeOf(ext: String): String {
+            val taken = TEXT_MIMES[ext] ?: return "application/octet-stream"
+            return MimeTypeMap.getSingleton()?.getMimeTypeFromExtension(ext)?.lowercase()?.takeIf { it in taken } ?: taken.first()
+        }
 
         /**
          * The phone's own type for [ext], so MediaStore keeps the extension (a type it reads as another's gets that one

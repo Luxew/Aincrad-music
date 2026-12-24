@@ -4,7 +4,9 @@ import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Transaction
+import com.stash.core.data.db.entity.LyricsEntity
 import com.stash.core.data.db.entity.PhoneCopyEntity
+import com.stash.core.model.PlaylistType
 import kotlinx.coroutines.flow.Flow
 
 /** A song waiting for its copy, with what naming and copying it needs. */
@@ -32,6 +34,42 @@ data class SavedPhoneCopy(
     @ColumnInfo(name = "relative_path") val relativePath: String?,
     @ColumnInfo(name = "display_name") val displayName: String?,
     @ColumnInfo(name = "lyrics_uri") val lyricsUri: String?,
+)
+
+/** A song on the phone whose lyrics file is missing or has older lyrics, with what goes at the top of the file. */
+data class PendingPhoneLyrics(
+    @ColumnInfo(name = "track_id") val trackId: Long,
+    val title: String,
+    val artist: String,
+    @ColumnInfo(name = "album_artist") val albumArtist: String,
+    val album: String,
+    @ColumnInfo(name = "duration_ms") val durationMs: Long,
+)
+
+/** A playlist saved to the phone, with its file as last written. */
+data class SavedPhonePlaylist(
+    @ColumnInfo(name = "playlist_id") val playlistId: Long,
+    val name: String,
+    val uri: String?,
+    @ColumnInfo(name = "display_name") val displayName: String?,
+    @ColumnInfo(name = "content_hash") val contentHash: String?,
+)
+
+/** A song of a saved playlist that has its copy on the phone. */
+data class PhonePlaylistSong(
+    @ColumnInfo(name = "playlist_id") val playlistId: Long,
+    val title: String,
+    val artist: String,
+    @ColumnInfo(name = "duration_ms") val durationMs: Long,
+    @ColumnInfo(name = "relative_path") val relativePath: String,
+    @ColumnInfo(name = "display_name") val displayName: String,
+)
+
+/** What saving a playlist needs to know of it. */
+data class PhonePlaylistKind(
+    val id: Long,
+    val type: PlaylistType,
+    @ColumnInfo(name = "source_id") val sourceId: String,
 )
 
 /**
@@ -104,7 +142,8 @@ interface PhoneCopyDao {
 
     /**
      * Stopped by the listener: what waits is not tried again until it is asked for. The rows it lacks are made first, so
-     * a new download the switch had picked up stops too.
+     * a new download the switch had picked up stops too. So do the songs still downloading, which would be copied as they
+     * land, and a playlist left half saved: its menu offers to save it again.
      */
     @Transaction
     suspend fun stopPending(auto: Boolean) {
@@ -112,7 +151,24 @@ interface PhoneCopyDao {
             insertWish(ids, "NOT_ASKED")
             giveUp(ids)
         }
+        unaskUncopied()
+        forgetUnfinishedPlaylists()
     }
+
+    /** One that failed every try stays as it is: Settings offers to try it again. */
+    @Query("UPDATE phone_copies SET wish = 'NOT_ASKED' WHERE wish = 'ASKED' AND uri IS NULL AND error IS NULL")
+    suspend fun unaskUncopied()
+
+    @Query(
+        """
+        DELETE FROM phone_playlists WHERE EXISTS (
+            SELECT 1 FROM playlist_tracks pt JOIN phone_copies c ON c.track_id = pt.track_id
+            WHERE pt.playlist_id = phone_playlists.playlist_id AND pt.removed_at IS NULL
+                AND c.uri IS NULL AND c.wish = 'NOT_ASKED'
+        )
+        """,
+    )
+    suspend fun forgetUnfinishedPlaylists()
 
     @Query("UPDATE phone_copies SET attempts = $MAX_ATTEMPTS, error = NULL WHERE track_id IN (:trackIds)")
     suspend fun giveUp(trackIds: List<Long>)
@@ -140,7 +196,7 @@ interface PhoneCopyDao {
         """
         UPDATE phone_copies SET wish = 'ASKED', uri = :uri, relative_path = :relativePath, display_name = :displayName,
             size_bytes = :sizeBytes, format = :format, source_size = :sourceSize, source_tagged_at = :sourceTaggedAt,
-            saved_at = :now, attempts = 0, error = NULL
+            saved_at = :now, attempts = 0, error = NULL, lyrics_fetched_at = NULL
         WHERE track_id = :trackId
         """,
     )
@@ -230,7 +286,154 @@ interface PhoneCopyDao {
     @Query("UPDATE phone_copies SET attempts = 0, error = NULL WHERE attempts >= $MAX_ATTEMPTS AND error IS NOT NULL")
     suspend fun retryFailed()
 
+    // ── Lyrics next to the copies ───────────────────────────────────────
+
+    @Query("SELECT c.track_id, t.title, t.artist, t.album_artist, t.album, t.duration_ms " + LYRICS_WAITING + " ORDER BY c.track_id")
+    suspend fun pendingLyrics(): List<PendingPhoneLyrics>
+
+    @Query("SELECT EXISTS (SELECT 1 " + LYRICS_WAITING + ")")
+    fun observeLyricsWaiting(): Flow<Boolean>
+
+    @Query("SELECT * FROM lyrics WHERE track_id = :trackId")
+    suspend fun lyricsOf(trackId: Long): LyricsEntity?
+
+    /** The lyrics fetched at [fetchedAt] are in [uri], or couldn't be written (null): newer ones are tried again. */
+    @Query("UPDATE phone_copies SET lyrics_uri = :uri, lyrics_fetched_at = :fetchedAt WHERE track_id = :trackId")
+    suspend fun markLyrics(trackId: Long, uri: String?, fetchedAt: Long)
+
+    // ── Playlists ───────────────────────────────────────────────────────
+
+    @Query("SELECT id, type, source_id FROM playlists WHERE id = :playlistId")
+    suspend fun playlistKind(playlistId: Long): PhonePlaylistKind?
+
+    /**
+     * "Save to phone" on a playlist: it is kept up to date from now on, and every song in it is wanted, one taken off the
+     * phone before included. The songs added later need no row ([PENDING]).
+     */
+    @Transaction
+    suspend fun savePlaylist(playlistId: Long, now: Long) {
+        insertPlaylist(playlistId, now)
+        askInsertMembers(playlistId)
+        askUpdateMembers(playlistId)
+    }
+
+    @Query("INSERT OR IGNORE INTO phone_playlists (playlist_id, asked_at) VALUES (:playlistId, :now)")
+    suspend fun insertPlaylist(playlistId: Long, now: Long)
+
+    @Query(
+        """
+        INSERT OR IGNORE INTO phone_copies (track_id, wish, size_bytes, source_size, attempts)
+        SELECT track_id, 'ASKED', 0, 0, 0 FROM playlist_tracks WHERE playlist_id = :playlistId AND removed_at IS NULL
+        """,
+    )
+    suspend fun askInsertMembers(playlistId: Long)
+
+    @Query(
+        """
+        UPDATE phone_copies SET wish = 'ASKED', attempts = 0, error = NULL
+        WHERE track_id IN (SELECT track_id FROM playlist_tracks WHERE playlist_id = :playlistId AND removed_at IS NULL)
+        """,
+    )
+    suspend fun askUpdateMembers(playlistId: Long)
+
+    /** How many of a playlist's songs are downloaded and wait for their copy. */
+    @Query("SELECT COUNT(*) " + PENDING + " AND t.id IN (SELECT track_id FROM playlist_tracks WHERE playlist_id = :playlistId AND removed_at IS NULL)")
+    suspend fun countPendingIn(playlistId: Long, auto: Boolean): Int
+
+    /** The songs that leave the phone with a playlist: those no other saved playlist has. */
+    @Query(
+        """
+        SELECT pt.track_id FROM playlist_tracks pt
+        WHERE pt.playlist_id = :playlistId AND pt.removed_at IS NULL AND NOT EXISTS (
+            SELECT 1 FROM playlist_tracks o JOIN phone_playlists pp ON pp.playlist_id = o.playlist_id
+            WHERE o.track_id = pt.track_id AND o.removed_at IS NULL AND o.playlist_id != :playlistId
+        )
+        """,
+    )
+    suspend fun songsOnlyIn(playlistId: Long): List<Long>
+
+    @Query("SELECT EXISTS (SELECT 1 FROM phone_playlists WHERE playlist_id = :playlistId)")
+    fun observePlaylistSaved(playlistId: Long): Flow<Boolean>
+
+    /** Every song of the album or playlist has its copy. */
+    @Query(
+        """
+        SELECT EXISTS (SELECT 1 FROM playlist_tracks WHERE playlist_id = :playlistId AND removed_at IS NULL)
+            AND NOT EXISTS (
+                SELECT 1 FROM playlist_tracks pt LEFT JOIN phone_copies c ON c.track_id = pt.track_id
+                WHERE pt.playlist_id = :playlistId AND pt.removed_at IS NULL AND c.uri IS NULL
+            )
+        """,
+    )
+    fun observeAllSaved(playlistId: Long): Flow<Boolean>
+
+    @Query(SAVED_PLAYLISTS)
+    fun observePlaylists(): Flow<List<SavedPhonePlaylist>>
+
+    @Query(SAVED_PLAYLISTS)
+    suspend fun playlists(): List<SavedPhonePlaylist>
+
+    @Query(PLAYLIST_SONGS)
+    fun observePlaylistSongs(): Flow<List<PhonePlaylistSong>>
+
+    @Query(PLAYLIST_SONGS)
+    suspend fun playlistSongs(): List<PhonePlaylistSong>
+
+    /** The text whose digest is [hash] is in [uri], or couldn't be written (its [uri] as it was): a change is tried again. */
+    @Query("UPDATE phone_playlists SET uri = :uri, display_name = :displayName, content_hash = :hash, saved_at = :now WHERE playlist_id = :playlistId")
+    suspend fun markPlaylistWritten(playlistId: Long, uri: String?, displayName: String?, hash: String, now: Long)
+
+    /** The file at [uri] is the list of a playlist other than [playlistId]. */
+    @Query("SELECT EXISTS (SELECT 1 FROM phone_playlists WHERE uri = :uri AND playlist_id != :playlistId)")
+    suspend fun isOtherPlaylists(uri: String, playlistId: Long): Boolean
+
+    /** No longer kept up to date. The copies of its songs stay. */
+    @Query("DELETE FROM phone_playlists WHERE playlist_id IN (:playlistIds)")
+    suspend fun forgetPlaylists(playlistIds: List<Long>)
+
     companion object {
+        /** A copy whose song has lyrics that its `.lrc` hasn't. */
+        const val LYRICS_WAITING = """
+            FROM phone_copies c JOIN lyrics l ON l.track_id = c.track_id JOIN tracks t ON t.id = c.track_id
+            WHERE c.uri IS NOT NULL AND c.relative_path IS NOT NULL AND c.display_name IS NOT NULL
+                AND l.fetched_at != COALESCE(c.lyrics_fetched_at, -1)
+                AND (TRIM(COALESCE(l.synced_lrc, '')) != '' OR TRIM(COALESCE(l.plain_text, '')) != '')
+        """
+
+        const val SAVED_PLAYLISTS = """
+            SELECT pp.playlist_id, p.name, pp.uri, pp.display_name, pp.content_hash
+            FROM phone_playlists pp JOIN playlists p ON p.id = pp.playlist_id ORDER BY pp.playlist_id
+        """
+
+        /**
+         * The songs of every saved playlist that are on the phone, in the order its page shows them. Keep the joins and the
+         * ORDER BY in step with [TrackDao.getByPlaylist].
+         */
+        const val PLAYLIST_SONGS = """
+            SELECT pt.playlist_id, t.title, t.artist, t.duration_ms, c.relative_path, c.display_name
+            FROM phone_playlists pp
+            JOIN playlists p ON p.id = pp.playlist_id
+            JOIN playlist_tracks pt ON pt.playlist_id = p.id
+            JOIN tracks t ON t.id = pt.track_id
+            JOIN phone_copies c ON c.track_id = t.id
+            LEFT JOIN playlist_order o ON o.playlist_id = pt.playlist_id AND NOT """ + SAVED_ALBUM + """
+            LEFT JOIN playlist_order_entries e ON e.playlist_id = pt.playlist_id AND e.track_id = pt.track_id
+            LEFT JOIN track_blocklist bl
+                ON bl.canonical_key = (t.canonical_artist || '|' || t.canonical_title)
+                OR (bl.spotify_uri IS NOT NULL AND bl.spotify_uri = t.spotify_uri)
+                OR (bl.youtube_id  IS NOT NULL AND bl.youtube_id  = t.youtube_id)
+            WHERE pt.removed_at IS NULL AND bl.canonical_key IS NULL
+                AND c.uri IS NOT NULL AND c.relative_path IS NOT NULL AND c.display_name IS NOT NULL
+            ORDER BY
+                pt.playlist_id ASC,
+                CASE WHEN o.playlist_id IS NOT NULL THEN e.rank IS NULL END ASC,
+                CASE WHEN o.playlist_id IS NOT NULL THEN e.rank END ASC,
+                CASE WHEN p.type = 'DAILY_MIX' AND o.playlist_id IS NULL THEN pt.added_at END DESC,
+                pt.position ASC,
+                pt.added_at ASC,
+                t.id ASC
+        """
+
         /** Tries before a song waits for the listener. */
         const val MAX_ATTEMPTS = 3
 

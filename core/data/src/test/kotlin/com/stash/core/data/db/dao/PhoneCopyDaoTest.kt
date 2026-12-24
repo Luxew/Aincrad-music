@@ -211,4 +211,137 @@ class PhoneCopyDaoTest {
         dao.markRemoved(ids)
         assertThat(waiting()).isEmpty()
     }
+
+    // ── Playlists and lyrics ────────────────────────────────────────────
+
+    private suspend fun put(playlistId: Long, trackId: Long, position: Int, addedAt: Long = 0) = db.playlistDao().insertCrossRef(
+        PlaylistTrackCrossRef(playlistId = playlistId, trackId = trackId, position = position, addedAt = Instant.ofEpochMilli(addedAt)),
+    )
+
+    private suspend fun words(trackId: Long, fetchedAt: Long, synced: String? = "[00:01.00]One", plain: String? = null) = run(
+        "INSERT OR REPLACE INTO lyrics (track_id, plain_text, synced_lrc, instrumental, source, fetched_at, sync_offset_ms) VALUES " +
+            "($trackId, ${plain?.let { "'$it'" } ?: "NULL"}, ${synced?.let { "'$it'" } ?: "NULL"}, 0, 'test', $fetchedAt, 0)",
+    )
+
+    @Test fun `a saved playlist asks for every song in it, one taken off before too, and for those added later`() = runTest {
+        val list = playlist("List")
+        val here = song("Here", likedAt = null)
+        val removed = song("Removed", likedAt = null)
+        val coming = song("Coming", downloaded = false, likedAt = null)
+        listOf(here, removed, coming).forEach { member(list, it) }
+        dao.markRemoved(listOf(removed))
+
+        dao.savePlaylist(list, now = 1)
+        assertThat(waiting()).containsExactly("Here", "Removed")
+        assertThat(dao.countPendingIn(list, auto = false)).isEqualTo(2)
+        assertThat(dao.observePlaylistSaved(list).first()).isTrue()
+        assertThat(dao.observeAllSaved(list).first()).isFalse()
+
+        save(here)
+        save(removed)
+        run("UPDATE tracks SET is_downloaded = 1, file_path = '/music/Coming.opus' WHERE id = $coming")
+        assertThat(waiting()).containsExactly("Coming")
+        save(coming)
+        assertThat(dao.observeAllSaved(list).first()).isTrue()
+
+        member(list, song("Added", likedAt = null))
+        assertThat(waiting()).containsExactly("Added")
+        assertThat(dao.observeAllSaved(list).first()).isFalse()
+        // Taken off by hand after the playlist was saved: it stays off.
+        dao.markRemoved(listOf(here))
+        assertThat(waiting()).containsExactly("Added")
+    }
+
+    @Test fun `stopping lets go of what is still downloading and of the playlists left half saved`() = runTest {
+        val whole = playlist("Whole")
+        val half = playlist("Half")
+        val done = song("Done", likedAt = null)
+        val coming = song("Coming", downloaded = false, likedAt = null)
+        val waits = song("Waits", likedAt = null)
+        val single = song("Single", downloaded = false, likedAt = null)
+        member(whole, done)
+        member(half, done)
+        member(half, coming)
+        member(half, waits)
+        dao.savePlaylist(whole, 1)
+        dao.savePlaylist(half, 1)
+        dao.ask(listOf(single))
+        save(done)
+
+        dao.stopPending(auto = false)
+        run("UPDATE tracks SET is_downloaded = 1, file_path = '/music/x.opus' WHERE id IN ($coming, $single)")
+        assertThat(waiting()).isEmpty()
+        assertThat(dao.playlists().map { it.name }).containsExactly("Whole")
+
+        dao.savePlaylist(half, 2)
+        assertThat(waiting()).containsExactly("Coming", "Waits")
+    }
+
+    @Test fun `a playlist's list has the songs that are on the phone, in the order its page shows them`() = runTest {
+        val list = playlist("List")
+        val daily = playlist("Daily", type = PlaylistType.DAILY_MIX)
+        val ids = (1..5).map { song("S$it") }
+        ids.forEachIndexed { i, id ->
+            put(list, id, position = 10 - i, addedAt = i.toLong())
+            put(daily, id, position = i, addedAt = (i % 3).toLong())
+        }
+        dao.savePlaylist(list, 1)
+        dao.savePlaylist(daily, 1)
+        assertThat(dao.playlistSongs()).isEmpty()
+        ids.filter { it != ids[2] }.forEach { save(it) }
+
+        suspend fun page(id: Long) = db.trackDao().getByPlaylist(id, includeStreamable = true).first().map { it.title } - "S3"
+        suspend fun written(id: Long) = dao.playlistSongs().filter { it.playlistId == id }.map { it.title }
+        assertThat(written(list)).containsExactly("S5", "S4", "S2", "S1").inOrder()
+        assertThat(written(list)).isEqualTo(page(list))
+        assertThat(written(daily)).isEqualTo(page(daily))
+
+        // The listener's own order.
+        run("INSERT INTO playlist_order (playlist_id) VALUES ($list)")
+        ids.forEachIndexed { i, id -> run("INSERT INTO playlist_order_entries (playlist_id, track_id, rank) VALUES ($list, $id, ${i * 10})") }
+        assertThat(written(list)).containsExactly("S1", "S2", "S4", "S5").inOrder()
+        assertThat(written(list)).isEqualTo(page(list))
+    }
+
+    @Test fun `a playlist taken off the phone leaves the songs another saved one has`() = runTest {
+        val one = playlist("One")
+        val two = playlist("Two")
+        val unsaved = playlist("Unsaved")
+        val shared = song("Shared")
+        val own = song("Own")
+        val elsewhere = song("Elsewhere")
+        listOf(shared, own, elsewhere).forEach { member(one, it) }
+        member(two, shared)
+        member(unsaved, elsewhere)
+        dao.savePlaylist(one, 1)
+        dao.savePlaylist(two, 1)
+        assertThat(dao.songsOnlyIn(one)).containsExactly(own, elsewhere)
+        dao.forgetPlaylists(listOf(two))
+        assertThat(dao.songsOnlyIn(one)).containsExactly(shared, own, elsewhere)
+    }
+
+    @Test fun `lyrics wait once their song is on the phone, and again when newer ones come`() = runTest {
+        val id = song("Song")
+        words(id, fetchedAt = 5)
+        assertThat(dao.pendingLyrics()).isEmpty()
+        save(id)
+        assertThat(dao.pendingLyrics().map { it.title }).containsExactly("Song")
+        assertThat(dao.observeLyricsWaiting().first()).isTrue()
+
+        dao.markLyrics(id, "content://media/9", fetchedAt = 5)
+        assertThat(dao.observeLyricsWaiting().first()).isFalse()
+        words(id, fetchedAt = 6)
+        assertThat(dao.pendingLyrics()).hasSize(1)
+        dao.markLyrics(id, null, fetchedAt = 6)
+        assertThat(dao.pendingLyrics()).isEmpty()
+
+        // A new copy may have another name: its lyrics are written again.
+        save(id, bytes = 200)
+        assertThat(dao.pendingLyrics()).hasSize(1)
+
+        val silent = song("Instrumental")
+        save(silent)
+        words(silent, fetchedAt = 1, synced = null, plain = " ")
+        assertThat(dao.pendingLyrics().map { it.title }).containsExactly("Song")
+    }
 }
