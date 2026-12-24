@@ -66,7 +66,7 @@ internal fun searchableIndex(
         (yourStash || it.page != SettingsPage.YOUR_STASH) &&
             (stashCompanions || it.key !in StashCompanions.SEARCH_KEYS) &&
             (updates || it.key != SettingsKey.CHECK_UPDATES) &&
-            (saveToPhone || it.key != SettingsKey.SAVE_TO_PHONE) &&
+            (saveToPhone || it.key != SettingsKey.SAVE_TO_PHONE && it.key != SettingsKey.SAVE_TO_PHONE_FORMAT) &&
             (qobuz || (it.key != SettingsKey.QOBUZ_ACCOUNT && it.key != SettingsKey.QOBUZ_DISCOVERY))
     }
 
@@ -142,6 +142,7 @@ internal fun settingsSearchIndex(s: (Int) -> String): List<SettingsSearchEntry> 
         SettingsSearchEntry(s(R.string.settings_storage_reorganize_title), SettingsPage.LIBRARY, listOf("organize", "folders"), key = SettingsKey.REORGANIZE),
         SettingsSearchEntry(s(R.string.settings_storage_backup_title), SettingsPage.LIBRARY, listOf("restore", "export", "import"), key = SettingsKey.BACKUP),
         SettingsSearchEntry(s(R.string.settings_phone_new_title), SettingsPage.LIBRARY, listOf("other players", "music folder", "copy", "local", "export", "files", "poweramp", "vlc", "otros reproductores", "carpeta", "copiar"), key = SettingsKey.SAVE_TO_PHONE),
+        SettingsSearchEntry(s(R.string.settings_phone_format_title), SettingsPage.LIBRARY, listOf("mp3", "320", "convert", "original", "opus", "flac", "car", "formato", "convertir", "coche"), key = SettingsKey.SAVE_TO_PHONE_FORMAT),
         SettingsSearchEntry(s(R.string.settings_send_computer_title), SettingsPage.LIBRARY, listOf("transfer", "usb", "pc", "desktop", "copy", "file transfer", "stash for desktop"), key = SettingsKey.SEND_TO_COMPUTER),
         SettingsSearchEntry(s(R.string.settings_download_recommendations_title), SettingsPage.LIBRARY, listOf("run recommendations when", "wifi", "charging", "any network", "downloads"), key = SettingsKey.DOWNLOAD_RECOMMENDATIONS),
         SettingsSearchEntry(s(R.string.settings_stash_mixes_title), SettingsPage.LIBRARY, listOf("daily discover", "deep cuts", "first listen"), key = SettingsKey.STASH_MIXES),

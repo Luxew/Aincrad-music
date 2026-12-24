@@ -26,11 +26,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.stash.core.data.db.dao.PhoneCopyCount
+import com.stash.core.data.db.dao.UnsavedPhoneDownloads
+import com.stash.core.data.prefs.PhoneCopyFormat
 import com.stash.core.ui.nervegear.NerveGearCancelButton
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
 import com.stash.data.download.phone.SaveToPhoneCoordinator
 import com.stash.data.download.phone.SaveToPhoneState
 import com.stash.feature.settings.R
+import com.stash.feature.settings.components.SettingsChoice
+import com.stash.feature.settings.components.SettingsChoiceSheet
 import com.stash.feature.settings.components.SettingsGroupCard
 import com.stash.feature.settings.components.SettingsKey
 import com.stash.feature.settings.components.SettingsNavRow
@@ -38,6 +42,7 @@ import com.stash.feature.settings.components.SettingsRowPadH
 import com.stash.feature.settings.components.SettingsRowPadV
 import com.stash.feature.settings.components.SettingsSectionLabel
 import com.stash.feature.settings.components.SettingsToggleRow
+import com.stash.feature.settings.components.SettingsValueRow
 import com.stash.feature.settings.components.settingsTarget
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -51,10 +56,14 @@ data class SaveToPhoneUiState(
     val saveNewDownloads: Boolean = false,
     val saved: PhoneCopyCount = PhoneCopyCount(0, 0),
     /** The listener's downloads that have no copy. */
-    val unsaved: PhoneCopyCount = PhoneCopyCount(0, 0),
+    val unsaved: UnsavedPhoneDownloads = UnsavedPhoneDownloads(0, 0, 0),
     val failed: Int = 0,
     val work: SaveToPhoneState = SaveToPhoneState(),
-)
+    val format: PhoneCopyFormat = PhoneCopyFormat.ORIGINAL,
+) {
+    /** What copies of [unsaved] would take, in the format chosen now. */
+    val unsavedBytes: Long get() = if (format == PhoneCopyFormat.MP3) unsaved.mp3Bytes else unsaved.bytes
+}
 
 /** Settings › Library & storage › Other players ([SaveToPhoneCoordinator]). */
 @HiltViewModel
@@ -70,10 +79,12 @@ class SaveToPhoneSettingsViewModel @Inject constructor(
         coordinator.unsavedDownloads,
         coordinator.failed,
         coordinator.state,
-        ::SaveToPhoneUiState,
-    ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    ) { new, saved, unsaved, failed, work -> SaveToPhoneUiState(new, saved, unsaved, failed, work) }
+        .combine(coordinator.format) { state, format -> state.copy(format = format) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setSaveNewDownloads(on: Boolean) = launch { coordinator.setSaveNewDownloads(on) }
+    fun setFormat(format: PhoneCopyFormat) = launch { coordinator.setFormat(format) }
     fun saveExisting() = launch { coordinator.saveExisting() }
     fun retry() = launch { coordinator.retry() }
     fun cancel() = launch { coordinator.cancel() }
@@ -84,8 +95,8 @@ class SaveToPhoneSettingsViewModel @Inject constructor(
 }
 
 /**
- * The "Other players" group: new downloads copied too, the downloads there already, and how the copying goes. Nothing on
- * Android 9 and earlier, where the Music folder takes a permission the app doesn't ask for.
+ * The "Other players" group: new downloads copied too, the copies' format, the downloads there already, and how the
+ * copying goes. Nothing on Android 9 and earlier, where the Music folder takes a permission the app doesn't ask for.
  */
 @Composable
 internal fun SaveToPhoneSection(viewModel: SaveToPhoneSettingsViewModel = hiltViewModel()) {
@@ -94,6 +105,7 @@ internal fun SaveToPhoneSection(viewModel: SaveToPhoneSettingsViewModel = hiltVi
     val context = LocalContext.current
     val size = { bytes: Long -> Formatter.formatShortFileSize(context, bytes) }
     var asking by rememberSaveable { mutableStateOf(false) }
+    var choosingFormat by rememberSaveable { mutableStateOf(false) }
 
     SettingsSectionLabel(stringResource(R.string.settings_phone_section))
     SettingsGroupCard(
@@ -107,11 +119,19 @@ internal fun SaveToPhoneSection(viewModel: SaveToPhoneSettingsViewModel = hiltVi
                     modifier = Modifier.settingsTarget(SettingsKey.SAVE_TO_PHONE),
                 )
             },
+            {
+                SettingsValueRow(
+                    title = stringResource(R.string.settings_phone_format_title),
+                    value = stringResource(state.format.label()),
+                    onClick = { choosingFormat = true },
+                    modifier = Modifier.settingsTarget(SettingsKey.SAVE_TO_PHONE_FORMAT),
+                )
+            },
             if (state.unsaved.songs > 0 && !state.work.running) {
                 {
                     SettingsNavRow(
                         title = pluralStringResource(R.plurals.settings_phone_existing_title, state.unsaved.songs, state.unsaved.songs),
-                        subtitle = stringResource(R.string.settings_phone_existing_subtitle, size(state.unsaved.bytes)),
+                        subtitle = stringResource(R.string.settings_phone_existing_subtitle, size(state.unsavedBytes)),
                         onClick = { asking = true },
                     )
                 }
@@ -121,6 +141,20 @@ internal fun SaveToPhoneSection(viewModel: SaveToPhoneSettingsViewModel = hiltVi
             { SaveToPhoneStatus(state, size, onCancel = viewModel::cancel, onRetry = viewModel::retry) },
         ),
     )
+
+    if (choosingFormat) {
+        SettingsChoiceSheet(
+            title = stringResource(R.string.settings_phone_format_title),
+            choices = listOf(
+                SettingsChoice(PhoneCopyFormat.ORIGINAL, stringResource(PhoneCopyFormat.ORIGINAL.label()), stringResource(R.string.settings_phone_format_original_desc)),
+                SettingsChoice(PhoneCopyFormat.MP3, stringResource(PhoneCopyFormat.MP3.label()), stringResource(R.string.settings_phone_format_mp3_desc)),
+            ),
+            selected = state.format,
+            onSelect = viewModel::setFormat,
+            onDismiss = { choosingFormat = false },
+            footer = stringResource(R.string.settings_phone_format_note),
+        )
+    }
 
     if (asking) {
         AlertDialog(
@@ -135,7 +169,7 @@ internal fun SaveToPhoneSection(viewModel: SaveToPhoneSettingsViewModel = hiltVi
             },
             text = {
                 Text(
-                    text = stringResource(R.string.settings_phone_existing_dialog, size(state.unsaved.bytes)),
+                    text = stringResource(R.string.settings_phone_existing_dialog, size(state.unsavedBytes)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -150,6 +184,11 @@ internal fun SaveToPhoneSection(viewModel: SaveToPhoneSettingsViewModel = hiltVi
             },
         )
     }
+}
+
+private fun PhoneCopyFormat.label(): Int = when (this) {
+    PhoneCopyFormat.ORIGINAL -> R.string.settings_phone_format_original
+    PhoneCopyFormat.MP3 -> R.string.settings_phone_format_mp3
 }
 
 /** What is on the phone, or how the copying goes, with the one button that applies. */

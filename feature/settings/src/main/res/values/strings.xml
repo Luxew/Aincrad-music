@@ -859,6 +859,13 @@
         <item quantity="other">Save the %d downloads you already have</item>
     </plurals>
     <!-- %1$s: a size, "1.2 GB" -->
+    <!-- The form of the copies: the download as it is, or MP3. -->
+    <string name="settings_phone_format_title">Format of the copies</string>
+    <string name="settings_phone_format_original">Original</string>
+    <string name="settings_phone_format_original_desc">The same file Aincrad Music downloaded. Best sound, and nothing to convert.</string>
+    <string name="settings_phone_format_mp3">MP3</string>
+    <string name="settings_phone_format_mp3_desc">320 kbps, about 10 MB for a 4-minute song. For players and cars that don\'t read other formats. It loses a little quality and takes longer.</string>
+    <string name="settings_phone_format_note">For what you save from now on. The copies you already have stay as they are.</string>
     <string name="settings_phone_existing_subtitle">Takes about %1$s more</string>
     <string name="settings_phone_existing_dialog">The copies take about %1$s. Your songs in Aincrad Music stay as they are.</string>
     <string name="settings_phone_existing_confirm">Save</string>

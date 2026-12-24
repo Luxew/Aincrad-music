@@ -27,6 +27,13 @@ data class PendingPhoneCopy(
 /** How many songs, and the bytes of their files. */
 data class PhoneCopyCount(val songs: Int, val bytes: Long)
 
+/** The listener's downloads that have no copy: how many, what they take, and what they would take as MP3 at 320 kbps. */
+data class UnsavedPhoneDownloads(
+    val songs: Int,
+    val bytes: Long,
+    @ColumnInfo(name = "mp3_bytes") val mp3Bytes: Long,
+)
+
 /** A copy that is on the phone, as its row has it. */
 data class SavedPhoneCopy(
     @ColumnInfo(name = "track_id") val trackId: Long,
@@ -264,14 +271,16 @@ interface PhoneCopyDao {
     @Query("SELECT COUNT(*) AS songs, COALESCE(SUM(size_bytes), 0) AS bytes FROM phone_copies WHERE uri IS NOT NULL")
     fun observeSavedCount(): Flow<PhoneCopyCount>
 
-    /** The listener's downloads with no copy, and how much they take. */
+    /** The listener's downloads with no copy, and how much they take. 320 kbps are 40 bytes each millisecond. */
     @Query(
         """
-        SELECT COUNT(*) AS songs, COALESCE(SUM(t.file_size_bytes), 0) AS bytes FROM tracks t
+        SELECT COUNT(*) AS songs, COALESCE(SUM(t.file_size_bytes), 0) AS bytes,
+            COALESCE(SUM(CASE WHEN LOWER(t.file_format) = 'mp3' THEN t.file_size_bytes ELSE t.duration_ms * 40 END), 0) AS mp3_bytes
+        FROM tracks t
         WHERE $OWN_DOWNLOAD AND NOT EXISTS (SELECT 1 FROM phone_copies c WHERE c.track_id = t.id AND c.uri IS NOT NULL)
         """,
     )
-    fun observeUnsavedDownloads(): Flow<PhoneCopyCount>
+    fun observeUnsavedDownloads(): Flow<UnsavedPhoneDownloads>
 
     /** Songs that failed every try. */
     @Query(
