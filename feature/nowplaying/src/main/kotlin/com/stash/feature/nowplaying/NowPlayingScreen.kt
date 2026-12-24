@@ -1698,6 +1698,7 @@ fun NowPlayingScreen(
             } else {
                 null
             },
+            songRows = { com.stash.core.ui.components.SaveToPhoneOption(track, onDismiss = { showOptionsSheet = false }) },
         )
     }
 }

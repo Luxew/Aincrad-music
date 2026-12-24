@@ -205,6 +205,25 @@ class TrackMergerTest {
         )
     }
 
+    @Test fun `the copy on the phone goes with the kept row, which keeps its own when it has one`() = runBlocking {
+        val kept = f.song(youtubeId = "keptVideo1", file = "/music/k.flac")
+        val gone = f.song(youtubeId = "otherVideo1", file = "/music/g.opus")
+        val other = f.song(youtubeId = "otherVideo2", file = "/music/o.opus")
+        val phone = db.phoneCopyDao()
+        suspend fun save(id: Long, uri: String) = phone.markSaved(id, uri, "Music/Aincrad Music/", "s.opus", 10, "original", 10, null, 1)
+        // The kept row has a line and no copy: that is no reason to lose the other's.
+        phone.ask(listOf(kept))
+        save(gone, "content://gone")
+        save(other, "content://other")
+
+        assertNotNull(merger.merge(kept, gone, TrackMergeLogEntity.REASON_USER_MERGE))
+        assertEquals("content://gone", phone.get(kept)?.uri)
+
+        assertNotNull(merger.merge(kept, other, TrackMergeLogEntity.REASON_USER_MERGE))
+        assertEquals("content://gone", phone.get(kept)?.uri)
+        assertEquals(1, f.count("SELECT COUNT(*) FROM phone_copies"))
+    }
+
     @Test fun `the kept row's own order, undo snapshot and resolution win, and the other's go`() = runBlocking {
         val kept = f.song(youtubeId = "keptVideo1", file = "/music/k.flac")
         val gone = f.song(youtubeId = "otherVideo1")

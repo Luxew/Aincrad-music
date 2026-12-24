@@ -65,6 +65,10 @@ abstract class RepositoryModule {
 
     @Binds
     @Singleton
+    abstract fun bindPhoneCopyPreference(impl: com.stash.core.data.prefs.PhoneCopyPreferencesManager): com.stash.core.data.prefs.PhoneCopyPreference
+
+    @Binds
+    @Singleton
     abstract fun bindCrossfadePreference(impl: CrossfadePreferencesManager): CrossfadePreference
 
     @Binds

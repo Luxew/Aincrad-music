@@ -34,7 +34,7 @@ import kotlinx.serialization.json.put
  *  - **Downloads**: a waiting download request of the loser (the user's own, or a sync's) moves to
  *    a keeper that has no file and no active download of its own; any other queue row (finished,
  *    failed) goes with the loser.
- *  - **Caches**: lyrics, tags, Spotify resolution, cloud upload state and sync-undo snapshots move
+ *  - **Caches**: lyrics, tags, Spotify resolution, cloud upload state, phone copy and sync-undo snapshots move
  *    unless the keeper has its own.
  *  - **Aliases and "Not a duplicate"** marks of the loser move to the keeper.
  *
@@ -116,6 +116,8 @@ class TrackMerger @Inject constructor(
         dao.moveLyrics(loserId, keeperId)
         dao.moveTags(loserId, keeperId)
         dao.moveCloudUploads(loserId, keeperId)
+        dao.clearEmptyPhoneCopy(loserId, keeperId)
+        dao.movePhoneCopy(loserId, keeperId)
         dao.moveSpotifyResolution(loserId, keeperId)
         dao.dropSpotifyResolution(loserId)
         dao.moveUndoMemberships(loserId, keeperId)

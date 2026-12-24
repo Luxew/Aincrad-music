@@ -426,6 +426,8 @@ internal fun NowPlayingOptionsSheet(
      * ([canFindBetterMatch]); null hides it. Not an action to pin: it is about this song's version, not the player.
      */
     onFindBetterMatch: (() -> Unit)? = null,
+    /** Rows about this song that are no player action, so they can't be pinned: they come last. */
+    songRows: @Composable () -> Unit = {},
 ) {
     val extendedColors = com.stash.core.ui.theme.StashTheme.extendedColors
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -473,6 +475,7 @@ internal fun NowPlayingOptionsSheet(
                         val v = actionVisual(action, visualState)
                         SheetOptionRow(icon = v.icon, label = v.label, onClick = { onAction(action) })
                     }
+                    songRows()
                 }
             }
         }

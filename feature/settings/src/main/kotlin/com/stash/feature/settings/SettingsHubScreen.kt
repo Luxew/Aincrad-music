@@ -108,6 +108,7 @@ fun SettingsHubScreen(
             updates = com.stash.core.data.sync.workers.UpdateCheckWorker.RELEASE_CHANNEL_ENABLED,
             qobuz = QobuzConfig.DEFAULT.enabled,
             stashCompanions = StashCompanions.SHOWN,
+            saveToPhone = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q,
         )
     }
     val pageTitles = remember(context) {

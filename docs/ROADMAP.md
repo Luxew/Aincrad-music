@@ -186,6 +186,18 @@ Queda:
 - el User-Agent `Stash/1.0`, que se cambia en la fase 3;
 - el código sin entradas (`stashSongLink`, `LocalCreateTrackLink`, la hoja de compartir mezclas, las pantallas sociales), que se borra en la fase 5.
 
+### Bloque D: la música en el teléfono, para cualquier reproductor
+
+Pedido por el propietario el 23 de diciembre; va antes de la fase 2. Una copia de sus canciones en `Music/Aincrad Music`, que lee cualquier reproductor. La app conserva su archivo y no pide permisos nuevos. OfflineTune solo inspira la idea: no tiene licencia.
+
+| Parte | Trabajo | Estado |
+|---|---|---|
+| D.1 | «Guardar en el teléfono» en cada canción, interruptor para las descargas nuevas, guardar las que ya hay, progreso y Cancelar. | En su PR (`feat/guardar-en-telefono`) |
+| D.2 | Lo mismo en álbum, playlist y selección múltiple; playlists `.m3u8` al día y letras `.lrc` (Android 11 o superior). | Pendiente |
+| D.3 | MP3 a 320 kbps como formato de la copia, con sus etiquetas y su portada. | Pendiente |
+
+Reglas: una copia borrada desde otra app no se rehace sola, borrar una canción en Aincrad deja la copia, y al desinstalar las copias se quedan.
+
 ### Orden
 
 | Orden | Trabajo | Necesita del propietario |
@@ -194,10 +206,12 @@ Queda:
 | 2 | Prueba en el móvil, en paralelo con la fase 0 | Probar. |
 | 3 | Fase 0 | Revisarla y aprobar la tabla. |
 | 4 | Fase 1 | Clave en Ajustes y prueba del scrobble. |
-| 5 | Fase 2 y restos de Stash | No. |
-| 6 | Fase 3 | No. |
-| 7 | Fase 4 | Probar las mezclas. |
-| 8 | Fases 5 y 6 | Aprobar el borrado. |
+| 5 | Restos de Stash, bloque C (hecho el 20 de diciembre) | Verlo en el móvil. |
+| 6 | Bloque D | Autorizar `v0.1.4-debug` y probarlo. |
+| 7 | Fase 2 | No. |
+| 8 | Fase 3 | No. |
+| 9 | Fase 4 | Probar las mezclas. |
+| 10 | Fases 5 y 6 | Aprobar el borrado. |
 
 ### Cómo se comprueba
 

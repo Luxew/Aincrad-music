@@ -1327,6 +1327,49 @@
     </plurals>
     <string name="settings_your_record_open">Tu disco</string>
     <string name="settings_spotify_others_unidentified_title">No se pudo saber qué cuenta es</string>
+    <string name="settings_phone_section">Otros reproductores</string>
+    <string name="settings_phone_new_title">Guardar también las descargas nuevas</string>
+    <string name="settings_phone_new_subtitle">Cada canción que descargues se copia también en Music/Aincrad Music, donde la encuentra cualquier reproductor.</string>
+    <plurals name="settings_phone_existing_title">
+        <item quantity="one">Guardar la %d descarga que ya tienes</item>
+        <item quantity="many">Guardar las %d descargas que ya tienes</item>
+        <item quantity="other">Guardar las %d descargas que ya tienes</item>
+    </plurals>
+    <string name="settings_phone_existing_subtitle">Ocupará unos %1$s más</string>
+    <string name="settings_phone_existing_dialog">Las copias ocuparán unos %1$s. Tus canciones de Aincrad Music se quedan como están.</string>
+    <string name="settings_phone_existing_confirm">Guardar</string>
+    <plurals name="settings_phone_saved">
+        <item quantity="one">%1$d canción en el teléfono · %2$s</item>
+        <item quantity="many">%1$d canciones en el teléfono · %2$s</item>
+        <item quantity="other">%1$d canciones en el teléfono · %2$s</item>
+    </plurals>
+    <string name="settings_phone_none">Aún no hay nada guardado. Para guardar una canción, usa «Guardar en el teléfono» en su menú.</string>
+    <string name="settings_phone_running">Guardando la canción %1$d de %2$d</string>
+    <string name="settings_phone_no_room">No hay espacio suficiente. Libera %1$s y vuelve a intentarlo.</string>
+    <plurals name="settings_phone_failed">
+        <item quantity="one">No se pudo guardar %d canción.</item>
+        <item quantity="many">No se pudieron guardar %d canciones.</item>
+        <item quantity="other">No se pudieron guardar %d canciones.</item>
+    </plurals>
+    <string name="settings_phone_retry">Reintentar</string>
+    <plurals name="settings_phone_message_saving">
+        <item quantity="one">Guardando en Music/Aincrad Music.</item>
+        <item quantity="many">Guardando %d canciones en Music/Aincrad Music.</item>
+        <item quantity="other">Guardando %d canciones en Music/Aincrad Music.</item>
+    </plurals>
+    <plurals name="settings_phone_message_downloading">
+        <item quantity="one">Primero se descarga y luego se guarda en el teléfono.</item>
+        <item quantity="many">%d canciones se descargan primero y luego se guardan en el teléfono.</item>
+        <item quantity="other">%d canciones se descargan primero y luego se guardan en el teléfono.</item>
+    </plurals>
+    <plurals name="settings_phone_message_refused">
+        <item quantity="one">No se pudo iniciar la descarga.</item>
+        <item quantity="many">No se pudieron iniciar %d descargas.</item>
+        <item quantity="other">No se pudieron iniciar %d descargas.</item>
+    </plurals>
+    <string name="settings_phone_message_removed">Quitada del teléfono. En Aincrad Music sigue estando.</string>
+    <string name="settings_phone_message_save_failed">No se pudo guardar en el teléfono. Inténtalo otra vez.</string>
+    <string name="settings_phone_message_remove_failed">No se pudo quitar del teléfono. Inténtalo otra vez.</string>
     <string name="settings_send_computer_title">Enviar al ordenador</string>
     <plurals name="settings_send_computer_waiting">
         <item quantity="one">%1$d canción lista. Esperando a tu ordenador…</item>
