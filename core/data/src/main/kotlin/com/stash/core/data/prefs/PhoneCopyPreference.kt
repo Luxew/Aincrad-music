@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -22,12 +23,26 @@ private val Context.phoneCopyDataStore: DataStore<Preferences> by preferencesDat
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
 
+/** What the copies in the phone's Music folder are. */
+enum class PhoneCopyFormat {
+    /** The download as it is. */
+    ORIGINAL,
+
+    /** MP3 at 320 kbps, for the players and cars that take little else. A download that is an MP3 is copied as it is. */
+    MP3,
+}
+
 /** Settings › Library & storage › Other players: what is copied to the phone's Music folder. */
 interface PhoneCopyPreference {
     /** New downloads are copied too. Off until the listener turns it on. */
     val saveNewDownloads: Flow<Boolean>
 
     suspend fun setSaveNewDownloads(on: Boolean)
+
+    /** Of the copies made from now on; the ones already there stay as they are. */
+    val format: Flow<PhoneCopyFormat>
+
+    suspend fun setFormat(format: PhoneCopyFormat)
 
     /**
      * The library ([com.stash.core.data.db.LibrarySwaps.count]) whose downloads were noted as already here when the
@@ -44,12 +59,21 @@ class PhoneCopyPreferencesManager @Inject constructor(
 ) : PhoneCopyPreference {
     private val saveNewKey = booleanPreferencesKey("save_new_downloads")
     private val notedLibraryKey = longPreferencesKey("noted_library")
+    private val formatKey = stringPreferencesKey("format")
 
     override val saveNewDownloads: Flow<Boolean> =
         context.phoneCopyDataStore.data.map { it[saveNewKey] ?: false }.distinctUntilChanged()
 
     override suspend fun setSaveNewDownloads(on: Boolean) {
         context.phoneCopyDataStore.edit { it[saveNewKey] = on }
+    }
+
+    override val format: Flow<PhoneCopyFormat> = context.phoneCopyDataStore.data
+        .map { saved -> PhoneCopyFormat.entries.firstOrNull { it.name == saved[formatKey] } ?: PhoneCopyFormat.ORIGINAL }
+        .distinctUntilChanged()
+
+    override suspend fun setFormat(format: PhoneCopyFormat) {
+        context.phoneCopyDataStore.edit { it[formatKey] = format.name }
     }
 
     override suspend fun notedLibrary(): Long? = context.phoneCopyDataStore.data.first()[notedLibraryKey]

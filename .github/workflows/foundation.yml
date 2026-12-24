@@ -63,6 +63,15 @@ jobs:
           echo '2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
             'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.0.12077973' 'cmake;3.22.1'
+      # For the tests that run a real ffmpeg (the tags, and the MP3 copies): without one on the PATH they skip themselves.
+      # A failed update is let by: packages.microsoft.com sometimes answers 403, and Ubuntu's own lists arrive all the same.
+      - name: Install ffmpeg for its tests
+        if: matrix.check == 'unit'
+        run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          ffprobe -version | head -1
+          ffmpeg -hide_banner -encoders | grep libmp3lame
       - name: Test all Android modules
         if: matrix.check == 'unit'
         run: bash gradlew testDebugUnitTest --continue --no-daemon

@@ -1335,6 +1335,12 @@
         <item quantity="many">Guardar las %d descargas que ya tienes</item>
         <item quantity="other">Guardar las %d descargas que ya tienes</item>
     </plurals>
+    <string name="settings_phone_format_title">Formato de las copias</string>
+    <string name="settings_phone_format_original">Original</string>
+    <string name="settings_phone_format_original_desc">El mismo archivo que descargó Aincrad Music. El mejor sonido y sin conversión.</string>
+    <string name="settings_phone_format_mp3">MP3</string>
+    <string name="settings_phone_format_mp3_desc">320 kbps, unos 10 MB por canción de 4 minutos. Para reproductores y coches que no leen otros formatos. Pierde algo de calidad y tarda más.</string>
+    <string name="settings_phone_format_note">Vale para lo que guardes a partir de ahora. Las copias que ya tienes se quedan como están.</string>
     <string name="settings_phone_existing_subtitle">Ocupará unos %1$s más</string>
     <string name="settings_phone_existing_dialog">Las copias ocuparán unos %1$s. Tus canciones de Aincrad Music se quedan como están.</string>
     <string name="settings_phone_existing_confirm">Guardar</string>

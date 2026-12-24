@@ -1,5 +1,42 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 23 de diciembre de 2026 · `feat/guardar-en-mp3`: bloque D.3, copias en MP3 (Claude Code)
+
+### Punto de partida
+
+- Última parte del bloque D. Rama desde D.2, así que su PR va después.
+- El `ffmpeg` incluido (youtubedl-android 0.17.2, arm64) trae `libmp3lame`: comprobado en el archivo, no en un móvil.
+
+### Cambios
+
+- **Ajustes.** `PhoneCopyPreference.format`: Original (de inicio) o MP3. Vale para lo que se copie desde entonces; las copias que hay no se rehacen. El espacio de «guardar las que ya tienes» se calcula según el formato. Entrada nueva en la búsqueda.
+- **`Mp3Converter`**: una sola pasada de `ffmpeg` a 320 kbps, con ID3v2.3, que es lo que leen los reproductores y coches antiguos. Pone título, artista, álbum y artista del álbum de la biblioteca; la portada y las demás etiquetas salen de la descarga. Si la portada no cabe en un MP3, repite sin ella.
+  - El plan decía usar después `MetadataEmbedder`. No hace falta: su pasada consulta un catálogo por internet, y la descarga ya tiene esos datos.
+- **`DownloadedSongSource`** convierte en la caché y lo borra al terminar; cada pasada limpia lo que dejó otra cortada. Una descarga en la carpeta elegida con SAF pasa antes por la caché.
+  - Antes de usar `ffmpeg` espera a que esté desempaquetado (`YtDlpManager.initialize`). La app lo hace cuando el arranque se asienta, y una copia que lanza el sistema podía adelantarse y contar como fallo. Vale también para los `.webm`, que D.1 ya convertía a `.opus`.
+- **`SaveToPhoneCoordinator`** prepara la canción fuera del cerrojo de archivos: «Quitar del teléfono» no espera a una conversión, y la canción quitada no vuelve.
+- La copia que se renueva en otro formato ocupa el sitio de la anterior, con su letra y su línea en las listas.
+
+### Resultados locales
+
+En Windows, con el toolchain de `%LOCALAPPDATA%\Aincrad\toolchains`. 109 pruebas, 0 fallos y 1 omitida:
+
+- `:core:data`, 2 clases, 16 pruebas: `PhoneCopyDaoTest` (con el tamaño en MP3) y `PhoneCopyPreferenceTest`.
+- `:data:download`, 6 clases, 69 pruebas: `Mp3ConverterTest` (la omitida es la del `ffmpeg` de verdad), `DownloadedSongSourceTest`, `SaveToPhoneCoordinatorTest` (cambio de formato, quitar mientras se convierte, conversión fallida y sin espacio), `PhoneMusicFolderTest`, `PhoneNamesTest` y `WebmAudioRemuxerTest`.
+- `:feature:settings`, 3 clases, 24 pruebas: la búsqueda y los mensajes. La hoja para elegir el formato no tiene prueba propia.
+- La primera pasada no compiló: faltaba importar `PhoneCopyEntity` en `SaveToPhoneCoordinator`. La segunda: `BUILD SUCCESSFUL in 22m 28s`. El módulo `app` lo comprueba la CI.
+
+### Límites
+
+- MP3 desde Opus o M4A pierde algo de calidad y no recupera la que ya no estaba.
+- La prueba con un `ffmpeg` de verdad se omite en este equipo, que no lo tiene. **La CI tampoco lo tenía**: las 7 de `MetadataEmbedderRealFfmpegTest` se omitían siempre (7 de las 11 omitidas de cada ejecución). `foundation.yml` lo instala ahora en `unit`, y corren las 8. Es el de Ubuntu, no el que lleva la app.
+- Cuánto tarda una conversión en un móvil, sin medir.
+
+### Pendiente
+
+- La CI de este PR, fusionarlo y llevarlo a `main`.
+- En el móvil: guardar una canción en MP3, oírla entera en otro reproductor y ver título, artista, álbum y portada.
+
 ## 23 de diciembre de 2026 · `feat/guardar-listas-y-letras`: bloque D.2, álbumes, playlists y letras (Claude Code)
 
 ### Punto de partida
@@ -38,7 +75,7 @@ En Windows, con el toolchain de `%LOCALAPPDATA%\Aincrad\toolchains`. 120 pruebas
 
 ### Pendiente
 
-- La CI de este PR, fusionarlo y llevarlo a `main`. Después, D.3 (MP3).
+- ~~La CI de este PR y fusionarlo.~~ PR #52, con la ejecución 77 en verde, fusionado en `feat/foundation` en `5b12975`. Falta su paso a `main`. D.3 (MP3), en su rama.
 - En el móvil: guardar una playlist y abrirla en otro reproductor con sus letras; añadirle una canción y ver que aparece; cambiarle el nombre; quitarla.
 
 ## 23 de diciembre de 2026 · `feat/guardar-en-telefono`: bloque D.1, canciones para cualquier reproductor (Claude Code)
@@ -86,7 +123,7 @@ En Windows, con el toolchain de `%LOCALAPPDATA%\Aincrad\toolchains`. 188 pruebas
 
 ### Pendiente
 
-- ~~La CI de este PR y fusionarlo.~~ PR #50, con la ejecución 75 en verde (`unit`, `debug` y `native`), fusionado en `feat/foundation` en `a642c16` («Create a merge commit»). Hacia `main`, en el PR #51.
+- ~~La CI de este PR y fusionarlo.~~ PR #50, con la ejecución 75 en verde (`unit`, `debug` y `native`), fusionado en `feat/foundation` en `a642c16` («Create a merge commit»). En `main` con el PR #51, `07078df`. La ejecución 76 falló primero en `unit` porque Maven no sirvió el `android-all` de Robolectric (12 pruebas de `core:media` sin arrancar, el mismo código que la 75); repetido solo ese trabajo, en verde.
 - En el móvil: guardar una canción y abrirla en otro reproductor (título, artista, álbum y portada); encender el interruptor y descargar otra; quitar una copia y ver que en Aincrad sigue sonando. Necesita el APK `v0.1.4-debug`, que no se publica sin preguntar al propietario.
 
 ## 20 de diciembre de 2026 · `feat/graficos-aincrad`: bloque C.3, gráficos y tonos de Aincrad (Claude Code)
