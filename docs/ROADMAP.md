@@ -194,7 +194,7 @@ Pedido por el propietario el 23 de diciembre; va antes de la fase 2. Una copia d
 |---|---|---|
 | D.1 | «Guardar en el teléfono» en cada canción, interruptor para las descargas nuevas, guardar las que ya hay, progreso y Cancelar. | Hecho (PR #50; en `main` con el PR #51) |
 | D.2 | Lo mismo en álbum, playlist y selección múltiple; playlists `.m3u8` al día y letras `.lrc` (Android 11 o superior). | Hecho (PR #52; en `main` con el PR #53) |
-| D.3 | MP3 a 320 kbps como formato de la copia, con sus etiquetas y su portada. | Hecho (PR #54; hacia `main` en el PR #55) |
+| D.3 | MP3 a 320 kbps como formato de la copia, con sus etiquetas y su portada. | Hecho (PR #54; en `main` con el PR #55) |
 
 Reglas: una copia borrada desde otra app no se rehace sola, borrar una canción en Aincrad deja la copia, y al desinstalar las copias se quedan.
 
@@ -207,7 +207,7 @@ Reglas: una copia borrada desde otra app no se rehace sola, borrar una canción 
 | 3 | Fase 0 | Revisarla y aprobar la tabla. |
 | 4 | Fase 1 | Clave en Ajustes y prueba del scrobble. |
 | 5 | Restos de Stash, bloque C (hecho el 20 de diciembre) | Verlo en el móvil. |
-| 6 | Bloque D | Autorizar `v0.1.4-debug` y probarlo. |
+| 6 | Bloques C y D | Probar `v0.1.4-debug`, publicada el 23 de diciembre. |
 | 7 | Fase 2 | No. |
 | 8 | Fase 3 | No. |
 | 9 | Fase 4 | Probar las mezclas. |
