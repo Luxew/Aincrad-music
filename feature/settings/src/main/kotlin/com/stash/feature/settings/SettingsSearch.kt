@@ -51,8 +51,8 @@ fun searchSettings(
  * The index the hub searches: Your Stash's entries only when the app can open it ([yourStash]: the link is switched on in
  * this build), and "Check for updates" only when the build has a release channel ([updates]: the hub passes
  * UpdateCheckWorker.RELEASE_CHANNEL_ENABLED, which About also follows to show the row), and the rows that only work with
- * Stash's own products only when they are shown ([stashCompanions]: [StashCompanions.SHOWN]), so a result never leads
- * nowhere.
+ * Stash's own products only when they are shown ([stashCompanions]: [StashCompanions.SHOWN]), and "Save to phone" only on
+ * the phones that can have copies ([saveToPhone]: Android 10 and later), so a result never leads nowhere.
  */
 internal fun searchableIndex(
     index: List<SettingsSearchEntry>,
@@ -60,11 +60,13 @@ internal fun searchableIndex(
     updates: Boolean = true,
     qobuz: Boolean = true,
     stashCompanions: Boolean = true,
+    saveToPhone: Boolean = true,
 ): List<SettingsSearchEntry> =
     index.filter {
         (yourStash || it.page != SettingsPage.YOUR_STASH) &&
             (stashCompanions || it.key !in StashCompanions.SEARCH_KEYS) &&
             (updates || it.key != SettingsKey.CHECK_UPDATES) &&
+            (saveToPhone || it.key != SettingsKey.SAVE_TO_PHONE) &&
             (qobuz || (it.key != SettingsKey.QOBUZ_ACCOUNT && it.key != SettingsKey.QOBUZ_DISCOVERY))
     }
 
@@ -139,6 +141,7 @@ internal fun settingsSearchIndex(s: (Int) -> String): List<SettingsSearchEntry> 
         SettingsSearchEntry(s(R.string.settings_storage_move_library_title), SettingsPage.LIBRARY, listOf("sd card", "external", "move library"), key = SettingsKey.MOVE_LIBRARY),
         SettingsSearchEntry(s(R.string.settings_storage_reorganize_title), SettingsPage.LIBRARY, listOf("organize", "folders"), key = SettingsKey.REORGANIZE),
         SettingsSearchEntry(s(R.string.settings_storage_backup_title), SettingsPage.LIBRARY, listOf("restore", "export", "import"), key = SettingsKey.BACKUP),
+        SettingsSearchEntry(s(R.string.settings_phone_new_title), SettingsPage.LIBRARY, listOf("other players", "music folder", "copy", "local", "export", "files", "poweramp", "vlc", "otros reproductores", "carpeta", "copiar"), key = SettingsKey.SAVE_TO_PHONE),
         SettingsSearchEntry(s(R.string.settings_send_computer_title), SettingsPage.LIBRARY, listOf("transfer", "usb", "pc", "desktop", "copy", "file transfer", "stash for desktop"), key = SettingsKey.SEND_TO_COMPUTER),
         SettingsSearchEntry(s(R.string.settings_download_recommendations_title), SettingsPage.LIBRARY, listOf("run recommendations when", "wifi", "charging", "any network", "downloads"), key = SettingsKey.DOWNLOAD_RECOMMENDATIONS),
         SettingsSearchEntry(s(R.string.settings_stash_mixes_title), SettingsPage.LIBRARY, listOf("daily discover", "deep cuts", "first listen"), key = SettingsKey.STASH_MIXES),

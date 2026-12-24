@@ -848,6 +848,50 @@
 
     <!-- Settings > Library & Storage > Reorganize Library -->
     <string name="settings_storage_reorganize_title">Reorganize existing tracks</string>
+    <!-- Settings > Library & Storage > Other players: songs copied to the phone's Music/Aincrad Music folder, where any
+         music player finds them. "Music/Aincrad Music" is the folder's real name: leave it as it is. -->
+    <string name="settings_phone_section">Other players</string>
+    <string name="settings_phone_new_title">Save new downloads to your phone too</string>
+    <string name="settings_phone_new_subtitle">Each song you download is also copied to Music/Aincrad Music, where any player finds it.</string>
+    <!-- A button: copies the downloads that have no copy yet. %d: how many. -->
+    <plurals name="settings_phone_existing_title">
+        <item quantity="one">Save the %d download you already have</item>
+        <item quantity="other">Save the %d downloads you already have</item>
+    </plurals>
+    <!-- %1$s: a size, "1.2 GB" -->
+    <string name="settings_phone_existing_subtitle">Takes about %1$s more</string>
+    <string name="settings_phone_existing_dialog">The copies take about %1$s. Your songs in Aincrad Music stay as they are.</string>
+    <string name="settings_phone_existing_confirm">Save</string>
+    <!-- What is in the folder. %2$s: a size -->
+    <plurals name="settings_phone_saved">
+        <item quantity="one">%1$d song on your phone · %2$s</item>
+        <item quantity="other">%1$d songs on your phone · %2$s</item>
+    </plurals>
+    <string name="settings_phone_none">Nothing saved yet. To save one song, use “Save to phone” in its menu.</string>
+    <string name="settings_phone_running">Saving song %1$d of %2$d</string>
+    <!-- %1$s: the size to free, "300 MB" -->
+    <string name="settings_phone_no_room">There isn\'t enough room. Free up %1$s, then try again.</string>
+    <plurals name="settings_phone_failed">
+        <item quantity="one">%d song couldn\'t be saved.</item>
+        <item quantity="other">%d songs couldn\'t be saved.</item>
+    </plurals>
+    <string name="settings_phone_retry">Try again</string>
+    <!-- What a tap on "Save to phone" did. They can be shown together, one after the other. -->
+    <plurals name="settings_phone_message_saving">
+        <item quantity="one">Saving to Music/Aincrad Music.</item>
+        <item quantity="other">Saving %d songs to Music/Aincrad Music.</item>
+    </plurals>
+    <plurals name="settings_phone_message_downloading">
+        <item quantity="one">It downloads first, then it\'s saved to your phone.</item>
+        <item quantity="other">%d songs download first, then they\'re saved to your phone.</item>
+    </plurals>
+    <plurals name="settings_phone_message_refused">
+        <item quantity="one">The download couldn\'t be started.</item>
+        <item quantity="other">%d downloads couldn\'t be started.</item>
+    </plurals>
+    <string name="settings_phone_message_removed">Removed from your phone. It\'s still in Aincrad Music.</string>
+    <string name="settings_phone_message_save_failed">Couldn\'t save to your phone. Try again.</string>
+    <string name="settings_phone_message_remove_failed">Couldn\'t remove it from your phone. Try again.</string>
     <!-- Send to computer: downloads copied to Download/Stash transfer for Stash for desktop to take over USB -->
     <string name="settings_send_computer_title">Send to computer</string>
     <plurals name="settings_send_computer_desc">

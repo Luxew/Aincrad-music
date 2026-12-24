@@ -93,7 +93,7 @@ class AllSongsScanner @Inject constructor(
     /** Throws if the folder itself can't be read, so a missing SD card / revoked grant never wipes its songs. */
     suspend fun scan(folder: ScanFolderEntity): ScanResult = withContext(Dispatchers.IO) {
         val tree = Uri.parse(folder.treeUri)
-        val skip = treeRef(tree)?.let { downloadSubtreeToSkip(it, downloadTreeUri()?.let(::treeRef)) }
+        val skip = treeRef(tree)?.let { subtreesToSkip(it, downloadTreeUri()?.let(::treeRef)) }.orEmpty()
         val listing = walk(tree, skip)
         val plan = planRescan(dao.getStamps(folder.id), listing.files, listing.complete)
 
@@ -126,11 +126,11 @@ class AllSongsScanner @Inject constructor(
     private class Listing(val files: List<ListedFile>, val complete: Boolean)
 
     /**
-     * Every playable file under [tree], depth first, skipping hidden folders and [skipDocId] (the
-     * download tree inside this one). A subfolder that can't be listed marks the listing
+     * Every playable file under [tree], depth first, skipping hidden folders and [skipDocIds] (the
+     * download tree and the copies for other players inside this one). A subfolder that can't be listed marks the listing
      * incomplete rather than looking empty, so a hiccup never reads as "those songs were deleted".
      */
-    private suspend fun walk(tree: Uri, skipDocId: String?): Listing {
+    private suspend fun walk(tree: Uri, skipDocIds: Set<String>): Listing {
         val resolver = context.contentResolver
         val out = ArrayList<ListedFile>()
         val stack = ArrayList<String>()
@@ -168,7 +168,7 @@ class AllSongsScanner @Inject constructor(
                     val name = c.getString(1) ?: continue
                     val mime = c.getString(2)
                     if (mime == DocumentsContract.Document.MIME_TYPE_DIR) {
-                        if (!name.startsWith(".") && docId != skipDocId) stack.add(docId)
+                        if (!name.startsWith(".") && docId !in skipDocIds) stack.add(docId)
                         continue
                     }
                     val ext = playableAudioExtension(name, mime) ?: continue

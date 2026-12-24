@@ -2,6 +2,7 @@ package com.stash.feature.library.allsongs
 
 import com.stash.core.data.db.dao.ScannedSongStamp
 import com.stash.data.download.files.ImportedAudioType
+import com.stash.data.download.phone.PhoneNames
 
 /*
  * The All Songs scanner's decisions, kept free of Android so they are unit-tested (ScanRulesTest):
@@ -37,6 +38,11 @@ internal sealed class FolderConflict(val message: String) {
         "That's where Aincrad Music saves its downloads. Those songs are already in your Library.",
     )
 
+    /** The tree is the folder of "Save to phone", or inside it: copies of the Library's songs, for other players. */
+    data object PhoneCopies : FolderConflict(
+        "That's where Aincrad Music saves the copies for other players. Those songs are already in your Library.",
+    )
+
     /** The tree is inside a folder All Songs already scans: every song in it is listed already. */
     data class InsideAdded(val name: String) : FolderConflict(
         "That folder is inside “$name”, which is already added.",
@@ -54,8 +60,9 @@ internal sealed class FolderConflict(val message: String) {
  * folder already added ([added], each with its display name), since overlapping trees list the same
  * file twice (the document URIs embed the tree, so they don't dedupe). Null when it can be added.
  *
- * A folder that CONTAINS the download tree is allowed; the scan skips the download tree inside it
- * ([downloadSubtreeToSkip]).
+ * The folder of "Save to phone" ([PHONE_COPIES]) is refused the same way: its songs are copies of the Library's.
+ *
+ * A folder that CONTAINS the download tree or the copies is allowed; the scan skips them inside it ([subtreesToSkip]).
  */
 internal fun folderConflict(
     candidate: TreeRef,
@@ -63,6 +70,7 @@ internal fun folderConflict(
     downloadTree: TreeRef?,
 ): FolderConflict? {
     if (downloadTree != null && downloadTree.contains(candidate)) return FolderConflict.DownloadFolder
+    if (PHONE_COPIES.contains(candidate)) return FolderConflict.PhoneCopies
     for ((tree, name) in added) {
         if (tree.contains(candidate)) return FolderConflict.InsideAdded(name)
         if (candidate.contains(tree)) return FolderConflict.ContainsAdded(name)
@@ -70,12 +78,15 @@ internal fun folderConflict(
     return null
 }
 
+/** `Music/Aincrad Music` as the phone's storage names it in a folder picked by the user ([PhoneNames.ROOT]). */
+internal val PHONE_COPIES = TreeRef("com.android.externalstorage.documents", "primary:" + PhoneNames.ROOT.trimEnd('/'))
+
 /**
- * The document id of the download tree when it sits strictly inside [scanned], so the walk skips
- * it: those files are the Library's own downloads and would otherwise be listed again here.
+ * The document ids of the download tree and of the copies for other players when they sit strictly inside [scanned], so
+ * the walk skips them: those files are the Library's own songs and would otherwise be listed again here.
  */
-internal fun downloadSubtreeToSkip(scanned: TreeRef, downloadTree: TreeRef?): String? =
-    downloadTree?.takeIf { it != scanned && scanned.contains(it) }?.docId
+internal fun subtreesToSkip(scanned: TreeRef, downloadTree: TreeRef?): Set<String> =
+    listOfNotNull(downloadTree, PHONE_COPIES).filter { it != scanned && scanned.contains(it) }.mapTo(HashSet()) { it.docId }
 
 /**
  * The extension a listed file plays as, or null when it isn't audio the player plays (the import

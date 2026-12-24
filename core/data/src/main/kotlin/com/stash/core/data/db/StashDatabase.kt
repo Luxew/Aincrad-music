@@ -129,8 +129,10 @@ import kotlinx.serialization.json.Json
         com.stash.core.data.db.entity.DuplicateDismissalEntity::class,
         com.stash.core.data.db.entity.SpotifyAccountEntity::class,
         com.stash.core.data.db.entity.ArtistFamilyEntity::class,
+        com.stash.core.data.db.entity.PhoneCopyEntity::class,
+        com.stash.core.data.db.entity.PhonePlaylistEntity::class,
     ],
-    version = 84,
+    version = 85,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -215,6 +217,8 @@ abstract class StashDatabase : RoomDatabase() {
     abstract fun artistFamilyDao(): com.stash.core.data.db.dao.ArtistFamilyDao
 
     abstract fun recsHistoryDao(): com.stash.core.data.db.dao.RecsHistoryDao
+
+    abstract fun phoneCopyDao(): com.stash.core.data.db.dao.PhoneCopyDao
 
     companion object {
         const val DATABASE_NAME = "stash.db"
@@ -2147,6 +2151,28 @@ abstract class StashDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v84 -> v85 (block D, 2026-12-23): the songs and playlists copied to the phone's Music folder for other players.
+         * Both tables start empty: nothing is copied until the listener asks.
+         */
+        val MIGRATION_84_85 = object : Migration(84, 85) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `phone_copies` (`track_id` INTEGER NOT NULL, `wish` TEXT NOT NULL, `uri` TEXT, " +
+                        "`relative_path` TEXT, `display_name` TEXT, `size_bytes` INTEGER NOT NULL, `format` TEXT, " +
+                        "`source_size` INTEGER NOT NULL, `source_tagged_at` INTEGER, `saved_at` INTEGER, " +
+                        "`attempts` INTEGER NOT NULL, `error` TEXT, `lyrics_uri` TEXT, `lyrics_fetched_at` INTEGER, " +
+                        "PRIMARY KEY(`track_id`), " +
+                        "FOREIGN KEY(`track_id`) REFERENCES `tracks`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `phone_playlists` (`playlist_id` INTEGER NOT NULL, `asked_at` INTEGER NOT NULL, " +
+                        "`uri` TEXT, `display_name` TEXT, `content_hash` TEXT, `saved_at` INTEGER, PRIMARY KEY(`playlist_id`), " +
+                        "FOREIGN KEY(`playlist_id`) REFERENCES `playlists`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+            }
+        }
+
         /** Edit order tables start empty, so existing playlists retain their native order. */
         val MIGRATION_73_74 = object : Migration(73, 74) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -2321,6 +2347,7 @@ abstract class StashDatabase : RoomDatabase() {
                 MIGRATION_81_82,
                 MIGRATION_82_83,
                 MIGRATION_83_84,
+                MIGRATION_84_85,
             )
         }
     }
