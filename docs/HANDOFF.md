@@ -15,6 +15,13 @@
 ### Publicación
 
 - Tras fusionar este PR y llevar `feat/foundation` a `main`, «Debug pre-release» se lanza con el APK de la CI de ese último PR, que construye el mismo árbol que `main`.
+- Hecho. El PR #56 pasó la [ejecución 81](https://github.com/Luxew/Aincrad-music/actions/runs/51494284758) en verde y se fusionó en `feat/foundation` en `b9d545c`. El PR #57 pasó la [ejecución 82](https://github.com/Luxew/Aincrad-music/actions/runs/51497994081) y se fusionó en `main` en `e163c7c`, con el mismo árbol que `b9d545c`.
+- La [ejecución 6](https://github.com/Luxew/Aincrad-music/actions/runs/51501130149) de «Debug pre-release» (`run_id` 51497994081, etiqueta `v0.1.4-debug`) pasó todos sus pasos y publicó la [pre-release](https://github.com/Luxew/Aincrad-music/releases/tag/v0.1.4-debug).
+  - La etiqueta apunta a `b9d545c`; versión 0.1.4, código 165.
+  - Firmada con la clave estable: SHA-256 del certificado `2c78cffa60c1c80fa5684b993d6dfbb09b62b74b986284490e50c699a096a4e1`.
+  - SHA-256 del APK `f542ef5743861bb8e74fb7f832561ef588447dbccd753cdce52f2b3608075e67` (191 590 129 bytes), el mismo que da GitHub para el archivo.
+  - Sin sesión, la descarga responde 302.
+- Esta nota de publicación va en su propio PR (`docs/publicacion-0.1.4`), solo de documentación: la CI no corre.
 
 ### Pendiente
 
@@ -59,7 +66,7 @@ En Windows, con el toolchain de `%LOCALAPPDATA%\Aincrad\toolchains`. 109 pruebas
 
 ### Pendiente
 
-- ~~La CI de este PR y fusionarlo.~~ PR #54, con la ejecución 79 en verde (12.442 pruebas, 0 fallos y 4 omitidas: las 8 del `ffmpeg` de verdad corrieron), fusionado en `feat/foundation` en `6b4d7fc`. Hacia `main`, en el PR #55.
+- ~~La CI de este PR y fusionarlo.~~ PR #54, con la ejecución 79 en verde (12.442 pruebas, 0 fallos y 4 omitidas: las 8 del `ffmpeg` de verdad corrieron), fusionado en `feat/foundation` en `6b4d7fc`. En `main` con el PR #55, `d89d24e`, tras la ejecución 80 en verde.
 - En el móvil: guardar una canción en MP3, oírla entera en otro reproductor y ver título, artista, álbum y portada.
 
 ## 23 de diciembre de 2026 · `feat/guardar-listas-y-letras`: bloque D.2, álbumes, playlists y letras (Claude Code)
