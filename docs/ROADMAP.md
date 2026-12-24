@@ -193,8 +193,8 @@ Pedido por el propietario el 23 de diciembre; va antes de la fase 2. Una copia d
 | Parte | Trabajo | Estado |
 |---|---|---|
 | D.1 | «Guardar en el teléfono» en cada canción, interruptor para las descargas nuevas, guardar las que ya hay, progreso y Cancelar. | Hecho (PR #50; en `main` con el PR #51) |
-| D.2 | Lo mismo en álbum, playlist y selección múltiple; playlists `.m3u8` al día y letras `.lrc` (Android 11 o superior). | Hecho (PR #52; camino de `main`) |
-| D.3 | MP3 a 320 kbps como formato de la copia, con sus etiquetas y su portada. | En su PR (`feat/guardar-en-mp3`) |
+| D.2 | Lo mismo en álbum, playlist y selección múltiple; playlists `.m3u8` al día y letras `.lrc` (Android 11 o superior). | Hecho (PR #52; en `main` con el PR #53) |
+| D.3 | MP3 a 320 kbps como formato de la copia, con sus etiquetas y su portada. | Hecho (PR #54; hacia `main` en el PR #55) |
 
 Reglas: una copia borrada desde otra app no se rehace sola, borrar una canción en Aincrad deja la copia, y al desinstalar las copias se quedan.
 

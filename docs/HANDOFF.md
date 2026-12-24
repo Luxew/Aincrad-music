@@ -1,5 +1,30 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 23 de diciembre de 2026 · `chore/prerelease-0.1.4`: versión 0.1.4 para probar los bloques C y D (Claude Code)
+
+### Punto de partida
+
+- El bloque D está completo en `feat/foundation` (`6b4d7fc`). El propietario autorizó el 23 de diciembre publicar `v0.1.4-debug` para probarlo en su móvil, junto con el bloque C.
+
+### Cambios
+
+- `app/build.gradle.kts`: `versionName` 0.1.4 y `versionCode` 165.
+- `debug-prerelease.yml`: la etiqueta propuesta pasa a `v0.1.4-debug`.
+- AGENTS.md › Progreso y docs/ROADMAP.md, con la publicación de D.2 y D.3.
+
+### Publicación
+
+- Tras fusionar este PR y llevar `feat/foundation` a `main`, «Debug pre-release» se lanza con el APK de la CI de ese último PR, que construye el mismo árbol que `main`.
+
+### Pendiente
+
+- La prueba del propietario con `v0.1.4-debug`, que se instala encima de `v0.1.3-debug` (misma clave estable). La base de datos pasa de la v84 a la v85.
+  - Guardar una canción y abrirla en otro reproductor: título, artista, álbum y portada.
+  - Guardar una playlist y verla allí con sus letras; añadirle una canción y ver que aparece.
+  - Encender el interruptor, descargar una canción y ver que se copia sola.
+  - Repetir la primera prueba en MP3 y oírla entera.
+  - Quitar una copia y ver que en Aincrad la canción sigue sonando.
+
 ## 23 de diciembre de 2026 · `feat/guardar-en-mp3`: bloque D.3, copias en MP3 (Claude Code)
 
 ### Punto de partida
@@ -34,7 +59,7 @@ En Windows, con el toolchain de `%LOCALAPPDATA%\Aincrad\toolchains`. 109 pruebas
 
 ### Pendiente
 
-- La CI de este PR, fusionarlo y llevarlo a `main`.
+- ~~La CI de este PR y fusionarlo.~~ PR #54, con la ejecución 79 en verde (12.442 pruebas, 0 fallos y 4 omitidas: las 8 del `ffmpeg` de verdad corrieron), fusionado en `feat/foundation` en `6b4d7fc`. Hacia `main`, en el PR #55.
 - En el móvil: guardar una canción en MP3, oírla entera en otro reproductor y ver título, artista, álbum y portada.
 
 ## 23 de diciembre de 2026 · `feat/guardar-listas-y-letras`: bloque D.2, álbumes, playlists y letras (Claude Code)
@@ -75,7 +100,7 @@ En Windows, con el toolchain de `%LOCALAPPDATA%\Aincrad\toolchains`. 120 pruebas
 
 ### Pendiente
 
-- ~~La CI de este PR y fusionarlo.~~ PR #52, con la ejecución 77 en verde, fusionado en `feat/foundation` en `5b12975`. Falta su paso a `main`. D.3 (MP3), en su rama.
+- ~~La CI de este PR y fusionarlo.~~ PR #52, con la ejecución 77 en verde, fusionado en `feat/foundation` en `5b12975`. En `main` con el PR #53, `320d0c1`, tras la ejecución 78 en verde.
 - En el móvil: guardar una playlist y abrirla en otro reproductor con sus letras; añadirle una canción y ver que aparece; cambiarle el nombre; quitarla.
 
 ## 23 de diciembre de 2026 · `feat/guardar-en-telefono`: bloque D.1, canciones para cualquier reproductor (Claude Code)
