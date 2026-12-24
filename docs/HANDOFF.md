@@ -1,5 +1,46 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 23 de diciembre de 2026 · `feat/guardar-listas-y-letras`: bloque D.2, álbumes, playlists y letras (Claude Code)
+
+### Punto de partida
+
+- Segunda parte del bloque D. Rama desde `422fdbd` (D.1), así que su PR va después del de D.1.
+- Sin cambios de base de datos: `phone_playlists` y las columnas de letras ya venían en la v85.
+
+### Cambios
+
+- **Playlists.** Guardar una apunta la playlist y todas sus canciones, también las que se habían quitado del teléfono. `MusicRepository.setPlaylistDownload` (o `SharedMixRepository.setDownload` en una mezcla seguida) descarga lo que falta y lo que se añada después.
+  - `M3uWriter` (`core/data/playlistfile`) escribe la lista: `#PLAYLIST`, `#EXTINF` y rutas relativas. `PhoneCopyDao.PLAYLIST_SONGS` da las canciones que ya están en el teléfono, en el orden de `TrackDao.getByPlaylist`; los dos `ORDER BY` tienen que ir a la par.
+  - Se reescribe solo si cambia la huella del texto, y sobre el mismo archivo. Si la playlist cambia de nombre, se crea la lista nueva y se borra la vieja. Dos playlists con el mismo nombre: la segunda lleva «(2)».
+  - Quitarla borra su lista y sus copias, menos las que tiene otra playlist guardada.
+- **Álbumes.** Son sus canciones, sin lista: los reproductores ya las agrupan.
+- **Selección múltiple.** Acción nueva en la biblioteca y en las páginas de playlist, álbum, artista y «Me gusta». Con más de 100 canciones sin descargar pregunta antes.
+- **Letras.** `LrcText` (`core/data/lyrics`) sale de `LyricsSidecarWriter` y lo usan los dos. La duración ya no depende de los dígitos del idioma del teléfono. Si la canción cambia de nombre, su letra también.
+- **`PhoneMusicFolder`** escribe `.lrc` y `.m3u8` en la colección de archivos de MediaStore, con los tipos que `Music` admite desde Android 11. En Android 10, `takesTexts` es falso y solo van canciones.
+- **`SaveToPhoneCoordinator`**: en cada pasada, canciones, letras y listas, en ese orden. El observador también espera letras y listas atrasadas. Una letra o lista que no se puede escribir se deja hasta que cambie su texto, sin contar como canción fallida.
+- **Cancelar** suelta también lo pedido que aún se descarga y las playlists a medio guardar (en D.1 se copiaban al llegar).
+- Dos canciones con el mismo nombre y distinto formato ya no comparten nombre: la segunda se numera, para que cada una tenga su letra.
+
+### Resultados locales
+
+En Windows, con el toolchain de `%LOCALAPPDATA%\Aincrad\toolchains`. 120 pruebas, 0 fallos, en la primera pasada (`BUILD SUCCESSFUL in 43m 23s`):
+
+- `:core:data`, 5 clases, 58 pruebas: `PhoneCopyDaoTest`, `LrcTextTest`, `M3uWriterTest` (lo que escribe lo vuelve a leer el lector de la app) y las dos del lector de listas.
+- `:data:download`, 3 clases, 49 pruebas: `PhoneNamesTest`, `PhoneMusicFolderTest` (MediaStore simulado) y `SaveToPhoneCoordinatorTest` (listas al día, cambio de nombre, quitar, letras tardías, cancelar y Android 10).
+- `:data:lyrics` `LyricsSidecarWriterTest`: 11. `:feature:settings` `PhoneMessageTest`: 2.
+- `:feature:library` y `:feature:nowplaying` compilan. Las pantallas y el diálogo de «más de 100» no tienen prueba propia. El módulo `app` lo comprueba la CI.
+
+### Límites
+
+- Las mezclas de Stash no se guardan como playlist; sus canciones sí, una a una o por selección.
+- Una letra borrada desde otra app vuelve solo si llega una más nueva o se renueva la canción.
+- Qué hace cada reproductor con las listas y las letras solo se puede ver en un móvil.
+
+### Pendiente
+
+- La CI de este PR, fusionarlo y llevarlo a `main`. Después, D.3 (MP3).
+- En el móvil: guardar una playlist y abrirla en otro reproductor con sus letras; añadirle una canción y ver que aparece; cambiarle el nombre; quitarla.
+
 ## 23 de diciembre de 2026 · `feat/guardar-en-telefono`: bloque D.1, canciones para cualquier reproductor (Claude Code)
 
 ### Punto de partida
@@ -41,11 +82,11 @@ En Windows, con el toolchain de `%LOCALAPPDATA%\Aincrad\toolchains`. 188 pruebas
 
 - Android 10 o superior; en 8 y 9 la opción no aparece. Tarjeta microSD, fuera.
 - Tras reinstalar, Android no deja a la app tocar las copias antiguas: al guardar otra vez puede quedar una canción repetida.
-- Cancelar deja en paz lo que esperaba copia. Una canción pedida que aún se está descargando se copia al llegar.
+- Cancelar deja en paz lo que esperaba copia. Una canción pedida que aún se está descargando se copia al llegar (D.2 lo cambia: también se suelta).
 
 ### Pendiente
 
-- La CI de este PR, fusionarlo y llevarlo a `main`. Después, D.2 y D.3.
+- ~~La CI de este PR y fusionarlo.~~ PR #50, con la ejecución 75 en verde (`unit`, `debug` y `native`), fusionado en `feat/foundation` en `a642c16` («Create a merge commit»). Hacia `main`, en el PR #51.
 - En el móvil: guardar una canción y abrirla en otro reproductor (título, artista, álbum y portada); encender el interruptor y descargar otra; quitar una copia y ver que en Aincrad sigue sonando. Necesita el APK `v0.1.4-debug`, que no se publica sin preguntar al propietario.
 
 ## 20 de diciembre de 2026 · `feat/graficos-aincrad`: bloque C.3, gráficos y tonos de Aincrad (Claude Code)

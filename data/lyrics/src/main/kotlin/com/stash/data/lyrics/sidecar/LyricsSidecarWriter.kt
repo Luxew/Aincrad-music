@@ -8,6 +8,7 @@ import androidx.documentfile.provider.DocumentFile
 import com.stash.core.data.db.dao.TrackDao
 import com.stash.core.data.db.entity.LyricsEntity
 import com.stash.core.data.db.entity.TrackEntity
+import com.stash.core.data.lyrics.LrcText
 import com.stash.core.data.prefs.LibraryLayout
 import com.stash.core.data.prefs.StoragePreference
 import com.stash.data.download.files.LibraryLayoutResolver
@@ -192,17 +193,8 @@ class LyricsSidecarWriter @Inject constructor(
         return created
     }
 
-    private fun buildLrcBody(track: TrackEntity, lyrics: LyricsEntity): String = buildString {
-        appendLine("[ti:${track.title}]")
-        appendLine("[ar:${track.albumArtist.ifBlank { track.artist }}]")
-        if (track.album.isNotBlank()) appendLine("[al:${track.album}]")
-        if (track.durationMs > 0) {
-            val sec = (track.durationMs / 1000).toInt()
-            appendLine("[length:${sec / 60}:%02d]".format(sec % 60))
-        }
-        appendLine("[by:Aincrad Music]")
-        append(lyrics.syncedLrc?.takeUnless(String::isBlank) ?: lyrics.plainText.orEmpty())
-    }
+    private fun buildLrcBody(track: TrackEntity, lyrics: LyricsEntity): String =
+        LrcText.of(track.title, track.artist, track.albumArtist, track.album, track.durationMs, lyrics)
 
     private fun fail(message: String): Nothing = throw IOException(message).also { Log.w(TAG, message) }
 

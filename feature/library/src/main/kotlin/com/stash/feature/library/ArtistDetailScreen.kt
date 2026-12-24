@@ -281,6 +281,7 @@ fun ArtistDetailScreen(
             SelectionAction("play_next", com.stash.core.ui.components.playNextLabel(listenRole, "Play next"), Icons.Default.PlaylistPlay) {
                 viewModel.playSelectedNext(selectedTracks); selection.clear()
             },
+            com.stash.core.ui.components.saveToPhoneAction(selectedTracks) { selection.clear() },
         )
 
         SelectionScaffoldOverlay(

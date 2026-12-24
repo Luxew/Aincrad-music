@@ -44,4 +44,6 @@
          copy is there, and removes only the copy. -->
     <string name="save_to_phone">Save to phone</string>
     <string name="remove_from_phone">Remove from phone</string>
+    <!-- Replaces the one above after a first tap on an album or a playlist: the second tap deletes the copies. -->
+    <string name="remove_from_phone_confirm">Tap again to remove its songs from your phone</string>
 </resources>
