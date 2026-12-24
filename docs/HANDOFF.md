@@ -1,5 +1,53 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 23 de diciembre de 2026 · `feat/guardar-en-telefono`: bloque D.1, canciones para cualquier reproductor (Claude Code)
+
+### Punto de partida
+
+- El propietario pidió poder oír su música en otros reproductores, como hace OfflineTune, y aprobó el plan del bloque D. Decidió: una copia en `Music/Aincrad Music` (la app conserva la suya); formato original, con MP3 como opción; botón más interruptor para las descargas nuevas; playlists `.m3u8` y letras `.lrc`.
+- OfflineTune no tiene licencia: ni código ni recursos suyos.
+- Rama desde `b3e0dba` (`feat/foundation`, con el bloque C).
+- Hasta ahora las descargas viven en `filesDir/music`: otras apps no las ven y se borran al desinstalar.
+
+### Cambios
+
+- **Base de datos v85.** `phone_copies` (canción, si se quiere, URI, carpeta, nombre, tamaño, tamaño y sello de etiquetas del origen, intentos y error) y `phone_playlists` (para D.2). `MIGRATION_84_85` solo crea las dos tablas. `schemas/85.json`, exportado por la compilación.
+- **Qué falta por copiar** es una consulta, `PhoneCopyDao.PENDING`: lo pedido con el botón, lo de playlists guardadas y, con el interruptor, las descargas propias sin fila. No hay que tocar los sitios que terminan una descarga.
+  - `OWN_DOWNLOAD`: con «me gusta» o en una playlist que no sea una mezcla. Lo que las mezclas bajan solas llenaría la carpeta.
+  - Al encender el interruptor, lo que ya está descargado queda como «no pedido». Tras restaurar una copia de seguridad se vuelve a anotar (`LibrarySwaps`).
+  - Se renueva una copia si cambia el tamaño del archivo o hay etiquetas más nuevas; no si la biblioteca cambia de carpeta.
+  - Al unir duplicados (`TrackMerger`), la copia pasa a la fila que queda.
+- **Motor**, en `data/download/.../phone/`:
+  - `PhoneNames`: nombres legibles, sin caracteres que Android no admite, cortados por bytes y numerados si se repiten.
+  - `PhoneMusicFolder`: MediaStore, sin permisos. El archivo queda pendiente hasta estar entero y el antiguo se borra solo entonces.
+  - `DownloadedSongSource`: lee la descarga, también de la carpeta elegida con SAF. Un `.webm` pasa antes a `.opus`, porque MediaStore lo trata como vídeo.
+  - `SaveToPhoneCoordinator`: espacio libre antes de cada canción (deja 300 MB), tres intentos por canción, compara los bytes escritos con los del origen y nunca borra un archivo que no sea la copia que anotó.
+  - `SaveToPhoneWorker`: trabajo único de WorkManager; con cuatro canciones o más muestra progreso.
+- **Interfaz.** `LocalSaveToPhone` y `SaveToPhoneOption` en `core/ui`, en `TrackOptionsSheet` (todos los menús de canción) y en el menú ⋮ del reproductor. `SaveToPhoneHost` en `StashScaffold`. Grupo «Otros reproductores» en Ajustes › Biblioteca y almacenamiento, y su resultado en la búsqueda. Textos en inglés y español; los demás idiomas ven el inglés.
+- **Todas las canciones.** `ScanRules` salta `Music/Aincrad Music` y no deja añadirla.
+
+### Resultados locales
+
+En Windows, con el toolchain de `%LOCALAPPDATA%\Aincrad\toolchains`. 188 pruebas, 0 fallos en su última ejecución:
+
+- `:core:data`, 8 clases, 58 pruebas: `MigrationV84V85Test` (contra `85.json`, y la cadena 83→85), `MigrationV83V84Test`, `AllMigrationsChainTest`, `PhoneCopyDaoTest` (la consulta de pendientes) y las de unir duplicados, con un caso nuevo para la copia.
+- `:data:download`, 5 clases, 72 pruebas: `PhoneNamesTest`, `PhoneMusicFolderTest` (con un MediaStore simulado), `SaveToPhoneCoordinatorTest` (Room en memoria y la carpeta en memoria: cancelar, sin espacio, archivo ilegible, copia borrada desde fuera, mejora de calidad, interruptor y observador), `MediaStoreSendFolderTest` y `SongSenderTest`.
+- `:feature:library` (`allsongs`), 4 clases, 27 pruebas. `:feature:settings` (búsqueda, mensajes y Drive), 4 clases, 31 pruebas.
+- `:feature:nowplaying` compila.
+- La primera pasada (28 min 51 s) falló: apóstrofos sin escapar en los textos en inglés, una importación olvidada en `ScanRules` y una canción de prueba sin sus claves canónicas. La segunda, tras corregirlo: `BUILD SUCCESSFUL in 12m 6s`.
+- `SaveToPhoneWorker` no tiene prueba propia. El módulo `app` (el arranque y `StashScaffold`) no se compila aquí: lo comprueba la CI.
+
+### Límites
+
+- Android 10 o superior; en 8 y 9 la opción no aparece. Tarjeta microSD, fuera.
+- Tras reinstalar, Android no deja a la app tocar las copias antiguas: al guardar otra vez puede quedar una canción repetida.
+- Cancelar deja en paz lo que esperaba copia. Una canción pedida que aún se está descargando se copia al llegar.
+
+### Pendiente
+
+- La CI de este PR, fusionarlo y llevarlo a `main`. Después, D.2 y D.3.
+- En el móvil: guardar una canción y abrirla en otro reproductor (título, artista, álbum y portada); encender el interruptor y descargar otra; quitar una copia y ver que en Aincrad sigue sonando. Necesita el APK `v0.1.4-debug`, que no se publica sin preguntar al propietario.
+
 ## 20 de diciembre de 2026 · `feat/graficos-aincrad`: bloque C.3, gráficos y tonos de Aincrad (Claude Code)
 
 ### Punto de partida
@@ -29,9 +77,14 @@
 - `:feature:nowplaying`, `:feature:sync` y `:feature:record` compilan (`compileDebugKotlin`).
 - BUILD SUCCESSFUL en 22 min 47 s. El módulo `app` (colores del widget) no se compila en Windows: lo comprueba la CI.
 
+### Publicación
+
+- PR #48, con la ejecución 73 en verde. Fusionado en `feat/foundation` en `b3e0dba` («Create a merge commit»).
+- PR #49, a `main` en `6ab527b`, tras la [ejecución 74](https://github.com/Luxew/Aincrad-music/actions/runs/50691666110) en verde: 12.348 pruebas JVM, 0 fallos y 11 omitidas. El primer intento de `debug` cayó por un 403 de apt (`packages.microsoft.com`) y se relanzó. `main` y `feat/foundation` quedan con el mismo árbol.
+- La imagen de reserva de Discord ya responde 200 desde `main` (PNG, 15.348 bytes).
+
 ### Pendiente
 
-- La CI de este PR, fusionarlo y llevarlo a `main`. Hasta entonces Discord no encuentra la imagen de reserva.
 - Ver en el móvil el icono de la notificación de actualización, el widget en los dos modos y el logotipo claro.
 
 ## 20 de diciembre de 2026 · `feat/textos-aincrad`: bloque C.2, la app se llama Aincrad Music en sus textos (Claude Code)
@@ -81,7 +134,7 @@ Con JDK 17 y `--max-workers=2`, solo las clases de prueba que tocan textos cambi
 ### Publicación
 
 - PR #46, con la [ejecución 71](https://github.com/Luxew/Aincrad-music/actions/runs/50686788054) en verde a la primera (`unit`, `debug`, `native`). En inglés, la CI no tuvo los dos fallos de idioma de este Windows.
-- Fusionado en `feat/foundation` en `4515395` («Create a merge commit»). El PR #47 lo lleva a `main`.
+- Fusionado en `feat/foundation` en `4515395` («Create a merge commit»). El PR #47 lo llevó a `main` en `188bdd1`, con la ejecución 72 en verde.
 - Sigue C.3 (gráficos, entrada de arriba).
 
 ## 20 de diciembre de 2026 · `feat/sin-restos-stash`: bloque C.1, fuera de Ajustes lo que solo sirve con Stash (Claude Code)

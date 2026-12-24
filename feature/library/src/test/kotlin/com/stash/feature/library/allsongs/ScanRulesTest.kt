@@ -52,9 +52,24 @@ class ScanRulesTest {
     @Test fun `a folder holding the download folder is allowed and skips it`() {
         val downloads = tree("primary:Music/Stash")
         assertThat(folderConflict(tree("primary:Music"), emptyList(), downloads)).isNull()
-        assertThat(downloadSubtreeToSkip(tree("primary:Music"), downloads)).isEqualTo("primary:Music/Stash")
-        assertThat(downloadSubtreeToSkip(tree("primary:Podcasts"), downloads)).isNull()
-        assertThat(downloadSubtreeToSkip(tree("primary:Music"), null)).isNull()
+        assertThat(subtreesToSkip(tree("primary:Music"), downloads)).contains("primary:Music/Stash")
+        assertThat(subtreesToSkip(tree("primary:Podcasts"), downloads)).isEmpty()
+        assertThat(subtreesToSkip(tree("primary:Music/Stash"), downloads)).isEmpty()
+    }
+
+    @Test fun `the copies for other players are never listed again`() {
+        val copies = "primary:Music/Aincrad Music"
+        // Added by themselves: refused, and so is anything inside.
+        assertThat(folderConflict(tree(copies), emptyList(), null)).isEqualTo(FolderConflict.PhoneCopies)
+        assertThat(folderConflict(tree("$copies/Artist/Album"), emptyList(), null)).isEqualTo(FolderConflict.PhoneCopies)
+        // The Music folder around them: allowed, without them.
+        assertThat(folderConflict(tree("primary:Music"), emptyList(), null)).isNull()
+        assertThat(subtreesToSkip(tree("primary:Music"), null)).containsExactly(copies)
+        assertThat(subtreesToSkip(tree("primary:"), tree("primary:Download/Stash"))).containsExactly(copies, "primary:Download/Stash")
+        // Folders that only look like it, and the same path on a memory card, are the listener's own.
+        assertThat(folderConflict(tree("primary:Music/Aincrad Music 2"), emptyList(), null)).isNull()
+        assertThat(folderConflict(tree("1234-ABCD:Music/Aincrad Music"), emptyList(), null)).isNull()
+        assertThat(subtreesToSkip(tree("1234-ABCD:Music"), null)).isEmpty()
     }
 
     @Test fun `separate folders are allowed side by side`() {

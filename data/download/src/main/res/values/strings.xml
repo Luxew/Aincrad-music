@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Save to phone": the notification while more than a few songs are copied to the phone's Music folder. -->
+    <string name="save_to_phone_notification_title">Saving to your phone</string>
+    <string name="save_to_phone_notification_preparing">Preparing…</string>
+    <!-- The song being copied, of all: "Song 3 of 40". -->
+    <string name="save_to_phone_notification_progress">Song %1$d of %2$d</string>
+</resources>

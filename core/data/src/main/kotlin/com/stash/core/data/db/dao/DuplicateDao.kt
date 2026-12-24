@@ -99,6 +99,19 @@ interface DuplicateDao {
     @Query("UPDATE OR IGNORE cloud_uploads SET track_id = :keeperId WHERE track_id = :loserId")
     suspend fun moveCloudUploads(loserId: Long, keeperId: Long)
 
+    /** The kept row's phone-copy line, when it has no copy and the merged-away row has one ([movePhoneCopy] needs its place). */
+    @Query(
+        """
+        DELETE FROM phone_copies WHERE track_id = :keeperId AND uri IS NULL
+            AND EXISTS (SELECT 1 FROM phone_copies l WHERE l.track_id = :loserId AND l.uri IS NOT NULL)
+        """,
+    )
+    suspend fun clearEmptyPhoneCopy(loserId: Long, keeperId: Long)
+
+    /** The phone copy is the listener's file of this song: the kept row takes it over, unless it has its own. */
+    @Query("UPDATE OR IGNORE phone_copies SET track_id = :keeperId WHERE track_id = :loserId")
+    suspend fun movePhoneCopy(loserId: Long, keeperId: Long)
+
     @Query("UPDATE OR IGNORE spotify_resolution SET trackId = :keeperId WHERE trackId = :loserId")
     suspend fun moveSpotifyResolution(loserId: Long, keeperId: Long)
 

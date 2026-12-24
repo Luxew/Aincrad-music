@@ -58,6 +58,11 @@ class SettingsSearchTargetsTest {
         assertThat(visible).containsAtLeast(SettingsKey.ABOUT_SOURCE, SettingsKey.ABOUT_STASH, SettingsKey.BACKUP)
     }
 
+    @Test fun `Save to phone is found only on the phones that can have copies`() {
+        assertThat(searchableIndex(index, yourStash = false, saveToPhone = true).map { it.key }).contains(SettingsKey.SAVE_TO_PHONE)
+        assertThat(searchableIndex(index, yourStash = false, saveToPhone = false).map { it.key }).doesNotContain(SettingsKey.SAVE_TO_PHONE)
+    }
+
     @Test fun `with Stash's own products shown, search keeps every entry`() {
         assertThat(searchableIndex(index, yourStash = true, stashCompanions = true)).isEqualTo(index)
     }

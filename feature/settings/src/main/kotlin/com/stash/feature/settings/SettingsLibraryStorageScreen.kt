@@ -807,6 +807,9 @@ fun SettingsLibraryStorageScreen(
             )
         }
 
+        // -- Other players: copies in the phone's Music folder -----------------------------
+        com.stash.feature.settings.phone.SaveToPhoneSection()
+
         // -- Backup & transfer ---------------------------------------------------------
         SettingsSectionLabel(stringResource(R.string.settings_backup_section))
         SettingsGroupCard(

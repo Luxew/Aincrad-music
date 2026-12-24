@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_to_phone_notification_title">Guardando en el teléfono</string>
+    <string name="save_to_phone_notification_preparing">Preparando…</string>
+    <string name="save_to_phone_notification_progress">Canción %1$d de %2$d</string>
+</resources>

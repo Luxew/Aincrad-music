@@ -40,4 +40,8 @@
     <string name="link_start_session">Session</string>
     <string name="link_start_session_local">Local, on this device</string>
     <string name="link_start_profile">Profile</string>
+    <!-- A song's menu: copies it to the phone's Music folder, for any other player. The second one replaces it once the
+         copy is there, and removes only the copy. -->
+    <string name="save_to_phone">Save to phone</string>
+    <string name="remove_from_phone">Remove from phone</string>
 </resources>

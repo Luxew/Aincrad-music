@@ -129,6 +129,10 @@ object DatabaseModule {
         db.lyricsDao()
 
     @Provides
+    fun providePhoneCopyDao(db: StashDatabase): com.stash.core.data.db.dao.PhoneCopyDao =
+        db.phoneCopyDao()
+
+    @Provides
     fun provideLastFmCacheDao(db: StashDatabase): com.stash.core.data.db.dao.LastFmCacheDao =
         db.lastFmCacheDao()
 

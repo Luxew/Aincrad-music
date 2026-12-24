@@ -167,6 +167,9 @@ class StashApplication : Application(), Configuration.Provider {
     lateinit var cloudUploads: com.stash.data.cloud.upload.CloudUploads
 
     @Inject
+    lateinit var saveToPhone: com.stash.data.download.phone.SaveToPhoneCoordinator
+
+    @Inject
     lateinit var losslessSourcePreferences: com.stash.data.download.lossless.LosslessSourcePreferences
 
     /** Moves the old Custom Tidal server into the sealed add-on store (add-ons phase 4 §2.10). */
@@ -909,6 +912,8 @@ class StashApplication : Application(), Configuration.Provider {
         youTubeHistoryScrobbler.start()
         discordRpcCoordinator.start()
         cloudUploads.start()
+        // Copies songs to the phone's Music folder as they are asked for, or land with the switch on.
+        saveToPhone.start()
         // Generic listen sinks (ListenBrainz). No-ops until connected.
         listenSinkCoordinator.start()
 

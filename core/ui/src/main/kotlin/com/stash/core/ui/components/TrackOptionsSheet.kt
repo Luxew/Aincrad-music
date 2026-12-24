@@ -231,6 +231,9 @@ fun TrackOptionsSheet(
         // -- Save to Google Drive (only while Drive is connected, only for downloads) --
         SaveToCloudOption(track, onDismiss)
 
+        // -- Save to phone: a copy in the Music folder, for other players --
+        SaveToPhoneOption(track, onDismiss)
+
         // -- View Album option --
         if (onViewAlbum != null) {
             SheetOptionRow(
