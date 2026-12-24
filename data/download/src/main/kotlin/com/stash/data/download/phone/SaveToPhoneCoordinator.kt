@@ -8,12 +8,19 @@ import com.stash.core.data.db.dao.CloudDao
 import com.stash.core.data.db.dao.PendingPhoneCopy
 import com.stash.core.data.db.dao.PhoneCopyCount
 import com.stash.core.data.db.dao.PhoneCopyDao
+import com.stash.core.data.db.dao.PhonePlaylistKind
+import com.stash.core.data.db.dao.PhonePlaylistSong
+import com.stash.core.data.db.dao.SavedPhonePlaylist
 import com.stash.core.data.db.dao.TrackDao
 import com.stash.core.data.db.entity.PhoneCopyWish
 import com.stash.core.data.library.findLibraryCopy
+import com.stash.core.data.lyrics.LrcText
+import com.stash.core.data.playlistfile.M3uWriter
 import com.stash.core.data.prefs.PhoneCopyPreference
 import com.stash.core.data.repository.DownloadRequestResult
 import com.stash.core.data.repository.MusicRepository
+import com.stash.core.data.share.SharedMixRepository
+import com.stash.core.model.PlaylistType
 import com.stash.core.model.Track
 import com.stash.core.model.isScannedSong
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -36,12 +43,15 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -63,7 +73,10 @@ data class SaveToPhoneResult(
     val downloading: Int = 0,
     /** Couldn't be asked for: no download could be queued. */
     val refused: Int = 0,
-)
+) {
+    operator fun plus(other: SaveToPhoneResult) =
+        SaveToPhoneResult(copying + other.copying, downloading + other.downloading, refused + other.refused)
+}
 
 /** Runs [SaveToPhoneCoordinator.run] as background work: WorkManager in the app, a fake in tests. */
 interface SaveToPhoneRunner {
@@ -83,6 +96,10 @@ interface SaveToPhoneRunner {
  * [start] watches it, so a song that was asked for before it was downloaded, or a new download with the switch on, is
  * copied however it arrived. Nothing the listener took away comes back on its own: not a copy they deleted (from here or
  * from another app), not a run they stopped.
+ *
+ * From Android 11 a copy has its lyrics next to it, and a saved playlist its `.m3u8`. Both are checked against the library
+ * the same way: lyrics that arrive later are added then, and a list is rewritten when its songs, their order or its name
+ * change.
  */
 @Singleton
 class SaveToPhoneCoordinator internal constructor(
@@ -96,6 +113,8 @@ class SaveToPhoneCoordinator internal constructor(
     private val folder: PhoneFolder?,
     private val librarySwaps: () -> Long,
     private val freeBytes: () -> Long?,
+    /** Downloads a playlist's missing songs, and those added to it later; how many it queued. */
+    private val keepDownloaded: suspend (PhonePlaylistKind) -> Int,
 ) {
     @Inject
     constructor(
@@ -104,6 +123,7 @@ class SaveToPhoneCoordinator internal constructor(
         tracks: TrackDao,
         music: MusicRepository,
         preference: PhoneCopyPreference,
+        sharedMixes: SharedMixRepository,
         source: DownloadedSongSource,
         runner: SaveToPhoneScheduler,
     ) : this(
@@ -111,6 +131,15 @@ class SaveToPhoneCoordinator internal constructor(
         folder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) PhoneMusicFolder(context.contentResolver) else null,
         librarySwaps = { LibrarySwaps.count(context) },
         freeBytes = ::sharedStorageFreeBytes,
+        keepDownloaded = { playlist ->
+            when {
+                // Its songs are downloads already.
+                playlist.type == PlaylistType.DOWNLOADS_MIX -> 0
+                // A followed mix has a switch of its own.
+                playlist.sourceId.startsWith("share:") -> sharedMixes.setDownload(playlist.id, true)
+                else -> music.setPlaylistDownload(playlist.id, true)
+            }
+        },
     )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -136,66 +165,124 @@ class SaveToPhoneCoordinator internal constructor(
 
     fun isSaved(trackId: Long): Flow<Boolean> = dao.observeSaved(trackId)
 
+    /** Every song of the album is on the phone. */
+    fun isAlbumSaved(playlistId: Long): Flow<Boolean> = dao.observeAllSaved(playlistId)
+
+    /** The playlist is kept on the phone, its songs there already or on their way. */
+    fun isPlaylistSaved(playlistId: Long): Flow<Boolean> = dao.observePlaylistSaved(playlistId)
+
     // ── What the listener asks for ──────────────────────────────────────
 
     /** "Save to phone" on [songs]. One that isn't downloaded is downloaded first, and copied when it lands. */
     suspend fun save(songs: List<Track>): SaveToPhoneResult {
         var result = SaveToPhoneResult()
-        val wanted = ArrayList<Long>()
-        for (song in songs.distinctBy { it.id }) {
-            if (song.isScannedSong) continue
-            val id = music.ensureTrackPersisted(song)
-            val row = tracks.getById(id)
-            if (row == null) {
-                result = result.copy(refused = result.refused + 1)
-            } else if (row.isDownloaded && row.filePath != null) {
-                wanted += id
-                result = result.copy(copying = result.copying + 1)
-            } else {
-                when (music.requestDownload(id)) {
-                    DownloadRequestResult.QUEUED -> {
-                        wanted += id
-                        result = result.copy(downloading = result.downloading + 1)
-                    }
-                    // Another row of the same song has the file: that one is copied.
-                    DownloadRequestResult.ALREADY_ON_PHONE -> {
-                        val other = tracks.findLibraryCopy(
-                            title = row.title,
-                            artist = row.artist,
-                            durationMs = row.durationMs,
-                            youtubeId = row.youtubeId,
-                            soundCloudId = row.soundCloudId,
-                            excludeTrackId = row.id,
-                            explicit = row.explicit,
-                        )
-                        if (other != null) wanted += other.id
-                        result = if (other != null) result.copy(copying = result.copying + 1) else result.copy(refused = result.refused + 1)
-                    }
-                    DownloadRequestResult.NOT_QUEUED -> result = result.copy(refused = result.refused + 1)
+        // Asked for a few at a time: what was already said stays said if the app is closed half way through a long list.
+        for (some in songs.filterNot { it.isScannedSong }.distinctBy { it.id }.chunked(ASK_CHUNK)) {
+            val wanted = ArrayList<Long>()
+            for (song in some) {
+                val (id, how) = try {
+                    want(song)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // One song must not take the rest of a selection with it.
+                    Log.w(TAG, "a song could not be asked for: ${e.javaClass.simpleName}")
+                    null to SaveToPhoneResult(refused = 1)
                 }
+                id?.let(wanted::add)
+                result += how
             }
+            dao.ask(wanted)
         }
-        dao.ask(wanted)
         go()
         return result
+    }
+
+    /** The library row whose file becomes [song]'s copy (null when there is none to be had), and what that takes. */
+    private suspend fun want(song: Track): Pair<Long?, SaveToPhoneResult> {
+        val refused = null to SaveToPhoneResult(refused = 1)
+        val id = music.ensureTrackPersisted(song)
+        val row = tracks.getById(id) ?: return refused
+        if (row.isDownloaded && row.filePath != null) return id to SaveToPhoneResult(copying = 1)
+        return when (music.requestDownload(id)) {
+            DownloadRequestResult.QUEUED -> id to SaveToPhoneResult(downloading = 1)
+            // Another row of the same song has the file: that one is copied.
+            DownloadRequestResult.ALREADY_ON_PHONE -> tracks.findLibraryCopy(
+                title = row.title,
+                artist = row.artist,
+                durationMs = row.durationMs,
+                youtubeId = row.youtubeId,
+                soundCloudId = row.soundCloudId,
+                excludeTrackId = row.id,
+                explicit = row.explicit,
+            )?.let { it.id to SaveToPhoneResult(copying = 1) } ?: refused
+            DownloadRequestResult.NOT_QUEUED -> refused
+        }
+    }
+
+    /** "Save to phone" on an album: its songs, with no list of their own (players group them by album). */
+    suspend fun saveAlbum(playlistId: Long): SaveToPhoneResult = save(music.getTracksByPlaylist(playlistId).first())
+
+    /**
+     * "Save to phone" on a playlist: its songs and its list, kept up to date from now on. Those that aren't downloaded
+     * download first, and so do the ones added later.
+     */
+    suspend fun savePlaylist(playlistId: Long): SaveToPhoneResult {
+        val playlist = dao.playlistKind(playlistId) ?: return SaveToPhoneResult(refused = 1)
+        dao.savePlaylist(playlistId, System.currentTimeMillis())
+        val copying = dao.countPendingIn(playlistId, preference.saveNewDownloads.first())
+        val queued = try {
+            keepDownloaded(playlist)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // What is downloaded is copied all the same, and the next sync queues the rest.
+            Log.w(TAG, "a playlist's downloads were not queued: ${e.javaClass.simpleName}")
+            0
+        }
+        go()
+        return SaveToPhoneResult(copying = copying, downloading = queued)
     }
 
     /** "Remove from phone": only the copies go; the songs stay in Aincrad. Throws when the phone doesn't answer, nothing removed. */
     suspend fun remove(trackIds: List<Long>) {
         val folder = folder ?: return
         withContext(Dispatchers.IO + NonCancellable) {
+            files.withLock { removeCopies(folder, trackIds) }
+        }
+    }
+
+    suspend fun removeAlbum(playlistId: Long) = remove(music.getTracksByPlaylist(playlistId).first().map { it.id })
+
+    /** "Remove from phone" on a playlist: its list and its songs' copies, but not those another saved playlist has. */
+    suspend fun removePlaylist(playlistId: Long) {
+        val folder = folder ?: return
+        withContext(Dispatchers.IO + NonCancellable) {
             files.withLock {
-                // By what the folder says is there, never by an address alone: after a restore on another phone a row's
-                // address can be some other file's.
-                val there = folder.songs().associateBy { it.uri }
-                for (ids in trackIds.chunked(CloudDao.BIND_CHUNK)) {
-                    for (copy in dao.savedOf(ids)) {
-                        if (there[copy.uri].isCopy(copy.relativePath, copy.displayName)) folder.delete(copy.uri)
-                    }
-                }
-                dao.markRemoved(trackIds)
+                val list = dao.playlists().firstOrNull { it.playlistId == playlistId }
+                val file = list?.uri?.let { uri -> folder.texts().firstOrNull { it.uri == uri } }
+                removeCopies(folder, dao.songsOnlyIn(playlistId))
+                if (file.isAt(PhoneNames.LISTS, list?.displayName)) folder.delete(file!!.uri)
+                dao.forgetPlaylists(listOf(playlistId))
             }
         }
+    }
+
+    /**
+     * The copies of [trackIds] and their lyrics go. By what the folder says is there, never by an address alone: after a
+     * restore on another phone a row's address can be some other file's.
+     */
+    private suspend fun removeCopies(folder: PhoneFolder, trackIds: List<Long>) {
+        val songs = folder.songs().associateBy { it.uri }
+        val texts = folder.texts().associateBy { it.uri }
+        for (ids in trackIds.chunked(CloudDao.BIND_CHUNK)) {
+            for (copy in dao.savedOf(ids)) {
+                if (songs[copy.uri].isAt(copy.relativePath, copy.displayName)) folder.delete(copy.uri)
+                val lyrics = copy.lyricsUri?.let { texts[it] }
+                if (lyrics.isAt(copy.relativePath, copy.displayName?.let(PhoneNames::lyricsName))) folder.delete(lyrics!!.uri)
+            }
+        }
+        dao.markRemoved(trackIds)
     }
 
     /** "Save the downloads you already have". */
@@ -247,9 +334,9 @@ class SaveToPhoneCoordinator internal constructor(
                 try {
                     // A restored backup swapped the library: its downloads aren't new ones.
                     if (preference.saveNewDownloads.first() && preference.notedLibrary() != librarySwaps()) noteExisting()
-                    val waiting = preference.saveNewDownloads.flatMapLatest { dao.observePendingCount(it) }
-                    combine(waiting, state, ended) { songs, now, runs ->
-                        (songs > 0 && !now.running && now.missingBytes == null) to runs
+                    val songs = preference.saveNewDownloads.flatMapLatest { dao.observePendingCount(it) }.map { it > 0 }
+                    combine(songs, observeTextsWaiting(), state, ended) { songsWait, textsWait, now, runs ->
+                        ((songsWait || textsWait) && !now.running && now.missingBytes == null) to runs
                     }
                         .distinctUntilChanged()
                         // A playlist's downloads land one after another: one run a moment after the first.
@@ -265,6 +352,18 @@ class SaveToPhoneCoordinator internal constructor(
         }
     }
 
+    /** Whether lyrics or a playlist's list have to be written. Not looked at during a run, whose every copy changes the lists. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private fun observeTextsWaiting(): Flow<Boolean> {
+        if (folder?.takesTexts != true) return flowOf(false)
+        val lists = dao.observePlaylists().flatMapLatest { saved ->
+            if (saved.isEmpty()) flowOf(false) else dao.observePlaylistSongs().map { outdated(saved, it).isNotEmpty() }
+        }
+        return state.map { it.running }.distinctUntilChanged().flatMapLatest { running ->
+            if (running) flowOf(false) else combine(dao.observeLyricsWaiting(), lists) { lyrics, outdated -> lyrics || outdated }
+        }
+    }
+
     // ── Copying ─────────────────────────────────────────────────────────
 
     /**
@@ -276,7 +375,9 @@ class SaveToPhoneCoordinator internal constructor(
         runs.withLock {
             _state.value = SaveToPhoneState(running = true)
             try {
-                val missing = withContext(Dispatchers.IO) { copyWaiting(folder, onProgress) }
+                val missing = withContext(Dispatchers.IO) {
+                    copyWaiting(folder, onProgress) ?: if (folder.takesTexts) writeLyrics(folder) ?: writeLists(folder) else null
+                }
                 _state.update { it.copy(missingBytes = missing) }
             } finally {
                 _state.update { it.copy(running = false, done = 0, total = 0) }
@@ -285,11 +386,11 @@ class SaveToPhoneCoordinator internal constructor(
         }
     }
 
-    /** [run]'s work: null when nothing waits any more, or the bytes missing when the phone is full. */
+    /** The songs' part of [run]: null when none waits any more, or the bytes missing when the phone is full. */
     private suspend fun copyWaiting(folder: PhoneFolder, onProgress: suspend (Int, Int) -> Unit): Long? {
         files.withLock {
             folder.clearUnfinished()
-            forgetGone(folder.songs())
+            forgetGone(folder)
         }
         val tried = HashSet<Long>()
         while (true) {
@@ -319,9 +420,9 @@ class SaveToPhoneCoordinator internal constructor(
                 needed = file.bytes ?: needed
                 missingFor(needed)?.let { return it }
                 val place = PhoneNames.placeOf(song.title, song.artist, song.albumArtist, song.album)
-                val (name, inTheWay) = nameFor(place, file.ext, song.trackId, folder.songs(place.folder))
+                val (name, inTheWay) = nameFor(place, file.ext, folder.songs(place.folder)) { dao.isOtherSongs(it, song.trackId) }
                 val own = row?.relativePath?.let { folder.songs(it) }.orEmpty()
-                    .firstOrNull { it.uri == row?.uri && it.isCopy(row.relativePath, row.displayName) }
+                    .firstOrNull { it.uri == row?.uri && it.isAt(row.relativePath, row.displayName) }
                 val written = (file.open() ?: throw UnreadableSongException()).use { stream ->
                     folder.writeSong(place.folder, name, stream, listOfNotNull(own?.uri, inTheWay?.uri).distinct()) { job.isActive }
                 }
@@ -344,6 +445,13 @@ class SaveToPhoneCoordinator internal constructor(
                         sourceTaggedAt = song.metadataEmbeddedAt,
                         now = System.currentTimeMillis(),
                     )
+                    row?.lyricsUri?.let { uri ->
+                        // The song has another name now, and its lyrics are written again under that one.
+                        val old = row.displayName?.let(PhoneNames::lyricsName)
+                        if (!written.folder.equals(row.relativePath, ignoreCase = true) || !PhoneNames.lyricsName(written.name).equals(old, ignoreCase = true)) {
+                            if (folder.texts().firstOrNull { it.uri == uri }.isAt(row.relativePath, old)) folder.delete(uri)
+                        }
+                    }
                 }
             } finally {
                 file.close()
@@ -359,17 +467,124 @@ class SaveToPhoneCoordinator internal constructor(
         return null
     }
 
+    /** Writes the lyrics that their songs' copies lack. Null when done, or the bytes missing when the phone is full. */
+    private suspend fun writeLyrics(folder: PhoneFolder): Long? {
+        val waiting = dao.pendingLyrics()
+        if (waiting.isEmpty()) return null
+        val there = folder.texts().associateBy { (it.folder + it.name).lowercase() }
+        for (song in waiting) {
+            currentCoroutineContext().ensureActive()
+            files.withLock {
+                val row = dao.get(song.trackId)
+                val lyrics = dao.lyricsOf(song.trackId)
+                val place = row?.relativePath
+                val name = row?.displayName?.let(PhoneNames::lyricsName)
+                // The copy was removed meanwhile, or the lyrics.
+                if (row?.uri == null || place == null || name == null || lyrics == null) return@withLock
+                val written = if (!LrcText.hasWords(lyrics)) null else {
+                    val text = LrcText.of(song.title, song.artist, song.albumArtist, song.album, song.durationMs, lyrics)
+                    writing(text) { folder.writeText(place, name, text, over = there[(place + name).lowercase()]?.uri) }
+                        .also { if (it.missing != null) return it.missing }
+                        .file
+                }
+                withContext(NonCancellable) { dao.markLyrics(song.trackId, written?.uri ?: row.lyricsUri, lyrics.fetchedAt) }
+            }
+        }
+        return null
+    }
+
+    /** Rewrites the lists of the saved playlists that changed. Null when done, or the bytes missing when the phone is full. */
+    private suspend fun writeLists(folder: PhoneFolder): Long? {
+        for ((list, text, hash) in outdated(dao.playlists(), dao.playlistSongs())) {
+            currentCoroutineContext().ensureActive()
+            files.withLock {
+                // Taken off the phone meanwhile.
+                if (dao.playlists().none { it.playlistId == list.playlistId }) return@withLock
+                val there = folder.texts().filter { it.folder.equals(PhoneNames.LISTS, ignoreCase = true) }
+                val place = PhoneNames.placeOfList(list.name)
+                val own = there.firstOrNull { it.uri == list.uri && it.isAt(PhoneNames.LISTS, list.displayName) }
+                val (name, over) = if (own != null && PhoneNames.isNamedAfter(own.name, place.base)) {
+                    own.name to own
+                } else {
+                    nameFor(place, "m3u8", there) { dao.isOtherPlaylists(it, list.playlistId) }
+                }
+                val result = writing(text) { folder.writeText(place.folder, name, text, over = over?.uri) }
+                if (result.missing != null) return result.missing
+                val written = result.file
+                withContext(NonCancellable) {
+                    dao.markPlaylistWritten(
+                        playlistId = list.playlistId,
+                        uri = written?.uri ?: own?.uri,
+                        displayName = written?.name ?: own?.name,
+                        hash = hash,
+                        now = System.currentTimeMillis(),
+                    )
+                    // The playlist was renamed: the list under its old name goes.
+                    if (written != null && own != null && own.uri != written.uri) folder.delete(own.uri)
+                }
+            }
+        }
+        return null
+    }
+
+    /** What writing a small file came to: the file, or the bytes missing when the phone is full, or neither. */
+    private class TextResult(val file: PhoneFile?, val missing: Long?)
+
     /**
-     * The name [trackId]'s copy gets, and the file it takes the place of, if any. Another song's copy keeps its name, and
-     * this one is numbered. A file no song answers for is this song's from before (it was deleted from the library and
-     * came back): the new copy replaces it.
+     * A small file that can't be written is left at that until its text changes: it isn't worth failing the songs for, and
+     * trying it again at once would never end.
      */
-    private suspend fun nameFor(place: PhonePlace, ext: String, trackId: Long, there: List<PhoneFile>): Pair<String, PhoneFile?> {
+    private suspend fun writing(text: String, write: () -> PhoneFile?): TextResult = try {
+        TextResult(write(), null)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        currentCoroutineContext().ensureActive()
+        val bytes = text.length * 2L
+        if (isFull(e)) {
+            TextResult(null, missingFor(bytes) ?: bytes.coerceAtLeast(1))
+        } else {
+            Log.w(TAG, "a lyrics or playlist file was not written: ${e.javaClass.simpleName}")
+            TextResult(null, null)
+        }
+    }
+
+    private data class Outdated(val list: SavedPhonePlaylist, val text: String, val hash: String)
+
+    /** The saved playlists whose file isn't what it should be now. One with no song on the phone yet has none. */
+    private fun outdated(lists: List<SavedPhonePlaylist>, songs: List<PhonePlaylistSong>): List<Outdated> {
+        val byList = songs.groupBy { it.playlistId }
+        return lists.mapNotNull { list ->
+            val inIt = byList[list.playlistId].orEmpty()
+            if (inIt.isEmpty() && list.contentHash == null) return@mapNotNull null
+            val text = M3uWriter.write(
+                list.name,
+                inIt.map { M3uWriter.Song(it.title, it.artist, it.durationMs, M3uWriter.relativePath(PhoneNames.LISTS, it.relativePath, it.displayName)) },
+            )
+            Outdated(list, text, digest(text)).takeIf { it.hash != list.contentHash }
+        }
+    }
+
+    private fun digest(text: String): String =
+        MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
+
+    /**
+     * The name a copy gets at [place], and the file it takes the place of, if any. Another song's copy ([isOthers]) keeps its
+     * name, and this one is numbered. A file no song answers for is this song's from before (it was deleted from the library
+     * and came back): the new copy replaces it. Playlists' files alike.
+     */
+    private suspend fun nameFor(
+        place: PhonePlace,
+        ext: String,
+        there: List<PhoneFile>,
+        isOthers: suspend (uri: String) -> Boolean,
+    ): Pair<String, PhoneFile?> {
         var n = 1
         while (true) {
             val name = PhoneNames.fileName(place.base, ext, n)
-            val taken = there.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: return name to null
-            if (!dao.isOtherSongs(taken.uri, trackId)) return name to taken
+            // Whatever its extension: two songs of one name would share their lyrics' file.
+            val taken = there.filter { it.name.substringBeforeLast('.').equals(name.substringBeforeLast('.'), ignoreCase = true) }
+            if (taken.none { isOthers(it.uri) }) return name to (taken.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: taken.firstOrNull())
             n++
         }
     }
@@ -377,13 +592,20 @@ class SaveToPhoneCoordinator internal constructor(
     /** The bytes to free before [bytes] more fit, or null when they do (or the phone doesn't say). */
     private fun missingFor(bytes: Long): Long? = freeBytes()?.let { free -> (bytes + SPARE - free).takeIf { it > 0 } }
 
-    /** The copies that were deleted, renamed or moved from another app are the listener's doing: they aren't made again. */
-    private suspend fun forgetGone(there: List<PhoneFile>) {
-        val byUri = there.associateBy { it.uri }
-        dao.markRemoved(dao.saved().filterNot { byUri[it.uri].isCopy(it.relativePath, it.displayName) }.map { it.trackId })
+    /**
+     * The copies that were deleted, renamed or moved from another app are the listener's doing: they aren't made again. A
+     * playlist whose list went that way isn't kept up to date any more; its songs stay.
+     */
+    private suspend fun forgetGone(folder: PhoneFolder) {
+        val songs = folder.songs().associateBy { it.uri }
+        dao.markRemoved(dao.saved().filterNot { songs[it.uri].isAt(it.relativePath, it.displayName) }.map { it.trackId })
+        val written = dao.playlists().filter { it.uri != null }
+        if (written.isEmpty() || !folder.takesTexts) return
+        val lists = folder.texts().associateBy { it.uri }
+        dao.forgetPlaylists(written.filterNot { lists[it.uri].isAt(PhoneNames.LISTS, it.displayName) }.map { it.playlistId })
     }
 
-    private fun PhoneFile?.isCopy(relativePath: String?, displayName: String?): Boolean =
+    private fun PhoneFile?.isAt(relativePath: String?, displayName: String?): Boolean =
         this != null && folder.equals(relativePath, ignoreCase = true) && name.equals(displayName, ignoreCase = true)
 
     private fun isFull(e: Throwable): Boolean =
@@ -404,6 +626,7 @@ class SaveToPhoneCoordinator internal constructor(
 
         /** Left free beyond the copies: a phone with no room at all stops working well. */
         const val SPARE = 300_000_000L
+        private const val ASK_CHUNK = 50
         private const val WATCH_DEBOUNCE_MS = 2_000L
         private const val WATCH_RESTART_MS = 30_000L
     }

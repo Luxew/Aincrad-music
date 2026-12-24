@@ -51,6 +51,22 @@ class PhoneNamesTest {
         assertThat(PhoneNames.fileName("A - B", "opus", 2)).isEqualTo("A - B (2).opus")
     }
 
+    @Test fun `a playlist's file has its name, and lyrics their song's`() {
+        assertThat(PhoneNames.placeOfList("De viaje / 2024")).isEqualTo(PhonePlace("Music/Aincrad Music/Playlists/", PhoneNames.placeOfList("De viaje / 2024").base))
+        assertThat(PhoneNames.placeOfList("De viaje / 2024").base).doesNotContain("/")
+        assertThat(PhoneNames.placeOfList(" . ").base).isEqualTo("Playlist")
+        assertThat(PhoneNames.lyricsName("A - Mr. B (2).opus")).isEqualTo("A - Mr. B (2).lrc")
+    }
+
+    @Test fun `a numbered file is still named after its playlist, another playlist's isn't`() {
+        assertThat(PhoneNames.isNamedAfter("Mix.m3u8", "Mix")).isTrue()
+        assertThat(PhoneNames.isNamedAfter("Mix (2).m3u8", "mix")).isTrue()
+        assertThat(PhoneNames.isNamedAfter("Mix (live).m3u8", "Mix")).isFalse()
+        assertThat(PhoneNames.isNamedAfter("Mix (2).m3u8", "Mix (2)")).isTrue()
+        assertThat(PhoneNames.isNamedAfter("Mixes.m3u8", "Mix")).isFalse()
+        assertThat(PhoneNames.isNamedAfter("Mix (.m3u8", "Mix")).isFalse()
+    }
+
     @Test fun `the extension is the file's own, wherever it is`() {
         assertThat(PhoneNames.extensionOf("/data/user/0/app/files/music/a b.FLAC", "opus")).isEqualTo("flac")
         assertThat(PhoneNames.extensionOf("content://x/tree/primary%3AMusic/document/primary%3AMusic%2Fv1.2%2Fsong.m4a", "opus")).isEqualTo("m4a")

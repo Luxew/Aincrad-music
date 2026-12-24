@@ -14,6 +14,9 @@ object PhoneNames {
     /** The app's folder in the phone's Music folder. */
     const val ROOT = "Music/Aincrad Music/"
 
+    /** The playlists' folder in it. */
+    const val LISTS = ROOT + "Playlists/"
+
     /** Room for the extension, a "(2)" and what MediaStore puts before a file it hasn't finished. */
     private const val MAX_BASE_BYTES = 180
     private const val MAX_FOLDER_BYTES = 120
@@ -25,6 +28,18 @@ object PhoneNames {
             .joinToString("") { "$it/" }
         val name = clean(title, MAX_BASE_BYTES).ifEmpty { "_" }
         return PhonePlace(ROOT + folder, clean(if (by.isEmpty()) name else "$by - $name", MAX_BASE_BYTES))
+    }
+
+    fun placeOfList(name: String): PhonePlace = PhonePlace(LISTS, clean(name, MAX_BASE_BYTES).ifEmpty { "Playlist" })
+
+    /** The lyrics file of the song in [songFile]: players look for the same name with another extension. */
+    fun lyricsName(songFile: String): String = songFile.substringBeforeLast('.') + ".lrc"
+
+    /** [file] was named after [base]: just it, or numbered because another file had the name. */
+    fun isNamedAfter(file: String, base: String): Boolean {
+        val name = file.substringBeforeLast('.')
+        return name.equals(base, ignoreCase = true) ||
+            (name.startsWith("$base (", ignoreCase = true) && name.endsWith(')') && name.substring(base.length + 2, name.length - 1).toIntOrNull() != null)
     }
 
     /** The [n]th song that would have this name: `Artist - Title.opus`, `Artist - Title (2).opus`... */

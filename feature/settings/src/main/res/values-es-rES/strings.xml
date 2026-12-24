@@ -1367,7 +1367,15 @@
         <item quantity="many">No se pudieron iniciar %d descargas.</item>
         <item quantity="other">No se pudieron iniciar %d descargas.</item>
     </plurals>
+    <string name="settings_phone_message_playlist">Las canciones que añadas después a la playlist también se guardarán.</string>
     <string name="settings_phone_message_removed">Quitada del teléfono. En Aincrad Music sigue estando.</string>
+    <string name="settings_phone_message_removed_many">Quitadas del teléfono. Las canciones siguen en Aincrad Music.</string>
+    <plurals name="settings_phone_many_title">
+        <item quantity="one">%d canción aún no está descargada</item>
+        <item quantity="many">%d canciones aún no están descargadas</item>
+        <item quantity="other">%d canciones aún no están descargadas</item>
+    </plurals>
+    <string name="settings_phone_many_dialog">Primero se descargan y luego se guardan en el teléfono. Puede tardar y gastar muchos datos.</string>
     <string name="settings_phone_message_save_failed">No se pudo guardar en el teléfono. Inténtalo otra vez.</string>
     <string name="settings_phone_message_remove_failed">No se pudo quitar del teléfono. Inténtalo otra vez.</string>
     <string name="settings_send_computer_title">Enviar al ordenador</string>

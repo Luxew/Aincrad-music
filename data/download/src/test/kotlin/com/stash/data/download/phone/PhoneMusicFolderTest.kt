@@ -35,7 +35,7 @@ class PhoneMusicFolderTest {
      * its folder is given "name (1).ext", as MediaStore does.
      */
     class FakeAudio : ContentProvider() {
-        class Row(val id: Long, var name: String, val folder: String, val mime: String?, var pending: Boolean, val file: File)
+        class Row(val id: Long, var name: String, val folder: String, val mime: String?, var pending: Boolean, val file: File, val audio: Boolean)
 
         val rows = LinkedHashMap<Long, Row>()
         var unanswered = false
@@ -58,6 +58,7 @@ class PhoneMusicFolderTest {
                 mime = values.getAsString(MediaStore.MediaColumns.MIME_TYPE),
                 pending = values.getAsInteger(MediaStore.MediaColumns.IS_PENDING) == 1,
                 file = File(dir, "$id"),
+                audio = "audio" in uri.pathSegments,
             )
             return ContentUris.withAppendedId(uri, id)
         }
@@ -87,7 +88,8 @@ class PhoneMusicFolderTest {
                     args!![0].map { c -> when (c) { '%' -> ".*"; '_' -> "."; else -> Regex.escape(c.toString()) } }.joinToString(""),
                     RegexOption.IGNORE_CASE,
                 )
-                rows.values.filter { like.matches(it.folder) && it.pending == (args[1] == "1") }
+                // The audio collection holds the songs; the files' one, everything.
+                rows.values.filter { (it.audio || "audio" !in uri.pathSegments) && like.matches(it.folder) && it.pending == (args[1] == "1") }
             }
             return MatrixCursor(projection!!).apply {
                 for (row in matching) {
@@ -195,6 +197,39 @@ class PhoneMusicFolderTest {
         write("1.opus")
         store.unanswered = true
         assertThat(runCatching { folder.songs() }.exceptionOrNull()).isInstanceOf(NoAnswerException::class.java)
+    }
+
+    @Test fun `lyrics and playlists go among the files, with a type the Music folder takes`() {
+        val song = write("A - B.opus")!!
+        val lyrics = folder.writeText(album, "A - B.lrc", "[00:01.00]Uno")!!
+        val list = folder.writeText(PhoneNames.LISTS, "De viaje.m3u8", "#EXTM3U\n#PLAYLIST:Canción\n")!!
+        assertThat(lyrics.folder + lyrics.name).isEqualTo(album + "A - B.lrc")
+        assertThat(store.rows.values.map { it.mime }.drop(1)).containsExactly("application/lrc", PhoneMusicFolder.textMimeOf("m3u8")).inOrder()
+        assertThat(PhoneMusicFolder.textMimeOf("m3u8")).contains("mpegurl")
+        assertThat(store.rows.values.none { it.pending }).isTrue()
+        assertThat(store.rows.values.last().file.readText()).isEqualTo("#EXTM3U\n#PLAYLIST:Canción\n")
+        // Each on its own side.
+        assertThat(folder.songs()).containsExactly(song)
+        assertThat(folder.texts()).containsExactly(lyrics, list)
+    }
+
+    @Test fun `a list that changes is written over itself, shorter ones too`() {
+        val first = folder.writeText(PhoneNames.LISTS, "L.m3u8", "a long first text")!!
+        val second = folder.writeText(PhoneNames.LISTS, "L.m3u8", "short", over = first.uri)!!
+        assertThat(second.uri).isEqualTo(first.uri)
+        assertThat(second.name).isEqualTo("L.m3u8")
+        assertThat(store.rows.values.single().file.readText()).isEqualTo("short")
+        assertThat(folder.delete(second.uri)).isTrue()
+        assertThat(folder.texts()).isEmpty()
+    }
+
+    @Test fun `an unfinished list is cleared like a song, and a file of another kind is no list`() {
+        folder.writeText(PhoneNames.LISTS, "Half.m3u8", "x")
+        store.rows.values.last().pending = true
+        folder.clearUnfinished()
+        assertThat(store.rows).isEmpty()
+        folder.writeText(PhoneNames.LISTS, "cover.jpg", "x")
+        assertThat(folder.texts()).isEmpty()
     }
 
     @Test fun `a deleted file says so once`() {

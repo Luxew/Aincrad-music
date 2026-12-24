@@ -889,7 +889,16 @@
         <item quantity="one">The download couldn\'t be started.</item>
         <item quantity="other">%d downloads couldn\'t be started.</item>
     </plurals>
+    <!-- After the messages above, when it was a playlist: "Saving 12 songs to Music/Aincrad Music. Songs you add..." -->
+    <string name="settings_phone_message_playlist">Songs you add to the playlist later are saved too.</string>
     <string name="settings_phone_message_removed">Removed from your phone. It\'s still in Aincrad Music.</string>
+    <string name="settings_phone_message_removed_many">Removed from your phone. The songs are still in Aincrad Music.</string>
+    <!-- Dialog before saving a big selection. %d: how many of its songs have to be downloaded. -->
+    <plurals name="settings_phone_many_title">
+        <item quantity="one">%d song isn\'t downloaded yet</item>
+        <item quantity="other">%d songs aren\'t downloaded yet</item>
+    </plurals>
+    <string name="settings_phone_many_dialog">They download first, then they\'re saved to your phone. This can take a while and use a lot of data.</string>
     <string name="settings_phone_message_save_failed">Couldn\'t save to your phone. Try again.</string>
     <string name="settings_phone_message_remove_failed">Couldn\'t remove it from your phone. Try again.</string>
     <!-- Send to computer: downloads copied to Download/Stash transfer for Stash for desktop to take over USB -->
