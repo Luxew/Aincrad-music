@@ -11,6 +11,7 @@ import com.stash.core.data.db.entity.PhoneCopyWish
 import com.stash.core.data.db.entity.PlaylistEntity
 import com.stash.core.data.db.entity.PlaylistTrackCrossRef
 import com.stash.core.data.db.entity.TrackEntity
+import com.stash.core.data.prefs.PhoneCopyFormat
 import com.stash.core.data.prefs.PhoneCopyPreference
 import com.stash.core.data.repository.DownloadRequestResult
 import com.stash.core.data.repository.MusicRepository
@@ -126,6 +127,8 @@ class SaveToPhoneCoordinatorTest {
         val noted = MutableStateFlow<Long?>(null)
         override val saveNewDownloads: Flow<Boolean> = on
         override suspend fun setSaveNewDownloads(on: Boolean) { this.on.value = on }
+        override val format = MutableStateFlow(PhoneCopyFormat.ORIGINAL)
+        override suspend fun setFormat(format: PhoneCopyFormat) { this.format.value = format }
         override suspend fun notedLibrary(): Long? = noted.value
         override suspend fun setNotedLibrary(count: Long) { noted.value = count }
     }
@@ -150,6 +153,8 @@ class SaveToPhoneCoordinatorTest {
     /** The downloads' files, by path. One that isn't here can't be read. */
     private val downloads = HashMap<String, ByteArray>()
     private var closed = 0
+    /** Called while a song's copy is being made ready, before it is put in the folder. */
+    private var whileMaking: suspend (trackId: Long) -> Unit = {}
     private val keptDownloaded = mutableListOf<Long>()
     private var queues = 0
 
@@ -159,9 +164,16 @@ class SaveToPhoneCoordinatorTest {
             .build()
         dao = db.phoneCopyDao()
         coEvery { music.ensureTrackPersisted(any()) } answers { firstArg<Track>().id }
-        val source = PhoneSongSource { song ->
+        val source = PhoneSongSource { song, format ->
+            whileMaking(song.trackId)
             downloads[song.filePath]?.let { bytes ->
-                PhoneSong(PhoneNames.extensionOf(song.filePath, song.fileFormat), bytes.size.toLong(), { bytes.inputStream() }, { closed++ })
+                val ext = PhoneNames.extensionOf(song.filePath, song.fileFormat)
+                if (format == PhoneCopyFormat.MP3 && ext != "mp3") {
+                    val mp3 = bytes + bytes
+                    PhoneSong("mp3", mp3.size.toLong(), { mp3.inputStream() }, { closed++ }, PhoneCopyFormat.MP3)
+                } else {
+                    PhoneSong(ext, bytes.size.toLong(), { bytes.inputStream() }, { closed++ })
+                }
             }
         }
         phone = SaveToPhoneCoordinator(dao, db.trackDao(), music, preference, source, runner, folder, { swaps }, { free }, { keptDownloaded += it.id; queues })
@@ -343,7 +355,7 @@ class SaveToPhoneCoordinatorTest {
 
     @Test fun `a download that changes while it is copied leaves no wrong copy`() = runBlocking<Unit> {
         val id = song("Song")
-        val short = PhoneSongSource { PhoneSong("opus", 10, { ByteArray(6).inputStream() }) }
+        val short = PhoneSongSource { _, _ -> PhoneSong("opus", 10, { ByteArray(6).inputStream() }) }
         phone = SaveToPhoneCoordinator(dao, db.trackDao(), music, preference, short, runner, folder, { swaps }, { free }, { 0 })
         ask(id)
         phone.run()
@@ -646,5 +658,75 @@ class SaveToPhoneCoordinatorTest {
         withTimeout(20_000) { runner.starts.first { it > then } }
         phone.run()
         assertThat(folder.text("Artist - One.lrc")).endsWith("One")
+    }
+
+    // ── MP3 ─────────────────────────────────────────────────────────────
+
+    @Test fun `the format counts from then on, and the copies there stay as they are`() = runBlocking<Unit> {
+        val old = song("Old")
+        ask(old)
+        phone.run()
+        phone.setFormat(PhoneCopyFormat.MP3)
+        phone.run()
+        assertThat(folder.names()).containsExactly("Artist - Old.opus")
+
+        val new = song("New")
+        ask(new)
+        phone.run()
+        assertThat(folder.names()).containsExactly("Artist - Old.opus", "Artist - New.mp3")
+        assertThat(dao.get(old)!!.format).isEqualTo("original")
+        assertThat(dao.get(new)!!.format).isEqualTo("mp3")
+        assertThat(dao.get(new)!!.sizeBytes).isEqualTo(20)
+
+        // Settled: the copy's own size isn't the download's, and that is no reason to make it again.
+        val copies = folder.files.keys.toList()
+        phone.run()
+        assertThat(folder.files.keys.toList()).isEqualTo(copies)
+    }
+
+    @Test fun `a copy made again in the other format takes the old one's place, with its lyrics and in its list`() = runBlocking<Unit> {
+        val id = song("Song")
+        words(id, "[00:01.00]One", at = 1)
+        val list = playlist("List", id)
+        phone.savePlaylist(list)
+        phone.run()
+        phone.setFormat(PhoneCopyFormat.MP3)
+        sql("UPDATE tracks SET metadata_embedded_at = 9 WHERE id = $id")
+        phone.run()
+        assertThat(folder.names()).containsExactly("Artist - Song.mp3")
+        assertThat(folder.texts.values.map { it.name }).containsExactly("List.m3u8", "Artist - Song.lrc")
+        assertThat(listed("List.m3u8")).containsExactly("../Artist/Album/Artist - Song.mp3")
+    }
+
+    @Test fun `a song taken off the phone while its MP3 is made doesn't wait for it, and doesn't come back`() = runBlocking<Unit> {
+        phone.setFormat(PhoneCopyFormat.MP3)
+        val id = song("Song")
+        ask(id)
+        whileMaking = { withTimeout(5_000) { phone.remove(listOf(it)) } }
+        phone.run()
+        assertThat(folder.files).isEmpty()
+        assertThat(closed).isEqualTo(1)
+        assertThat(phone.failed.first()).isEqualTo(0)
+    }
+
+    @Test fun `a conversion that fails saves nothing and is told, and the others go on`() = runBlocking<Unit> {
+        phone.setFormat(PhoneCopyFormat.MP3)
+        val broken = song("Broken")
+        val fine = song("Fine")
+        whileMaking = { if (it == broken) throw IOException("ffmpeg exited with code 1") }
+        ask(broken, fine)
+        repeat(3) { phone.run() }
+        assertThat(folder.names()).containsExactly("Artist - Fine.mp3")
+        assertThat(phone.failed.first()).isEqualTo(1)
+    }
+
+    @Test fun `no room to convert is a full phone, not a broken song`() = runBlocking<Unit> {
+        phone.setFormat(PhoneCopyFormat.MP3)
+        val id = song("Song")
+        whileMaking = { throw IOException("ffmpeg exited with code 228:\nNo space left on device") }
+        ask(id)
+        phone.run()
+        assertThat(phone.state.value.missingBytes).isNotNull()
+        assertThat(dao.get(id)!!.attempts).isEqualTo(0)
     }
 }

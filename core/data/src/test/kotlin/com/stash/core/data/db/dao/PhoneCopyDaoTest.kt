@@ -109,7 +109,12 @@ class PhoneCopyDaoTest {
         song("Liked")
 
         assertThat(waiting(auto = true)).containsExactly("In a mix and mine", "Liked")
-        assertThat(dao.observeUnsavedDownloads().first()).isEqualTo(PhoneCopyCount(2, 200))
+        assertThat(dao.observeUnsavedDownloads().first()).isEqualTo(UnsavedPhoneDownloads(songs = 2, bytes = 200, mp3Bytes = 0))
+        // As MP3 at 320 kbps: 40 bytes a millisecond, but for one that is an MP3 already.
+        run("UPDATE tracks SET duration_ms = 1000")
+        assertThat(dao.observeUnsavedDownloads().first().mp3Bytes).isEqualTo(80_000)
+        run("UPDATE tracks SET file_format = 'mp3'")
+        assertThat(dao.observeUnsavedDownloads().first().mp3Bytes).isEqualTo(200)
         // Asked for by name, any of them is copied.
         dao.ask(listOf(fromMix))
         assertThat(waiting()).containsExactly("From a mix")
