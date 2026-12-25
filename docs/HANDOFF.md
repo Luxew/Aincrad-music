@@ -1,5 +1,27 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · Cierre de la fase 3 de Smart Mix (Claude Code)
+
+- Las cuatro partes están en `feat/foundation`: PR #70, #71, #72 y #73. El PR de `feat/foundation` a `main` va a continuación y lleva también la traducción al español de Tu escucha y el recap (PR #67).
+- La base de datos pasa de la versión 85 a la 87. Las dos migraciones añaden y no borran nada de la biblioteca.
+- `v0.1.5-debug` no incluye esta fase.
+
+### Sin comprobar
+
+- **MusicBrainz y Cover Art Archive reales.** Cortan la conexión con el equipo de desarrollo, así que ese código solo se ha probado con respuestas simuladas. Hay que confirmarlo en el móvil o desde otra red.
+- Nada de la fase 3 se ha visto en un teléfono.
+
+### Qué probar en el móvil
+
+Hace falta un APK nuevo. La primera pasada empieza al abrir la app con wifi y batería, y dura hasta ocho minutos. Después hay una al día: una biblioteca grande tarda varias en completarse.
+
+1. Tras la primera pasada, Tu escucha › Top géneros se va llenando y dice «Géneros de MusicBrainz».
+2. Ajustes › Salud de la biblioteca: si hay canciones dudosas, sale «Canciones por confirmar». Elegir una opción la quita de la lista y no vuelve.
+3. Una canción que tenía un fotograma de YouTube enseña la portada del álbum. Las portadas del teléfono no cambian.
+4. La página de un artista conocido enseña su texto en español, con «Extracto de Wikipedia» y su licencia. Los enlaces se abren.
+5. La página de un artista con un nombre repetido (Nirvana, por ejemplo) enseña el texto del correcto, o ninguno.
+6. Sin red, todo lo anterior sigue como estaba.
+
 ## 25 de diciembre de 2026 · `feat/biografias`: biografías de Wikipedia, fase 3.4 (Claude Code)
 
 ### Punto de partida
@@ -27,6 +49,7 @@
 ### Pruebas
 
 - En local, solo las clases afectadas: 569 pruebas sin fallos (`feature:search` 317, `core:data` 210, `data:ytmusic` 42). El resto queda para la CI, que además compila `app`.
+- CI del PR #73: `unit`, `debug` y `native` en verde a la primera, en la ejecución n.º 93, id `51848126838`. Fusionado en `8f80ac7`.
 - `WikimediaBiosTest`: quién es el artista por id y por artículo, dos que no coinciden, idiomas, enlaces que ya no valen, licencias y fotos sin autor.
 - `ArtistAboutEnricherTest` y `ArtistCacheAboutTest`: una fuente lenta no cuesta las demás, y una actualización vacía no borra nada.
 - Con las webs reales, el 25 de diciembre: Rick Astley por el enlace de YouTube, y los dos Nirvana, el estadounidense y el británico, cada uno por su id y con su artículo. Entre 0,6 y 1,5 segundos en total. También un artículo que cambió de nombre. Las hizo un guion con las mismas direcciones que usa el código, no la app.
