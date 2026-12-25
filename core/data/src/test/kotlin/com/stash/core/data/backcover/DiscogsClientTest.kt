@@ -1,6 +1,9 @@
 package com.stash.core.data.backcover
 
 import com.google.common.truth.Truth.assertThat
+import com.stash.core.data.source.TEST_USER_AGENT
+import com.stash.core.data.source.TestVersion
+import com.stash.core.data.source.openGate
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -17,9 +20,9 @@ class DiscogsClientTest {
 
     @Before fun setUp() {
         server.start()
-        client = DiscogsClientImpl(OkHttpClient()).apply {
+        client = DiscogsClientImpl(OkHttpClient(), TestVersion).apply {
             base = server.url("/").toString()
-            minIntervalMs = 0L
+            gate = openGate()
         }
     }
 
@@ -39,7 +42,7 @@ class DiscogsClientTest {
         assertThat(release.page).startsWith("https://www.discogs.com/release/7557957")
         val req = server.takeRequest()
         assertThat(req.path).isEqualTo("/releases/7557957")
-        assertThat(req.getHeader("User-Agent")).contains("Stash")
+        assertThat(req.getHeader("User-Agent")).isEqualTo(TEST_USER_AGENT)
     }
 
     @Test fun `a master's versions are asked for by format and parsed`() = runTest {

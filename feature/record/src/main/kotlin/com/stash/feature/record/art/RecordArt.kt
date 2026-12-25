@@ -2,6 +2,8 @@ package com.stash.feature.record.art
 
 import android.content.Context
 import android.util.Log
+import com.stash.core.common.AppVersionProvider
+import com.stash.core.common.catalogueUserAgent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -44,8 +46,8 @@ class RecordArt internal constructor(
     private val work: CoroutineContext = Dispatchers.Default,
 ) {
     @Inject
-    constructor(client: OkHttpClient, @ApplicationContext context: Context) : this(
-        lookUp = ArtLookup(OkHttpArtHttp(client))::lookUp,
+    constructor(client: OkHttpClient, appVersion: AppVersionProvider, @ApplicationContext context: Context) : this(
+        lookUp = ArtLookup(OkHttpArtHttp(client, appVersion.catalogueUserAgent()))::lookUp,
         store = FileArtStore(File(context.noBackupFilesDir, STORE_FILE)),
         now = System::currentTimeMillis,
     )

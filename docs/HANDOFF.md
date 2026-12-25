@@ -1,5 +1,32 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · `feat/fuentes-externas`: una base común para las peticiones, fase 3.1 (Claude Code)
+
+### Punto de partida
+
+- El propietario pidió empezar la fase 3 mientras prueba `v0.1.5-debug`. La reparte docs/ROADMAP.md › Fase 3 en cuatro PR; este es el primero.
+- Normas releídas ese día. MusicBrainz: una petición por segundo por dirección, y un 503 a todo si se pasa. Cover Art Archive: un 503 si se le pide demasiado, sin cifra. Discogs: nada con más de seis horas, y su aviso con enlace.
+
+### Cambios
+
+- **`catalogueUserAgent()`** (`core/common`): el nombre con que la app se presenta. Sustituye a `Stash/1.0` en MusicBrainz, Cover Art Archive, Discogs, LRCLIB y la búsqueda de portadas de Tu registro.
+- **`SourceGate`** (`core/common/source`): el turno de un proveedor. Separa las peticiones y las corta tras varios fallos seguidos, o al primer «demasiadas peticiones». La pausa empieza en un minuto y se dobla hasta media hora. Hay uno por proveedor para toda la app.
+- **`SourceHttp`** (`core/data/source`): tiempo de espera, reintentos y respuestas guardadas. Contesta `Answer`, `Unreachable` o `Paused`, para que quien pregunta no confunda «no existe» con «no contestó».
+- **Lo guardado** va en `cacheDir/catalogue_answers`, 20 MB como mucho: MusicBrainz y Cover Art Archive, 7 días; un «no existe», 1 día. Si el proveedor dice otra cosa en su cabecera, manda la suya. Lo guardado se sirve también durante una pausa.
+- **Se quedan como estaban**, a propósito: el `Stash/<versión>` de los complementos, que es parte de su protocolo, y los de las otras fuentes de letras y de audio.
+- `record_mix_shuffle` en español pasa a «Aleatorio», como en el resto de la app.
+
+### Pruebas
+
+- En local, solo las clases afectadas: 241 pruebas sin fallos (`core:common` 9, `core:data` 151, `data:lyrics` 17, `feature:record` 64). El resto queda para la CI.
+- `SourceGateTest`: diez peticiones a la vez salen de una en una; la pausa empieza, se dobla y termina.
+- `SourceHttpTest`, con un servidor local: qué se guarda y cuánto, los reintentos, el corte, un teléfono sin red y una petición cancelada.
+- Cada cliente comprueba su `User-Agent` en la petición que llega al servidor.
+
+### Pendiente
+
+- Una petición real a MusicBrainz y Cover Art Archive con este código. Desde este equipo ninguna dirección de MetaBrainz contestó el 25 de diciembre (la conexión se cortaba); las demás fuentes sí. Sus normas se leyeron en copias de Internet Archive de ese mes.
+
 ## 25 de diciembre de 2026 · `feat/escucha-en-espanol`: Tu escucha y el recap en español (Claude Code)
 
 ### Cambios
