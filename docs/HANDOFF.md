@@ -1,5 +1,12 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · `docs/fase-2-cerrada`: cierre de la fase 2 (Claude Code)
+
+- Solo documentos. Las tres partes están en `feat/foundation` (`71db9c1`), con la CI en verde: 2.1 (PR #60, ejecución 83), 2.2 (PR #61, ejecución 84) y 2.3 (PR #62, ejecución 85).
+- El árbol fusionado es el mismo que probó la ejecución 85.
+- Pendiente: ver la fase en un teléfono. `v0.1.4-debug` no la incluye, así que hace falta otra pre-release, con autorización del propietario.
+- Pendiente: traducir los textos fijos en inglés de Tu escucha y del recap.
+
 ## 25 de diciembre de 2026 · `feat/evolucion-de-gustos`: fase 2.3, cómo cambian los gustos (Claude Code)
 
 ### Cambios
