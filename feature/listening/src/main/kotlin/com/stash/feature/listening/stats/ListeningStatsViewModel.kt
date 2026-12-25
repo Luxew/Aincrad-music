@@ -9,6 +9,7 @@ import com.stash.core.data.db.dao.ArtistImageDao
 import com.stash.core.data.db.dao.DayCount
 import com.stash.core.data.db.dao.ListeningTotals
 import com.stash.core.data.db.dao.ObsessionRow
+import com.stash.core.data.db.dao.SkippedTrackRow
 import com.stash.core.data.db.dao.TopAlbumRow
 import com.stash.core.data.db.dao.TopArtistRow
 import com.stash.core.data.db.dao.TopTrackRow
@@ -19,6 +20,7 @@ import com.stash.core.data.genre.ArtistWeight
 import com.stash.core.data.genre.TopGenres
 import com.stash.core.data.genre.TopGenresCalculator
 import com.stash.core.data.listening.DayRange
+import com.stash.core.data.listening.ListeningHabitsPreference
 import com.stash.core.data.listening.ListeningHistoryRepository
 import com.stash.core.data.listening.ListeningRange
 import com.stash.core.data.listening.ListeningStatsCalculator
@@ -26,6 +28,7 @@ import com.stash.core.data.listening.ListeningStatsCalculator.Bucket
 import com.stash.core.data.listening.ListeningStatsCalculator.Granularity
 import com.stash.core.data.listening.ListeningStatsCalculator.HeatCell
 import com.stash.core.data.listening.ListeningStatsCalculator.Streak
+import com.stash.core.data.listening.RediscoveredSong
 import com.stash.core.data.mapper.toDomain
 import com.stash.core.media.PlayerRepository
 import com.stash.core.media.streaming.ConnectivityMonitor
@@ -125,6 +128,14 @@ data class ListeningStatsState(
     val newSongs: Int = 0,
     /** The most played of [newSongs]. */
     val bestNewFind: TopTrackRow? = null,
+    /** The liked song played most in the range, when that's twice or more. */
+    val favourite: TopTrackRow? = null,
+    /** Listens of liked songs in the range, out of [totals]. */
+    val likedPlays: Int = 0,
+    /** A song that came back after months without it. */
+    val rediscovered: RediscoveredSong? = null,
+    /** The song skipped most in the range, when that's three times or more. */
+    val mostSkipped: SkippedTrackRow? = null,
     val firstListenDay: Long? = null,
 ) {
     /** Too few listens for charts: the screen shows the total and one line. */
@@ -132,6 +143,9 @@ data class ListeningStatsState(
 
     /** Some listening time is estimated from song length: "about" and a footnote. */
     val estimated: Boolean get() = totals.estimatedPlays > 0
+
+    val hasHighlights: Boolean
+        get() = obsession != null || favourite != null || rediscovered != null || newSongs > 0 || mostSkipped != null
 
     /** The range reaches back to the first listen (or there is none): "new to you" means nothing. */
     val coversWholeHistory: Boolean
@@ -163,6 +177,9 @@ class ListeningStatsViewModel @VisibleForTesting internal constructor(
     private val genreIndex: Flow<ArtistGenreIndex> = flowOf(ArtistGenreIndex.EMPTY),
     /** Asks for genres of newly listened artists ([ArtistGenreRepository.requestRefresh]). */
     requestGenreRefresh: () -> Unit = {},
+    /** Whether streaks and hours are shown ([ListeningHabitsPreference.shown]). */
+    habitsShown: Flow<Boolean> = flowOf(false),
+    private val saveHabits: suspend (Boolean) -> Unit = {},
 ) : ViewModel() {
 
     @Inject
@@ -173,11 +190,20 @@ class ListeningStatsViewModel @VisibleForTesting internal constructor(
         playerRepository: PlayerRepository,
         connectivityMonitor: ConnectivityMonitor,
         genres: ArtistGenreRepository,
+        habits: ListeningHabitsPreference,
     ) : this(
         savedStateHandle, history, artistImages, playerRepository, connectivityMonitor,
         ListeningStatsCalculator.firstDayOfWeek(), Dispatchers.Default,
-        genres.genreIndex, genres::requestRefresh,
+        genres.genreIndex, genres::requestRefresh, habits.shown, habits::setShown,
     )
+
+    /** Streaks and hours: on the screen (true), offered with a card (false), or not read yet (null: neither). */
+    val habits: StateFlow<Boolean?> = habitsShown.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** "Turn on" on the card that offers streaks and hours. */
+    fun showHabits() {
+        viewModelScope.launch { saveHabits(true) }
+    }
 
     init {
         // Opening Your listening fetches genres for artists heard since the last run (a unique,
@@ -383,7 +409,15 @@ class ListeningStatsViewModel @VisibleForTesting internal constructor(
             val wholeHistory = first == null || first >= days.fromDay
             val newSongs = if (wholeHistory) 0 else history.countNewTracksIn(days)
             val best = if (newSongs > 0) history.newTracksIn(days, 1).firstOrNull() else null
-            Highlights(obsession, newSongs, best)
+            Highlights(
+                obsession = obsession,
+                newSongs = newSongs,
+                bestNewFind = best,
+                favourite = history.topLiked(days, 1).firstOrNull()?.takeIf { it.plays >= FAVOURITE_MIN_PLAYS },
+                likedPlays = history.likedPlays(days),
+                rediscovered = history.rediscovered(days),
+                mostSkipped = history.mostSkipped(days, 1).firstOrNull()?.takeIf { it.skips >= SKIPPED_MIN },
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -393,7 +427,10 @@ class ListeningStatsViewModel @VisibleForTesting internal constructor(
     }
 
     private fun ListeningStatsState.with(h: Highlights) =
-        copy(obsession = h.obsession, newSongs = h.newSongs, bestNewFind = h.bestNewFind)
+        copy(
+            obsession = h.obsession, newSongs = h.newSongs, bestNewFind = h.bestNewFind, favourite = h.favourite,
+            likedPlays = h.likedPlays, rediscovered = h.rediscovered, mostSkipped = h.mostSkipped,
+        )
 
     private data class Counts(val totals: ListeningTotals, val dayCounts: List<DayCount>)
 
@@ -405,9 +442,17 @@ class ListeningStatsViewModel @VisibleForTesting internal constructor(
         val genreWeights: List<ArtistWeight>,
     )
 
-    private data class Highlights(val obsession: ObsessionRow?, val newSongs: Int, val bestNewFind: TopTrackRow?) {
+    private data class Highlights(
+        val obsession: ObsessionRow? = null,
+        val newSongs: Int = 0,
+        val bestNewFind: TopTrackRow? = null,
+        val favourite: TopTrackRow? = null,
+        val likedPlays: Int = 0,
+        val rediscovered: RediscoveredSong? = null,
+        val mostSkipped: SkippedTrackRow? = null,
+    ) {
         companion object {
-            val NONE = Highlights(null, 0, null)
+            val NONE = Highlights()
         }
     }
 
@@ -428,6 +473,12 @@ class ListeningStatsViewModel @VisibleForTesting internal constructor(
 
         /** "On repeat" needs a song played at least this often in one day. */
         const val OBSESSION_MIN_PLAYS = 3
+
+        /** "Your favourite" needs the liked song played more than once. */
+        const val FAVOURITE_MIN_PLAYS = 2
+
+        /** "Most skipped" needs this many skips: one or two say nothing about a song. */
+        const val SKIPPED_MIN = 3
     }
 }
 

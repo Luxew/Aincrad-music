@@ -12,6 +12,7 @@ class RecapAvailabilityTest {
 
     private fun month(y: Int, m: Int) = RecapPeriod.MonthOf(y, m)
     private fun d(y: Int, m: Int, day: Int) = LocalDate.of(y, m, day)
+    private fun weekOf(y: Int, m: Int, day: Int) = RecapPeriod.WeekOf.of(d(y, m, day))
 
     @Test fun `mid month the door offers this month so far`() {
         assertThat(RecapAvailability.doorCandidates(d(2026, 10, 18))).containsExactly(month(2026, 10))
@@ -24,9 +25,9 @@ class RecapAvailabilityTest {
     }
 
     @Test fun `December 1 to January 15 the year comes first`() {
-        assertThat(RecapAvailability.doorCandidates(d(2026, 11, 30)).first()).isEqualTo(month(2026, 11))
+        assertThat(RecapAvailability.doorCandidates(d(2026, 11, 29))).containsExactly(month(2026, 11))
         assertThat(RecapAvailability.doorCandidates(d(2026, 12, 1)))
-            .containsExactly(RecapPeriod.YearOf(2026), month(2026, 11), month(2026, 12)).inOrder()
+            .containsExactly(RecapPeriod.YearOf(2026), month(2026, 11), weekOf(2026, 11, 24), month(2026, 12)).inOrder()
         assertThat(RecapAvailability.doorCandidates(d(2026, 12, 20)))
             .containsExactly(RecapPeriod.YearOf(2026), month(2026, 12)).inOrder()
         // January: the year just ended, and December in the first week.
@@ -34,6 +35,17 @@ class RecapAvailabilityTest {
             .containsExactly(RecapPeriod.YearOf(2026), month(2026, 12), month(2027, 1)).inOrder()
         assertThat(RecapAvailability.doorCandidates(d(2027, 1, 15)).first()).isEqualTo(RecapPeriod.YearOf(2026))
         assertThat(RecapAvailability.doorCandidates(d(2027, 1, 16))).containsExactly(month(2027, 1))
+    }
+
+    @Test fun `Monday to Wednesday the door offers last week before this month`() {
+        val last = weekOf(2026, 10, 7) // Oct 5 - 11
+        for (day in 12..14) {
+            assertThat(RecapAvailability.doorCandidates(d(2026, 10, day))).containsExactly(last, month(2026, 10)).inOrder()
+        }
+        assertThat(RecapAvailability.doorCandidates(d(2026, 10, 15))).containsExactly(month(2026, 10))
+        // Last month's own first week keeps last month first.
+        assertThat(RecapAvailability.doorCandidates(d(2026, 11, 2)))
+            .containsExactly(month(2026, 10), weekOf(2026, 10, 26), month(2026, 11)).inOrder()
     }
 
     @Test fun `the first candidate with twenty listens wins`() = runTest {
@@ -50,8 +62,35 @@ class RecapAvailabilityTest {
         assertThat(RecapAvailability.bannerCandidates(d(2026, 10, 18), ListeningRange.Months12)).containsExactly(RecapPeriod.YearOf(2026))
         assertThat(RecapAvailability.bannerCandidates(d(2027, 1, 10), ListeningRange.AllTime)).containsExactly(RecapPeriod.YearOf(2026))
         assertThat(RecapAvailability.bannerCandidates(d(2026, 10, 18), ListeningRange.Days30)).containsExactly(month(2026, 10))
+    }
+
+    @Test fun `the banner offers a week for 7 days, last week's until Wednesday, and the month when neither has enough`() {
+        assertThat(RecapAvailability.bannerCandidates(d(2026, 12, 2), ListeningRange.Days7))
+            .containsExactly(weekOf(2026, 11, 25), weekOf(2026, 12, 2), month(2026, 11), month(2026, 12)).inOrder()
         assertThat(RecapAvailability.bannerCandidates(d(2026, 12, 3), ListeningRange.Days7))
-            .containsExactly(month(2026, 11), month(2026, 12)).inOrder()
+            .containsExactly(weekOf(2026, 12, 3), weekOf(2026, 11, 26), month(2026, 11), month(2026, 12)).inOrder()
+    }
+
+    @Test fun `a week runs Monday to Sunday and has one name across New Year`() {
+        val w = weekOf(2027, 1, 1) // Friday
+        assertThat(w).isEqualTo(RecapPeriod.WeekOf(2026, 53))
+        assertThat(w).isEqualTo(weekOf(2026, 12, 28))
+        assertThat(w).isEqualTo(weekOf(2027, 1, 3))
+        assertThat(weekOf(2027, 1, 4)).isEqualTo(RecapPeriod.WeekOf(2027, 1))
+        assertThat(w.fullRange().fromDay).isEqualTo(d(2026, 12, 28).toEpochDay())
+        assertThat(w.fullRange().toDay).isEqualTo(d(2027, 1, 3).toEpochDay())
+        assertThat(w.dayRange(d(2026, 12, 30).toEpochDay()).toDay).isEqualTo(d(2026, 12, 30).toEpochDay())
+    }
+
+    @Test fun `a week is named by its days`() {
+        val w = weekOf(2026, 10, 14)
+        assertThat(w.title(d(2026, 10, 18).toEpochDay(), Locale.US)).isEqualTo("Your week so far")
+        assertThat(w.title(d(2026, 10, 19).toEpochDay(), Locale.US)).isEqualTo("Your week of Oct 12")
+        assertThat(w.title(d(2027, 2, 1).toEpochDay(), Locale.US)).isEqualTo("Your week of Oct 12, 2026")
+        assertThat(w.name(Locale.US)).isEqualTo("Oct 12 – Oct 18")
+        assertThat(w.longName(Locale.US)).isEqualTo("Oct 12, 2026 – Oct 18, 2026")
+        assertThat(w.headline(Locale.US)).isEqualTo("Your week")
+        assertThat(month(2026, 10).headline(Locale.US)).isEqualTo("October")
     }
 
     @Test fun `titles say so far while the period is running`() {
@@ -69,9 +108,13 @@ class RecapAvailabilityTest {
         assertThat(RecapPeriod.fromRoute("year", 2026, 0)).isEqualTo(RecapPeriod.YearOf(2026))
         assertThat(RecapPeriod.fromRoute("month", 2026, 13)).isNull()
         assertThat(RecapPeriod.fromRoute("month", 0, 3)).isNull()
-        assertThat(RecapPeriod.fromRoute("week", 2026, 1)).isNull()
-        val p = month(2026, 2)
-        assertThat(RecapPeriod.fromRoute(p.kind, p.year, p.monthArg)).isEqualTo(p)
+        assertThat(RecapPeriod.fromRoute("week", 2026, 53)).isEqualTo(RecapPeriod.WeekOf(2026, 53))
+        assertThat(RecapPeriod.fromRoute("week", 2027, 53)).isNull() // 2027 has 52
+        assertThat(RecapPeriod.fromRoute("week", 2026, 0)).isNull()
+        assertThat(RecapPeriod.fromRoute("day", 2026, 1)).isNull()
+        for (p in listOf(month(2026, 2), RecapPeriod.YearOf(2026), RecapPeriod.WeekOf(2026, 2))) {
+            assertThat(RecapPeriod.fromRoute(p.kind, p.year, p.monthArg)).isEqualTo(p)
+        }
     }
 
     @Test fun `December and January boundaries of month ranges`() {
@@ -84,19 +127,22 @@ class RecapAvailabilityTest {
         assertThat(month(2026, 12).inProgress(jan15)).isFalse()
     }
 
-    @Test fun `past recaps list every month with twenty listens, newest first, then finished years`() {
+    @Test fun `past recaps list the last four weeks, then every month with twenty listens, newest first, then finished years`() {
         fun day(y: Int, m: Int, d: Int) = LocalDate.of(y, m, d).toEpochDay()
         val counts = listOf(
             day(2025, 12, 3) to 25, // a qualifying month in a finished year
             day(2026, 8, 9) to 12, day(2026, 8, 20) to 7, // August: 19, not enough
-            day(2026, 9, 2) to 40,
+            day(2026, 9, 2) to 40, // its week is too long ago
+            day(2026, 10, 1) to 20, // the week of Sep 28
+            day(2026, 10, 7) to 19, // one short
             day(2026, 10, 18) to 21, // this month so far
         )
         val past = RecapAvailability.pastRecaps(counts, d(2026, 10, 18))
         assertThat(past.map { it.period }).containsExactly(
+            weekOf(2026, 10, 18), weekOf(2026, 10, 1),
             month(2026, 10), month(2026, 9), month(2025, 12), RecapPeriod.YearOf(2025),
         ).inOrder()
-        assertThat(past.first().plays).isEqualTo(21)
+        assertThat(past.map { it.plays }.take(3)).containsExactly(21, 20, 60).inOrder()
         // This year isn't finished: no "2026" tile yet.
         assertThat(past.map { it.period }).doesNotContain(RecapPeriod.YearOf(2026))
     }

@@ -43,6 +43,11 @@
         <item quantity="one">artist</item>
         <item quantity="other">artists</item>
     </plurals>
+    <!-- Under the number of days with a listen; it takes the streak's place while streaks are off. -->
+    <plurals name="listening_stat_days">
+        <item quantity="one">day listened</item>
+        <item quantity="other">days listened</item>
+    </plurals>
     <!-- Under the streak's number: "1" + "day streak", "5" + "days streak" (owner wording). -->
     <plurals name="listening_stat_streak">
         <item quantity="one">day streak</item>
@@ -84,6 +89,52 @@
     <string name="recap_door_eyebrow">Recap</string>
     <!-- Small line above the card's title on the Stats page. -->
     <string name="recap_door_eyebrow_watch">Watch your recap</string>
+    <!-- The Recap card for one week. %1$s is its Monday ("Dec 14"). -->
+    <string name="recap_door_title_week">Your week of %1$s</string>
+    <!-- The same while the week is still running. -->
+    <string name="recap_door_title_week_so_far">Your week so far</string>
     <!-- What a screen reader says for the Recap card. %1$s is its title ("Your October"), %2$s its line ("11 h · #1 Garden"). -->
     <string name="recap_door_cd">%1$s, %2$s. Opens your recap.</string>
+
+    <!-- Your listening's card that offers streaks and hours, off until the listener turns them on. -->
+    <string name="listening_habits_offer_title">Streaks and times of day</string>
+    <string name="listening_habits_offer_body">See how many days in a row you listen and the hours you do, here, on Home and in your recaps. You can turn it off in Settings › Library &amp; Storage › Listening history.</string>
+    <string name="listening_habits_offer_turn_on">Turn on</string>
+
+    <!-- Your listening's highlights: a small label over a song and a line about it. -->
+    <string name="listening_highlights">Highlights</string>
+    <string name="listening_highlight_on_repeat">On repeat</string>
+    <!-- The song played most in one day. %2$s is the day ("Oct 11"). -->
+    <plurals name="listening_highlight_on_repeat_line">
+        <item quantity="one">%1$d time on %2$s</item>
+        <item quantity="other">%1$d times on %2$s</item>
+    </plurals>
+    <!-- The liked song played most. -->
+    <string name="listening_highlight_favourite">Your favourite</string>
+    <!-- %2$d is the share of all listens that were of liked songs, in percent. -->
+    <plurals name="listening_highlight_favourite_line">
+        <item quantity="one">%1$d play · songs you like are %2$d%% of your listening</item>
+        <item quantity="other">%1$d plays · songs you like are %2$d%% of your listening</item>
+    </plurals>
+    <!-- A song heard again after months without it. -->
+    <string name="listening_highlight_rediscovered">Rediscovered</string>
+    <!-- %1$d months without it (the plural's number); %2$d plays since it came back (always 3 or more). -->
+    <plurals name="listening_highlight_rediscovered_line">
+        <item quantity="one">Back after %1$d month · %2$d plays since</item>
+        <item quantity="other">Back after %1$d months · %2$d plays since</item>
+    </plurals>
+    <string name="listening_highlight_new">New to you</string>
+    <plurals name="listening_highlight_new_title">
+        <item quantity="one">%1$d new song</item>
+        <item quantity="other">%1$d new songs</item>
+    </plurals>
+    <!-- %1$s is the most played new song, %2$s its artist. -->
+    <string name="listening_highlight_new_best">Best find: %1$s · %2$s</string>
+    <string name="listening_highlight_new_plain">First heard in this period</string>
+    <!-- The song skipped most. -->
+    <string name="listening_highlight_skipped">Most skipped</string>
+    <plurals name="listening_highlight_skipped_line">
+        <item quantity="one">Skipped %1$d time</item>
+        <item quantity="other">Skipped %1$d times</item>
+    </plurals>
 </resources>

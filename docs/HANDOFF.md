@@ -1,5 +1,24 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · `feat/estadisticas-y-recap-semanal`: fase 2.2, más cifras y recap semanal (Claude Code)
+
+### Cambios
+
+- **Destacados.** Tu favorita, redescubierta y la más saltada, con sus consultas en `ListeningHistorySql` y la regla de lo redescubierto en `Rediscovery` (Kotlin puro: el SQLite de Android 8 no tiene funciones de ventana).
+- **Recap semanal.** `RecapPeriod.WeekOf`, semanas ISO de lunes a domingo. La ruta usa el argumento del mes para el número de semana.
+- **Rachas y horarios.** `ListeningHabitsPreference`, apagada de inicio. Sin ella no salen en Inicio, en Tu escucha ni en el recap. Se enciende desde una tarjeta de Tu escucha o en Ajustes.
+- **Textos.** Los nuevos van en recursos, en español e inglés. Tu escucha y el recap aún tienen unos 200 textos fijos en inglés, heredados de Stash.
+
+### Pruebas
+
+- `HistoryHighlightsTest` y `RediscoveryTest` (datos), `ListeningHistoryQueryPlanTest` (que las consultas nuevas usen los índices), `RecapAvailabilityTest`, `RecapViewModelTest`, `ListeningStatsViewModelTest` y `YourListeningViewModelTest`.
+- En local, sin fallos: 55 pruebas de `core:data` y 249 de `feature:listening`, esta vez con la JVM en inglés, como en la CI. `feature:settings` compila.
+
+### Pendiente
+
+- Verlo en el teléfono: la tarjeta de rachas y horarios, los destacados y el recap de la semana.
+- 2.3, y traducir los textos fijos de Tu escucha y del recap.
+
 ## 25 de diciembre de 2026 · `feat/historial-local`: fase 2.1, historial íntegro y recap solo local (Claude Code)
 
 ### Punto de partida

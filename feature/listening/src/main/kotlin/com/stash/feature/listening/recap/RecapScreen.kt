@@ -224,7 +224,7 @@ private fun EmptyRecap(s: RecapUiState.Empty, onClose: () -> Unit, onRetry: () -
         Text(s.title, style = RecapType.statement, color = RecapInk.primary)
         Spacer(Modifier.height(10.dp))
         Text(
-            s.message ?: "Not enough listening here for a recap yet. Recaps show up once a month has ${RecapAvailability.MIN_PLAYS} listens.",
+            s.message ?: "Not enough listening here for a recap yet. Recaps show up once a week or a month has ${RecapAvailability.MIN_PLAYS} listens.",
             style = RecapType.body,
             color = RecapInk.secondary,
         )

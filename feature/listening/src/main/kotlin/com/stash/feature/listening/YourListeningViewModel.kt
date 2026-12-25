@@ -6,6 +6,7 @@ import com.stash.core.data.genre.ArtistGenreRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.stash.core.data.listening.DayRange
+import com.stash.core.data.listening.ListeningHabitsPreference
 import com.stash.core.data.listening.ListeningHistoryPreference
 import com.stash.core.data.listening.ListeningHistoryRepository
 import com.stash.core.data.listening.ListeningRange
@@ -34,6 +35,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -81,7 +83,7 @@ data class WeekSummary(
     val estimated: Boolean,
     /** Listening time per day, oldest first, today last (7 values). */
     val bars: List<Long>,
-    /** Consecutive listening days ending today (or yesterday). */
+    /** Consecutive listening days ending today (or yesterday); 0 while streaks are off. */
     val streak: Int,
     /** Different songs heard in the 7 days. */
     val songs: Int = 0,
@@ -113,6 +115,8 @@ class YourListeningViewModel @VisibleForTesting internal constructor(
     genreGate: DailyGate = GenreRefreshGate,
     /** An album's, a playlist's or the Liked list's songs, to play its card ([RecentPlayTracks.tracksFor]). */
     private val cardTracks: suspend (RecentPlay, Boolean) -> List<Track> = { _, _ -> emptyList() },
+    /** Whether streaks are shown ([ListeningHabitsPreference.shown]). */
+    private val habitsShown: Flow<Boolean> = flowOf(false),
 ) : ViewModel() {
 
     @Inject
@@ -123,10 +127,12 @@ class YourListeningViewModel @VisibleForTesting internal constructor(
         connectivityMonitor: ConnectivityMonitor,
         genres: ArtistGenreRepository,
         recentPlayTracks: RecentPlayTracks,
+        habits: ListeningHabitsPreference,
     ) : this(
         history, historyPreference, playerRepository, connectivityMonitor, minuteClock(), Dispatchers.Default,
         { genres.requestRefresh(unmeteredOnly = true) },
         cardTracks = recentPlayTracks::tracksFor,
+        habitsShown = habits.shown,
     )
 
     init {
@@ -157,14 +163,15 @@ class YourListeningViewModel @VisibleForTesting internal constructor(
             emitAll(combine(
                 history.observeTotals(week),
                 history.observeDayCounts(DayRange(minOf(first, week.fromDay), t)),
-            ) { totals, counts ->
+                habitsShown,
+            ) { totals, counts, habits ->
             val byDay = counts.associateBy { it.day }
             val summary = WeekSummary(
                 listenedMs = totals.listenedMs,
                 plays = totals.plays,
                 estimated = totals.estimatedPlays > 0,
                 bars = (week.fromDay..week.toDay).map { byDay[it]?.listenedMs ?: 0L },
-                streak = ListeningStatsCalculator.currentStreak(counts, t)?.days ?: 0,
+                streak = if (habits) ListeningStatsCalculator.currentStreak(counts, t)?.days ?: 0 else 0,
                 songs = totals.songs,
                 today = t,
             )
@@ -179,8 +186,8 @@ class YourListeningViewModel @VisibleForTesting internal constructor(
     }.map { ListeningInsights.mergeSameSongs(it).firstOrNull()?.track?.toDomain() }.distinctUntilChanged()
 
     /**
-     * The Recap card's recap (PHASE3-STORY-SPEC: Dec 1 – Jan 15 the year, a month's first week last
-     * month, else this month so far; each needs 20 listens), read again when today moves on or a
+     * The Recap card's recap ([RecapAvailability.doorCandidates]: Dec 1 – Jan 15 the year, a month's first
+     * week last month, Monday to Wednesday last week, else this month so far; each needs 20 listens), read again when today moves on or a
      * listen lands (the week's totals change). Null on a failed read: the card simply isn't shown.
      */
     private val recap: Flow<RecapOffer?> = today.flatMapLatest { t ->

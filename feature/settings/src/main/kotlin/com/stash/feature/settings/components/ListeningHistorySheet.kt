@@ -71,6 +71,7 @@ fun ListeningHistorySheet(
 ) {
     val paused by viewModel.paused.collectAsStateWithLifecycle()
     val counts by viewModel.counts.collectAsStateWithLifecycle()
+    val habitsShown by viewModel.habitsShown.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var pickingRange by rememberSaveable { mutableStateOf(false) }
     var confirm by remember { mutableStateOf<ClearRequest?>(null) }
@@ -113,14 +114,24 @@ fun ListeningHistorySheet(
             )
             Spacer(Modifier.height(16.dp))
             SettingsGroupCard(
-                rows = listOf<@Composable () -> Unit>({
-                    SettingsToggleRow(
-                        title = stringResource(R.string.settings_listening_history_pause_title),
-                        subtitle = stringResource(R.string.settings_listening_history_pause_subtitle),
-                        checked = paused,
-                        onCheckedChange = viewModel::setPaused,
-                    )
-                }),
+                rows = listOf<@Composable () -> Unit>(
+                    {
+                        SettingsToggleRow(
+                            title = stringResource(R.string.settings_listening_history_pause_title),
+                            subtitle = stringResource(R.string.settings_listening_history_pause_subtitle),
+                            checked = paused,
+                            onCheckedChange = viewModel::setPaused,
+                        )
+                    },
+                    {
+                        SettingsToggleRow(
+                            title = stringResource(R.string.settings_listening_history_habits_title),
+                            subtitle = stringResource(R.string.settings_listening_history_habits_subtitle),
+                            checked = habitsShown,
+                            onCheckedChange = viewModel::setHabitsShown,
+                        )
+                    },
+                ),
             )
             SettingsSectionLabel(stringResource(R.string.settings_listening_history_clear_section))
             SettingsGroupCard(

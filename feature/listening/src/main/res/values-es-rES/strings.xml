@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="listening_title">Tu escucha</string>
+    <string name="listening_open">Abrir Tu escucha</string>
+
+    <string name="listening_recent_album">Álbum · %1$s</string>
+    <plurals name="listening_recent_playlist">
+        <item quantity="one">Playlist · %d canción</item>
+        <item quantity="many">Playlist · %d canciones</item>
+        <item quantity="other">Playlist · %d canciones</item>
+    </plurals>
+    <string name="listening_recent_stream_playlist">Playlist · %1$s</string>
+    <string name="listening_recent_stream_playlist_plain">Playlist</string>
+    <string name="listening_recent_song">Canción · %1$s</string>
+    <string name="listening_recent_liked">Me gusta</string>
+    <string name="listening_recent_playing">Sonando</string>
+
+    <string name="listening_week_eyebrow">Últimos 7 días</string>
+    <string name="listening_about">unos</string>
+    <string name="listening_week_nothing">Nada en los últimos 7 días</string>
+    <string name="listening_week_spoken">Últimos 7 días, %1$s de escucha. %2$s. Abre Tu escucha.</string>
+
+    <plurals name="listening_stat_plays">
+        <item quantity="one">reproducción</item>
+        <item quantity="many">reproducciones</item>
+        <item quantity="other">reproducciones</item>
+    </plurals>
+    <plurals name="listening_stat_songs">
+        <item quantity="one">canción</item>
+        <item quantity="many">canciones</item>
+        <item quantity="other">canciones</item>
+    </plurals>
+    <plurals name="listening_stat_artists">
+        <item quantity="one">artista</item>
+        <item quantity="many">artistas</item>
+        <item quantity="other">artistas</item>
+    </plurals>
+    <plurals name="listening_stat_days">
+        <item quantity="one">día con música</item>
+        <item quantity="many">días con música</item>
+        <item quantity="other">días con música</item>
+    </plurals>
+    <plurals name="listening_stat_streak">
+        <item quantity="one">día seguido</item>
+        <item quantity="many">días seguidos</item>
+        <item quantity="other">días seguidos</item>
+    </plurals>
+    <plurals name="listening_week_streak">
+        <item quantity="one">%1$s día seguido</item>
+        <item quantity="many">%1$s días seguidos</item>
+        <item quantity="other">%1$s días seguidos</item>
+    </plurals>
+
+    <string name="listening_door_top">Top canciones</string>
+    <string name="listening_door_top_range">30 días</string>
+    <string name="listening_door_top_none">Nada en 30 días</string>
+    <string name="listening_door_top_spoken">Top canciones, últimos 30 días. Número 1: %1$s.</string>
+    <string name="listening_door_top_none_spoken">Top canciones, últimos 30 días. Todavía nada.</string>
+    <string name="listening_door_history">Historial</string>
+    <string name="listening_history_paused">En pausa</string>
+    <plurals name="listening_history_today">
+        <item quantity="one">%d reproducción hoy</item>
+        <item quantity="many">%d reproducciones hoy</item>
+        <item quantity="other">%d reproducciones hoy</item>
+    </plurals>
+    <string name="listening_history_last_played">Última escucha: %1$s</string>
+    <string name="listening_door_history_spoken">Historial, %1$s.</string>
+
+    <string name="recap_door_title">Tu recap de %1$s</string>
+    <string name="recap_door_title_so_far">Tu recap de %1$s hasta hoy</string>
+    <string name="recap_door_title_week">Tu semana del %1$s</string>
+    <string name="recap_door_title_week_so_far">Tu semana hasta hoy</string>
+    <string name="recap_door_eyebrow">Recap</string>
+    <string name="recap_door_eyebrow_watch">Mira tu recap</string>
+    <string name="recap_door_cd">%1$s, %2$s. Abre tu recap.</string>
+
+    <string name="listening_habits_offer_title">Rachas y horarios</string>
+    <string name="listening_habits_offer_body">Mira cuántos días seguidos escuchas música y a qué horas, aquí, en Inicio y en tus recaps. Se puede apagar en Ajustes › Biblioteca y almacenamiento › Historial de escucha.</string>
+    <string name="listening_habits_offer_turn_on">Activar</string>
+
+    <string name="listening_highlights">Destacados</string>
+    <string name="listening_highlight_on_repeat">En bucle</string>
+    <plurals name="listening_highlight_on_repeat_line">
+        <item quantity="one">%1$d vez el %2$s</item>
+        <item quantity="many">%1$d veces el %2$s</item>
+        <item quantity="other">%1$d veces el %2$s</item>
+    </plurals>
+    <string name="listening_highlight_favourite">Tu favorita</string>
+    <plurals name="listening_highlight_favourite_line">
+        <item quantity="one">%1$d reproducción · lo que te gusta es el %2$d %% de lo que oyes</item>
+        <item quantity="many">%1$d reproducciones · lo que te gusta es el %2$d %% de lo que oyes</item>
+        <item quantity="other">%1$d reproducciones · lo que te gusta es el %2$d %% de lo que oyes</item>
+    </plurals>
+    <string name="listening_highlight_rediscovered">Redescubierta</string>
+    <plurals name="listening_highlight_rediscovered_line">
+        <item quantity="one">Vuelve tras %1$d mes · %2$d reproducciones desde entonces</item>
+        <item quantity="many">Vuelve tras %1$d meses · %2$d reproducciones desde entonces</item>
+        <item quantity="other">Vuelve tras %1$d meses · %2$d reproducciones desde entonces</item>
+    </plurals>
+    <string name="listening_highlight_new">Nuevo para ti</string>
+    <plurals name="listening_highlight_new_title">
+        <item quantity="one">%1$d canción nueva</item>
+        <item quantity="many">%1$d canciones nuevas</item>
+        <item quantity="other">%1$d canciones nuevas</item>
+    </plurals>
+    <string name="listening_highlight_new_best">El mejor hallazgo: %1$s · %2$s</string>
+    <string name="listening_highlight_new_plain">Escuchadas por primera vez en este periodo</string>
+    <string name="listening_highlight_skipped">La más saltada</string>
+    <plurals name="listening_highlight_skipped_line">
+        <item quantity="one">Saltada %1$d vez</item>
+        <item quantity="many">Saltada %1$d veces</item>
+        <item quantity="other">Saltada %1$d veces</item>
+    </plurals>
+</resources>

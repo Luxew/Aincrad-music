@@ -7,6 +7,7 @@ import com.stash.core.data.db.dao.HistoryRow
 import com.stash.core.data.db.dao.HourCount
 import com.stash.core.data.db.dao.ListeningTotals
 import com.stash.core.data.db.dao.ObsessionRow
+import com.stash.core.data.db.dao.SkippedTrackRow
 import com.stash.core.data.db.dao.TopAlbumRow
 import com.stash.core.data.db.dao.TopArtistRow
 import com.stash.core.data.db.dao.TopTrackRow
@@ -19,6 +20,7 @@ import com.stash.core.data.listening.ListeningDay
 import com.stash.core.data.listening.ListeningHistoryRepository
 import com.stash.core.data.listening.PlayedFrom
 import com.stash.core.data.listening.RecentPlay
+import com.stash.core.data.listening.RediscoveredSong
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -41,6 +43,13 @@ internal class FakeHistory(val today: Long = TODAY) {
 
     /** While set, historyPageNewer waits for it. */
     var newerGate: CompletableDeferred<Unit>? = null
+
+    /** The songs that are liked. */
+    val liked = HashSet<Long>()
+
+    /** The song skipped most, and the one that came back: their rules are the data layer's, tested there. */
+    var mostSkipped: SkippedTrackRow? = null
+    var rediscovered: RediscoveredSong? = null
 
     /** The next historyPage call throws (a failed read). */
     var failNextPage = false
@@ -258,6 +267,12 @@ internal class FakeHistory(val today: Long = TODAY) {
         }
         every { repo.observeHourHistogram(any()) } answers { val r = firstArg<DayRange>(); version.map { hours(r) } }
         coEvery { repo.obsession(any()) } answers { obsession(firstArg()) }
+        coEvery { repo.topLiked(any(), any()) } answers {
+            trackRows(inRange(firstArg()).filter { it.track.id in liked }).take(secondArg())
+        }
+        coEvery { repo.likedPlays(any()) } answers { inRange(firstArg()).count { it.track.id in liked } }
+        coEvery { repo.mostSkipped(any(), any()) } answers { listOfNotNull(mostSkipped) }
+        coEvery { repo.rediscovered(any()) } answers { rediscovered }
         coEvery { repo.artistDays(any()) } answers {
             val r = firstArg<DayRange>()
             inRange(r).groupBy { it.event.localDay!! to it.track.artist.lowercase() }

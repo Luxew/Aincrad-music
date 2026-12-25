@@ -3,6 +3,7 @@ package com.stash.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.stash.core.data.listening.DayRange
+import com.stash.core.data.listening.ListeningHabitsPreference
 import com.stash.core.data.listening.ListeningHistoryPreference
 import com.stash.core.data.listening.ListeningHistoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -51,10 +52,15 @@ class ListeningHistorySettingsViewModel @Inject constructor(
     private val preference: ListeningHistoryPreference,
     /** The Last.fm recap's own copy of scrobbles: "Clear everything" leaves none of it either. */
     private val lastFmRecapStore: com.stash.core.data.lastfm.recap.LastFmRecapStore,
+    private val habits: ListeningHabitsPreference,
 ) : ViewModel() {
 
     /** For the row's subtitle and the sheet's switch. */
     val paused: StateFlow<Boolean> = preference.paused
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** Streaks and the hours of the day, shown or not (off until turned on). */
+    val habitsShown: StateFlow<Boolean> = habits.shown
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     /** Collected by the sheet only: an all-time read, not worth running behind the settings list. */
@@ -74,6 +80,10 @@ class ListeningHistorySettingsViewModel @Inject constructor(
 
     fun setPaused(paused: Boolean) {
         viewModelScope.launch { preference.setPaused(paused) }
+    }
+
+    fun setHabitsShown(shown: Boolean) {
+        viewModelScope.launch { habits.setShown(shown) }
     }
 
     /** Clears every listen on [fromDay]..[toDay] (epoch-days, inclusive). */

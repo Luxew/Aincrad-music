@@ -1017,6 +1017,9 @@
     </plurals>
     <string name="settings_listening_history_pause_title">Pause history</string>
     <string name="settings_listening_history_pause_subtitle">While paused, nothing you play is saved, and nothing is sent to Last.fm or ListenBrainz.</string>
+    <!-- Switch: shows or hides the listening streak and the hours of the day, everywhere they appear. -->
+    <string name="settings_listening_history_habits_title">Streaks and times of day</string>
+    <string name="settings_listening_history_habits_subtitle">Shows your days in a row and the hours you listen on Home, in Your listening and in your recaps.</string>
     <string name="settings_listening_history_clear_section">Clear</string>
     <string name="settings_listening_history_clear_range_title">Clear a date range</string>
     <string name="settings_listening_history_clear_range_subtitle">Pick the first and last day</string>

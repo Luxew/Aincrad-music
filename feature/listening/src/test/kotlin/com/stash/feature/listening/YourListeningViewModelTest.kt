@@ -19,6 +19,7 @@ import io.mockk.slot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -51,12 +52,12 @@ class YourListeningViewModelTest {
 
     @After fun tearDown() = Dispatchers.resetMain()
 
-    private fun TestScope.viewModel(fake: FakeHistory): YourListeningViewModel {
+    private fun TestScope.viewModel(fake: FakeHistory, habits: Boolean = true): YourListeningViewModel {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
         return YourListeningViewModel(
             fake.repository(), preference, player, connectivity, now, dispatcher,
-            cardTracks = { play, _ -> cardSongs(play) },
+            cardTracks = { play, _ -> cardSongs(play) }, habitsShown = flowOf(habits),
         ).also { vm ->
             backgroundScope.launch { vm.state.collect {} }
         }
@@ -158,6 +159,13 @@ class YourListeningViewModelTest {
         val vm = viewModel(fake)
         advanceUntilIdle()
         assertThat(vm.state.value!!.week.streak).isEqualTo(450)
+    }
+
+    @Test fun `the week card has no streak until streaks are on`() = runTest {
+        val vm = viewModel(FakeHistory().apply { fill(days = 5, perDay = 1) }, habits = false)
+        advanceUntilIdle()
+        assertThat(vm.state.value!!.week.streak).isEqualTo(0)
+        assertThat(vm.state.value!!.week.plays).isEqualTo(5)
     }
 
     @Test fun `recently played shows library duplicates of one song once`() = runTest {
