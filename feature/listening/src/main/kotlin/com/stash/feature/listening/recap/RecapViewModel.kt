@@ -101,7 +101,12 @@ class RecapViewModel @VisibleForTesting internal constructor(
     private val musicRepository: MusicRepository,
     private val connectivityMonitor: ConnectivityMonitor,
     private val computeDispatcher: CoroutineDispatcher,
-    /** The Last.fm recap's data (route source "lastfm"); never consulted for Stash's own recap. */
+    /**
+     * Whose listening the story tells. In the app always the phone's own history: the Last.fm recap is out of reach since
+     * phase 2 of the Smart Mix plan (docs/HISTORIAL_LOCAL.md) and goes away in phase 5. Only its tests ask for it.
+     */
+    private val voice: RecapVoice = RecapVoice.Stash,
+    /** The Last.fm recap's data; never consulted for the phone's own recap. */
     private val lastFm: LastFmRecapSource = LastFmRecapSource.None,
 ) : ViewModel() {
 
@@ -116,11 +121,10 @@ class RecapViewModel @VisibleForTesting internal constructor(
         playerRepository: PlayerRepository,
         musicRepository: MusicRepository,
         connectivityMonitor: ConnectivityMonitor,
-        lastFm: LastFmRecapSource,
     ) : this(
         savedStateHandle, history, artistImages, genres.genreIndex, audio,
         recapPreference.muted, recapPreference::setMuted, playerRepository, musicRepository, connectivityMonitor,
-        Dispatchers.Default, lastFm,
+        Dispatchers.Default,
     )
 
     private val period: RecapPeriod? = RecapPeriod.fromRoute(
@@ -128,9 +132,6 @@ class RecapViewModel @VisibleForTesting internal constructor(
         savedStateHandle.get<Int>(ARG_YEAR) ?: 0,
         savedStateHandle.get<Int>(ARG_MONTH) ?: 0,
     )
-
-    /** Whose listening the story tells: the route's source ("lastfm"), else Stash's own. */
-    private val voice: RecapVoice = RecapVoice.of(savedStateHandle.get<String>(ARG_SOURCE))
 
     private val _state = MutableStateFlow<RecapUiState>(RecapUiState.Loading)
     val state: StateFlow<RecapUiState> = _state.asStateFlow()
@@ -467,7 +468,6 @@ class RecapViewModel @VisibleForTesting internal constructor(
         const val ARG_KIND = "kind"
         const val ARG_YEAR = "year"
         const val ARG_MONTH = "month"
-        const val ARG_SOURCE = "source"
 
         /** [quizAnswer] for a skipped quiz. */
         const val QUIZ_SKIPPED = -1

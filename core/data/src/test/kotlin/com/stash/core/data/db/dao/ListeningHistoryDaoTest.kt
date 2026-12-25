@@ -5,9 +5,12 @@ import androidx.test.core.app.ApplicationProvider
 import com.stash.core.data.db.StashDatabase
 import com.stash.core.data.db.entity.ListeningEventEntity
 import com.stash.core.data.db.entity.TrackEntity
+import com.stash.core.data.db.entity.TrackSkipEventEntity
+import com.stash.core.data.listening.DayRange
 import com.stash.core.data.listening.HistoryCursor
 import com.stash.core.data.listening.ListeningDay
 import com.stash.core.data.listening.ListeningHistoryRepository
+import com.stash.core.data.listening.MixesAfterClear
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -20,6 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 
 /**
@@ -443,15 +447,71 @@ class ListeningHistoryDaoTest {
         listen(2, 14)
         events.backfillMissingTrackStats()
 
-        assertEquals(2, dao.deleteDay(10))
+        val repo = ListeningHistoryRepository(dao, { 0L }, { ZoneOffset.UTC })
+        assertEquals(2, repo.deleteDay(10))
         assertEquals(listOf(11L, 12L, 13L, 14L), dao.observeDayCounts(0, 100).first().map { it.day })
-        assertEquals(2, dao.deleteBetween(12, 13))
+        assertEquals(2, repo.deleteRange(DayRange(12, 13)))
         assertEquals(listOf(11L, 14L), dao.observeDayCounts(0, 100).first().map { it.day })
         assertEquals(1, playCount(1).first)
         assertEquals(1, playCount(2).first)
-        assertEquals(2, dao.deleteAll())
+        assertEquals(2, repo.deleteAll())
         assertEquals(0 to null, playCount(1))
         assertEquals(0 to null, playCount(2))
+    }
+
+    @Test fun `clearing days takes their skips too, by the phone's own midnight`() = runTest {
+        track(1, "A", "X")
+        // Lima is five hours behind UTC: day 10 there runs from 05:00 UTC on day 10 to 05:00 UTC on day 11.
+        val zone = ZoneId.of("America/Lima")
+        val midnight = 10 * ListeningDay.MS_PER_DAY + 5 * 3_600_000L
+        suspend fun skip(at: Long) = db.trackSkipEventDao().insert(TrackSkipEventEntity(trackId = 1, skippedAt = at, positionMs = 1_000))
+        suspend fun skips() = db.trackSkipEventDao().countSkipsSince(1, 0)
+        skip(midnight - 1) // the evening before
+        skip(midnight)
+        skip(midnight + ListeningDay.MS_PER_DAY - 1)
+        skip(midnight + ListeningDay.MS_PER_DAY) // the day after
+        listen(1, 10)
+        listen(1, 20)
+        val repo = ListeningHistoryRepository(dao, { 0L }, { zone })
+
+        assertEquals(1, repo.deleteDay(10))
+        assertEquals(2, skips())
+        // One listen deleted says nothing about the skips around it.
+        assertEquals(1, repo.deleteListen(dao.listensOnDays(20, 20).single().event.id))
+        assertEquals(2, skips())
+
+        assertEquals(0, repo.deleteAll())
+        assertEquals(0, skips())
+    }
+
+    @Test fun `the mixes are made again once days or everything went, not for one listen or for nothing`() = runTest {
+        track(1, "A", "X")
+        val one = listen(1, 10)
+        listen(1, 11)
+        listen(1, 12)
+        listen(1, 13)
+        var remade = 0
+        val repo = ListeningHistoryRepository(dao, { 0L }, { ZoneOffset.UTC }, remakeMixes = { remade++ })
+
+        repo.deleteListen(one)
+        repo.deleteDay(50)
+        assertEquals(0, remade)
+        repo.deleteDay(11)
+        assertEquals(1, remade)
+        repo.deleteRange(DayRange(12, 12))
+        assertEquals(2, remade)
+        repo.deleteAll()
+        assertEquals(3, remade)
+        repo.deleteAll()
+        assertEquals(3, remade)
+    }
+
+    @Test fun `mixes switched off stay as they are after a clear`() = runTest {
+        var asked = 0
+        MixesAfterClear(enabled = { false }, enqueue = { asked++ }).remake()
+        assertEquals(0, asked)
+        MixesAfterClear(enabled = { true }, enqueue = { asked++ }).remake()
+        assertEquals(1, asked)
     }
 
     @Test fun `deleteFromOrigin removes only that origin's rows`() = runTest {

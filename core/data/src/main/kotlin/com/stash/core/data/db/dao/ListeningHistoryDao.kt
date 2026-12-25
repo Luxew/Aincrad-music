@@ -431,7 +431,8 @@ interface ListeningHistoryDao {
     //
     // A delete takes the listen's unsent scrobble outcomes with it (listen_submissions cascades)
     // and recomputes play_count / last_played of the songs it touched, so Library's Most played
-    // and Recently played forget it too. Nothing already sent to Last.fm / ListenBrainz / YouTube
+    // and Recently played forget it too. Clearing days or everything takes the skips of that time
+    // as well: they are history too, and the mixes read them. Nothing already sent to Last.fm / ListenBrainz / YouTube
     // Music is touched. These remove this phone's copy only.
 
     /** Deletes one listen. Returns how many rows went (0 or 1). */
@@ -443,23 +444,26 @@ interface ListeningHistoryDao {
         return n
     }
 
-    /** Deletes every listen on [day]. */
-    suspend fun deleteDay(day: Long): Int = deleteBetween(day, day)
-
-    /** Deletes every listen on the days [fromDay]..[toDay]. */
+    /**
+     * Deletes every listen on the days [fromDay]..[toDay], and the skips made from [skippedFromMs] until
+     * [skippedUntilMs] (exclusive): a skip has no local day of its own, so the caller says when those days
+     * start and end ([com.stash.core.data.listening.ListeningDay.startOf]). Returns how many listens went.
+     */
     @Transaction
-    suspend fun deleteBetween(fromDay: Long, toDay: Long): Int {
+    suspend fun deleteBetween(fromDay: Long, toDay: Long, skippedFromMs: Long, skippedUntilMs: Long): Int {
         val trackIds = trackIdsBetween(fromDay, toDay)
         val n = deleteBetweenRaw(fromDay, toDay)
+        deleteSkipsRaw(skippedFromMs, skippedUntilMs)
         recomputeTrackStats(trackIds)
         return n
     }
 
-    /** Deletes the whole history. */
+    /** Deletes the whole history, listens and skips. Returns how many listens went. */
     @Transaction
     suspend fun deleteAll(): Int {
         val trackIds = allTrackIds()
         val n = deleteAllRaw()
+        deleteAllSkipsRaw()
         recomputeTrackStats(trackIds)
         return n
     }
@@ -513,6 +517,12 @@ interface ListeningHistoryDao {
 
     @Query("DELETE FROM listening_events")
     suspend fun deleteAllRaw(): Int
+
+    @Query("DELETE FROM track_skip_events WHERE skipped_at >= :fromMs AND skipped_at < :untilMs")
+    suspend fun deleteSkipsRaw(fromMs: Long, untilMs: Long): Int
+
+    @Query("DELETE FROM track_skip_events")
+    suspend fun deleteAllSkipsRaw(): Int
 
     // ── Day stamps for rows from before v59 (ListeningDayBackfill) ────
 

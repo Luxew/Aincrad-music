@@ -1,5 +1,32 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · `feat/historial-local`: fase 2.1, historial íntegro y recap solo local (Claude Code)
+
+### Punto de partida
+
+- El propietario pidió empezar la fase 2 mientras prueba `v0.1.4-debug`. La fase va en tres PR: este, las estadísticas y el recap semanal (2.2) y la evolución de los gustos (2.3).
+- La revisión encontró que las lecturas de Last.fm ya estaban cortadas desde la fase 1. Solo quedaba a la vista el grupo «On Last.fm» de los recaps anteriores.
+- También encontró dos huecos al borrar historial: los saltos (`track_skip_events`) no se borraban nunca y las mezclas no cambiaban hasta el día siguiente.
+
+### Cambios
+
+- **Recap.** Se quita «On Last.fm» de Tu escucha y el origen de la ruta del recap: siempre cuenta el historial del teléfono. El código de Last.fm se queda sin entradas hasta la fase 5.
+- **Borrado.** `ListeningHistoryDao.deleteBetween` y `deleteAll` borran también los saltos. Un salto no guarda su día local, así que el repositorio calcula el principio y el final de esos días en la zona del teléfono.
+- **Mezclas.** `MixesAfterClear` pide rehacerlas tras borrar días o todo, si están encendidas. Borrar una sola escucha espera a la actualización diaria.
+- **Documento.** `docs/HISTORIAL_LOCAL.md`.
+
+### Pruebas
+
+- `HistoryFiguresMatchEventsTest`: 500 escuchas y 60 saltos inventados con una semilla fija. Cada cifra se calcula aparte, sin el SQL de la app, y se compara en cinco periodos; se repite tras cada tipo de borrado y al cerrar y abrir la base.
+- `HistorySurvivesMigrationsTest`: historiales de la v58 y la v59 abiertos con todas las migraciones.
+- `ListeningHistoryDaoTest`: los saltos según la medianoche de Lima, y cuándo se rehacen las mezclas.
+- `LastFmRecapViewModelTest`: el recap que abre la app no consulta Last.fm, ni con un enlace antiguo que lo pida.
+- En local: 70 pruebas de `core:data`, sin fallos. De las 239 de `feature:listening` fallan 5, y solo por el idioma de este equipo: esperan «October» y Windows en español da «octubre». La CI corre en inglés y decide.
+
+### Pendiente
+
+- 2.2 y 2.3. El importador de Last.fm de Tu registro sigue oculto y se decide en la fase 5 (auditoría, 6.2).
+
 ## 23 de diciembre de 2026 · `chore/prerelease-0.1.4`: versión 0.1.4 para probar los bloques C y D (Claude Code)
 
 ### Punto de partida

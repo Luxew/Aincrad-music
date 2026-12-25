@@ -38,6 +38,9 @@ class ArtistGenreDaoTest {
     private val now = 1_800_000_000_000L
     private var nextTrackId = 1L
 
+    /** The repository asks for the mixes to be made again after a clear: not what these tests look at. */
+    private val noMixes = com.stash.core.data.listening.MixesAfterClear(enabled = { false }, enqueue = {})
+
     @Before fun setUp() {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), StashDatabase::class.java)
             .allowMainThreadQueries()
@@ -187,7 +190,7 @@ class ArtistGenreDaoTest {
         val shelves = com.stash.core.data.home.HomeShelfStore(shelvesDir)
         shelves.write("new_from_artists", kotlinx.serialization.serializer<String>(), "Drake")
         // The repository as Hilt builds it.
-        val history = com.stash.core.data.listening.ListeningHistoryRepository(db.listeningHistoryDao(), dao, shelves)
+        val history = com.stash.core.data.listening.ListeningHistoryRepository(db.listeningHistoryDao(), dao, shelves, noMixes)
 
         assertEquals(2, history.deleteAll())
 
@@ -205,7 +208,7 @@ class ArtistGenreDaoTest {
         shelves.write("new_from_artists", text, "Drake")
         shelves.write("because_you_like", text, "Song 1")
         // The repository as Hilt builds it.
-        val history = com.stash.core.data.listening.ListeningHistoryRepository(db.listeningHistoryDao(), dao, shelves)
+        val history = com.stash.core.data.listening.ListeningHistoryRepository(db.listeningHistoryDao(), dao, shelves, noMixes)
 
         // A delete that deletes nothing leaves it
         assertEquals(0, history.deleteDay(0))

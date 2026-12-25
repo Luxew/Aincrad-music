@@ -5,15 +5,13 @@ import com.stash.core.data.lastfm.recap.LastFmRecapException
 import com.stash.feature.listening.recap.lastfm.LastFmRecapProgress
 import java.util.Locale
 
-/** Whose listening a Recap story tells: Stash's own history, or the user's Last.fm scrobbles. */
-enum class RecapSource(val routeValue: String) {
-    STASH("stash"),
-    LASTFM("lastfm");
+/** Whose listening a Recap story tells. */
+enum class RecapSource {
+    /** The phone's own history: every recap the app offers. */
+    STASH,
 
-    companion object {
-        /** The route's source argument; anything else (or none) is Stash's own recap. */
-        fun of(value: String?): RecapSource = entries.firstOrNull { it.routeValue == value } ?: STASH
-    }
+    /** The user's Last.fm scrobbles: nothing in the app opens it since phase 2 of the Smart Mix plan; phase 5 deletes it. */
+    LASTFM,
 }
 
 /**
@@ -50,8 +48,6 @@ data class RecapVoice(val source: RecapSource) {
     companion object {
         val Stash = RecapVoice(RecapSource.STASH)
         val LastFm = RecapVoice(RecapSource.LASTFM)
-
-        fun of(routeValue: String?): RecapVoice = RecapVoice(RecapSource.of(routeValue))
     }
 }
 
