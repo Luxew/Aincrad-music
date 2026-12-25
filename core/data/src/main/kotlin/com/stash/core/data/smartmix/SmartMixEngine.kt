@@ -4,6 +4,8 @@ import com.stash.core.common.primaryArtist
 import com.stash.core.data.recs.ArtistFamily
 import com.stash.core.data.recs.ArtistKey
 import com.stash.core.data.recs.SongKey
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlin.random.Random
 
 /** What counts, and how much, when a mix chooses. First values of docs/SMART_MIX.md: guesses to adjust by listening. */
@@ -33,19 +35,36 @@ data class SongFacts(
     val discovery: Double? = null,
 )
 
-/** Why a song is in a mix. Only what is known: a guess is never written as a fact. */
+/** Why a song is in a mix. Only what is known: a guess is never written as a fact. Kept with the mix: a name here stays. */
+@Serializable
 sealed interface MixReason {
     /** By an artist the mix started from. */
+    @Serializable @SerialName("seed")
     data class BySeed(val artist: String) : MixReason
 
     /** By an artist near these seeds. */
+    @Serializable @SerialName("near_artist")
     data class NearArtist(val seeds: List<String>) : MixReason
 
     /** Found next to this song. */
+    @Serializable @SerialName("near_song")
     data class NearSong(val title: String) : MixReason
 
-    /** Of this genre, which the seed is too. */
+    /** Of this genre, which the seed, or the mix, is too. */
+    @Serializable @SerialName("genre")
     data class SameGenre(val genre: String) : MixReason
+
+    /** The listener liked it. */
+    @Serializable @SerialName("liked")
+    data object Liked : MixReason
+
+    /** The listener has played it this many times. */
+    @Serializable @SerialName("played")
+    data class PlayedOften(val times: Int) : MixReason
+
+    /** By an artist the listener plays or likes a lot. */
+    @Serializable @SerialName("favourite")
+    data class Favourite(val artist: String) : MixReason
 }
 
 /** A song that may enter a mix, with its marks. [score] is without the diversity share, which depends on what plays before it. */
@@ -77,16 +96,20 @@ object SmartMixEngine {
             weights.preference * (facts.preference ?: NEUTRAL) +
             weights.discovery * (facts.discovery ?: NEUTRAL)
 
-    /** [song] marked for a mix whose dice for today are [daySeed]: the same all day, others tomorrow. */
+    /**
+     * [song] marked for a mix whose dice are [daySeed]: a radio's are the same all day and others tomorrow. [swing] is how
+     * far they move it.
+     */
     fun candidate(
         song: FoundSong,
         facts: SongFacts,
         reason: MixReason,
         daySeed: Long,
         weights: MixWeights = MixWeights(),
+        swing: Double = DAILY_SWING,
     ): MixCandidate {
         val dice = Random(daySeed xor SongKey.of(song.artist, song.title).hashCode().toLong()).nextDouble(-1.0, 1.0)
-        return MixCandidate(song, facts, reason, score(facts, weights) + DAILY_SWING * dice)
+        return MixCandidate(song, facts, reason, score(facts, weights) + swing * dice)
     }
 }
 

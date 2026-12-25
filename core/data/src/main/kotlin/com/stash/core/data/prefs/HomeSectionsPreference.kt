@@ -78,7 +78,14 @@ enum class HomeSection(val key: String) {
      * (Moods & moments, key "moods", was a Home section in unreleased builds; it moved to the Search tab before it
      * shipped. A saved order or hidden set still naming it drops it through [fromKey], and the next write leaves it out.)
      */
-    BECAUSE_YOU_LIKE("because_you_like");
+    BECAUSE_YOU_LIKE("because_you_like"),
+
+    /**
+     * The mixes made on the phone (docs/SMART_MIX.md): Weekly Mix, Discover Mix, My Taste and one for each of the
+     * listener's genres ([com.stash.core.data.smartmix.MixRepository]). Home shows nothing until there is one. Above
+     * Because you like: a whole mix before rows of single songs.
+     */
+    SMART_MIX("smart_mix");
 
     companion object {
         fun fromKey(key: String): HomeSection? = entries.firstOrNull { it.key == key }
@@ -130,6 +137,10 @@ internal val ADDED_SECTION_ANCHORS: List<Pair<HomeSection, List<HomeSection>>> =
     // Above the other new shelves wherever they are (a saved order may hold them already), else above the catalogs
     HomeSection.BECAUSE_YOU_LIKE to listOf(
         HomeSection.NEW_FROM_ARTISTS,
+        HomeSection.NEW_RELEASES, HomeSection.QOBUZ_PLAYLISTS, HomeSection.TOP_ALBUMS,
+    ),
+    HomeSection.SMART_MIX to listOf(
+        HomeSection.BECAUSE_YOU_LIKE, HomeSection.NEW_FROM_ARTISTS,
         HomeSection.NEW_RELEASES, HomeSection.QOBUZ_PLAYLISTS, HomeSection.TOP_ALBUMS,
     ),
 )

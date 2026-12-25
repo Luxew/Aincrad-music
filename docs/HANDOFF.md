@@ -1,5 +1,35 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · `feat/smart-mix-mezclas`: mezclas guardadas, fase 4.2 (Claude Code)
+
+- La 4.1 se fusionó en `feat/foundation` en `d065f07` (PR #76), con la ejecución 95 en verde.
+
+### Cambios
+
+- **Room 87 → 88**, con dos tablas: `mix_runs` (cada vez que se hizo una mezcla: fecha, semilla, de qué se hizo y si es la que se ve) y `mix_run_songs` (sus canciones y las que se quedaron cerca). La migración añade y no cambia nada de lo que había.
+- **`SmartMixBuilder`** hace las mezclas:
+  - **My Taste**: lo que te gusta y lo que más has oído, con todo tu historial. Nada nuevo.
+  - **Weekly Mix**: los artistas y canciones de los últimos siete días y lo que está cerca. Si has oído poco esa semana, mira más atrás y lo dice.
+  - **Discover Mix**: canciones que apenas has oído, o nunca, de tus artistas o cercanas a ellos.
+  - **Genre Mix**: solo canciones que se sabe que son de ese género, por sus etiquetas o las de su artista.
+- **`MixRepository`**: guarda, regenera, vuelve a la anterior y pone la mezcla en una playlist. Si una mezcla sale con menos de diez canciones, se queda la que había.
+- **`SmartMixWorker`**: una vez al día, sin exigir conexión. Si no la hay, espera unos días y después hace la mezcla con lo que hay en el teléfono.
+- **Explore**: la sección «Mezclas», que se puede mover u ocultar como las demás. Una pulsación abre la mezcla; mantener pulsado, su menú.
+- **Status**: My Taste, junto a lo que escuchas.
+
+### Lo que no cambia
+
+- Daily Discover y las mezclas del Mix Builder siguen igual hasta la 4.4.
+- Las mezclas no añaden canciones a la biblioteca ni descargan nada. Una canción que no tenías solo se guarda para poder sonar dentro de la mezcla.
+
+### Comprobado
+
+- En este equipo compilan `core:data` y sus pruebas, y queda exportado el esquema 88. La CI del PR ejecuta todas las pruebas y construye el APK: sin ella en verde no se fusiona.
+
+### Sin comprobar
+
+- Ninguna mezcla se ha visto ni oído en un teléfono.
+
 ## 25 de diciembre de 2026 · `feat/smart-mix-radios`: radios sin Last.fm, fase 4.1 (Claude Code)
 
 ### Punto de partida

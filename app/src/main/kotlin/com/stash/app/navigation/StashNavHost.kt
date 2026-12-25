@@ -273,6 +273,11 @@ private fun StashNavGraph(
                         onOpenNowPlaying = { playerSheet?.expand() },
                     )
                 },
+                myTasteSection = {
+                    com.stash.feature.home.mixes.MyTasteSection(
+                        onOpen = { id -> navController.navigate(PlaylistDetailRoute(id)) { launchSingleTop = true } },
+                    )
+                },
                 recordMixesSection = {
                     RecordMixesSection(
                         // Only from Status itself: two quick taps on two cards open one page (a single-top second would

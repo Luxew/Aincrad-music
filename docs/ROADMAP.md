@@ -159,8 +159,8 @@ Va en cuatro PR, que siguen los commits 12 y 13 de la [auditoría](AUDITORIA_SMA
 
 | Parte | Trabajo | Estado |
 |---|---|---|
-| 4.1 | Radio de artista y de canción sin Last.fm: los candidatos salen de la biblioteca, YouTube Music y ListenBrainz, y un motor propio los puntúa y los ordena. La biblioteca va primero. Sin red, la radio sale de lo que hay en el teléfono. | En curso |
-| 4.2 | My Taste, Weekly Mix, Genre Mix y Discover Mix, guardadas con su fecha, su semilla y la mezcla anterior. Se ven en Explore y en Status. | Pendiente |
+| 4.1 | Radio de artista y de canción sin Last.fm: los candidatos salen de la biblioteca, YouTube Music y ListenBrainz, y un motor propio los puntúa y los ordena. La biblioteca va primero. Sin red, la radio sale de lo que hay en el teléfono. | Hecho (PR #76) |
+| 4.2 | My Taste, Weekly Mix, Genre Mix y Discover Mix, guardadas con su fecha, su semilla y la mezcla anterior. Se ven en Explore y en Status. | En curso |
 | 4.3 | «¿Por qué?», los controles y «Descubrimiento». | Pendiente |
 | 4.4 | Daily Discover y las mezclas del Mix Builder dejan de depender de Last.fm. Un interruptor por fuente, «Solo local» y Similar Artists. | Pendiente |
 

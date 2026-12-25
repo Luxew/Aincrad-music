@@ -1,8 +1,6 @@
 package com.stash.core.data.smartmix
 
 import com.stash.core.common.primaryArtist
-import com.stash.core.data.db.dao.TrackBlocklistDao
-import com.stash.core.data.db.dao.TrackSkipEventDao
 import com.stash.core.data.library.duplicates.DuplicateRules
 import com.stash.core.data.prefs.RadioDepthPreference
 import com.stash.core.data.radio.OnPhoneRadio
@@ -24,18 +22,13 @@ import com.stash.core.data.recs.ArtistKey
 import com.stash.core.data.recs.DailyShuffle
 import com.stash.core.data.recs.Freshness
 import com.stash.core.data.recs.SongKey
-import com.stash.core.model.MusicSource
 import com.stash.core.model.Track
 import com.stash.core.model.YouTubeVideoId
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -62,8 +55,7 @@ class SmartRadioEngine @Inject constructor(
     providers: Set<@JvmSuppressWildcards CandidateProvider>,
     private val families: ArtistFamilies,
     private val freshness: Freshness,
-    private val skips: TrackSkipEventDao,
-    private val blocklist: TrackBlocklistDao,
+    private val limits: MixLimits,
     private val depthPreference: RadioDepthPreference,
     private val playable: PlayableNow,
 ) : RadioEngine, RadioPreviewer, OnPhoneRadio {
@@ -123,6 +115,18 @@ class SmartRadioEngine @Inject constructor(
         )
     }
 
+    /**
+     * A mix from the same songs a station would play, all at once: [size] of them in order, and the best [spare] it left
+     * out. [rules] bend the station.
+     */
+    suspend fun mix(
+        seed: RadioSeed, depth: RadioDepth, onPhone: Boolean, size: Int, spare: Int, rules: StationRules,
+    ): Pair<List<MixCandidate>, List<MixCandidate>> {
+        val station = Station(seed, depth, onPhone, rules)
+        station.prepare()
+        return station.choose(size) to station.left(spare)
+    }
+
     /** How near an artist should be, for how far the listener wants to go: 0..1 of what they said it is. */
     private fun RadioDepth.wants(closeness: Double): Double = when (this) {
         RadioDepth.CLOSE -> closeness
@@ -137,7 +141,12 @@ class SmartRadioEngine @Inject constructor(
         RadioDepth.FAR -> 0.2
     }
 
-    private inner class Station(seed: RadioSeed, private val depth: RadioDepth, private val onPhone: Boolean) : RadioStation {
+    private inner class Station(
+        seed: RadioSeed,
+        private val depth: RadioDepth,
+        private val onPhone: Boolean,
+        private val rules: StationRules = StationRules(),
+    ) : RadioStation {
 
         private val startedAt = now()
 
@@ -161,10 +170,10 @@ class SmartRadioEngine @Inject constructor(
                 .take(MAX_SEED_ARTISTS)
         }
 
-        private val daySeed = DailyShuffle.seed(
+        private val daySeed = rules.dice ?: DailyShuffle.seed(
             DailyShuffle.stationKey(seedArtists.map { it.name } + seedSongs.map { "${it.artist}\u0002${it.title}" }), today(),
         )
-        private val order = MixOrder()
+        private val order = MixOrder(rules.weights)
 
         private var shelf = LibraryShelf.EMPTY
         private var seedFamilies: List<ArtistFamily> = emptyList()
@@ -175,8 +184,7 @@ class SmartRadioEngine @Inject constructor(
         private val byGenreOnly = HashSet<String>() // artist keys nobody but the genres put near
 
         private var heard: Map<String, Long> = emptyMap()
-        private var excluded: Set<String> = emptySet()
-        private var blockedVideos: Set<String> = emptySet()
+        private var barred = Barred.NOTHING
 
         private val own = LinkedHashMap<String, MixCandidate>() // the seeds' songs, by song key
         private val pool = LinkedHashMap<String, MixCandidate>() // everyone else's
@@ -203,15 +211,8 @@ class SmartRadioEngine @Inject constructor(
          * What [source] answers in time; nothing when it fails. One that was slow is given little time from then on: a
          * station must not wait again and again for a source that is down.
          */
-        private suspend fun <T> ask(source: MixSource, atMostMs: Long = WAIT_MS, question: suspend () -> List<T>): List<T> = try {
-            withTimeoutOrNull(if (onPhone || source in slow) SHORT_WAIT_MS else atMostMs) { question() }
-                ?: emptyList<T>().also { slow += source }
-        } catch (e: CancellationException) {
-            currentCoroutineContext().ensureActive()
-            emptyList() // The source gave up by itself.
-        } catch (e: Exception) {
-            emptyList()
-        }
+        private suspend fun <T> ask(source: MixSource, atMostMs: Long = WAIT_MS, question: suspend () -> List<T>): List<T> =
+            inTime(if (onPhone || source in slow) SHORT_WAIT_MS else atMostMs, question) ?: emptyList<T>().also { slow += source }
 
         suspend fun prepare() = coroutineScope {
             // MusicBrainz takes one question a second: the station waits a moment for the seeds' families, and a lookup
@@ -219,9 +220,7 @@ class SmartRadioEngine @Inject constructor(
             val familyJobs = seedArtists.map { async { families.within(it.name, if (onPhone) SHORT_WAIT_MS else FAMILY_WAIT_MS) } }
             val shelfJob = async { library.read(onPhone) }
             val heardJob = async { freshness.heard() }
-            val bannedJob = async { skips.getEarlySkipBannedCanonicalKeys(BAN_SKIPS, now() - BAN_WINDOW_MS, Freshness.EARLY_SKIP_MS) }
-            val blockedJob = async { blocklist.getAllKeys() }
-            val blockedVideosJob = async { blocklist.getAllYoutubeIds() }
+            val barredJob = async { limits.read() }
             val artistJobs = seedArtists.flatMap { s ->
                 providers.map { p -> async { s to ask(p.source) { p.relatedArtists(s, depth) } } }
             }
@@ -229,8 +228,7 @@ class SmartRadioEngine @Inject constructor(
                 providers.map { p -> async { s to ask(p.source) { p.relatedSongs(s) } } }
             }
             heard = heardJob.await()
-            excluded = (bannedJob.await() + blockedJob.await()).toSet()
-            blockedVideos = blockedVideosJob.await().toSet()
+            barred = barredJob.await()
             shelf = shelfJob.await()
             seedFamilies = familyJobs.awaitAll()
             seedGenres = genresOfSeeds()
@@ -322,7 +320,7 @@ class SmartRadioEngine @Inject constructor(
 
         /** Puts a song where it belongs, unless it is banned, blocked or already in. */
         private fun file(c: MixCandidate, into: MutableMap<String, MixCandidate>) {
-            if (c.songKey in excluded || c.song.videoId in blockedVideos || c.songKey in emitted) return
+            if (c in barred || c.songKey in emitted) return
             if (c.songKey in own || c.songKey in pool) return
             if (c.songKey in heard) heardLately.putIfAbsent(c.songKey, c) else into[c.songKey] = c
         }
@@ -335,6 +333,7 @@ class SmartRadioEngine @Inject constructor(
             reason: (genres: Map<String, Double>) -> MixReason,
         ) {
             val m = marks[song.row.id] ?: return
+            if (!rules.takes(song, m)) return
             val facts = SongFacts(
                 relation = relation,
                 genre = GenreLikeness.of(m.genres, seedGenres),
@@ -342,7 +341,7 @@ class SmartRadioEngine @Inject constructor(
                 preference = shelf.preference(song.row.artist, m.genres, DuplicateRules.isLiked(song.row)),
                 discovery = m.discovery,
             )
-            file(SmartMixEngine.candidate(song.found(), facts, reason(m.genres), daySeed), into)
+            file(SmartMixEngine.candidate(song.found(), facts, reason(m.genres), daySeed, rules.weights), into)
         }
 
         /** Songs from outside: the listener's own copy when there is one, already read by [mark]. */
@@ -356,7 +355,7 @@ class SmartRadioEngine @Inject constructor(
                 preference = shelf.preference(song.artist, genres, liked = false),
                 discovery = 1.0,
             )
-            file(SmartMixEngine.candidate(song, facts, reason, daySeed), into)
+            file(SmartMixEngine.candidate(song, facts, reason, daySeed, rules.weights), into)
         }
 
         /** The songs found next to a seed song. */
@@ -373,7 +372,7 @@ class SmartRadioEngine @Inject constructor(
         /** What it started from: its songs, and the listener's by its artists. */
         private suspend fun addSeedSongs() {
             seedSongs.firstOrNull()?.let { seedQueue += it }
-            seedQueue += seedSongs.drop(1).shuffled(Random(daySeed)).filter { SongKey.of(it.artist, it.title) !in heard }
+            seedQueue += seedSongs.drop(1).shuffled(Random(daySeed)).filter { rules.replaysSeeds || SongKey.of(it.artist, it.title) !in heard }
             for ((s, family) in seedArtists.zip(seedFamilies)) {
                 val all = shelf.songsBy(s.name)
                 val theirs = some(all, MAX_SEED_LIBRARY)
@@ -463,7 +462,12 @@ class SmartRadioEngine @Inject constructor(
             }
         }
 
-        suspend fun next(size: Int): List<Track> {
+        suspend fun next(size: Int): List<Track> = choose(size).map { c ->
+            c.song.asTrack().also { if (c.reason !is MixReason.BySeed) nearByTrack[it.id] = nearOf(c) }
+        }
+
+        /** The next [size] songs, or fewer when it runs out. */
+        suspend fun choose(size: Int): List<MixCandidate> {
             if (position > 0) {
                 learnFromSkips()
                 // A family lookup that outlasted the start has landed by now.
@@ -477,17 +481,19 @@ class SmartRadioEngine @Inject constructor(
             if (position > 0) unanswered = 0
             // The connection can go while a station plays: what is on the phone goes on.
             val phone = onPhone || playable.onPhoneOnly()
-            val out = ArrayList<Track>(size)
+            val out = ArrayList<MixCandidate>(size)
             while (out.size < size) {
                 val c = pick(phone) ?: break
-                val track = c.track()
-                if (track.youtubeId?.let { !emitted.add("vid:$it") } == true) continue // two titles, one video
-                if (c.reason !is MixReason.BySeed) nearByTrack[track.id] = nearOf(c)
-                out += track
+                if (c.song.videoId?.let { !emitted.add("vid:$it") } == true) continue // two titles, one video
+                out += c
                 position++
             }
             return out
         }
+
+        /** The best [count] of the songs it hasn't played. */
+        fun left(count: Int): List<MixCandidate> =
+            (own.values + pool.values).filter { it.playsNow(onPhone) }.sortedByDescending { it.score }.take(count)
 
         override suspend fun nextBatch(): List<Track> = next(BATCH)
 
@@ -502,7 +508,7 @@ class SmartRadioEngine @Inject constructor(
 
         /** The song for the next place, already placed; null when the station is over. */
         private suspend fun pick(phone: Boolean): MixCandidate? {
-            val seedTurn = StationPlan.isSeedSlot(position)
+            val seedTurn = rules.seedEvery?.let { position % it == 0 } ?: StationPlan.isSeedSlot(position)
             val c = (if (seedTurn) seedPick(phone) ?: otherPick(phone) else otherPick(phone) ?: seedPick(phone))
                 ?: heardPick(phone) ?: return null
             emitted += c.songKey
@@ -541,7 +547,7 @@ class SmartRadioEngine @Inject constructor(
         private suspend fun otherPick(phone: Boolean): MixCandidate? {
             while (true) {
                 val (mine, new) = pool.values.filter { it.playsNow(phone) }.partition { it.inLibrary }
-                val ownTurn = phone || othersOwn < depth.ownShare() * (others + 1)
+                val ownTurn = phone || othersOwn < (rules.ownShare ?: depth.ownShare()) * (others + 1)
                 kept(if (ownTurn) mine else new)?.let { return it }
                 // New songs' turn and none fits: more artists before the listener's own take the place.
                 if (!ownTurn && fetchMore()) continue
@@ -558,20 +564,6 @@ class SmartRadioEngine @Inject constructor(
         private fun heardPick(phone: Boolean): MixCandidate? = order.best(
             heardLately.values.filter { it.playsNow(phone) }.sortedBy { heard[it.songKey] ?: 0L }.take(BATCH),
         )
-
-        private fun MixCandidate.track(): Track = song.track ?: song.videoId.orEmpty().let { video ->
-            Track(
-                id = video.hashCode().toLong(),
-                title = song.title,
-                artist = song.artist,
-                album = song.album,
-                durationMs = song.durationMs,
-                albumArtUrl = song.artUrl ?: video.takeIf(YouTubeVideoId::isValid)?.let { "https://i.ytimg.com/vi/$it/maxresdefault.jpg" },
-                youtubeId = video,
-                source = MusicSource.YOUTUBE,
-                isStreamable = true,
-            )
-        }
 
         private fun nearOf(c: MixCandidate): List<String> =
             (c.reason as? MixReason.NearArtist)?.seeds ?: ranked.firstOrNull { it.key == c.artistKey }?.near?.toList().orEmpty()
@@ -624,8 +616,6 @@ class SmartRadioEngine @Inject constructor(
         const val FAMILY_WAIT_MS = 3_000L
         const val MAX_UNANSWERED = 2
 
-        const val BAN_SKIPS = 3
-        const val BAN_WINDOW_MS = 90L * 24 * 60 * 60 * 1000
         const val PREVIEW_SONGS = 3
         const val LEANS = 4
         const val PREVIEW_KEPT_MS = 10L * 60 * 1000

@@ -15,6 +15,9 @@ class PlayableNow @Inject constructor(
     @ApplicationContext private val context: Context,
     private val streaming: StreamingPreference,
 ) {
+    /** Whether the listener streams at all: off in Download mode, whatever the connection. */
+    suspend fun streams(): Boolean = streaming.current()
+
     /**
      * True in Download mode, without a connection, and on mobile data when the listener doesn't let it stream: what isn't
      * on the phone would only be skipped, so a mix leaves it out.

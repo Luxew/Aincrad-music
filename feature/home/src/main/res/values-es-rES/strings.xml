@@ -2,4 +2,36 @@
 <resources>
     <!-- El botón con aspecto de campo de búsqueda de Explore, que abre Buscar. -->
     <string name="home_explore_search_hint">Busca canciones, artistas y álbumes</string>
+
+    <!-- Las mezclas que se hacen en el teléfono: una fila en Inicio y My Taste en Status -->
+    <string name="home_section_smart_mixes">Mezclas</string>
+    <string name="home_section_my_taste">Lo que más te gusta</string>
+    <string name="home_smart_making">Haciéndola…</string>
+    <string name="home_smart_discover_note">Canciones que apenas conoces</string>
+    <string name="home_smart_taste_note">Tus canciones de siempre</string>
+    <!-- %1$s son unos días: «19 – 25 dic» -->
+    <string name="home_smart_weekly_about">Con lo que escuchaste (%1$s) y lo que se le parece.</string>
+    <string name="home_smart_discover_about">Canciones que apenas has oído, o nunca, de los artistas que más escuchas y de otros cercanos.</string>
+    <string name="home_smart_taste_about">Tus favoritas y lo que más has escuchado en todo tu historial. Nada nuevo.</string>
+    <!-- %1$s es un género: «Shoegaze» -->
+    <string name="home_smart_genre_about">Canciones etiquetadas como %1$s, o de artistas de ese género.</string>
+    <!-- %1$s es una fecha con hora -->
+    <string name="home_smart_made_at">Hecha el %1$s</string>
+    <string name="home_smart_made_on_phone_at">Hecha el %1$s, solo con lo que había en el teléfono</string>
+    <string name="home_smart_play">Reproducir</string>
+    <string name="home_smart_renew">Hacer otra</string>
+    <string name="home_smart_earlier">Volver a la anterior</string>
+    <string name="home_smart_later">Ir a la más nueva</string>
+    <!-- Avisos; %1$s es el nombre de la mezcla -->
+    <string name="home_smart_made">%1$s: lista</string>
+    <string name="home_smart_not_made">No hay música suficiente para otra %1$s. Se queda la que tenías.</string>
+    <string name="home_smart_changed">%1$s ahora suena con la otra lista</string>
+    <string name="home_smart_gone">Las canciones de esa %1$s ya no están</string>
+    <string name="home_action_open">Abrir</string>
+    <string name="home_action_hide_from_home">Ocultar de Inicio</string>
+    <plurals name="home_tracks_count">
+        <item quantity="one">%d canción</item>
+        <item quantity="many">%d canciones</item>
+        <item quantity="other">%d canciones</item>
+    </plurals>
 </resources>

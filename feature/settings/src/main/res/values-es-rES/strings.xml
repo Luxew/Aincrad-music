@@ -399,7 +399,7 @@
     <string name="settings_download_mode_any_network_label">Cualquier red</string>
     <string name="settings_download_mode_any_network_desc">También con datos móviles.</string>
     <string name="settings_stash_mixes_title">Aincrad Mixes (beta)</string>
-    <string name="settings_stash_mixes_subtitle_enabled">Daily Discover, Deep Cuts y First Listen se actualizan por su cuenta</string>
+    <string name="settings_stash_mixes_subtitle_enabled">Daily Discover y las mezclas de Explore se renuevan solas</string>
     <string name="settings_stash_mixes_subtitle_disabled">Mixes ocultos; no se buscan en segundo plano</string>
     <string name="settings_qobuz_discovery_title">Descubrimiento de Qobuz en Inicio</string>
     <string name="settings_qobuz_discovery_subtitle_enabled">Novedades, Listas de Qobuz y Álbumes destacados en Inicio</string>
@@ -803,6 +803,8 @@
     <string name="settings_home_section_new_from_artists">Novedades de tus artistas</string>
     <string name="settings_home_section_new_from_artists_desc">Los álbumes y sencillos más recientes de los artistas que más reproduces.</string>
     <string name="settings_home_section_because_you_like">Porque te gustan…</string>
+    <string name="settings_home_section_smart_mix">Mezclas</string>
+    <string name="settings_home_section_smart_mix_desc">Weekly Mix, Discover Mix, My Taste y una por cada uno de tus géneros. Se hacen en el teléfono con lo que escuchas.</string>
     <string name="settings_mirror_playlist_shared_mix">" · Mix compartido"</string>
     <string name="settings_picker_choose_playlists_desc">Elige playlists</string>
     <string name="settings_spotify_others_add_signin_title">Añadir una cuenta de Spotify</string>

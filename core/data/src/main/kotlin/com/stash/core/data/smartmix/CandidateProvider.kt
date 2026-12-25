@@ -1,7 +1,13 @@
 package com.stash.core.data.smartmix
 
 import com.stash.core.data.radio.v2.RadioDepth
+import com.stash.core.model.MusicSource
 import com.stash.core.model.Track
+import com.stash.core.model.YouTubeVideoId
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Where a mix can get its ideas from. */
 enum class MixSource { LIBRARY, YOUTUBE_MUSIC, LISTENBRAINZ }
@@ -28,7 +34,32 @@ data class FoundSong(
     val artUrl: String? = null,
     val durationMs: Long = 0L,
     val closeness: Double? = null,
-)
+) {
+    /** The listener's own copy, or the video as something to stream. */
+    fun asTrack(): Track = track ?: videoId.orEmpty().let { video ->
+        Track(
+            id = video.hashCode().toLong(),
+            title = title,
+            artist = artist,
+            album = album,
+            durationMs = durationMs,
+            albumArtUrl = artUrl ?: video.takeIf(YouTubeVideoId::isValid)?.let { "https://i.ytimg.com/vi/$it/maxresdefault.jpg" },
+            youtubeId = video,
+            source = MusicSource.YOUTUBE,
+            isStreamable = true,
+        )
+    }
+}
+
+/** What a source answers in time: nothing when it fails, null when it is slow. */
+internal suspend fun <T> inTime(atMostMs: Long, question: suspend () -> List<T>): List<T>? = try {
+    withTimeoutOrNull(atMostMs) { question() }
+} catch (e: CancellationException) {
+    currentCoroutineContext().ensureActive()
+    emptyList() // The source gave up by itself.
+} catch (e: Exception) {
+    emptyList()
+}
 
 /**
  * A place a mix's songs and artists can come from: the library on the phone, YouTube Music, ListenBrainz.

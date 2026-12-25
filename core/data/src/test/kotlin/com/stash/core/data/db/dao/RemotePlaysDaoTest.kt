@@ -68,6 +68,7 @@ class RemotePlaysDaoTest {
         assertEquals(listOf("Tame Impala"), events.getTopArtistsSince(0).map { it.artist })
         assertEquals(listOf(1L), events.getPlayedTrackIdsAmong(listOf(1L, 2L)))
         assertEquals(listOf("Borderline"), events.getTopTracksByLocalPlays(0, 10).map { it.title })
+        assertEquals(listOf("Borderline"), db.recsHistoryDao().playsBetween(0, T + 100_000).map { it.title })
         val skips = db.trackSkipEventDao().getSkipStatsSince(listOf(1L, 2L), 0).associate { it.trackId to it.plays }
         assertEquals(mapOf(1L to 1, 2L to 0), skips)
     }

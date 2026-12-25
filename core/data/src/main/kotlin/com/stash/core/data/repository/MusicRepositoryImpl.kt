@@ -465,6 +465,10 @@ class MusicRepositoryImpl @Inject constructor(
             // Fire a one-shot refresh so the surfaces repopulate immediately
             // rather than waiting for the next periodic cycle.
             com.stash.core.data.sync.workers.StashMixRefreshWorker.enqueueOneTime(context)
+            // The mixes made on the phone: the ones there were come back, and the ones due are made.
+            playlistDao.setActiveForSmartMixes(true)
+            com.stash.core.data.smartmix.SmartMixWorker.schedulePeriodic(context)
+            com.stash.core.data.smartmix.SmartMixWorker.renewDue(context)
             // The Last.fm source (#255) is a STASH_MIX but NOT a builtin, so
             // the sweeps above miss it in both directions. reconcile() re-
             // derives its state from session + toggle + this switch, so one
@@ -483,6 +487,7 @@ class MusicRepositoryImpl @Inject constructor(
             // queries that filter on is_active = 1.
             stashMixRecipeDao.setActiveForBuiltins(false)
             playlistDao.setActiveForBuiltinMixes(false)
+            playlistDao.setActiveForSmartMixes(false)
             // Same single call as the enable branch: reconcile() reads the
             // now-persisted master switch and deactivates the Last.fm recipe
             // and its playlist without deleting anything.
@@ -1883,6 +1888,8 @@ class MusicRepositoryImpl @Inject constructor(
             "stash_discovery",
             "stash_tag_enrichment",
             "stash_track_info_enrichment",
+            com.stash.core.data.smartmix.SmartMixWorker.DAILY,
+            com.stash.core.data.smartmix.SmartMixWorker.NOW,
             // Not "discovery_download": every row it drains is a download the user asked for
             // (#474), which its query enforces since #532.
         )
