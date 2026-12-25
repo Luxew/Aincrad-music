@@ -1027,6 +1027,17 @@
     <string name="settings_album_colours_title">Colores del álbum</string>
     <string name="settings_web_link_section_handoff">Handoff</string>
     <string name="settings_web_link_handoff_title">Retoma donde lo dejaste</string>
+    <plurals name="settings_identity_count">
+        <item quantity="one">%d canción encaja con más de un artista o grabación. Di cuál es.</item>
+        <item quantity="many">%d canciones encajan con más de un artista o grabación. Di cuál es cada una.</item>
+        <item quantity="other">%d canciones encajan con más de un artista o grabación. Di cuál es cada una.</item>
+    </plurals>
+    <string name="settings_identity_title">Canciones por confirmar</string>
+    <string name="settings_identity_desc">MusicBrainz tiene más de un artista o grabación que encaja con estas canciones. Con lo que elijas se buscan sus géneros, portadas y biografías. Hasta entonces no se busca nada para ellas.</string>
+    <string name="settings_identity_none">No hay canciones por confirmar.</string>
+    <string name="settings_identity_this">Es esta</string>
+    <string name="settings_identity_this_spoken">Es esta: %1$s, %2$s</string>
+    <string name="settings_identity_none_of_these">Ninguna de estas</string>
     <string name="settings_duplicates_none">No hay posibles duplicados.</string>
     <string name="settings_duplicates_title">Posibles duplicados</string>
     <string name="settings_duplicates_kind_same_song">La misma canción</string>

@@ -57,6 +57,8 @@ enum class TopLevelDestination(
 @Serializable data object EqualizerRoute
 @Serializable data object LibraryHealthRoute
 @Serializable data object PossibleDuplicatesRoute
+/** Library Health › Songs to confirm: songs that fit more than one artist or recording on MusicBrainz. */
+@Serializable data object SongsToConfirmRoute
 @Serializable data object DiagnosticsPreviewRoute
 @Serializable data object SettingsPlaybackRoute
 @Serializable data object SettingsAudioQualityRoute
