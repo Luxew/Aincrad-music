@@ -40,6 +40,10 @@ object ListeningDay {
     fun today(nowMs: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): Long =
         localStamp(nowMs, zone).day
 
+    /** When [day] starts in [zone] (its first instant, on a day whose midnight a DST change skips). */
+    fun startOf(day: Long, zone: ZoneId = ZoneId.systemDefault()): Long =
+        LocalDate.ofEpochDay(day).atStartOfDay(zone).toInstant().toEpochMilli()
+
     /** The calendar date of an epoch-day. */
     fun dateOf(day: Long): LocalDate = LocalDate.ofEpochDay(day)
 }

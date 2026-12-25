@@ -1,5 +1,74 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · `docs/fase-2-cerrada`: cierre de la fase 2 (Claude Code)
+
+- Solo documentos. Las tres partes están en `feat/foundation` (`71db9c1`), con la CI en verde: 2.1 (PR #60, ejecución 83), 2.2 (PR #61, ejecución 84) y 2.3 (PR #62, ejecución 85).
+- El árbol fusionado es el mismo que probó la ejecución 85.
+- Pendiente: ver la fase en un teléfono. `v0.1.4-debug` no la incluye, así que hace falta otra pre-release, con autorización del propietario.
+- Pendiente: traducir los textos fijos en inglés de Tu escucha y del recap.
+
+## 25 de diciembre de 2026 · `feat/evolucion-de-gustos`: fase 2.3, cómo cambian los gustos (Claude Code)
+
+### Cambios
+
+- **`TasteTimeline`.** Kotlin puro, a partir de las escuchas de cada artista por día (`artistDays`, que ya existía). No depende del periodo elegido en Tu escucha: siempre mira seis meses. Los nombres se agrupan por artista principal, como en la Biblioteca.
+- **Tu escucha.** Tarjeta «Cómo cambian tus gustos», desde que hay dos meses con 20 escuchas. Textos en español e inglés.
+- El género usa la misma regla que los géneros más oídos: solo si se conoce el de la mitad. Hoy esos géneros solo llegan de Last.fm, con una clave configurada (`ArtistGenreWorker`); sin ellos la tarjeta muestra artistas. No se muestra estado de ánimo porque aún no hay de dónde sacarlo.
+
+### Pruebas
+
+- `TasteTimelineTest` y `ListeningStatsViewModelTest`. En local, 258 pruebas de `feature:listening` sin fallos.
+
+### Pendiente
+
+- Verlo en el teléfono con un historial de dos meses. En una instalación nueva no saldrá hasta el segundo mes. El historial importado de Spotify no cuenta aquí: va a Tu registro (`record_plays`), aparte de las escuchas del teléfono.
+
+## 25 de diciembre de 2026 · `feat/estadisticas-y-recap-semanal`: fase 2.2, más cifras y recap semanal (Claude Code)
+
+### Cambios
+
+- **Destacados.** Tu favorita, redescubierta y la más saltada, con sus consultas en `ListeningHistorySql` y la regla de lo redescubierto en `Rediscovery` (Kotlin puro: el SQLite de Android 8 no tiene funciones de ventana).
+- **Recap semanal.** `RecapPeriod.WeekOf`, semanas ISO de lunes a domingo. La ruta usa el argumento del mes para el número de semana.
+- **Rachas y horarios.** `ListeningHabitsPreference`, apagada de inicio. Sin ella no salen en Inicio, en Tu escucha ni en el recap. Se enciende desde una tarjeta de Tu escucha o en Ajustes.
+- **Textos.** Los nuevos van en recursos, en español e inglés. Tu escucha y el recap aún tienen unos 200 textos fijos en inglés, heredados de Stash.
+
+### Pruebas
+
+- `HistoryHighlightsTest` y `RediscoveryTest` (datos), `ListeningHistoryQueryPlanTest` (que las consultas nuevas usen los índices), `RecapAvailabilityTest`, `RecapViewModelTest`, `ListeningStatsViewModelTest` y `YourListeningViewModelTest`.
+- En local, sin fallos: 55 pruebas de `core:data` y 249 de `feature:listening`, esta vez con la JVM en inglés, como en la CI. `feature:settings` compila.
+
+### Pendiente
+
+- Verlo en el teléfono: la tarjeta de rachas y horarios, los destacados y el recap de la semana.
+- 2.3, y traducir los textos fijos de Tu escucha y del recap.
+
+## 25 de diciembre de 2026 · `feat/historial-local`: fase 2.1, historial íntegro y recap solo local (Claude Code)
+
+### Punto de partida
+
+- El propietario pidió empezar la fase 2 mientras prueba `v0.1.4-debug`. La fase va en tres PR: este, las estadísticas y el recap semanal (2.2) y la evolución de los gustos (2.3).
+- La revisión encontró que las lecturas de Last.fm ya estaban cortadas desde la fase 1. Solo quedaba a la vista el grupo «On Last.fm» de los recaps anteriores.
+- También encontró dos huecos al borrar historial: los saltos (`track_skip_events`) no se borraban nunca y las mezclas no cambiaban hasta el día siguiente.
+
+### Cambios
+
+- **Recap.** Se quita «On Last.fm» de Tu escucha y el origen de la ruta del recap: siempre cuenta el historial del teléfono. El código de Last.fm se queda sin entradas hasta la fase 5.
+- **Borrado.** `ListeningHistoryDao.deleteBetween` y `deleteAll` borran también los saltos. Un salto no guarda su día local, así que el repositorio calcula el principio y el final de esos días en la zona del teléfono.
+- **Mezclas.** `MixesAfterClear` pide rehacerlas tras borrar días o todo, si están encendidas. Borrar una sola escucha espera a la actualización diaria.
+- **Documento.** `docs/HISTORIAL_LOCAL.md`.
+
+### Pruebas
+
+- `HistoryFiguresMatchEventsTest`: 500 escuchas y 60 saltos inventados con una semilla fija. Cada cifra se calcula aparte, sin el SQL de la app, y se compara en cinco periodos; se repite tras cada tipo de borrado y al cerrar y abrir la base.
+- `HistorySurvivesMigrationsTest`: historiales de la v58 y la v59 abiertos con todas las migraciones.
+- `ListeningHistoryDaoTest`: los saltos según la medianoche de Lima, y cuándo se rehacen las mezclas.
+- `LastFmRecapViewModelTest`: el recap que abre la app no consulta Last.fm, ni con un enlace antiguo que lo pida.
+- En local: 70 pruebas de `core:data`, sin fallos. De las 239 de `feature:listening` fallan 5, y solo por el idioma de este equipo: esperan «October» y Windows en español da «octubre». La CI corre en inglés y decide.
+
+### Pendiente
+
+- 2.2 y 2.3. El importador de Last.fm de Tu registro sigue oculto y se decide en la fase 5 (auditoría, 6.2).
+
 ## 23 de diciembre de 2026 · `chore/prerelease-0.1.4`: versión 0.1.4 para probar los bloques C y D (Claude Code)
 
 ### Punto de partida

@@ -298,11 +298,14 @@ private fun ColumnScope.IntroCard(card: RecapCard.Intro, period: RecapPeriod, co
     val voice = LocalRecapVoice.current
     Spacer(Modifier.weight(1f))
     Text(
-        "${period.name()}.",
+        "${period.headline()}.",
         style = RecapType.big.copy(fontSize = 64.sp, lineHeight = 66.sp),
         color = RecapInk.primary,
         modifier = Modifier.rise(appear(mode, 0)),
     )
+    if (period is RecapPeriod.WeekOf) {
+        Text(period.name(), style = RecapType.body, color = RecapInk.secondary, modifier = Modifier.rise(appear(mode, 150)))
+    }
     Spacer(Modifier.height(28.dp))
     Column(Modifier.rise(appear(mode, 350)).clearAndSetSemantics { contentDescription = voice.introSentence(card.plays) }) {
         Text(voice.introLead, style = RecapType.body.copy(fontSize = 22.sp), color = RecapInk.secondary)

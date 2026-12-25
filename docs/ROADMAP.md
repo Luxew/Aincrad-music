@@ -1,6 +1,6 @@
 # Plan de implementación compartido
 
-Estado a 19 de diciembre de 2026: Foundation v0.1 está hecha en CI y falta probarla en un móvil. Lo siguiente es v0.2 Smart Mix.
+Estado a 25 de diciembre de 2026: Foundation v0.1 está hecha en CI, y el propietario la prueba en su móvil con `v0.1.4-debug`. v0.2 Smart Mix tiene hechas en código las fases 1 y 2, que faltan por probar en el móvil; la siguiente es la 3.
 
 - La rama de trabajo es `feat/foundation`, que integra Stash. Lo que se fusiona en ella llega a `main` con un PR aparte.
 - El [registro de trabajo](HANDOFF.md) recoge compilaciones, pruebas y commits.
@@ -112,6 +112,14 @@ Entrega:
   - Last.fm deja de ser destino de «me gusta», porque `track.love` no está entre los cuatro métodos.
 - **Registros.** Ningún log lleva el secreto, la sesión, el token ni la firma.
 
+**Fase 2 · Historial local.** En tres PR:
+
+| Parte | Trabajo | Estado |
+|---|---|---|
+| 2.1 | El recap sale solo del historial del teléfono. Borrar días o todo se lleva también los saltos y rehace las mezclas. Pruebas de las cifras y [qué cuenta en cada una](HISTORIAL_LOCAL.md). | Hecho (PR #60) |
+| 2.2 | Lo más saltado, los favoritos y lo redescubierto. Recap semanal. Rachas y horarios, solo si el usuario los activa. | Hecho (PR #61) |
+| 2.3 | Evolución de los gustos por artista, y por género cuando se conoce el de la mitad del mes. El estado de ánimo espera a las etiquetas de la fase 3. | Hecho (PR #62) |
+
 **Fase 3 · Peticiones a fuentes externas.**
 
 - Cada proveedor tiene tiempo de espera, límite de frecuencia, caché y un corte automático si falla seguido.
@@ -208,7 +216,7 @@ Reglas: una copia borrada desde otra app no se rehace sola, borrar una canción 
 | 4 | Fase 1 | Clave en Ajustes y prueba del scrobble. |
 | 5 | Restos de Stash, bloque C (hecho el 20 de diciembre) | Verlo en el móvil. |
 | 6 | Bloques C y D | Probar `v0.1.4-debug`, publicada el 23 de diciembre. |
-| 7 | Fase 2 | No. |
+| 7 | Fase 2 (hecha en CI el 25 de diciembre) | Autorizar una pre-release y probarla. |
 | 8 | Fase 3 | No. |
 | 9 | Fase 4 | Probar las mezclas. |
 | 10 | Fases 5 y 6 | Aprobar el borrado. |

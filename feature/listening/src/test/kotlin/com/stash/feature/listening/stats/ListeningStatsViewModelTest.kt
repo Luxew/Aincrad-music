@@ -3,11 +3,13 @@ package com.stash.feature.listening.stats
 import androidx.lifecycle.SavedStateHandle
 import com.google.common.truth.Truth.assertThat
 import com.stash.core.data.db.dao.ArtistImageDao
+import com.stash.core.data.db.dao.SkippedTrackRow
 import com.stash.core.data.db.entity.ArtistImageEntity
 import com.stash.core.data.genre.ArtistGenreIndex
 import com.stash.core.data.genre.WeightedGenre
 import com.stash.core.data.listening.DayRange
 import com.stash.core.data.listening.ListeningRange
+import com.stash.core.data.listening.RediscoveredSong
 import com.stash.core.media.PlayerRepository
 import com.stash.core.media.streaming.ConnectivityMonitor
 import com.stash.core.model.PlaybackSource
@@ -180,6 +182,76 @@ class ListeningStatsViewModelTest {
         // Songs 2, 3, 7 and 40..47 are new in these 30 days; song 1 isn't.
         assertThat(s.newSongs).isEqualTo(11)
         assertThat(s.bestNewFind?.track?.id).isEqualTo(7L)
+    }
+
+    @Test fun `the favourite is the liked song played most, with the share of liked listens`() = runTest {
+        val fake = FakeHistory().apply {
+            repeat(9) { add(track(1), TODAY - it, 600) } // played more, not liked
+            repeat(3) { add(track(2), TODAY - it, 700) }
+            liked += 2
+        }
+        val vm = viewModel(fake)
+        advanceUntilIdle()
+        val s = vm.state.value
+        assertThat(s.favourite?.track?.id).isEqualTo(2L)
+        assertThat(s.favourite?.plays).isEqualTo(3)
+        assertThat(s.likedPlays).isEqualTo(3)
+        assertThat(s.totals.plays).isEqualTo(12)
+    }
+
+    @Test fun `one play of a liked song and two skips are not highlights, a comeback and three skips are`() = runTest {
+        val fake = FakeHistory().apply {
+            listens(TODAY, 2)
+            liked += 1
+            mostSkipped = SkippedTrackRow(track(2), skips = 2, lastSkippedAt = 1)
+        }
+        val quiet = viewModel(fake)
+        advanceUntilIdle()
+        assertThat(quiet.state.value.favourite).isNull()
+        assertThat(quiet.state.value.mostSkipped).isNull()
+
+        fake.mostSkipped = SkippedTrackRow(fake.track(2), skips = 3, lastSkippedAt = 1)
+        fake.rediscovered = RediscoveredSong(fake.track(1), returnedDay = TODAY, awayDays = 120, plays = 3)
+        val vm = viewModel(fake)
+        advanceUntilIdle()
+        assertThat(vm.state.value.mostSkipped?.skips).isEqualTo(3)
+        assertThat(vm.state.value.rediscovered?.awayDays).isEqualTo(120)
+        assertThat(vm.state.value.hasHighlights).isTrue()
+    }
+
+    @Test fun `the taste over time covers six months whatever the range, and follows new listens`() = runTest {
+        val fake = FakeHistory().apply {
+            repeat(20) { add(track(1, artist = "Nujabes"), TODAY - 40, it) }
+            repeat(19) { add(track(2, artist = "LiSA"), TODAY, it) }
+        }
+        val vm = viewModel(fake, range = ListeningRange.Days7.key)
+        backgroundScope.launch { vm.taste.collect {} }
+        advanceUntilIdle()
+        assertThat(vm.taste.value.months).hasSize(1)
+        assertThat(vm.taste.value.isShowable).isFalse()
+
+        fake.add(fake.track(2, artist = "LiSA"), TODAY, 30)
+        advanceUntilIdle()
+        assertThat(vm.taste.value.months.map { it.artists.single().name }).containsExactly("Nujabes", "LiSA").inOrder()
+        assertThat(vm.taste.value.rising?.name).isEqualTo("LiSA")
+        assertThat(vm.taste.value.fading?.name).isEqualTo("Nujabes")
+    }
+
+    @Test fun `streaks and hours are off until the listener turns them on`() = runTest {
+        val shown = MutableStateFlow(false)
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        val vm = ListeningStatsViewModel(
+            SavedStateHandle(), FakeHistory().apply { listens(TODAY, 3) }.repository(), artistImages, player, connectivity,
+            DayOfWeek.MONDAY, dispatcher, habitsShown = shown, saveHabits = { shown.value = it },
+        )
+        assertThat(vm.habits.value).isNull() // not read yet: neither the figures nor the offer
+        backgroundScope.launch { vm.habits.collect {} }
+        advanceUntilIdle()
+        assertThat(vm.habits.value).isFalse()
+        vm.showHabits()
+        advanceUntilIdle()
+        assertThat(vm.habits.value).isTrue()
     }
 
     @Test fun `over the whole history there is no new-to-you, and two plays in a day isn't on repeat`() = runTest {

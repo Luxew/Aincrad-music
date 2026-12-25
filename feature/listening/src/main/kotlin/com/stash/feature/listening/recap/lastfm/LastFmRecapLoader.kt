@@ -108,6 +108,7 @@ internal class LastFmRecapLoader(
 internal fun RecapPeriod.toSpan(): LastFmRecapSpan = when (this) {
     is RecapPeriod.MonthOf -> LastFmRecapSpan.Month(YearMonth.of(year, month))
     is RecapPeriod.YearOf -> LastFmRecapSpan.Year(year)
+    is RecapPeriod.WeekOf -> error("Last.fm's recap has no weeks")
 }
 
 /** The recap period of a repository span. */

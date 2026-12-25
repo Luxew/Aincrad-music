@@ -40,6 +40,7 @@ class ListeningHistoryQueryPlanTest {
     private val values = mapOf(
         "fromDay" to 20_000L, "toDay" to 20_030L, "limit" to 100L,
         "beforeStartedAt" to Long.MAX_VALUE, "beforeId" to Long.MAX_VALUE, "pattern" to "%x%", "afterId" to 0L,
+        "fromMs" to 0L, "untilMs" to Long.MAX_VALUE, "trackId" to 1L, "afterDay" to 19_000L, "beforeDay" to 20_000L,
     )
 
     /** The plan's detail lines, binding each distinct `:name` in order of first appearance (SQLite's numbering). */
@@ -83,6 +84,22 @@ class ListeningHistoryQueryPlanTest {
         assertIndexOnly("countNewTracks", ListeningHistorySql.COUNT_NEW_TRACKS)
         assertIndexOnly("obsession", ListeningHistorySql.OBSESSION)
         assertIndexOnly("artistDays", ListeningHistorySql.ARTIST_DAYS)
+        assertIndexOnly("topLiked", ListeningHistorySql.TOP_LIKED)
+        assertIndexOnly("likedPlays", ListeningHistorySql.LIKED_PLAYS)
+        assertIndexOnly("songDays", ListeningHistorySql.SONG_DAYS)
+    }
+
+    @Test fun `the most skipped songs read only the skips of the range`() {
+        val p = plan(ListeningHistorySql.MOST_SKIPPED)
+        val reads = p.filter { Regex("""\b(SCAN|SEARCH) (TABLE )?track_skip_events\b""").containsMatchIn(it) }
+        assertTrue(p.toString(), reads.isNotEmpty())
+        reads.forEach { assertTrue("$it in $p", it.contains("SEARCH") && it.contains("skipped_at")) }
+    }
+
+    @Test fun `another copy of a song is found by its words, never by scanning the library`() {
+        val p = plan(ListeningHistorySql.OTHER_COPY_HEARD)
+        assertFalse(p.toString(), p.any { Regex("""\bSCAN (TABLE )?(tracks|listening_events|s|o|le)\b""").containsMatchIn(it) })
+        assertTrue(p.toString(), p.any { "canonical_title" in it })
     }
 
     @Test fun `a song's first listen reads the track_id index`() {

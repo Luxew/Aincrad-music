@@ -8,15 +8,18 @@ import androidx.room.PrimaryKey
 
 /**
  * Local listening history — one row per track play that crossed the
- * "counts as a listen" threshold (≥30s or ≥50% of duration, Last.fm
- * convention). Used for two things:
+ * "counts as a listen" threshold (half the song has played, at least 30 s
+ * and at most 4 min of it). What each figure counts is written down in
+ * `docs/HISTORIAL_LOCAL.md`. Used for three things:
  *
- *  1. **Scrobbling** — optional Last.fm submission via
+ *  1. **Your listening and the recap** — every figure is read from these
+ *     rows ([com.stash.core.data.db.dao.ListeningHistoryDao]); nothing is
+ *     read from Last.fm.
+ *  2. **Scrobbling** — optional Last.fm submission via
  *     `com.stash.core.data.lastfm.LastFmScrobbler`. The `scrobbled`
  *     flag avoids double-submitting on retry.
- *  2. **Stash Mixes** — a future local recommendation engine reads
- *     play counts + recency from this table to build algorithmic
- *     playlists independent of Spotify's Daily Mix algorithm.
+ *  3. **Stash Mixes** — play counts and recency of this phone's own rows
+ *     (`origin_device IS NULL`).
  *
  * The table is kept lightweight (no song metadata) — that comes from the
  * joined [TrackEntity] row. v59 adds what can't be re-derived later: the
