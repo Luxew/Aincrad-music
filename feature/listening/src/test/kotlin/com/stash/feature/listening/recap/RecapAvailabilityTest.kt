@@ -3,12 +3,14 @@ package com.stash.feature.listening.recap
 import com.google.common.truth.Truth.assertThat
 import com.stash.core.data.listening.ListeningRange
 import kotlinx.coroutines.test.runTest
+import com.stash.feature.listening.TestWords
 import org.junit.Test
 import java.time.LocalDate
-import java.util.Locale
 
 /** Which recap Home's door and Your listening's banner offer, and the period's words. */
 class RecapAvailabilityTest {
+
+    private val en = TestWords.english()
 
     private fun month(y: Int, m: Int) = RecapPeriod.MonthOf(y, m)
     private fun d(y: Int, m: Int, day: Int) = LocalDate.of(y, m, day)
@@ -84,23 +86,23 @@ class RecapAvailabilityTest {
 
     @Test fun `a week is named by its days`() {
         val w = weekOf(2026, 10, 14)
-        assertThat(w.title(d(2026, 10, 18).toEpochDay(), Locale.US)).isEqualTo("Your week so far")
-        assertThat(w.title(d(2026, 10, 19).toEpochDay(), Locale.US)).isEqualTo("Your week of Oct 12")
-        assertThat(w.title(d(2027, 2, 1).toEpochDay(), Locale.US)).isEqualTo("Your week of Oct 12, 2026")
-        assertThat(w.name(Locale.US)).isEqualTo("Oct 12 – Oct 18")
-        assertThat(w.longName(Locale.US)).isEqualTo("Oct 12, 2026 – Oct 18, 2026")
-        assertThat(w.headline(Locale.US)).isEqualTo("Your week")
-        assertThat(month(2026, 10).headline(Locale.US)).isEqualTo("October")
+        assertThat(w.title(d(2026, 10, 18).toEpochDay(), en)).isEqualTo("Your week so far")
+        assertThat(w.title(d(2026, 10, 19).toEpochDay(), en)).isEqualTo("Your week of Oct 12")
+        assertThat(w.title(d(2027, 2, 1).toEpochDay(), en)).isEqualTo("Your week of Oct 12, 2026")
+        assertThat(w.name(en)).isEqualTo("Oct 12 – Oct 18")
+        assertThat(w.longName(en)).isEqualTo("Oct 12, 2026 – Oct 18, 2026")
+        assertThat(w.headline(en)).isEqualTo("Your week")
+        assertThat(month(2026, 10).headline(en)).isEqualTo("October")
     }
 
     @Test fun `titles say so far while the period is running`() {
         val today = d(2026, 10, 18).toEpochDay()
-        assertThat(month(2026, 10).title(today, Locale.US)).isEqualTo("Your October so far")
-        assertThat(month(2026, 9).title(today, Locale.US)).isEqualTo("Your September")
-        assertThat(RecapPeriod.YearOf(2026).title(today)).isEqualTo("Your 2026 so far")
-        assertThat(RecapPeriod.YearOf(2026).title(d(2026, 12, 2).toEpochDay())).isEqualTo("Your 2026")
-        assertThat(RecapPeriod.YearOf(2025).title(today)).isEqualTo("Your 2025")
-        assertThat(month(2026, 10).longName(Locale.US)).isEqualTo("October 2026")
+        assertThat(month(2026, 10).title(today, en)).isEqualTo("Your October so far")
+        assertThat(month(2026, 9).title(today, en)).isEqualTo("Your September")
+        assertThat(RecapPeriod.YearOf(2026).title(today, en)).isEqualTo("Your 2026 so far")
+        assertThat(RecapPeriod.YearOf(2026).title(d(2026, 12, 2).toEpochDay(), en)).isEqualTo("Your 2026")
+        assertThat(RecapPeriod.YearOf(2025).title(today, en)).isEqualTo("Your 2025")
+        assertThat(month(2026, 10).longName(en)).isEqualTo("October 2026")
     }
 
     @Test fun `periods round-trip through the route`() {
@@ -148,8 +150,15 @@ class RecapAvailabilityTest {
     }
 
     @Test fun `door subtitles use a short time`() {
-        assertThat(shortTime(47 * 60_000L)).isEqualTo("47 min")
-        assertThat(shortTime(11 * 3_600_000L + 20 * 60_000L)).isEqualTo("11 h")
-        assertThat(shortTime(11 * 3_600_000L + 40 * 60_000L)).isEqualTo("11 h")
+        assertThat(shortTime(47 * 60_000L, en)).isEqualTo("47 min")
+        assertThat(shortTime(11 * 3_600_000L + 20 * 60_000L, en)).isEqualTo("11 h")
+        assertThat(shortTime(11 * 3_600_000L + 40 * 60_000L, en)).isEqualTo("11 h")
+    }
+
+    @Test fun `a door's line tells the time and the number one, or the listens without a time`() {
+        val offer = RecapOffer(month(2026, 10), soFar = true, plays = 60, listenedMs = 11 * 3_600_000L, estimated = false, topSong = "Garden", art = null)
+        assertThat(offer.subtitle(en)).isEqualTo("11 h · #1 Garden")
+        assertThat(offer.copy(estimated = true).subtitle(en)).isEqualTo("about 11 h · #1 Garden")
+        assertThat(offer.copy(listenedMs = 0, topSong = null).subtitle(en)).isEqualTo("60 plays")
     }
 }

@@ -3,13 +3,15 @@ package com.stash.feature.listening.recap
 import com.stash.core.data.listening.DayRange
 import com.stash.core.data.listening.ListeningRange
 import com.stash.feature.listening.ListeningLabels
+import com.stash.feature.listening.ListeningLabels.capitalized
+import com.stash.feature.listening.ListeningWords
+import com.stash.feature.listening.R
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.Month
 import java.time.YearMonth
 import java.time.format.TextStyle
 import java.time.temporal.IsoFields
-import java.util.Locale
 
 /**
  * The period a Recap story tells: one week, one calendar month or one calendar year. A period
@@ -86,35 +88,36 @@ sealed class RecapPeriod {
     fun inProgress(today: Long): Boolean = today in fullRange()
 
     /** "October", "2026", or a week's days, "Dec 14 – Dec 20". */
-    fun name(locale: Locale = Locale.getDefault()): String = when (this) {
+    fun name(words: ListeningWords): String = when (this) {
         is YearOf -> "$year"
-        is MonthOf -> Month.of(month).getDisplayName(TextStyle.FULL_STANDALONE, locale)
+        is MonthOf -> Month.of(month).getDisplayName(TextStyle.FULL_STANDALONE, words.locale)
         // Named within its own year: no year, unless the week crosses New Year.
-        is WeekOf -> fullRange().let { ListeningLabels.rangeCaption(it.fromDay, it.toDay, it.fromDay, locale) }
+        is WeekOf -> fullRange().let { ListeningLabels.rangeCaption(it.fromDay, it.toDay, it.fromDay, words) }
     }
 
     /** "October 2026", "2026", "Dec 14, 2026 – Dec 20, 2026": the share images' footer. */
-    fun longName(locale: Locale = Locale.getDefault()): String = when (this) {
+    fun longName(words: ListeningWords): String = when (this) {
         is YearOf -> "$year"
-        is MonthOf -> "${name(locale)} $year"
+        is MonthOf -> ListeningLabels.date(fullRange().fromDay, words, R.string.listening_date_month)
         // Read from another year, the caption carries the years.
-        is WeekOf -> fullRange().let { ListeningLabels.rangeCaption(it.fromDay, it.toDay, LocalDate.of(year + 5, 1, 1).toEpochDay(), locale) }
+        is WeekOf -> fullRange().let { ListeningLabels.rangeCaption(it.fromDay, it.toDay, LocalDate.of(year + 5, 1, 1).toEpochDay(), words) }
     }
 
     /** What the story opens with, in big letters: "October", "2026", "Your week". */
-    fun headline(locale: Locale = Locale.getDefault()): String = if (this is WeekOf) "Your week" else name(locale)
+    fun headline(words: ListeningWords): String =
+        if (this is WeekOf) words.text(R.string.recap_week_headline) else name(words).capitalized(words.locale)
 
     /**
      * The story's title: "Your October", "Your October so far", "Your 2026", "Your week of Dec 14", "Your week so far".
      * The year in December is "Your 2026" (its featured month); earlier it's "so far".
      */
-    fun title(today: Long, locale: Locale = Locale.getDefault()): String {
-        val soFar = soFar(today)
-        return when {
-            this !is WeekOf -> "Your ${name(locale)}" + if (soFar) " so far" else ""
-            soFar -> "Your week so far"
-            else -> "Your week of ${ListeningLabels.shortDay(monday.toEpochDay(), today, locale)}"
-        }
+    fun title(today: Long, words: ListeningWords): String = title(soFar(today), today, words)
+
+    /** [title] with "so far" already decided; a week's date carries its year when [today] is in another one. */
+    internal fun title(soFar: Boolean, today: Long, words: ListeningWords): String = when {
+        this is WeekOf && soFar -> words.text(R.string.recap_door_title_week_so_far)
+        this is WeekOf -> words.text(R.string.recap_door_title_week, ListeningLabels.shortDay(monday.toEpochDay(), today, words))
+        else -> words.text(if (soFar) R.string.recap_door_title_so_far else R.string.recap_door_title, name(words))
     }
 
     /** Whether [title] says "so far": the period runs on, and isn't a year in its December. */

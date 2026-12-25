@@ -1,5 +1,30 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · `feat/escucha-en-espanol`: Tu escucha y el recap en español (Claude Code)
+
+### Cambios
+
+- **Textos.** Los que seguían fijos en inglés en `feature/listening` pasan a `values/strings.xml` y `values-es-rES/strings.xml`: 242 cadenas nuevas en cada uno. El inglés no cambia. `recap/lastfm/` no se toca, porque se borra en la fase 5; sí salen de recursos los textos que el recap comparte con él.
+- **`ListeningWords`.** Las palabras y el idioma con que se escribe una etiqueta. Las da la pantalla (`listeningWords()`). Los view models guardan datos e identificadores de cadena, y reciben las palabras solo donde un texto sale de la pantalla: la línea «Sonando desde» de la cola y el nombre de la playlist del recap. Por debajo de Android 13, el contexto de la aplicación sigue en el idioma del teléfono, así que un view model no sabe el de la app.
+- **Fechas, horas y números.** Siguen el idioma de la app. Los patrones de fecha son cadenas, para que cada idioma ordene el día y el mes. Si el teléfono está en un idioma sin traducir, las fechas salen en inglés, como el resto.
+- **Decisiones de redacción:**
+  - «reprod.» en los sitios estrechos: a la derecha de una fila y bajo una portada pequeña;
+  - «cerca de» para el tiempo aproximado, también donde ya ponía «unos», que no sirve con horas («unos 2 h»);
+  - «Crear playlist» en el botón del recap, donde caben unas 16 letras;
+  - en español, las franjas del reloj del recap van en 24 horas («desde las 22:00»).
+- Los nombres de archivo de las tarjetas que se comparten también siguen el idioma.
+
+### Pruebas
+
+- `:feature:listening:testDebugUnitTest` en local, con la JVM en inglés como en la CI: 271 pruebas sin fallos.
+- `TestWords` lee los `strings.xml` de verdad, así que las pruebas de etiquetas comprueban lo que se ve. Los textos esperados en inglés son los de antes.
+- `ListeningStringsTest`, nueva: los dos ficheros tienen los mismos nombres, los mismos huecos y las formas de plural de cada idioma, y las etiquetas principales se leen bien en español.
+
+### Pendiente
+
+- Verlo en el teléfono, sobre todo lo que ocupa más en español: los botones del final del recap, las filas del top y las tarjetas que se comparten.
+- Un recap guardado como playlist en inglés se busca por su nombre: guardarlo otra vez en español crea una segunda playlist.
+
 ## 25 de diciembre de 2026 · `chore/prerelease-0.1.5`: versión 0.1.5 para probar la fase 2 (Claude Code)
 
 ### Punto de partida

@@ -115,10 +115,9 @@ class LastFmRecapMapperTest {
     }
 
     @Test fun `the same deck is built from it - no discoveries card, no first-played line`() {
-        val cards = RecapDeck.build(data, "Your September on Last.fm")
+        val cards = RecapDeck.build(data)
         assertThat(cards.first()).isInstanceOf(RecapCard.Intro::class.java)
         assertThat(cards.last()).isInstanceOf(RecapCard.Summary::class.java)
-        assertThat((cards.last() as RecapCard.Summary).title).isEqualTo("Your September on Last.fm")
         assertThat(cards.filterIsInstance<RecapCard.Minutes>().single().estimated).isTrue()
         assertThat(cards.filterIsInstance<RecapCard.TopSong>().single().firstListen).isNull()
         assertThat(cards.filterIsInstance<RecapCard.OnRepeat>()).hasSize(1)
@@ -130,7 +129,7 @@ class LastFmRecapMapperTest {
 
     @Test fun `fewer than 20 scrobbles - the deck has no story`() {
         val thin = LastFmRecapMapper.build(input(scrobbles = LastFmFixtures.scrobbles().take(10)))
-        assertThat(RecapDeck.build(thin, "t")).isEmpty()
+        assertThat(RecapDeck.build(thin)).isEmpty()
     }
 
     @Test fun `no scrobble in the period - empty data`() {

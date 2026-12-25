@@ -11,11 +11,10 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneOffset
-import java.util.Locale
 
 class ListeningLabelsTest {
 
-    private val us = Locale.US
+    private val us = TestWords.english()
     private val day = 86_400_000L
 
     @Test fun `day titles are relative, then dated, with the year only outside this one`() {
@@ -27,56 +26,56 @@ class ListeningLabelsTest {
     }
 
     @Test fun `counts and listening time read naturally`() {
-        assertThat(ListeningLabels.plays(1)).isEqualTo("1 play")
-        assertThat(ListeningLabels.plays(12)).isEqualTo("12 plays")
-        assertThat(ListeningLabels.listenTime(10_000)).isEqualTo("1 min")
-        assertThat(ListeningLabels.listenTime(47 * 60_000L)).isEqualTo("47 min")
-        assertThat(ListeningLabels.listenTime(120 * 60_000L)).isEqualTo("2 h")
-        assertThat(ListeningLabels.listenTime(125 * 60_000L + 20_000)).isEqualTo("2 h 5 min")
-        assertThat(ListeningLabels.daySummary(12, 47 * 60_000L)).isEqualTo("12 plays · 47 min")
-        assertThat(ListeningLabels.daySummary(3, 0)).isEqualTo("3 plays")
-        assertThat(ListeningLabels.daySummary(null, null)).isNull()
-        assertThat(ListeningLabels.daySummary(0, 0)).isNull()
+        assertThat(ListeningLabels.plays(1, us)).isEqualTo("1 play")
+        assertThat(ListeningLabels.plays(12, us)).isEqualTo("12 plays")
+        assertThat(ListeningLabels.listenTime(10_000, us)).isEqualTo("1 min")
+        assertThat(ListeningLabels.listenTime(47 * 60_000L, us)).isEqualTo("47 min")
+        assertThat(ListeningLabels.listenTime(120 * 60_000L, us)).isEqualTo("2 h")
+        assertThat(ListeningLabels.listenTime(125 * 60_000L + 20_000, us)).isEqualTo("2 h 5 min")
+        assertThat(ListeningLabels.daySummary(12, 47 * 60_000L, us)).isEqualTo("12 plays · 47 min")
+        assertThat(ListeningLabels.daySummary(3, 0, us)).isEqualTo("3 plays")
+        assertThat(ListeningLabels.daySummary(null, null, us)).isNull()
+        assertThat(ListeningLabels.daySummary(0, 0, us)).isNull()
     }
 
     @Test fun `the time of a listen comes from its stamped minute, else its start in the zone`() {
-        assertThat(ListeningLabels.timeOfDay(21 * 60 + 41, 0, use24Hour = false, locale = us)).isEqualTo("9:41 PM")
-        assertThat(ListeningLabels.timeOfDay(21 * 60 + 41, 0, use24Hour = true, locale = us)).isEqualTo("21:41")
+        assertThat(ListeningLabels.timeOfDay(21 * 60 + 41, 0, use24Hour = false, words = us)).isEqualTo("9:41 PM")
+        assertThat(ListeningLabels.timeOfDay(21 * 60 + 41, 0, use24Hour = true, words = us)).isEqualTo("21:41")
         val startedAt = TODAY * day + (7 * 60 + 5) * 60_000L
-        assertThat(ListeningLabels.timeOfDay(null, startedAt, use24Hour = true, zone = ZoneOffset.UTC, locale = us)).isEqualTo("07:05")
+        assertThat(ListeningLabels.timeOfDay(null, startedAt, use24Hour = true, zone = ZoneOffset.UTC, words = us)).isEqualTo("07:05")
     }
 
     @Test fun `other devices get a short tag, this phone none`() {
         val names = mapOf("d_studio000000000" to "Studio Laptop", "d_chrome000000000" to "Chrome on Windows")
-        assertThat(ListeningLabels.origin(null, names)).isNull()
-        assertThat(ListeningLabels.origin("import:lastfm", names)).isEqualTo("Last.fm")
-        assertThat(ListeningLabels.origin("import:listenbrainz", names)).isEqualTo("ListenBrainz")
-        assertThat(ListeningLabels.origin("file", names)).isEqualTo("Web") // a Stash on the web library file
+        assertThat(ListeningLabels.origin(null, names, us)).isNull()
+        assertThat(ListeningLabels.origin("import:lastfm", names, us)).isEqualTo("Last.fm")
+        assertThat(ListeningLabels.origin("import:listenbrainz", names, us)).isEqualTo("ListenBrainz")
+        assertThat(ListeningLabels.origin("file", names, us)).isEqualTo("Web") // a Stash on the web library file
         assertThat(ListeningLabels.rowTrailing("9:41 PM", null)).isEqualTo("9:41 PM")
         assertThat(ListeningLabels.rowTrailing("2:23 AM", "Studio Laptop")).isEqualTo("Studio Laptop · 2:23 AM")
     }
 
     @Test fun `a listen from another device names that device, else says another device`() {
         val names = mapOf("d_studio000000000" to "Studio Laptop", "d_chrome000000000" to "Chrome on Windows")
-        assertThat(ListeningLabels.origin("d_studio000000000", names)).isEqualTo("Studio Laptop")
-        assertThat(ListeningLabels.origin("d_chrome000000000", names)).isEqualTo("Chrome on Windows")
+        assertThat(ListeningLabels.origin("d_studio000000000", names, us)).isEqualTo("Studio Laptop")
+        assertThat(ListeningLabels.origin("d_chrome000000000", names, us)).isEqualTo("Chrome on Windows")
         // A device not in this phone's list (removed since, or never verified here): never "Web", which it may not be.
-        assertThat(ListeningLabels.origin("d_gone00000000000", names)).isEqualTo("Another device")
-        assertThat(ListeningLabels.origin("d_studio000000000", emptyMap())).isEqualTo("Another device")
+        assertThat(ListeningLabels.origin("d_gone00000000000", names, us)).isEqualTo("Another device")
+        assertThat(ListeningLabels.origin("d_studio000000000", emptyMap(), us)).isEqualTo("Another device")
         // A blank name is no name.
-        assertThat(ListeningLabels.origin("d_blank0000000000", mapOf("d_blank0000000000" to " "))).isEqualTo("Another device")
+        assertThat(ListeningLabels.origin("d_blank0000000000", mapOf("d_blank0000000000" to " "), us)).isEqualTo("Another device")
     }
 
     @Test fun `ages go from just now to a date`() {
         val now = TODAY * day + 12 * 3_600_000L
         val utc = ZoneOffset.UTC
-        assertThat(ListeningLabels.ago(now - 20_000, now, utc, us)).isEqualTo("just now")
-        assertThat(ListeningLabels.ago(now - 5 * 60_000L, now, utc, us)).isEqualTo("5 min ago")
-        assertThat(ListeningLabels.ago(now - 3 * 3_600_000L, now, utc, us)).isEqualTo("3 h ago")
-        assertThat(ListeningLabels.ago(now - day, now, utc, us)).isEqualTo("yesterday")
-        assertThat(ListeningLabels.ago(now - 4 * day, now, utc, us)).isEqualTo("4 days ago")
-        assertThat(ListeningLabels.ago(now - 30 * day, now, utc, us)).isEqualTo("Sep 18")
-        assertThat(ListeningLabels.ago(now - 400 * day, now, utc, us)).isEqualTo("Sep 13, 2025")
+        assertThat(ListeningLabels.ago(now - 20_000, now, us, utc)).isEqualTo("just now")
+        assertThat(ListeningLabels.ago(now - 5 * 60_000L, now, us, utc)).isEqualTo("5 min ago")
+        assertThat(ListeningLabels.ago(now - 3 * 3_600_000L, now, us, utc)).isEqualTo("3 h ago")
+        assertThat(ListeningLabels.ago(now - day, now, us, utc)).isEqualTo("yesterday")
+        assertThat(ListeningLabels.ago(now - 4 * day, now, us, utc)).isEqualTo("4 days ago")
+        assertThat(ListeningLabels.ago(now - 30 * day, now, us, utc)).isEqualTo("Sep 18")
+        assertThat(ListeningLabels.ago(now - 400 * day, now, us, utc)).isEqualTo("Sep 13, 2025")
     }
 
     // ── Calendar ─────────────────────────────────────────────────────
@@ -144,15 +143,13 @@ class ListeningLabelsTest {
     }
 
     @Test fun `one listening time format everywhere, rounded to the minute`() {
-        assertThat(ListeningLabels.listenTime(0)).isEqualTo("0 min")
-        assertThat(ListeningLabels.listenTime(59 * 60_000L + 40_000)).isEqualTo("1 h")
-        assertThat(ListeningLabels.listenTime(72 * 60_000L)).isEqualTo("1 h 12 min")
-        assertThat(ListeningLabels.listenTime((23 * 60 + 41) * 60_000L)).isEqualTo("23 h 41 min")
-        assertThat(ListeningLabels.listenTime(1_234L * 3_600_000L)).isEqualTo("1,234 h")
-        assertThat(ListeningLabels.playsAndTime(23, 72 * 60_000L)).isEqualTo("23 plays · 1 h 12 min")
-        assertThat(ListeningLabels.playsAndTime(1, 0)).isEqualTo("1 play")
-        assertThat(ListeningLabels.streakUnit(1)).isEqualTo("day streak")
-        assertThat(ListeningLabels.streakUnit(5)).isEqualTo("days streak")
+        assertThat(ListeningLabels.listenTime(0, us)).isEqualTo("0 min")
+        assertThat(ListeningLabels.listenTime(59 * 60_000L + 40_000, us)).isEqualTo("1 h")
+        assertThat(ListeningLabels.listenTime(72 * 60_000L, us)).isEqualTo("1 h 12 min")
+        assertThat(ListeningLabels.listenTime((23 * 60 + 41) * 60_000L, us)).isEqualTo("23 h 41 min")
+        assertThat(ListeningLabels.listenTime(1_234L * 3_600_000L, us)).isEqualTo("1,234 h")
+        assertThat(ListeningLabels.playsAndTime(23, 72 * 60_000L, us)).isEqualTo("23 plays · 1 h 12 min")
+        assertThat(ListeningLabels.playsAndTime(1, 0, us)).isEqualTo("1 play")
     }
 
     @Test fun `range captions name the dates, with years only outside this one`() {
@@ -164,13 +161,13 @@ class ListeningLabelsTest {
     }
 
     @Test fun `clock hours, streaks, days and times`() {
-        assertThat(ListeningLabels.hour(21, use24Hour = false, locale = us)).isEqualTo("9 PM")
-        assertThat(ListeningLabels.hour(0, use24Hour = false, locale = us)).isEqualTo("12 AM")
-        assertThat(ListeningLabels.hour(21, use24Hour = true, locale = us)).isEqualTo("21:00")
-        assertThat(ListeningLabels.streak(5)).isEqualTo("5-day streak")
-        assertThat(ListeningLabels.days(1)).isEqualTo("1 day")
-        assertThat(ListeningLabels.days(12)).isEqualTo("12 days")
-        assertThat(ListeningLabels.times(9)).isEqualTo("9 times")
+        assertThat(ListeningLabels.hour(21, use24Hour = false, words = us)).isEqualTo("9 PM")
+        assertThat(ListeningLabels.hour(0, use24Hour = false, words = us)).isEqualTo("12 AM")
+        assertThat(ListeningLabels.hour(21, use24Hour = true, words = us)).isEqualTo("21:00")
+        assertThat(ListeningLabels.streak(5, us)).isEqualTo("5-day streak")
+        assertThat(ListeningLabels.days(1, us)).isEqualTo("1 day")
+        assertThat(ListeningLabels.days(12, us)).isEqualTo("12 days")
+        assertThat(ListeningLabels.times(9, us)).isEqualTo("9 times")
         assertThat(ListeningLabels.shortDay(LocalDate.of(2026, 10, 11).toEpochDay(), TODAY, us)).isEqualTo("Oct 11")
     }
 

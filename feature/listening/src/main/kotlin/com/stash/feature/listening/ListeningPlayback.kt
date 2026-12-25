@@ -1,5 +1,6 @@
 package com.stash.feature.listening
 
+import androidx.annotation.StringRes
 import com.stash.core.data.db.dao.HistoryRow
 import com.stash.core.data.mapper.toDomain
 import com.stash.core.model.Track
@@ -15,24 +16,28 @@ internal sealed interface PlayPlan {
     /** Hand [tracks] to the player starting at [startIndex]. */
     data class Play(val tracks: List<Track>, val startIndex: Int) : PlayPlan
 
-    /** Nothing can play now; tell the user [message]. */
-    data class Blocked(val message: String) : PlayPlan
+    /** Nothing can play now; tell the user [message] (a string of this module). */
+    data class Blocked(@param:StringRes val message: Int) : PlayPlan
 }
 
 /** A tap on one song that needs a connection, made offline (the same words as Library). */
-internal const val SONG_NEEDS_CONNECTION = "No internet connection, and this song isn't downloaded."
+@get:StringRes
+internal val SONG_NEEDS_CONNECTION: Int get() = R.string.listening_song_needs_connection
 
 /** "Play this day" offline when none of the day's songs is downloaded. */
-internal const val DAY_NEEDS_CONNECTION = "None of this day's songs are downloaded. Connect to play them."
+@get:StringRes
+internal val DAY_NEEDS_CONNECTION: Int get() = R.string.listening_day_needs_connection
 
 /** Play on a top songs list offline when none of its songs is downloaded. */
-internal const val TOP_NEEDS_CONNECTION = "None of these songs are downloaded. Connect to play them."
+@get:StringRes
+internal val TOP_NEEDS_CONNECTION: Int get() = R.string.listening_top_needs_connection
 
 /**
  * A "Your listening" album or playlist card tapped online with nothing to play: its songs are gone from the
  * library, or a streamed album's catalog didn't answer.
  */
-internal const val CARD_NOTHING_LEFT = "Its songs aren't available anymore."
+@get:StringRes
+internal val CARD_NOTHING_LEFT: Int get() = R.string.listening_card_nothing_left
 
 /**
  * A top songs list as a queue: Play starts at #1 ([tapped] false: offline, at the first
@@ -56,7 +61,7 @@ internal fun planPlay(
     startIndex: Int,
     online: Boolean,
     tapped: Boolean,
-    noneMessage: String = DAY_NEEDS_CONNECTION,
+    @StringRes noneMessage: Int = DAY_NEEDS_CONNECTION,
 ): PlayPlan {
     if (queue.isEmpty()) return PlayPlan.Blocked(noneMessage)
     val start = startIndex.coerceIn(0, queue.lastIndex)

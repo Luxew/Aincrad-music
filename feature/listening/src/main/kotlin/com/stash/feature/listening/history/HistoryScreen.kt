@@ -63,6 +63,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -82,6 +83,8 @@ import com.stash.core.ui.components.TrackRowFitScope
 import com.stash.core.ui.components.bottomChromePadding
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.listening.ListeningLabels
+import com.stash.feature.listening.R
+import com.stash.feature.listening.listeningWords
 import com.stash.feature.listening.ui.RefreshTodayEffect
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -113,6 +116,7 @@ fun HistoryScreen(
     val use24Hour = remember(context) { DateFormat.is24HourFormat(context) }
     val listState = rememberLazyListState()
     val snackbar = remember { SnackbarHostState() }
+    val words = listeningWords()
 
     var searchOpen by rememberSaveable { mutableStateOf(state.query.isNotEmpty()) }
     var calendarOpen by rememberSaveable { mutableStateOf(false) }
@@ -127,8 +131,8 @@ fun HistoryScreen(
     }
     BackHandler(enabled = searchOpen, onBack = closeSearch)
 
-    LaunchedEffect(viewModel) {
-        viewModel.messages.collect { snackbar.showSnackbar(it) }
+    LaunchedEffect(viewModel, words) {
+        viewModel.messages.collect { snackbar.showSnackbar(it.text(words)) }
     }
 
     LaunchedEffect(viewModel) {
@@ -191,7 +195,7 @@ fun HistoryScreen(
                     query = state.query,
                     onQueryChanged = viewModel::onQueryChange,
                     onClear = { viewModel.onQueryChange("") },
-                    placeholder = "Search your history",
+                    placeholder = words.text(R.string.listening_history_search_hint),
                 )
             }
             Box(Modifier.weight(1f)) {
@@ -214,26 +218,28 @@ fun HistoryScreen(
                             stickyHeader(key = group.key, contentType = "header") {
                                 val counts = state.dayCounts[group.day]
                                 DayHeader(
-                                    title = ListeningLabels.dayTitle(group.day, state.today),
+                                    title = ListeningLabels.dayTitle(group.day, state.today, words),
                                     // While searching, the day's totals would read as the matches' count.
                                     summary = if (state.query.isBlank()) {
-                                        ListeningLabels.daySummary(counts?.plays, counts?.listenedMs)
+                                        ListeningLabels.daySummary(counts?.plays, counts?.listenedMs, words)
                                     } else {
                                         null
                                     },
-                                    onPlayDay = { viewModel.playDay(group.day) },
+                                    onPlayDay = { viewModel.playDay(group.day, words) },
                                     onRemoveDay = { confirmRemoveDay = group.day },
                                 )
                             }
                             items(group.rows, key = { "e${it.event.id}" }, contentType = { "row" }) { row ->
                                 val track = remember(row.track) { row.track.toDomain() }
-                                val time = ListeningLabels.timeOfDay(row.event.localMinute, row.event.startedAt, use24Hour)
+                                val time = ListeningLabels.timeOfDay(row.event.localMinute, row.event.startedAt, use24Hour, words)
                                 TrackListItem(
                                     track = track,
                                     isPlaying = track.id == nowPlayingId,
-                                    onClick = { viewModel.play(row) },
+                                    onClick = { viewModel.play(row, words) },
                                     onLongPress = { optionsFor = row },
-                                    trailingText = ListeningLabels.rowTrailing(time, ListeningLabels.origin(row.event.originDevice, deviceNames)),
+                                    trailingText = ListeningLabels.rowTrailing(
+                                        time, ListeningLabels.origin(row.event.originDevice, deviceNames, words),
+                                    ),
                                 )
                             }
                         }
@@ -294,7 +300,7 @@ fun HistoryScreen(
                 extraOptions = {
                     SheetOptionRow(
                         icon = Icons.Outlined.RemoveCircleOutline,
-                        label = "Remove from history",
+                        label = words.text(R.string.listening_history_remove),
                         onClick = {
                             viewModel.removeListen(row)
                             optionsFor = null
@@ -318,23 +324,18 @@ fun HistoryScreen(
 
     confirmRemoveDay?.let { day ->
         val plays = state.dayCounts[day]?.plays ?: 0
-        val title = ListeningLabels.dayTitle(day, state.today)
+        val leaving = if (plays > 0) words.count(R.plurals.listening_history_remove_day_plays, plays) + " " else ""
         AlertDialog(
             onDismissRequest = { confirmRemoveDay = null },
-            title = { Text("Remove $title from your history?") },
-            text = {
-                Text(
-                    (if (plays > 0) "Its ${ListeningLabels.plays(plays)} leave this phone's listening history. " else "") +
-                        "This doesn't remove anything already sent to Last.fm, ListenBrainz or YouTube Music.",
-                )
-            },
+            title = { Text(removeDayQuestion(day, state.today, words)) },
+            text = { Text(leaving + words.text(R.string.listening_history_remove_day_keeps)) },
             confirmButton = {
                 NerveGearConfirmButton(onClick = {
                     viewModel.removeDay(day)
                     confirmRemoveDay = null
-                }, destructive = true) { Text("Remove") }
+                }, destructive = true) { Text(words.text(R.string.listening_remove)) }
             },
-            dismissButton = { NerveGearCancelButton(onClick = { confirmRemoveDay = null }) { Text("Cancel") } },
+            dismissButton = { NerveGearCancelButton(onClick = { confirmRemoveDay = null }) { Text(words.text(R.string.listening_cancel)) } },
         )
     }
 }
@@ -404,9 +405,9 @@ private fun HistoryTopBar(
         modifier = Modifier.fillMaxWidth().padding(end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.listening_back)) }
         Text(
-            text = "History",
+            text = stringResource(R.string.listening_history_title),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.weight(1f),
@@ -414,11 +415,13 @@ private fun HistoryTopBar(
         IconButton(onClick = onToggleSearch) {
             Icon(
                 imageVector = if (searchOpen) Icons.Rounded.Close else Icons.Rounded.Search,
-                contentDescription = if (searchOpen) "Close search" else "Search history",
+                contentDescription = stringResource(
+                    if (searchOpen) R.string.listening_history_search_close else R.string.listening_history_search,
+                ),
             )
         }
         IconButton(onClick = onOpenCalendar, enabled = calendarEnabled) {
-            Icon(Icons.Rounded.CalendarMonth, contentDescription = "Jump to a day")
+            Icon(Icons.Rounded.CalendarMonth, contentDescription = stringResource(R.string.listening_history_jump))
         }
     }
 }
@@ -479,19 +482,19 @@ private fun DayHeader(
                 IconButton(onClick = { menuOpen = true }) {
                     Icon(
                         Icons.Rounded.MoreVert,
-                        contentDescription = "$title options",
+                        contentDescription = stringResource(R.string.listening_history_day_options, title),
                         tint = colors.textTertiary,
                         modifier = Modifier.size(20.dp),
                     )
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
-                        text = { Text("Play this day") },
+                        text = { Text(stringResource(R.string.listening_history_play_day)) },
                         leadingIcon = { Icon(Icons.Rounded.PlayArrow, contentDescription = null) },
                         onClick = { menuOpen = false; onPlayDay() },
                     )
                     DropdownMenuItem(
-                        text = { Text("Remove this day") },
+                        text = { Text(stringResource(R.string.listening_history_remove_day)) },
                         leadingIcon = { Icon(Icons.Rounded.DeleteOutline, contentDescription = null) },
                         onClick = { menuOpen = false; onRemoveDay() },
                     )
@@ -523,14 +526,18 @@ private fun PausedCard(onResume: () -> Unit) {
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("History is paused", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                 Text(
-                    "New listens aren't saved or scrobbled.",
+                    stringResource(R.string.listening_history_paused_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    stringResource(R.string.listening_history_paused_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            TextButton(onClick = onResume) { Text("Resume") }
+            TextButton(onClick = onResume) { Text(stringResource(R.string.listening_history_resume)) }
         }
     }
 }
@@ -556,11 +563,14 @@ private fun ColdStartCard() {
                 Icon(Icons.Rounded.History, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             }
             Spacer(Modifier.height(14.dp))
-            Text("Your history starts here", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                stringResource(R.string.listening_history_start_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
             Spacer(Modifier.height(6.dp))
             Text(
-                "Every song you listen to lands here, newest first. A song counts once you've heard half of it: " +
-                    "at least 30 seconds, at most 4 minutes.",
+                stringResource(R.string.listening_history_start_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -571,7 +581,7 @@ private fun ColdStartCard() {
 @Composable
 private fun NoMatches(query: String) {
     Text(
-        text = "No listens match “${query.trim()}”",
+        text = stringResource(R.string.listening_history_no_match, query.trim()),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
@@ -587,12 +597,12 @@ private fun LoadMoreFailed(onRetry: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            "Couldn't load older listens",
+            stringResource(R.string.listening_history_older_failed),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = onRetry) { Text("Retry") }
+        TextButton(onClick = onRetry) { Text(stringResource(R.string.listening_retry)) }
     }
 }
 
@@ -619,7 +629,7 @@ private fun BackToToday(onClick: () -> Unit, modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(Icons.Rounded.ArrowUpward, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
-            Text("Back to today", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
+            Text(stringResource(R.string.listening_history_back_to_today), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
         }
     }
 }

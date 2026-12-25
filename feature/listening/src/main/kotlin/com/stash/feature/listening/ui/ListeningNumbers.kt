@@ -25,7 +25,7 @@ internal data class WeekBarDay(
  * name in [locale] ("M T W T F S S", so the axis reads as days and not as "6 days ago"), today
  * marked. A negative time (never expected) draws as nothing.
  */
-internal fun weekBarDays(bars: List<Long>, today: Long, locale: Locale = Locale.getDefault()): List<WeekBarDay> =
+internal fun weekBarDays(bars: List<Long>, today: Long, locale: Locale): List<WeekBarDay> =
     bars.mapIndexed { i, ms ->
         val day = today - (bars.lastIndex - i)
         val weekday = LocalDate.ofEpochDay(day).dayOfWeek
@@ -62,5 +62,5 @@ internal fun listenTimeParts(time: String): List<Pair<String, String>> {
     return parts.ifEmpty { listOf("" to time.trim()) }
 }
 
-/** A number (digits with grouping commas) and the word after it. */
-private val TIME_PART = Regex("""(\d[\d,]*)\s*([^\d\s]+)""")
+/** A number (digits with their language's grouping: "1,234", "1.234", "1 234" with a space that doesn't break) and the word after it. */
+private val TIME_PART = Regex("""(\d[\d.,\u00A0\u202F'’]*)\s*([^\d\s]+)""")

@@ -16,6 +16,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -112,7 +113,8 @@ class YourListeningViewModelTest {
         fake.add(fake.track(1), TODAY - 1, 600)
         val vm = viewModel(fake)
         advanceUntilIdle()
-        assertThat(historyLine(vm.state.value!!)).isEqualTo(HistoryLine.LastPlayed("yesterday"))
+        val line = historyLine(vm.state.value!!) as HistoryLine.LastPlayed
+        assertThat(ListeningLabels.ago(line.at, line.now, TestWords.english(), ZoneOffset.UTC)).isEqualTo("yesterday")
     }
 
     @Test fun `paused, the door says so`() = runTest {
@@ -231,10 +233,10 @@ class YourListeningViewModelTest {
         val queue = slot<List<Track>>()
         val start = slot<Int>()
         coEvery { player.setQueue(capture(queue), capture(start), any()) } returns Unit
-        vm.playRecent(vm.state.value!!.recent[1]); advanceUntilIdle()
+        vm.playRecent(vm.state.value!!.recent[1], RECENT); advanceUntilIdle()
         assertThat(queue.captured.map { it.id }).containsExactly(3L, 2L, 1L).inOrder()
         assertThat(start.captured).isEqualTo(1)
-        coVerify { player.setQueue(any(), any(), PlaybackSource.Listening(YourListeningViewModel.RECENT_LABEL)) }
+        coVerify { player.setQueue(any(), any(), PlaybackSource.Listening(RECENT)) }
     }
 
     @Test fun `offline, a recent song that isn't downloaded says so`() = runTest {
@@ -243,10 +245,10 @@ class YourListeningViewModelTest {
         fake.add(fake.track(1), TODAY, 60)
         val vm = viewModel(fake)
         advanceUntilIdle()
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<Int>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { messages += it } }
         runCurrent()
-        vm.playRecent(vm.state.value!!.recent[0]); advanceUntilIdle()
+        vm.playRecent(vm.state.value!!.recent[0], RECENT); advanceUntilIdle()
         assertThat(messages).containsExactly(SONG_NEEDS_CONNECTION)
         coVerify(exactly = 0) { player.setQueue(any(), any(), any()) }
     }
@@ -283,10 +285,10 @@ class YourListeningViewModelTest {
         val start = slot<Int>()
         coEvery { player.setQueue(capture(queue), capture(start), any()) } returns Unit
         val song = vm.state.value!!.recent.single { it.track.id == 1L }
-        vm.playRecent(song); advanceUntilIdle()
+        vm.playRecent(song, RECENT); advanceUntilIdle()
         assertThat(queue.captured.map { it.id }).containsExactly(3L, 1L).inOrder()
         assertThat(start.captured).isEqualTo(1)
-        coVerify { player.setQueue(any(), any(), PlaybackSource.Listening(YourListeningViewModel.RECENT_LABEL)) }
+        coVerify { player.setQueue(any(), any(), PlaybackSource.Listening(RECENT)) }
     }
 
     @Test fun `tapping an album card plays the album from its start, under its own name`() = runTest {
@@ -297,7 +299,7 @@ class YourListeningViewModelTest {
         cardSongs = { asked = it; albumSongs }
         val vm = viewModel(fake)
         advanceUntilIdle()
-        vm.playRecent(vm.state.value!!.recent[0]); advanceUntilIdle()
+        vm.playRecent(vm.state.value!!.recent[0], RECENT); advanceUntilIdle()
         assertThat(asked).isInstanceOf(RecentPlay.Album::class.java)
         coVerify { player.setQueue(albumSongs, 0, PlaybackSource.Album("Dummy", "Portishead", "SAVED:7")) }
     }
@@ -309,7 +311,7 @@ class YourListeningViewModelTest {
         cardSongs = { songs }
         val vm = viewModel(fake)
         advanceUntilIdle()
-        vm.playRecent(vm.state.value!!.recent[0]); advanceUntilIdle()
+        vm.playRecent(vm.state.value!!.recent[0], RECENT); advanceUntilIdle()
         coVerify { player.setQueue(songs, 0, PlaybackSource.Playlist(9, "Daily Discover")) }
     }
 
@@ -321,7 +323,7 @@ class YourListeningViewModelTest {
         val vm = viewModel(fake)
         advanceUntilIdle()
         var opened = false
-        vm.tapRecent(vm.state.value!!.recent[0]) { opened = true }; advanceUntilIdle()
+        vm.tapRecent(vm.state.value!!.recent[0], RECENT) { opened = true }; advanceUntilIdle()
         coVerify { player.play() }
         coVerify(exactly = 0) { player.setQueue(any(), any(), any()) }
         assertThat(opened).isFalse()
@@ -339,13 +341,13 @@ class YourListeningViewModelTest {
         val playing = vm.state.value!!.recent.single { it.playing }
         assertThat(playing.key).isEqualTo("album:dummy|portishead")
         var opened = 0
-        vm.tapRecent(playing) { opened++ }; advanceUntilIdle()
+        vm.tapRecent(playing, RECENT) { opened++ }; advanceUntilIdle()
         assertThat(opened).isEqualTo(1)
         coVerify(exactly = 0) { player.setQueue(any(), any(), any()) }
         coVerify(exactly = 0) { player.play() }
 
         // Any other card still plays.
-        vm.tapRecent(vm.state.value!!.recent.single { !it.playing }) { opened++ }; advanceUntilIdle()
+        vm.tapRecent(vm.state.value!!.recent.single { !it.playing }, RECENT) { opened++ }; advanceUntilIdle()
         assertThat(opened).isEqualTo(1)
         coVerify(exactly = 1) { player.setQueue(any(), any(), any()) }
     }
@@ -362,7 +364,7 @@ class YourListeningViewModelTest {
         advanceUntilIdle()
         val card = vm.state.value!!.recent.single()
         assertThat((card.play as RecentPlay.Album).streamedPlaylist).isTrue()
-        vm.tapRecent(card) {}; advanceUntilIdle()
+        vm.tapRecent(card, RECENT) {}; advanceUntilIdle()
         assertThat((asked as RecentPlay.Album).albumId).isEqualTo("YOUTUBE_PLAYLIST:VLRDCLAK5uy_1")
         coVerify { player.setQueue(songs, 0, PlaybackSource.Album("Coffee Shop Blend", "YouTube Music", "YOUTUBE_PLAYLIST:VLRDCLAK5uy_1")) }
     }
@@ -374,10 +376,10 @@ class YourListeningViewModelTest {
         cardSongs = { listOf(fake.track(10).toDomain()) } // not on the phone
         val vm = viewModel(fake)
         advanceUntilIdle()
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<Int>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { messages += it } }
         runCurrent()
-        vm.playRecent(vm.state.value!!.recent[0]); advanceUntilIdle()
+        vm.playRecent(vm.state.value!!.recent[0], RECENT); advanceUntilIdle()
         assertThat(messages).containsExactly(TOP_NEEDS_CONNECTION)
         coVerify(exactly = 0) { player.setQueue(any(), any(), any()) }
     }
@@ -387,10 +389,10 @@ class YourListeningViewModelTest {
         fake.add(fake.track(1), TODAY, 60, from = dummy)
         val vm = viewModel(fake)
         advanceUntilIdle()
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<Int>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { messages += it } }
         runCurrent()
-        vm.playRecent(vm.state.value!!.recent[0]); advanceUntilIdle()
+        vm.playRecent(vm.state.value!!.recent[0], RECENT); advanceUntilIdle()
         assertThat(messages).containsExactly(CARD_NOTHING_LEFT)
         coVerify(exactly = 0) { player.setQueue(any(), any(), any()) }
     }
@@ -409,5 +411,10 @@ class YourListeningViewModelTest {
         playerState.value = playerState.value.copy(isPlaying = false, playWhenReady = false)
         advanceUntilIdle()
         assertThat(vm.state.value!!.recent.none { it.playing }).isTrue()
+    }
+
+    private companion object {
+        /** The player's "Playing from" line, as the screen passes it. */
+        const val RECENT = "Recently played"
     }
 }

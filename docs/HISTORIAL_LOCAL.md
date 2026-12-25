@@ -30,7 +30,7 @@ Todas se calculan al momento con `ListeningHistoryDao`; no hay totales guardados
 | Cifra | Cómo se calcula |
 |---|---|
 | Reproducciones | Número de escuchas del periodo. |
-| Tiempo escuchado | Suma del tiempo real de cada escucha. Si falta, cuenta la duración de la canción y la pantalla dice «about» (aproximado). |
+| Tiempo escuchado | Suma del tiempo real de cada escucha. Si falta, cuenta la duración de la canción y la pantalla dice «cerca de» («about» en inglés). |
 | Top de canciones, artistas y álbumes | Por número de escuchas. En un empate gana lo que sonó más tarde. |
 | Géneros | Tiempo escuchado de cada artista, repartido entre sus géneros conocidos. Solo se muestra si se conoce el género de una parte suficiente. |
 | Días y racha | Días con al menos una escucha, y cuántos van seguidos. |

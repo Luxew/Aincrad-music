@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -44,9 +45,10 @@ import androidx.compose.ui.unit.dp
 import com.stash.core.data.listening.ListeningStatsCalculator.HEAT_LEVELS
 import com.stash.core.data.listening.ListeningStatsCalculator.HeatCell
 import com.stash.core.ui.theme.StashTheme
+import com.stash.feature.listening.R
+import com.stash.feature.listening.listeningWords
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
  * The day heatmap: one column per week (oldest left), seven squares per column from the first
@@ -62,8 +64,8 @@ internal fun ListeningHeatmap(
     modifier: Modifier = Modifier,
     /** The TalkBack action name for a day ("Open Sat, Oct 11 in History"). */
     dayActionLabel: ((Long) -> String)? = null,
-    locale: Locale = Locale.getDefault(),
 ) {
+    val locale = listeningWords().locale
     val accent = MaterialTheme.colorScheme.primary
     val empty = StashTheme.extendedColors.glassBorder
     val labelColor = StashTheme.extendedColors.textTertiary
@@ -145,7 +147,7 @@ internal fun ListeningHeatmap(
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Less", style = MaterialTheme.typography.labelSmall, color = labelColor)
+            Text(stringResource(R.string.listening_scale_less), style = MaterialTheme.typography.labelSmall, color = labelColor)
             Spacer(Modifier.width(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 shades.forEach { shade ->
@@ -153,7 +155,7 @@ internal fun ListeningHeatmap(
                 }
             }
             Spacer(Modifier.width(6.dp))
-            Text("More", style = MaterialTheme.typography.labelSmall, color = labelColor)
+            Text(stringResource(R.string.listening_scale_more), style = MaterialTheme.typography.labelSmall, color = labelColor)
         }
     }
     }

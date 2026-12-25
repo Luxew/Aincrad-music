@@ -1,12 +1,13 @@
 package com.stash.feature.listening.ui
 
 import com.google.common.truth.Truth.assertThat
+import com.stash.feature.listening.TestWords
 import java.util.Locale
 import org.junit.Test
 
 /** The stats tiles' numbers: in full to 9,999, then three significant digits ([CompactCount]). */
 class CompactCountTest {
-    private fun us(n: Long) = CompactCount.format(n, Locale.US)
+    private fun us(n: Long) = CompactCount.format(n, TestWords.english())
 
     @Test fun `counts under ten thousand are written out in full`() {
         assertThat(us(0)).isEqualTo("0")
@@ -55,14 +56,14 @@ class CompactCountTest {
     }
 
     @Test fun `the digits follow the locale`() {
-        assertThat(CompactCount.format(9_999, Locale.GERMANY)).isEqualTo("9.999")
-        assertThat(CompactCount.format(12_345, Locale.GERMANY)).isEqualTo("12,3K")
-        assertThat(CompactCount.format(1_234_567, Locale.FRANCE)).isEqualTo("1,23M")
+        assertThat(CompactCount.format(9_999, TestWords.english(Locale.GERMANY))).isEqualTo("9.999")
+        assertThat(CompactCount.format(12_345, TestWords.english(Locale.GERMANY))).isEqualTo("12,3K")
+        assertThat(CompactCount.format(1_234_567, TestWords.english(Locale.FRANCE))).isEqualTo("1,23M")
     }
 
     @Test fun `TalkBack gets the count in full`() {
-        assertThat(CompactCount.full(12_345, Locale.US)).isEqualTo("12,345")
-        assertThat(CompactCount.full(330_827, Locale.US)).isEqualTo("330,827")
-        assertThat(CompactCount.full(5, Locale.US)).isEqualTo("5")
+        assertThat(CompactCount.full(12_345, TestWords.english())).isEqualTo("12,345")
+        assertThat(CompactCount.full(330_827, TestWords.english())).isEqualTo("330,827")
+        assertThat(CompactCount.full(5, TestWords.english())).isEqualTo("5")
     }
 }

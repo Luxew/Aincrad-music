@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Home's "Your listening" section. English only for now; the module's translations come in their own pass. -->
+    <!-- Home's "Your listening" section. -->
     <string name="listening_title">Your listening</string>
     <string name="listening_open">Open Your listening</string>
 
@@ -149,4 +149,383 @@
     <!-- %1$s is an artist; the percents are their part of the plays in the month before and in this one. -->
     <string name="listening_taste_rising">More %1$s: from %2$d%% to %3$d%% of your plays</string>
     <string name="listening_taste_fading">Less %1$s: from %2$d%% to %3$d%% of your plays</string>
+
+    <!-- The language of this file, as a code (values-es-rES says es). Dates, hours and numbers are written in it. -->
+    <string name="listening_language">en</string>
+
+    <!-- Dates, as java.time patterns: each language puts the day and the month in its order. Letters that aren't part of the pattern go between \'. -->
+    <!-- Oct 11 -->
+    <string name="listening_date_short">MMM d</string>
+    <!-- Oct 11, 2025 -->
+    <string name="listening_date_short_year">MMM d, yyyy</string>
+    <!-- Sat, Oct 11 -->
+    <string name="listening_date_weekday">EEE, MMM d</string>
+    <!-- Sat, Oct 11, 2025 -->
+    <string name="listening_date_weekday_year">EEE, MMM d, yyyy</string>
+    <!-- October 2026 -->
+    <string name="listening_date_month">LLLL yyyy</string>
+    <!-- Saturday, October 11 -->
+    <string name="listening_date_full">EEEE, MMMM d</string>
+    <string name="listening_day_today">Today</string>
+    <string name="listening_day_yesterday">Yesterday</string>
+
+    <!-- Counts, lengths and times, used all over the module. -->
+    <plurals name="listening_plays">
+        <item quantity="one">%1$d play</item>
+        <item quantity="other">%1$d plays</item>
+    </plurals>
+    <!-- The same count in a narrow place (a row's right side, under a small cover): shorten the word if it is long. -->
+    <plurals name="listening_plays_short">
+        <item quantity="one">%1$d play</item>
+        <item quantity="other">%1$d plays</item>
+    </plurals>
+    <plurals name="listening_songs">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <plurals name="listening_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <!-- How often a song was played: "9 times". -->
+    <plurals name="listening_times">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
+    <plurals name="listening_streak">
+        <item quantity="one">%1$d-day streak</item>
+        <item quantity="other">%1$d-day streak</item>
+    </plurals>
+    <!-- A length of time. The numbers come with their separators ("1,234 h 5 min"). -->
+    <string name="listening_time_minutes">%1$s min</string>
+    <string name="listening_time_hours">%1$s h</string>
+    <string name="listening_time_hours_minutes">%1$s h %2$s min</string>
+    <!-- An estimated length: "about 47 min". -->
+    <string name="listening_about_time">about %1$s</string>
+    <string name="listening_percent">%1$d%%</string>
+    <!-- A share that is there but rounds to nothing. -->
+    <string name="listening_percent_under_one">&lt;1%</string>
+    <!-- After "Last played" (listening_history_last_played), like the next ones. -->
+    <string name="listening_ago_now">just now</string>
+    <string name="listening_ago_minutes">%1$d min ago</string>
+    <string name="listening_ago_hours">%1$d h ago</string>
+    <string name="listening_ago_yesterday">yesterday</string>
+    <plurals name="listening_ago_days">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <!-- Big counts on the small tiles: "12.3K", "1.2M". Billions are 10^9, trillions 10^12. -->
+    <string name="listening_compact_thousands">%1$sK</string>
+    <string name="listening_compact_millions">%1$sM</string>
+    <string name="listening_compact_billions">%1$sB</string>
+    <string name="listening_compact_trillions">%1$sT</string>
+
+    <!-- The ranges of Your listening and Top, as chips and after "Top songs ·". -->
+    <string name="listening_range_7_days">7 days</string>
+    <string name="listening_range_30_days">30 days</string>
+    <string name="listening_range_3_months">3 months</string>
+    <string name="listening_range_6_months">6 months</string>
+    <string name="listening_range_12_months">12 months</string>
+    <string name="listening_range_all_time">All time</string>
+    <string name="listening_range_custom">Custom</string>
+
+    <!-- Buttons and words shared by the module's screens. -->
+    <string name="listening_back">Back</string>
+    <string name="listening_cancel">Cancel</string>
+    <string name="listening_remove">Remove</string>
+    <string name="listening_retry">Retry</string>
+    <string name="listening_play">Play</string>
+    <string name="listening_shuffle">Shuffle</string>
+    <string name="listening_see_all">See all</string>
+    <!-- The two ends of the scale under a calendar: less and more listening. -->
+    <string name="listening_scale_less">Less</string>
+    <string name="listening_scale_more">More</string>
+    <!-- TalkBack, a place in a list: "Number 1". -->
+    <string name="listening_rank_spoken">Number %1$d</string>
+    <string name="listening_estimated_note">Some listening time is estimated from song length.</string>
+    <!-- Where a listen came from, when it wasn't this phone. -->
+    <string name="listening_origin_web">Web</string>
+    <string name="listening_origin_other">Another device</string>
+    <!-- The player's "Playing from" line for something started from the recent row. -->
+    <string name="listening_recent_playing_from">Recently played</string>
+
+    <!-- Why something didn't play. -->
+    <string name="listening_song_needs_connection">No internet connection, and this song isn\'t downloaded.</string>
+    <string name="listening_day_needs_connection">None of this day\'s songs are downloaded. Connect to play them.</string>
+    <string name="listening_top_needs_connection">None of these songs are downloaded. Connect to play them.</string>
+    <string name="listening_card_nothing_left">Its songs aren\'t available anymore.</string>
+
+    <!-- Genres: where they come from, and why there are none. -->
+    <string name="listening_genres_credit">Share of your listening time · Genres from Last.fm</string>
+    <string name="listening_genres_credit_partial">Genre known for %1$d%% of your listening · Genres from Last.fm</string>
+    <string name="listening_genres_thin">We know the genre of %1$d%% of your listening in this period so far. Genres show up here once that\'s half or more.</string>
+    <string name="listening_genres_not_enough">Not enough to rank genres for this period yet.</string>
+    <string name="listening_genres_on_their_way">Genres for your artists are still on their way from Last.fm. They show up here once they\'ve arrived.</string>
+    <!-- TalkBack: "dream pop, 23% of your listening". -->
+    <string name="listening_genre_spoken">%1$s, %2$s of your listening</string>
+
+    <!-- Your listening: the time and its chart. -->
+    <string name="listening_time_listened">Time listened</string>
+    <string name="listening_cold_start">Your top songs, artists and listening habits show up here after %1$d listens.</string>
+    <string name="listening_thin_period">Not many listens in this period yet. Try a longer range.</string>
+    <!-- The change in time from the period before, over one of the next lines. -->
+    <string name="listening_delta_up">+%1$d%%</string>
+    <string name="listening_delta_down">−%1$d%%</string>
+    <string name="listening_delta_same">Same</string>
+    <string name="listening_delta_vs_day">vs the day before</string>
+    <string name="listening_delta_vs_week">vs the week before</string>
+    <string name="listening_delta_vs_30_days">vs the 30 days before</string>
+    <string name="listening_delta_vs_3_months">vs the 3 months before</string>
+    <string name="listening_delta_vs_6_months">vs the 6 months before</string>
+    <string name="listening_delta_vs_year">vs the year before</string>
+    <string name="listening_delta_vs_period">vs the period before</string>
+    <!-- TalkBack, the whole chart: "Listening time per day, Sep 19 – Oct 18. Most: Oct 11, 3 h 5 min." -->
+    <string name="listening_chart_per_day">Listening time per day</string>
+    <string name="listening_chart_per_week">Listening time per week</string>
+    <string name="listening_chart_per_month">Listening time per month</string>
+    <string name="listening_chart_most">Most: %1$s, %2$s.</string>
+    <!-- TalkBack, a bar or a day. %1$s is its date. -->
+    <string name="listening_open_in_history">Open %1$s in History</string>
+
+    <!-- Your listening and Top: the lists. -->
+    <string name="listening_top_songs">Top songs</string>
+    <string name="listening_top_artists">Top artists</string>
+    <string name="listening_top_albums">Top albums</string>
+    <string name="listening_top_genres">Top genres</string>
+    <!-- The player's "Playing from" line. %1$s is the range: "Top songs · 30 days". -->
+    <string name="listening_top_songs_of">Top songs · %1$s</string>
+    <!-- Top's chips. -->
+    <string name="listening_kind_songs">Songs</string>
+    <string name="listening_kind_artists">Artists</string>
+    <string name="listening_kind_albums">Albums</string>
+    <string name="listening_kind_genres">Genres</string>
+    <string name="listening_top_empty">Nothing heard in this period yet.</string>
+    <!-- TalkBack: "Number 1, Blue Lines by Massive Attack, 23 plays". -->
+    <string name="listening_album_spoken">Number %1$d, %2$s by %3$s, %4$s</string>
+
+    <!-- Your listening: the clock, the days and the past recaps. -->
+    <string name="listening_clock_title">When you listen</string>
+    <!-- In the middle of the clock, over the hour with the most listens. -->
+    <string name="listening_clock_peak">Peak</string>
+    <!-- TalkBack, the clock: this and the next two, one after the other. -->
+    <string name="listening_clock_spoken">Listening clock.</string>
+    <string name="listening_clock_spoken_peak">You listen most around %1$s.</string>
+    <string name="listening_clock_spoken_parts">Morning %1$d%%, afternoon %2$d%%, evening %3$d%%, night %4$d%%.</string>
+    <!-- The parts of the day: from 5, from 12, from 17 and from 22 hours. -->
+    <string name="listening_part_morning">Morning</string>
+    <string name="listening_part_afternoon">Afternoon</string>
+    <string name="listening_part_evening">Evening</string>
+    <string name="listening_part_night">Night</string>
+    <string name="listening_days_title">Your days</string>
+    <string name="listening_streak_current">Current streak</string>
+    <string name="listening_streak_longest">Longest streak</string>
+    <string name="listening_days_listened">Days listened</string>
+    <string name="listening_busiest_day">Busiest day</string>
+    <!-- TalkBack, the calendar of coloured squares. -->
+    <plurals name="listening_calendar_spoken">
+        <item quantity="one">Calendar of listening days, %1$d day with listens.</item>
+        <item quantity="other">Calendar of listening days, %1$d days with listens.</item>
+    </plurals>
+    <string name="listening_past_recaps">Past recaps</string>
+    <!-- Under a recap still running: "so far · 142 plays". -->
+    <string name="listening_past_recap_so_far">so far · %1$s</string>
+    <!-- TalkBack: "Your October recap, 142 plays". -->
+    <string name="listening_past_recap_spoken">Your %1$s recap, %2$s</string>
+
+    <!-- History. -->
+    <string name="listening_history_title">History</string>
+    <string name="listening_history_search">Search history</string>
+    <string name="listening_history_search_close">Close search</string>
+    <string name="listening_history_search_hint">Search your history</string>
+    <string name="listening_history_no_match">No listens match “%1$s”</string>
+    <string name="listening_history_jump">Jump to a day</string>
+    <string name="listening_history_back_to_today">Back to today</string>
+    <!-- TalkBack, a day's menu. %1$s is the day: "Today", "Sat, Oct 11". -->
+    <string name="listening_history_day_options">%1$s options</string>
+    <string name="listening_history_play_day">Play this day</string>
+    <string name="listening_history_remove_day">Remove this day</string>
+    <string name="listening_history_remove">Remove from history</string>
+    <!-- Before a whole day goes: for today, for yesterday, and for a date ("Sat, Oct 11"). -->
+    <string name="listening_history_remove_today_title">Remove Today from your history?</string>
+    <string name="listening_history_remove_yesterday_title">Remove Yesterday from your history?</string>
+    <string name="listening_history_remove_day_title">Remove %1$s from your history?</string>
+    <!-- The first sentence under that question; the next string follows it. -->
+    <plurals name="listening_history_remove_day_plays">
+        <item quantity="one">Its %1$d play leaves this phone\'s listening history.</item>
+        <item quantity="other">Its %1$d plays leave this phone\'s listening history.</item>
+    </plurals>
+    <string name="listening_history_remove_day_keeps">This doesn\'t remove anything already sent to Last.fm, ListenBrainz or YouTube Music.</string>
+    <string name="listening_history_removed">Removed from history</string>
+    <!-- After a whole day went: today, yesterday, or a date ("Sat, Oct 11"). -->
+    <string name="listening_history_removed_today">Removed today from history</string>
+    <string name="listening_history_removed_yesterday">Removed yesterday from history</string>
+    <string name="listening_history_removed_day">Removed %1$s from history</string>
+    <string name="listening_history_nothing_to_remove">Nothing to remove</string>
+    <!-- While searching, after picking a day. %1$s is its date. -->
+    <string name="listening_history_nearest_after">No matches on or before %1$s. Showing the nearest after it.</string>
+    <string name="listening_history_read_failed">Couldn\'t read your history. Try again.</string>
+    <string name="listening_history_older_failed">Couldn\'t load older listens</string>
+    <string name="listening_history_paused_title">History is paused</string>
+    <string name="listening_history_paused_body">New listens aren\'t saved or scrobbled.</string>
+    <string name="listening_history_resume">Resume</string>
+    <string name="listening_history_start_title">Your history starts here</string>
+    <string name="listening_history_start_body">Every song you listen to lands here, newest first. A song counts once you\'ve heard half of it: at least 30 seconds, at most 4 minutes.</string>
+    <string name="listening_calendar_previous">Previous month</string>
+    <string name="listening_calendar_next">Next month</string>
+    <string name="listening_calendar_hint">Tap a day to jump to it</string>
+    <!-- Under a month's name. -->
+    <string name="listening_calendar_month_none">No listens</string>
+    <!-- TalkBack, after a day's date: "Saturday, October 11, no listens". -->
+    <string name="listening_calendar_day_none">no listens</string>
+
+    <!-- The Recap story: its frame and its buttons. -->
+    <!-- On the Recap card, after the time: "11 h · #1 Garden". -->
+    <string name="recap_door_top_song">#1 %1$s</string>
+    <!-- The title when the period isn't known. -->
+    <string name="recap_title_plain">Your recap</string>
+    <!-- What a week's story opens with, in big letters. -->
+    <string name="recap_week_headline">Your week</string>
+    <string name="recap_not_enough">Not enough listening here for a recap yet. Recaps show up once a week or a month has %1$d listens.</string>
+    <string name="recap_close">Close</string>
+    <string name="recap_try_again">Try again</string>
+    <string name="recap_open_settings">Open Settings</string>
+    <string name="recap_music_on">Turn story music on</string>
+    <string name="recap_music_off">Mute story music</string>
+    <string name="recap_next_card">Next card</string>
+    <string name="recap_previous_card">Previous card</string>
+    <string name="recap_skip">Skip</string>
+    <string name="recap_play_top">Play your top songs</string>
+    <!-- A narrow button: about 16 letters fit. -->
+    <string name="recap_save">Save as playlist</string>
+    <!-- The same button once the playlist is saved. -->
+    <string name="recap_saved">Saved</string>
+    <string name="recap_share">Share</string>
+    <string name="recap_share_title">Share your recap</string>
+    <string name="recap_share_image_failed">Couldn\'t make the image. Try again.</string>
+    <string name="recap_share_failed">Couldn\'t share the image.</string>
+    <string name="recap_playlist_saved">Saved to your playlists</string>
+    <string name="recap_playlist_updated">Updated your playlist</string>
+    <string name="recap_playlist_failed">Couldn\'t save the playlist. Try again.</string>
+
+    <!-- The Recap story: its cards. The numbers are drawn big between the lines. -->
+    <!-- Over the number of listens, with the next string under it: "You pressed play / 142 / times." -->
+    <string name="recap_intro_lead">You pressed play</string>
+    <string name="recap_intro_times">times.</string>
+    <!-- TalkBack, the three together. -->
+    <string name="recap_intro_spoken">You pressed play %1$s times.</string>
+    <!-- Over the time: "You listened for / 38 / hours". -->
+    <string name="recap_minutes_lead">You listened for</string>
+    <!-- The same when the time is partly estimated. -->
+    <string name="recap_minutes_lead_about">You listened for about</string>
+    <!-- Under the number. -->
+    <plurals name="recap_hours">
+        <item quantity="one">hour</item>
+        <item quantity="other">hours</item>
+    </plurals>
+    <plurals name="recap_minutes">
+        <item quantity="one">minute</item>
+        <item quantity="other">minutes</item>
+    </plurals>
+    <!-- %1$s is 1.5 or more: "1.6", "2". -->
+    <string name="recap_time_days">That\'s %1$s days of music.</string>
+    <plurals name="recap_time_movies">
+        <item quantity="one">That\'s as long as %1$d movie.</item>
+        <item quantity="other">That\'s as long as %1$d movies.</item>
+    </plurals>
+    <plurals name="recap_time_albums">
+        <item quantity="one">That\'s about one album, start to finish.</item>
+        <item quantity="other">That\'s about %1$d albums, start to finish.</item>
+    </plurals>
+    <string name="recap_top_genres">Your top genres</string>
+    <string name="recap_top_artist">Your top artist</string>
+    <string name="recap_top_artists">Your top artists</string>
+    <string name="recap_top_song">Your #1 song</string>
+    <string name="recap_top_songs">Your top songs</string>
+    <!-- %1$s is the next string, drawn stronger: "You played them on 12 of 31 days". -->
+    <string name="recap_top_artist_days">You played them on %1$s days</string>
+    <string name="recap_top_artist_days_of">%1$d of %2$d</string>
+    <!-- The #1 song's first listen: "First played Oct 2 at 8:11 PM". -->
+    <string name="recap_first_played">First played %1$s at %2$s</string>
+    <string name="recap_quiz_eyebrow">Quick question</string>
+    <string name="recap_quiz_question">Which song did you play the most?</string>
+    <!-- TalkBack, a choice: the song and its artist; then the right one, and the one picked. -->
+    <string name="recap_quiz_option">%1$s by %2$s</string>
+    <string name="recap_quiz_option_number_one">%1$s by %2$s, your number one</string>
+    <string name="recap_quiz_option_picked">%1$s by %2$s, your pick</string>
+    <string name="recap_quiz_right">You got it.</string>
+    <string name="recap_quiz_wrong">Not quite. It was %1$s.</string>
+    <string name="recap_quiz_skipped">It was %1$s.</string>
+    <!-- Over a song and how often: "On Oct 11 you played / Garden / 9 / times in one day." -->
+    <string name="recap_on_repeat_day">On %1$s you played</string>
+    <string name="recap_on_repeat_times">times in one day.</string>
+    <string name="recap_streak_longest">Your longest streak</string>
+    <!-- After the number (2 or more). -->
+    <string name="recap_streak_days">days in a row</string>
+    <string name="recap_busiest_day">Your busiest day</string>
+    <string name="recap_busiest_day_top">Most played that day</string>
+    <!-- Under the number. -->
+    <plurals name="recap_new_songs">
+        <item quantity="one">new song found</item>
+        <item quantity="other">new songs found</item>
+    </plurals>
+    <string name="recap_best_find">Best find</string>
+    <!-- When most of the listening happens: a name for it. The hours of each come after. -->
+    <string name="recap_clock_night_owl">Night owl</string>
+    <string name="recap_clock_early_bird">Early bird</string>
+    <string name="recap_clock_morning">Morning listener</string>
+    <string name="recap_clock_afternoon">Afternoon listener</string>
+    <string name="recap_clock_evening">Evening listener</string>
+    <string name="recap_clock_night">Night listener</string>
+    <!-- "35% of your listening after 10 PM". %2$s is one of the next strings, also used right after the percent: keep them short. -->
+    <string name="recap_clock_line">%1$s of your listening %2$s</string>
+    <string name="recap_clock_after_10_pm">after 10 PM</string>
+    <string name="recap_clock_before_9_am">before 9 AM</string>
+    <string name="recap_clock_5_am_to_noon">between 5 AM and noon</string>
+    <string name="recap_clock_noon_to_5_pm">between noon and 5 PM</string>
+    <string name="recap_clock_5_to_10_pm">between 5 and 10 PM</string>
+    <!-- The last card, over an estimated time. -->
+    <string name="recap_summary_about">About</string>
+    <!-- The last card, after the number. -->
+    <plurals name="recap_hours_listened">
+        <item quantity="one">hour listened</item>
+        <item quantity="other">hours listened</item>
+    </plurals>
+    <plurals name="recap_minutes_listened">
+        <item quantity="one">minute listened</item>
+        <item quantity="other">minutes listened</item>
+    </plurals>
+    <string name="recap_summary_genre">Top genre</string>
+
+    <!-- The end of a shared card's file name ("… top songs"): letters without accents, or they are left out. -->
+    <string name="recap_file_intro">intro</string>
+    <string name="recap_file_time">time</string>
+    <string name="recap_file_genres">genres</string>
+    <string name="recap_file_top_artist">top artist</string>
+    <string name="recap_file_top_artists">top artists</string>
+    <string name="recap_file_quiz">quiz</string>
+    <string name="recap_file_top_song">top song</string>
+    <string name="recap_file_top_songs">top songs</string>
+    <string name="recap_file_on_repeat">on repeat</string>
+    <string name="recap_file_clock">clock</string>
+    <string name="recap_file_streak">streak</string>
+    <string name="recap_file_new_to_you">new to you</string>
+    <string name="recap_file_summary">summary</string>
+
+    <!-- The recap of a Last.fm account. Nothing in the app opens it now. -->
+    <!-- %1$s is a recap's title: "Your October on Last.fm". -->
+    <string name="recap_lastfm_title">%1$s on Last.fm</string>
+    <string name="recap_lastfm_intro_lead">You scrobbled</string>
+    <string name="recap_lastfm_intro_spoken">You scrobbled %1$s times.</string>
+    <string name="recap_lastfm_credit">Scrobbles from Last.fm</string>
+    <string name="recap_lastfm_reading">Reading your scrobbles from Last.fm…</string>
+    <string name="recap_lastfm_reading_so_far">Reading your scrobbles… %1$s</string>
+    <string name="recap_lastfm_reading_of">Reading your scrobbles… %1$s of %2$s</string>
+    <string name="recap_lastfm_finishing">Putting your story together…</string>
+    <string name="recap_lastfm_not_connected">Connect Last.fm in Settings to see this recap.</string>
+    <string name="recap_lastfm_not_enough">Not enough scrobbles here for a recap yet. A recap needs %1$d.</string>
+    <string name="recap_lastfm_private">This Last.fm profile keeps its listening private, so Aincrad Music can\'t read it. You can change that in Last.fm\'s privacy settings.</string>
+    <string name="recap_lastfm_not_found">Last.fm doesn\'t know this profile any more.</string>
+    <string name="recap_lastfm_offline">Couldn\'t reach Last.fm. Check your connection and try again.</string>
+    <string name="recap_lastfm_busy">Last.fm is busy right now. Try again in a minute.</string>
+    <string name="recap_lastfm_failed">Couldn\'t read your Last.fm history. Try again.</string>
 </resources>

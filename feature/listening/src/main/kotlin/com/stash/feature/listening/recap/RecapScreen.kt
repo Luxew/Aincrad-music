@@ -9,6 +9,7 @@ import android.util.Log
 import android.view.accessibility.AccessibilityManager
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -88,6 +89,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.customActions
@@ -117,6 +119,8 @@ import com.stash.core.ui.theme.LocalStashColors
 import com.stash.core.ui.theme.StashDarkColorScheme
 import com.stash.core.ui.theme.StashExtendedColorsDark
 import com.stash.core.ui.theme.StashTypography
+import com.stash.feature.listening.R
+import com.stash.feature.listening.listeningWords
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -216,25 +220,26 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 
 @Composable
 private fun EmptyRecap(s: RecapUiState.Empty, onClose: () -> Unit, onRetry: () -> Unit, onOpenSettings: () -> Unit) {
+    val words = listeningWords()
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(28.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = "Close", tint = RecapInk.primary) }
+            IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.recap_close), tint = RecapInk.primary) }
         }
         Spacer(Modifier.weight(1f))
-        Text(s.title, style = RecapType.statement, color = RecapInk.primary)
+        Text(s.title?.text(words) ?: words.text(R.string.recap_title_plain), style = RecapType.statement, color = RecapInk.primary)
         Spacer(Modifier.height(10.dp))
         Text(
-            s.message ?: "Not enough listening here for a recap yet. Recaps show up once a week or a month has ${RecapAvailability.MIN_PLAYS} listens.",
+            words.text(s.message, RecapAvailability.MIN_PLAYS),
             style = RecapType.body,
             color = RecapInk.secondary,
         )
         if (s.canRetry) {
             Spacer(Modifier.height(20.dp))
-            GlassPill("Try again", null, onClick = onRetry)
+            GlassPill(words.text(R.string.recap_try_again), null, onClick = onRetry)
         }
         if (s.openSettings) {
             Spacer(Modifier.height(20.dp))
-            GlassPill("Open Settings", null, onClick = onOpenSettings)
+            GlassPill(words.text(R.string.recap_open_settings), null, onClick = onOpenSettings)
         }
         Spacer(Modifier.weight(1.4f))
     }
@@ -243,19 +248,20 @@ private fun EmptyRecap(s: RecapUiState.Empty, onClose: () -> Unit, onRetry: () -
 /** A Last.fm recap reading its scrobbles: the title, a quiet spinner and how far it has got. */
 @Composable
 private fun FetchingRecap(s: RecapUiState.Fetching, onClose: () -> Unit) {
+    val words = listeningWords()
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(28.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = "Close", tint = RecapInk.primary) }
+            IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.recap_close), tint = RecapInk.primary) }
         }
         Spacer(Modifier.weight(1f))
-        Text(s.title, style = RecapType.statement, color = RecapInk.primary)
+        Text(s.title.text(words), style = RecapType.statement, color = RecapInk.primary)
         Spacer(Modifier.height(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(color = RecapInk.tertiary, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(12.dp))
             // Announced as it changes (politely): TalkBack users hear the read progress.
             Text(
-                s.line,
+                LastFmRecapVoice.progressLine(s.progress, words),
                 style = RecapType.body,
                 color = RecapInk.secondary,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -281,6 +287,8 @@ private fun Story(s: RecapUiState.Ready, viewModel: RecapViewModel, onClose: () 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
+    val words = listeningWords()
+    val title = s.title.text(words)
     val density = LocalDensity.current
     val muted by viewModel.muted.collectAsStateWithLifecycle()
     val quizAnswer by viewModel.quizAnswer.collectAsStateWithLifecycle()
@@ -383,16 +391,16 @@ private fun Story(s: RecapUiState.Ready, viewModel: RecapViewModel, onClose: () 
                 modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(s.title, style = RecapType.small.copy(fontSize = 14.sp), color = RecapInk.secondary, modifier = Modifier.weight(1f))
+                Text(title, style = RecapType.small.copy(fontSize = 14.sp), color = RecapInk.secondary, modifier = Modifier.weight(1f))
                 IconButton(onClick = viewModel::toggleMute) {
                     Icon(
                         if (muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
-                        contentDescription = if (muted) "Turn story music on" else "Mute story music",
+                        contentDescription = words.text(if (muted) R.string.recap_music_on else R.string.recap_music_off),
                         tint = RecapInk.primary,
                     )
                 }
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Close", tint = RecapInk.primary)
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.recap_close), tint = RecapInk.primary)
                 }
             }
             // The cards: taps, holds and the swipe down are read here (buttons inside take theirs first).
@@ -402,8 +410,8 @@ private fun Story(s: RecapUiState.Ready, viewModel: RecapViewModel, onClose: () 
                     .fillMaxWidth()
                     .semantics {
                         customActions = listOf(
-                            CustomAccessibilityAction("Next card") { go(index + 1); true },
-                            CustomAccessibilityAction("Previous card") { go(index - 1); true },
+                            CustomAccessibilityAction(words.text(R.string.recap_next_card)) { go(index + 1); true },
+                            CustomAccessibilityAction(words.text(R.string.recap_previous_card)) { go(index - 1); true },
                         )
                     }
                     .pointerInput(cards) {
@@ -422,7 +430,7 @@ private fun Story(s: RecapUiState.Ready, viewModel: RecapViewModel, onClose: () 
                     val card = cards[i]
                     RecapCardContent(
                         card = card,
-                        period = s.period,
+                        title = s.title,
                         colors = if (i == index) colors else colorsOf(card),
                         mode = CardMode(active = i == index, animate = animate),
                         quizAnswer = quizAnswer,
@@ -445,26 +453,27 @@ private fun Story(s: RecapUiState.Ready, viewModel: RecapViewModel, onClose: () 
                 sharing = shareJob != null,
                 onShare = { share(index) },
                 onSkipQuiz = viewModel::skipQuiz,
-                onPlayTop = viewModel::playTopSongs,
-                onSave = viewModel::saveAsPlaylist,
+                onPlayTop = { viewModel.playTopSongs(words) },
+                onSave = { viewModel.saveAsPlaylist(words) },
             )
         }
     }
 
     shareJob?.let { job ->
-        ShareCapture(job = job, card = cards[job.index], period = s.period, footer = s.footer) { bitmap ->
+        ShareCapture(job = job, card = cards[job.index], title = s.title) { bitmap ->
             scope.launch {
                 try {
                     if (bitmap != null) {
-                        ShareImage.share(context, bitmap, "${s.voice.filePrefix} ${s.title} ${shareStem(cards[job.index])}", "Share your recap")
+                        val file = "${s.voice.filePrefix} $title ${words.text(shareStem(cards[job.index]))}"
+                        ShareImage.share(context, bitmap, file, words.text(R.string.recap_share_title))
                     } else {
-                        Toast.makeText(context, "Couldn't make the image. Try again.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, words.text(R.string.recap_share_image_failed), Toast.LENGTH_SHORT).show()
                     }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     Log.w(TAG, "share failed", e)
-                    Toast.makeText(context, "Couldn't share the image.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, words.text(R.string.recap_share_failed), Toast.LENGTH_SHORT).show()
                 } finally {
                     // Written to the PNG (or failed): the 1080x1920 bitmap isn't needed any more.
                     bitmap?.recycle()
@@ -476,20 +485,21 @@ private fun Story(s: RecapUiState.Ready, viewModel: RecapViewModel, onClose: () 
 }
 
 /** The file name's tail for a card's share image. */
-private fun shareStem(card: RecapCard): String = when (card) {
-    is RecapCard.Intro -> "intro"
-    is RecapCard.Minutes -> "time"
-    is RecapCard.Genres -> "genres"
-    is RecapCard.TopArtist -> "top artist"
-    is RecapCard.TopArtists -> "top artists"
-    is RecapCard.Quiz -> "quiz"
-    is RecapCard.TopSong -> "top song"
-    is RecapCard.TopSongs -> "top songs"
-    is RecapCard.OnRepeat -> "on repeat"
-    is RecapCard.Clock -> "clock"
-    is RecapCard.Streak -> "streak"
-    is RecapCard.Discoveries -> "new to you"
-    is RecapCard.Summary -> "summary"
+@StringRes
+private fun shareStem(card: RecapCard): Int = when (card) {
+    is RecapCard.Intro -> R.string.recap_file_intro
+    is RecapCard.Minutes -> R.string.recap_file_time
+    is RecapCard.Genres -> R.string.recap_file_genres
+    is RecapCard.TopArtist -> R.string.recap_file_top_artist
+    is RecapCard.TopArtists -> R.string.recap_file_top_artists
+    is RecapCard.Quiz -> R.string.recap_file_quiz
+    is RecapCard.TopSong -> R.string.recap_file_top_song
+    is RecapCard.TopSongs -> R.string.recap_file_top_songs
+    is RecapCard.OnRepeat -> R.string.recap_file_on_repeat
+    is RecapCard.Clock -> R.string.recap_file_clock
+    is RecapCard.Streak -> R.string.recap_file_streak
+    is RecapCard.Discoveries -> R.string.recap_file_new_to_you
+    is RecapCard.Summary -> R.string.recap_file_summary
 }
 
 /** Auto-advance and count-ups, off with TalkBack (touch exploration) or "remove animations". */
@@ -643,7 +653,7 @@ private fun BottomActions(
     Box(Modifier.fillMaxWidth().height(if (summaryActions) 132.dp else 76.dp).padding(horizontal = 24.dp, vertical = 12.dp)) {
         when {
             card is RecapCard.Quiz && quizAnswer == null ->
-                GlassPill("Skip", null, onClick = onSkipQuiz, modifier = Modifier.align(Alignment.Center))
+                GlassPill(stringResource(R.string.recap_skip), null, onClick = onSkipQuiz, modifier = Modifier.align(Alignment.Center))
             // A Last.fm recap's summary has Share only (its songs may not be in the library).
             summaryActions -> Column(Modifier.align(Alignment.Center), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Surface(
@@ -655,20 +665,20 @@ private fun BottomActions(
                     Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = RecapBase, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Play your top songs", style = RecapType.name.copy(fontSize = 16.sp), color = RecapBase)
+                        Text(stringResource(R.string.recap_play_top), style = RecapType.name.copy(fontSize = 16.sp), color = RecapBase)
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     GlassPill(
-                        if (saved) "Saved" else "Save as playlist",
+                        stringResource(if (saved) R.string.recap_saved else R.string.recap_save),
                         if (saved) Icons.Rounded.Check else Icons.AutoMirrored.Rounded.PlaylistAdd,
                         onClick = onSave,
                         modifier = Modifier.weight(1f),
                     )
-                    GlassPill("Share", Icons.Rounded.IosShare, onClick = onShare, enabled = !sharing, modifier = Modifier.weight(1f))
+                    GlassPill(stringResource(R.string.recap_share), Icons.Rounded.IosShare, onClick = onShare, enabled = !sharing, modifier = Modifier.weight(1f))
                 }
             }
-            else -> GlassPill("Share", Icons.Rounded.IosShare, onClick = onShare, enabled = !sharing, modifier = Modifier.align(Alignment.Center))
+            else -> GlassPill(stringResource(R.string.recap_share), Icons.Rounded.IosShare, onClick = onShare, enabled = !sharing, modifier = Modifier.align(Alignment.Center))
         }
     }
 }
@@ -715,12 +725,12 @@ internal object ShareSpec {
 }
 
 /**
- * Draws [card] off screen at exactly 1080 x 1920 (no chrome; safe zones kept; [footer]
+ * Draws [card] off screen at exactly 1080 x 1920 (no chrome; safe zones kept; [title]'s footer
  * "Aincrad Music · October 2026" or "Aincrad Music · Last.fm · October 2026"), records it into a graphics layer and hands back a software bitmap
  * (null on failure). Images come preloaded in [job] (Coil hardware bitmaps can't be read back).
  */
 @Composable
-private fun ShareCapture(job: ShareJob, card: RecapCard, period: RecapPeriod, footer: String, onDone: (Bitmap?) -> Unit) {
+private fun ShareCapture(job: ShareJob, card: RecapCard, title: RecapTitle, onDone: (Bitmap?) -> Unit) {
     val layer = rememberGraphicsLayer()
     val done by rememberUpdatedState(onDone)
     Box(
@@ -738,7 +748,7 @@ private fun ShareCapture(job: ShareJob, card: RecapCard, period: RecapPeriod, fo
             LocalDensity provides Density(ShareSpec.DENSITY, 1f),
             LocalShareImages provides job.images,
         ) {
-            ShareCard(card, period, footer, job.colors, job.quizAnswer)
+            ShareCard(card, title, job.colors, job.quizAnswer)
         }
     }
     LaunchedEffect(job) {
@@ -764,7 +774,7 @@ private fun ShareCapture(job: ShareJob, card: RecapCard, period: RecapPeriod, fo
 
 /** The share image's layout: the card in its final state inside the safe zones, the footer at the bottom of them. */
 @Composable
-private fun ShareCard(card: RecapCard, period: RecapPeriod, footer: String, colors: CardColors, quizAnswer: Int?) {
+private fun ShareCard(card: RecapCard, title: RecapTitle, colors: CardColors, quizAnswer: Int?) {
     val d = LocalDensity.current
     Box(Modifier.fillMaxSize().drawBehind { drawStoryBackground(colors) }) {
         Column(
@@ -779,7 +789,7 @@ private fun ShareCard(card: RecapCard, period: RecapPeriod, footer: String, colo
         ) {
             RecapCardContent(
                 card = card,
-                period = period,
+                title = title,
                 colors = colors,
                 mode = CardMode.Share,
                 quizAnswer = quizAnswer,
@@ -787,7 +797,7 @@ private fun ShareCard(card: RecapCard, period: RecapPeriod, footer: String, colo
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.height(14.dp))
-            Text(footer, style = RecapType.small.copy(fontSize = 14.sp), color = RecapInk.secondary)
+            Text(title.footer(listeningWords()), style = RecapType.small.copy(fontSize = 14.sp), color = RecapInk.secondary)
         }
     }
 }
