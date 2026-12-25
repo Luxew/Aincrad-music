@@ -6,8 +6,13 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.stash.core.data.db.dao.TrackDao
 import com.stash.core.data.prefs.StreamingPreference
+import com.stash.core.data.radio.OnPhoneRadio
+import com.stash.core.data.radio.RadioEngine
+import com.stash.core.data.radio.RadioEngineId
+import com.stash.core.data.radio.RadioEngines
 import com.stash.core.data.radio.RadioSeed
 import com.stash.core.data.radio.RadioSession
+import com.stash.core.data.radio.RadioStation
 import com.stash.core.data.radio.RadioStationGenerator
 import com.stash.core.data.repository.MusicRepository
 import com.stash.core.data.sync.TrackIdentityEvents
@@ -73,8 +78,55 @@ class PlayerRepositoryRadioTest {
 
     private fun track(id: Long) = Track(id = id, title = "t$id", artist = "a", youtubeId = "v$id", isStreamable = true)
 
-    @Test fun `startRadio refuses in Download mode, which plays only what is on the phone`() = runTest {
-        // A station is songs found online. (From 2026-09-17 to 2026-10-29 it started anyway.)
+    /** The app's own engine, as the player meets it: what it gives with a connection, and from the phone alone. */
+    private class PhoneEngine(val station: RadioStation, val online: List<Track>, val onPhone: List<Track>) : RadioEngine, OnPhoneRadio {
+        override val id = RadioEngineId.STASH
+        override suspend fun start(seed: RadioSeed) = station to online
+        override suspend fun startOnPhone(seed: RadioSeed) = station to onPhone
+    }
+
+    private fun repoWith(engine: RadioEngine) = PlayerRepositoryImpl(
+        context = ApplicationProvider.getApplicationContext(),
+        playbackStateStore = playbackStateStore,
+        musicRepository = musicRepository,
+        streamingPreference = streamingPreference,
+        streamResolver = streamResolver,
+        streamUrlCache = streamUrlCache,
+        connectivity = connectivity,
+        trackDao = trackDao,
+        playbackResumer = PlaybackResumer(playbackStateStore, trackDao),
+        radioEngines = RadioEngines.single(engine),
+        trackIdentityEvents = trackIdentityEvents,
+        playbackSessionBus = PlaybackSessionBus(),
+    ).also { it.controllerDeferred = controller }
+
+    private fun onPhone(id: Long) = track(id).copy(filePath = "/music/t$id.opus", isDownloaded = true)
+
+    @Test fun `Download mode starts a station from the songs on the phone and goes on with them`() = runTest {
+        coEvery { streamingPreference.current() } returns false
+        val station = mockk<RadioStation> { coEvery { nextBatch() } returns listOf(track(3), onPhone(4)) }
+        val player = repoWith(PhoneEngine(station, online = listOf(track(9)), onPhone = listOf(onPhone(1), onPhone(2))))
+        player.filePathExistsOnDisk = { true }
+
+        assertThat(player.startRadio(RadioSeed.Artist("Slowdive"))).isEqualTo(RadioStartResult.Started)
+        assertThat(player.currentQueueTracks.map { it.id }).containsExactly(1L, 2L).inOrder()
+        assertThat(player.radioSeedLabel.value).isEqualTo("Slowdive")
+
+        every { controller.mediaItemCount } returns 1
+        every { controller.getMediaItemAt(0) } returns MediaItem.Builder().setMediaId("1").build()
+        player.growRadio()
+        assertThat(player.currentQueueTracks.map { it.id }).containsExactly(1L, 2L, 4L).inOrder()
+    }
+
+    @Test fun `Download mode says so when nothing on the phone is near`() = runTest {
+        coEvery { streamingPreference.current() } returns false
+        val player = repoWith(PhoneEngine(mockk(), online = listOf(track(9)), onPhone = emptyList()))
+
+        assertThat(player.startRadio(RadioSeed.Artist("Slowdive"))).isEqualTo(RadioStartResult.DownloadMode)
+        assertThat(player.radioSeedLabel.value).isNull()
+    }
+
+    @Test fun `startRadio refuses in Download mode when no engine can do without a connection`() = runTest {
         coEvery { streamingPreference.current() } returns false
 
         val started = repo.startRadio(RadioSeed.Artist("My Bloody Valentine", "id"))

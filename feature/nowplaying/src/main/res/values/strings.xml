@@ -543,6 +543,8 @@
     <!-- The three lists to add from -->
     <string name="radio_sheet_engine">Radio engine</string>
     <string name="radio_engine_stash">Aincrad</string>
+    <!-- The app's own radio before the current one -->
+    <string name="radio_engine_previous">Aincrad (previous)</string>
     <string name="radio_engine_classic">Aincrad Classic</string>
     <string name="radio_engine_youtube_music">YouTube Music</string>
     <string name="radio_engine_connect_first">Connect YouTube Music in Accounts to use this</string>

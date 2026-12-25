@@ -52,8 +52,8 @@ class RadioEngines @Inject constructor(
         val attempted = attempt { primary.start(seed) }
         if (attempted != null && attempted.second.isNotEmpty()) return attempted
 
-        // Stash's own engines next, the current one first: a miss in v2 (a seed it can't place) is worth
-        // asking Classic about before telling the listener there is nothing similar.
+        // The app's own engines next, the current one first: a miss there (a seed it can't place) is worth asking the
+        // earlier ones about before telling the listener there is nothing similar.
         for (id in BUILT_IN) {
             if (id == primary.id) continue
             val fallback = of(id) ?: continue
@@ -62,6 +62,15 @@ class RadioEngines @Inject constructor(
         }
         return attempted ?: (emptyStation() to emptyList())
     }
+
+    /**
+     * A station from only the songs on the phone, whichever engine was chosen: Download mode plays nothing else. Empty
+     * when none of them is near [seed], or this build has no engine that can.
+     */
+    suspend fun startOnPhone(seed: RadioSeed): Pair<RadioStation, List<Track>> =
+        all().filterIsInstance<OnPhoneRadio>()
+            .firstNotNullOfOrNull { engine -> attempt { engine.startOnPhone(seed) }?.takeIf { it.second.isNotEmpty() } }
+            ?: (emptyStation() to emptyList())
 
     /**
      * The station [seed] would start, for the Start a radio sheet; null when the engine in use can't show one
@@ -107,7 +116,7 @@ class RadioEngines @Inject constructor(
 
         private const val NO_ENGINE = "No radio engine is bound: the Stash engine must always be in the graph"
 
-        /** Stash's own engines, the current one first: the fallback when the chosen one can't serve. */
-        private val BUILT_IN = listOf(RadioEngineId.STASH, RadioEngineId.CLASSIC)
+        /** The app's own engines, the current one first: the fallback when the chosen one can't serve. */
+        private val BUILT_IN = listOf(RadioEngineId.STASH, RadioEngineId.PREVIOUS, RadioEngineId.CLASSIC)
     }
 }

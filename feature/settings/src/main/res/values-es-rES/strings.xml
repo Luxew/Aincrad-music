@@ -349,6 +349,17 @@
     <string name="settings_streaming_unavailable">La transmisión no está disponible en esta versión.</string>
     <string name="settings_autoplay_radio_title">Radio automática</string>
     <string name="settings_autoplay_radio_desc">Una radio sigue sonando cuando la cola termina</string>
+    <string name="settings_radio_engine_title">Motor de radio</string>
+    <string name="settings_radio_engine_desc">Dónde buscan sus canciones «Iniciar radio» y la radio automática</string>
+    <string name="settings_radio_engine_youtube_music">YouTube Music</string>
+    <string name="settings_radio_engine_connect_first">Conecta YouTube Music en Cuentas para usarlo</string>
+    <string name="settings_radio_engine_youtube_music_desc">La radio propia de YouTube Music. Aprende de lo que escuchas con tu cuenta.</string>
+    <string name="settings_radio_engine_stash">Aincrad</string>
+    <string name="settings_radio_engine_stash_desc">Tus canciones y otras nuevas, de artistas cercanos a lo que elegiste, y nada que hayas oído hace poco. En modo Descarga suena lo que tienes en el teléfono.</string>
+    <string name="settings_radio_engine_previous">Aincrad (anterior)</string>
+    <string name="settings_radio_engine_previous_desc">La radio de Aincrad antes de esta: artistas cercanos a lo que elegiste, más allá de los obvios, encontrados con Last.fm.</string>
+    <string name="settings_radio_engine_classic">Aincrad Clásica</string>
+    <string name="settings_radio_engine_classic_desc">La primera radio de Aincrad: las canciones más conocidas de los artistas más cercanos, con el que elegiste cada dos canciones.</string>
     <string name="settings_crossfade_title">Crossfade</string>
     <string name="settings_crossfade_desc">Fundido hacia la siguiente canción. Al saltar de canción, la reproducción se corta igualmente.</string>
     <string name="settings_crossfade_duration_label">Duración</string>

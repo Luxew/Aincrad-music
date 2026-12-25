@@ -679,7 +679,9 @@
     <string name="settings_radio_engine_connect_first">Connect YouTube Music in Accounts to use this</string>
     <string name="settings_radio_engine_youtube_music_desc">YouTube Music\'s own station algorithm. Learns from your account\'s listening.</string>
     <string name="settings_radio_engine_stash">Aincrad</string>
-    <string name="settings_radio_engine_stash_desc">Artists near what you started from, past the obvious ones, and nothing you heard lately. Works without a YouTube Music account.</string>
+    <string name="settings_radio_engine_stash_desc">Your own songs and new ones by artists near what you started from, and nothing you heard lately. In Download mode it plays what is on your phone.</string>
+    <string name="settings_radio_engine_previous">Aincrad (previous)</string>
+    <string name="settings_radio_engine_previous_desc">The Aincrad radio before this one: artists near what you started from, past the obvious ones, found through Last.fm.</string>
     <string name="settings_radio_engine_classic">Aincrad Classic</string>
     <string name="settings_radio_engine_classic_desc">The first Aincrad radio: the closest artists\' best-known songs, with the one you started from every other song.</string>
     <string name="settings_crossfade_title">Crossfade</string>

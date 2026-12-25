@@ -70,7 +70,7 @@ class StashRadioEngine @Inject constructor(
     private val tracks: TrackDao,
 ) : RadioEngine, RadioPreviewer {
 
-    override val id: RadioEngineId = RadioEngineId.STASH
+    override val id: RadioEngineId = RadioEngineId.PREVIOUS
 
     /** Test seams: the clock and the day. */
     internal var now: () -> Long = System::currentTimeMillis
