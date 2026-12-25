@@ -137,4 +137,16 @@
         <item quantity="one">Skipped %1$d time</item>
         <item quantity="other">Skipped %1$d times</item>
     </plurals>
+
+    <!-- Your listening: who was heard most in each of the last months. -->
+    <string name="listening_taste_title">Your taste over time</string>
+    <!-- The part of the month's plays that were of the artist named beside it. -->
+    <string name="listening_taste_share">%1$d%%</string>
+    <!-- The artists heard most after the first. %1$s is one or two names. -->
+    <string name="listening_taste_then">Then %1$s</string>
+    <!-- %2$s is the month's top genre. -->
+    <string name="listening_taste_then_genre">Then %1$s · mostly %2$s</string>
+    <!-- %1$s is an artist; the percents are their part of the plays in the month before and in this one. -->
+    <string name="listening_taste_rising">More %1$s: from %2$d%% to %3$d%% of your plays</string>
+    <string name="listening_taste_fading">Less %1$s: from %2$d%% to %3$d%% of your plays</string>
 </resources>

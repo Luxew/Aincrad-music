@@ -78,6 +78,7 @@ import com.stash.feature.listening.recap.RecapDoorCard
 import com.stash.feature.listening.recap.RecapPeriod
 import com.stash.feature.listening.ui.ArtImage
 import com.stash.feature.listening.ui.ArtistGlyph
+import com.stash.feature.listening.ui.BarTrack
 import com.stash.feature.listening.ui.CompactCount
 import com.stash.feature.listening.ui.CircleArt
 import com.stash.feature.listening.ui.EstimatedFootnote
@@ -98,6 +99,8 @@ import com.stash.feature.listening.ui.StatsSectionTitle
 import com.stash.feature.listening.ui.charts.ListeningBars
 import com.stash.feature.listening.ui.charts.ListeningClock
 import com.stash.feature.listening.ui.charts.ListeningHeatmap
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Top songs listed on this screen; See all opens the full list. */
@@ -126,6 +129,7 @@ fun ListeningStatsScreen(
     val pastRecaps by viewModel.pastRecaps.collectAsStateWithLifecycle()
     val selected by viewModel.range.collectAsStateWithLifecycle()
     val habits by viewModel.habits.collectAsStateWithLifecycle()
+    val taste by viewModel.taste.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val use24Hour = remember(context) { DateFormat.is24HourFormat(context) }
     LaunchedEffect(viewModel) {
@@ -215,6 +219,10 @@ fun ListeningStatsScreen(
             if (s.hasHighlights) {
                 item(key = "highlights_title") { StatsSectionTitle(stringResource(R.string.listening_highlights)) }
                 item(key = "highlights") { HighlightsCard(s, onOpenDay = { onOpenHistory(it) }) }
+            }
+            if (taste.isShowable) {
+                item(key = "taste_title") { StatsSectionTitle(stringResource(R.string.listening_taste_title)) }
+                item(key = "taste") { TasteCard(taste) }
             }
             if (pastRecaps.isNotEmpty()) {
                 item(key = "past_recaps_title") { StatsSectionTitle("Past recaps") }
@@ -788,6 +796,72 @@ private fun HabitsOffer(onTurnOn: () -> Unit) {
         )
         TextButton(onClick = onTurnOn, modifier = Modifier.align(Alignment.End)) {
             Text(stringResource(R.string.listening_habits_offer_turn_on))
+        }
+    }
+}
+
+// ── Your taste over time ─────────────────────────────────────────────────────
+
+/** The last months, newest first: the artist heard most with their part of it, who came next, and the genre when known. */
+@Composable
+private fun TasteCard(taste: TasteTimeline) {
+    val monthNames = remember { DateTimeFormatter.ofPattern("LLLL", Locale.getDefault()) }
+    StatsCard(Modifier.padding(horizontal = Gutter)) {
+        taste.months.asReversed().forEachIndexed { i, m ->
+            if (i > 0) Spacer(Modifier.height(16.dp))
+            val top = m.artists.first()
+            val share = stringResource(R.string.listening_taste_share, percentOf(top.plays, m.plays))
+            val rest = m.artists.drop(1).joinToString(", ") { it.name }
+            val genre = m.genre?.name
+            Column(Modifier.semantics(mergeDescendants = true) {}) {
+                Text(
+                    text = m.month.format(monthNames).replaceFirstChar { it.titlecase(Locale.getDefault()) },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = top.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(share, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Spacer(Modifier.height(6.dp))
+                BarTrack(
+                    fraction = top.share.toFloat(),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = if (i == 0) 1f else 0.6f),
+                    height = 6.dp,
+                )
+                val line = when {
+                    rest.isNotEmpty() && genre != null -> stringResource(R.string.listening_taste_then_genre, rest, genre)
+                    rest.isNotEmpty() -> stringResource(R.string.listening_taste_then, rest)
+                    else -> genre
+                }
+                if (line != null) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = line,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+        for ((text, shift) in listOf(R.string.listening_taste_rising to taste.rising, R.string.listening_taste_fading to taste.fading)) {
+            if (shift == null) continue
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = stringResource(text, shift.name, (shift.before * 100).roundToInt(), (shift.now * 100).roundToInt()),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
         }
     }
 }

@@ -1,5 +1,21 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · `feat/evolucion-de-gustos`: fase 2.3, cómo cambian los gustos (Claude Code)
+
+### Cambios
+
+- **`TasteTimeline`.** Kotlin puro, a partir de las escuchas de cada artista por día (`artistDays`, que ya existía). No depende del periodo elegido en Tu escucha: siempre mira seis meses. Los nombres se agrupan por artista principal, como en la Biblioteca.
+- **Tu escucha.** Tarjeta «Cómo cambian tus gustos», desde que hay dos meses con 20 escuchas. Textos en español e inglés.
+- El género usa la misma regla que los géneros más oídos: solo si se conoce el de la mitad. Hoy esos géneros solo llegan de Last.fm, con una clave configurada (`ArtistGenreWorker`); sin ellos la tarjeta muestra artistas. No se muestra estado de ánimo porque aún no hay de dónde sacarlo.
+
+### Pruebas
+
+- `TasteTimelineTest` y `ListeningStatsViewModelTest`. En local, 258 pruebas de `feature:listening` sin fallos.
+
+### Pendiente
+
+- Verlo en el teléfono con un historial de dos meses. En una instalación nueva no saldrá hasta el segundo mes. El historial importado de Spotify no cuenta aquí: va a Tu registro (`record_plays`), aparte de las escuchas del teléfono.
+
 ## 25 de diciembre de 2026 · `feat/estadisticas-y-recap-semanal`: fase 2.2, más cifras y recap semanal (Claude Code)
 
 ### Cambios

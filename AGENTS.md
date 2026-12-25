@@ -139,16 +139,17 @@ Resumen de dónde está el proyecto; el plan y el orden están en docs/ROADMAP.m
     - Las conversiones van de una en una y en la caché. Si una falla no se guarda nada, cuenta como canción sin guardar y Ajustes ofrece reintentar.
     - La CI instala `ffmpeg` en `unit`: hasta ahora omitía las 7 pruebas que usan uno de verdad.
 - **Fase 2 de Smart Mix, historial local (25 de diciembre): en curso.** El propietario pidió empezarla mientras prueba `v0.1.4-debug`. Va en tres PR (docs/ROADMAP.md › Fase 2).
-  - **2.1** (`feat/historial-local`, PR #60). El recap y Tu escucha salen solo de lo que ha sonado en el teléfono:
+  - **2.1** (PR #60, ejecución 83 en verde, fusionado en `3b7cb63`). El recap y Tu escucha salen solo de lo que ha sonado en el teléfono:
     - desaparece «On Last.fm» de los recaps anteriores, lo último que lo pedía. Sus clases siguen hasta la fase 5, sin ninguna entrada en la app;
     - borrar un día, un rango o todo se lleva también los saltos de esos días y rehace las mezclas. Antes los saltos se quedaban y seguían pesando en ellas;
     - docs/HISTORIAL_LOCAL.md dice qué evento cuenta en cada cifra, qué dispara el scrobble y qué se va al borrar;
     - `HistoryFiguresMatchEventsTest` compara cada cifra con los eventos, antes y después de borrar y al reabrir; `HistorySurvivesMigrationsTest`, tras migrar desde la v58 y la v59.
-  - **2.2** (`feat/estadisticas-y-recap-semanal`). Más cifras del mismo historial:
+  - **2.2** (PR #61). Más cifras del mismo historial:
     - Tu escucha destaca tu favorita, la redescubierta y la más saltada, junto a las que ya había;
     - hay recap de la semana, de lunes a domingo. La tarjeta de Inicio ofrece la semana pasada de lunes a miércoles, y los recaps anteriores listan las cuatro últimas;
     - rachas y horarios quedan apagados hasta que el usuario los enciende, en Tu escucha o en Ajustes › Historial de escucha;
     - los textos nuevos están en español e inglés, y el español cubre todo lo que ese módulo ya tenía en recursos.
+  - **2.3** (`feat/evolucion-de-gustos`). Sección «Cómo cambian tus gustos» en Tu escucha: los artistas más oídos de cada uno de los últimos seis meses y cuál sube o baja. El género sale cuando se conoce el de la mitad del mes; el estado de ánimo espera a la fase 3.
 - **`v0.1.4-debug` publicada (23 de diciembre), autorizada por el propietario para probar los bloques C y D.**
   - El PR #56 (`chore/prerelease-0.1.4`, ejecución 81 en verde) subió la versión a 0.1.4 (código 165) y se fusionó en `feat/foundation` en `b9d545c`. El PR #57 lo llevó a `main` en `e163c7c` (ejecución 82 en verde).
   - La [ejecución 6](https://github.com/Luxew/Aincrad-music/actions/runs/51501130149) de «Debug pre-release» publicó la [pre-release](https://github.com/Luxew/Aincrad-music/releases/tag/v0.1.4-debug) con el APK de la [ejecución 82](https://github.com/Luxew/Aincrad-music/actions/runs/51497994081):

@@ -280,6 +280,28 @@ class ListeningStatsViewModel @VisibleForTesting internal constructor(
         .flowOn(computeDispatcher)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /**
+     * How the listener's taste changes from month to month: the same whatever range the chips show. Read again when the
+     * number of listens in those months changes; a failed read hides the section.
+     */
+    val taste: StateFlow<TasteTimeline> = today
+        .flatMapLatest { t ->
+            val days = DayRange(TasteTimeline.firstDay(t), t)
+            val artists = history.observeTotals(days).map { it.plays }.distinctUntilChanged().mapLatest { history.artistDays(days) }
+            val genres = genreIndex.catch { e ->
+                if (e is CancellationException) throw e
+                emit(ArtistGenreIndex.EMPTY)
+            }
+            combine(artists, genres) { rows, index -> TasteTimeline.compute(rows, index, t) }
+        }
+        .catch { e ->
+            if (e is CancellationException) throw e
+            Log.w(TAG, "taste timeline failed", e)
+            emit(TasteTimeline.EMPTY)
+        }
+        .flowOn(computeDispatcher)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TasteTimeline.EMPTY)
+
     fun selectRange(range: ListeningRange) {
         if (range !in ListeningInsights.RANGES) return
         savedStateHandle[ARG_RANGE] = range.key
