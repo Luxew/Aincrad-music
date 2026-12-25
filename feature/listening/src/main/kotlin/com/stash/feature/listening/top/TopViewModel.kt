@@ -85,6 +85,8 @@ data class TopUiState(
     val genres: List<TopGenreUi> = emptyList(),
     /** How much of the range's listening time has a known genre, 0..1 (genres list only). */
     val genreCoverage: Double = 0.0,
+    /** Who the genres come from ([TopGenres.credit]). */
+    val genreSource: String = "",
     /** The range has listens to take genres from (genres list only). */
     val genreHasListens: Boolean = false,
     /** The genre cache has any artist at all (no genre in the range then means "not enough", not "on its way"). */
@@ -258,6 +260,7 @@ class TopViewModel @VisibleForTesting internal constructor(
                 base.copy(
                     genres = top.items.map { TopGenreUi(it, artists[it.key].orEmpty()) },
                     genreCoverage = top.coverage,
+                    genreSource = top.credit,
                     genreHasListens = rows.any { it.listenedMs > 0 },
                     genresCached = index.size > 0,
                     estimated = est,

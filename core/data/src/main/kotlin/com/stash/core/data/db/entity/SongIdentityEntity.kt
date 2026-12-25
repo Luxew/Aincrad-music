@@ -67,6 +67,9 @@ data class SongIdentityEntity(
     /** The title, artist, album and ISRC it was asked with: when the song's no longer match, it is asked about again. */
     @ColumnInfo(name = "asked_as") val askedAs: String,
     @ColumnInfo(name = "checked_at") val checkedAt: Long,
+    /** When its tags and its cover were last asked for by these ids (v87); 0 when never. */
+    @ColumnInfo(name = "tags_checked_at", defaultValue = "0") val tagsCheckedAt: Long = 0,
+    @ColumnInfo(name = "cover_checked_at", defaultValue = "0") val coverCheckedAt: Long = 0,
 ) {
     companion object {
         const val MUSICBRAINZ = "musicbrainz"

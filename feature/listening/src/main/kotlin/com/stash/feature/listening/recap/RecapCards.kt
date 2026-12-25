@@ -387,7 +387,7 @@ private fun ColumnScope.GenresCard(card: RecapCard.Genres, colors: CardColors, m
         Spacer(Modifier.height(26.dp))
     }
     Spacer(Modifier.weight(1f))
-    Text(words.text(R.string.listening_genres_credit), style = RecapType.small, color = RecapInk.tertiary)
+    Text(words.text(R.string.listening_genres_credit, card.source), style = RecapType.small, color = RecapInk.tertiary)
 }
 
 @Composable

@@ -137,6 +137,17 @@ fun SettingsAboutScreen(
                     )
                 },
                 {
+                    // Its tags are under CC BY-NC-SA, which asks for the credit (its database page, read 2026-12-25).
+                    SettingsNavRow(
+                        title = stringResource(R.string.settings_musicbrainz_credit),
+                        subtitle = stringResource(R.string.settings_musicbrainz_credit_detail),
+                        onClick = {
+                            val open = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://musicbrainz.org/doc/MusicBrainz_Database"))
+                            runCatching { context.startActivity(open) }
+                        },
+                    )
+                },
+                {
                     // Discogs' API terms ask for this notice wherever its data is used.
                     SettingsNavRow(
                         title = stringResource(R.string.settings_album_art_credit),

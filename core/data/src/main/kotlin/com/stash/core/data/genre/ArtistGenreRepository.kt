@@ -3,6 +3,7 @@ package com.stash.core.data.genre
 import android.content.Context
 import com.stash.core.data.db.dao.ArtistGenreDao
 import com.stash.core.data.db.entity.ArtistGenreEntity
+import com.stash.core.data.db.entity.SongIdentityEntity
 import com.stash.core.data.sync.workers.ArtistGenreWorker
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -29,7 +30,8 @@ import javax.inject.Singleton
  * The cache is decoded and keyed once per change and shared by every collector ([genreIndex]),
  * not once per screen and emission. The sharing stops 5 s after the last collector leaves.
  *
- * Genres come from Last.fm artist tags; screens showing them carry a "Genres from Last.fm" credit.
+ * Genres come from MusicBrainz, and from Last.fm those a backup of Stash brought; the screens showing them say which
+ * ([ArtistGenreIndex.credit]).
  */
 @Singleton
 class ArtistGenreRepository internal constructor(
@@ -77,6 +79,7 @@ class ArtistGenreRepository internal constructor(
         fun toIndex(rows: List<ArtistGenreEntity>): ArtistGenreIndex =
             run {
                 val untaggable = ArrayList<String>()
+                val sources = HashSet<String>()
                 val tagged = buildMap {
                     for (row in rows) {
                         if (row.status == ArtistGenreEntity.STATUS_UNTAGGABLE) {
@@ -87,10 +90,18 @@ class ArtistGenreRepository internal constructor(
                         // Re-read through today's rules: rows from an older build may hold keys
                         // since folded ("rap" next to "emo rap" became a stray "Rap" bar).
                         val genres = GenreNormalizer.renormalize(WeightedGenreCodec.decode(row.genres))
-                        if (genres.isNotEmpty()) put(row.artistName, genres) else untaggable += row.artistName
+                        if (genres.isEmpty()) {
+                            untaggable += row.artistName
+                            continue
+                        }
+                        put(row.artistName, genres)
+                        sources += row.source
                     }
                 }
-                ArtistGenreIndex.fromStoredKeys(tagged, untaggable)
+                ArtistGenreIndex.fromStoredKeys(tagged, untaggable, NAMES.filterKeys { it in sources }.values.joinToString())
             }
+
+        /** The sources a genre can come from, as the credit writes them, in its order. */
+        private val NAMES = linkedMapOf(SongIdentityEntity.MUSICBRAINZ to "MusicBrainz", ArtistGenreEntity.SOURCE_LASTFM to "Last.fm")
     }
 }

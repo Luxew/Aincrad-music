@@ -86,6 +86,9 @@ class MusicBrainzClientImpl @Inject constructor(
     override suspend fun searchArtists(name: String): JsonObject? =
         getOrNull("artist?query=${URLEncoder.encode("artist:\"${escapeLucene(name)}\"", "UTF-8")}&limit=5&fmt=json")
 
+    override suspend fun searchArtistsByIds(mbids: List<String>): JsonObject? =
+        getOrNull("artist?query=${URLEncoder.encode("arid:(${mbids.joinToString(" OR ")})", "UTF-8")}&limit=100&fmt=json")
+
     override suspend fun artistRels(mbid: String): JsonObject? =
         getOrNull("artist/$mbid?inc=artist-rels&fmt=json")
 

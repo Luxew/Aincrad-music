@@ -29,8 +29,9 @@ data class GenreShare(val key: String, val name: String, val share: Double, val 
  * @property coverage 0..1 of the range's total weight whose artist has a known genre. The UI hides
  *   genres when this is below [MIN_COVERAGE_TO_SHOW], since a "top genre" drawn from a sliver of
  *   the listening would be a guess presented as a fact.
+ * @property credit who the genres come from, as the screen says it ([ArtistGenreIndex.credit]).
  */
-data class TopGenres(val items: List<GenreShare>, val coverage: Double) {
+data class TopGenres(val items: List<GenreShare>, val coverage: Double, val credit: String = "") {
     /** True when enough of the listening has a genre for the result to be shown. */
     val isShowable: Boolean get() = items.isNotEmpty() && coverage >= MIN_COVERAGE_TO_SHOW
 
@@ -49,8 +50,10 @@ data class TopGenres(val items: List<GenreShare>, val coverage: Double) {
  */
 class ArtistGenreIndex private constructor(
     private val byKey: Map<String, List<WeightedGenre>>,
-    /** Lower-case keys of artists Last.fm was asked and has no genre for (not "not asked yet"). */
+    /** Lower-case keys of artists that were asked about and have no genre (not "not asked yet"). */
     private val untaggableKeys: Set<String> = emptySet(),
+    /** Who these genres come from, for the line under them: "MusicBrainz", "MusicBrainz, Last.fm". */
+    val credit: String = "",
 ) {
 
     /** Artists with genres. */
@@ -60,14 +63,14 @@ class ArtistGenreIndex private constructor(
     fun genresFor(credit: String): List<WeightedGenre>? = byKey[ArtistGenreKey.of(credit).lowercase()]
 
     /**
-     * True when Last.fm was asked about the act [credit] is keyed under and has no genre for it.
+     * True when the act [credit] is keyed under was asked about and has no genre.
      * False both for an artist with genres and for one not asked yet (or whose request failed and
      * will be retried): "no genre" is only the truth for the first kind.
      */
     fun isUntaggable(credit: String): Boolean = ArtistGenreKey.of(credit).lowercase() in untaggableKeys
 
     override fun equals(other: Any?): Boolean =
-        other is ArtistGenreIndex && other.byKey == byKey && other.untaggableKeys == untaggableKeys
+        other is ArtistGenreIndex && other.byKey == byKey && other.untaggableKeys == untaggableKeys && other.credit == credit
     override fun hashCode(): Int = 31 * byKey.hashCode() + untaggableKeys.hashCode()
     override fun toString(): String = "ArtistGenreIndex(${byKey.size} artists)"
 
@@ -85,13 +88,15 @@ class ArtistGenreIndex private constructor(
         internal fun fromStoredKeys(
             genres: Map<String, List<WeightedGenre>>,
             untaggable: Collection<String> = emptyList(),
+            credit: String = "",
         ): ArtistGenreIndex =
             ArtistGenreIndex(
                 genres.entries.associate { (key, list) -> key.lowercase() to list },
                 untaggable.mapTo(HashSet()) { it.lowercase() },
+                credit,
             )
 
-        /** [of] plus artists Last.fm has no genre for, under any names (re-keyed like [of]). */
+        /** [of] plus artists with no genre, under any names (re-keyed like [of]). */
         fun of(genres: Map<String, List<WeightedGenre>>, untaggable: Collection<String>): ArtistGenreIndex =
             ArtistGenreIndex(
                 genres.entries.associate { (name, list) -> ArtistGenreKey.of(name).lowercase() to list },
@@ -173,6 +178,6 @@ object TopGenresCalculator {
                     )
                 }
         }
-        return TopGenres(items = items, coverage = (covered / total).coerceIn(0.0, 1.0))
+        return TopGenres(items = items, coverage = (covered / total).coerceIn(0.0, 1.0), credit = index.credit)
     }
 }

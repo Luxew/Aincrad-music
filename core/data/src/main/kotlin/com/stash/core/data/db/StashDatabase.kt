@@ -133,7 +133,7 @@ import kotlinx.serialization.json.Json
         com.stash.core.data.db.entity.PhonePlaylistEntity::class,
         com.stash.core.data.db.entity.SongIdentityEntity::class,
     ],
-    version = 86,
+    version = 87,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -2194,6 +2194,22 @@ abstract class StashDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v86 -> v87 (phase 3.3, 2026-12-25): who each genre and tag comes from, and when a placed song's tags and cover
+         * were last asked for. The genres and tags already there are Last.fm's, and stay. Its "no genre for this artist"
+         * answers go: they say nothing of what MusicBrainz has.
+         */
+        val MIGRATION_86_87 = object : Migration(86, 87) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `song_identities` ADD COLUMN `tags_checked_at` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `song_identities` ADD COLUMN `cover_checked_at` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `track_tags` ADD COLUMN `provider` TEXT NOT NULL DEFAULT 'lastfm'")
+                db.execSQL("ALTER TABLE `artist_genres` ADD COLUMN `source` TEXT NOT NULL DEFAULT 'lastfm'")
+                db.execSQL("ALTER TABLE `artist_genres` ADD COLUMN `source_id` TEXT")
+                db.execSQL("DELETE FROM artist_genres WHERE status != 'TAGGED'")
+            }
+        }
+
         /** Edit order tables start empty, so existing playlists retain their native order. */
         val MIGRATION_73_74 = object : Migration(73, 74) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -2370,6 +2386,7 @@ abstract class StashDatabase : RoomDatabase() {
                 MIGRATION_83_84,
                 MIGRATION_84_85,
                 MIGRATION_85_86,
+                MIGRATION_86_87,
             )
         }
     }

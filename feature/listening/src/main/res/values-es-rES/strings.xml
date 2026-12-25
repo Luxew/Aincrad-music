@@ -208,11 +208,11 @@
     <string name="listening_top_needs_connection">Ninguna de estas canciones está descargada. Conéctate para escucharlas.</string>
     <string name="listening_card_nothing_left">Sus canciones ya no están disponibles.</string>
 
-    <string name="listening_genres_credit">Parte de tu tiempo de escucha · Géneros de Last.fm</string>
-    <string name="listening_genres_credit_partial">Género conocido en el %1$d %% de lo que escuchas · Géneros de Last.fm</string>
+    <string name="listening_genres_credit">Parte de tu tiempo de escucha · Géneros de %1$s</string>
+    <string name="listening_genres_credit_partial">Género conocido en el %1$d %% de lo que escuchas · Géneros de %2$s</string>
     <string name="listening_genres_thin">Por ahora conocemos el género del %1$d %% de lo que escuchaste en este periodo. Los géneros aparecerán aquí cuando sea la mitad o más.</string>
     <string name="listening_genres_not_enough">Todavía no hay suficiente para ordenar los géneros de este periodo.</string>
-    <string name="listening_genres_on_their_way">Los géneros de tus artistas aún están llegando de Last.fm. Aparecerán aquí cuando lleguen.</string>
+    <string name="listening_genres_on_their_way">Los géneros de tus artistas aún están en camino. Aparecerán aquí a medida que las canciones de tu biblioteca se busquen en MusicBrainz.</string>
     <string name="listening_genre_spoken">%1$s, %2$s de lo que escuchas</string>
 
     <string name="listening_time_listened">Tiempo de escucha</string>

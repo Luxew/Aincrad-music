@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import com.stash.core.data.db.entity.SongIdentityEntity
+import com.stash.core.data.db.entity.TrackTagEntity
 import kotlinx.coroutines.flow.Flow
 
 /** A library song to ask MusicBrainz about. No play count and no date: what is asked must not say what was heard. */
@@ -33,10 +34,38 @@ data class DoubtfulSong(
     val doubts: String,
 )
 
+/** A placed song whose tags are due. */
+data class SongToTag(
+    val id: Long,
+    @ColumnInfo(name = "recording_id") val recordingId: String,
+    @ColumnInfo(name = "artist_id") val artistId: String?,
+)
+
+/** A placed song without a real cover, and the album it came from. */
+data class SongToCover(
+    val id: Long,
+    @ColumnInfo(name = "release_id") val releaseId: String?,
+    @ColumnInfo(name = "release_group_id") val releaseGroupId: String?,
+)
+
+/** An artist's id under the name the library files it by. */
+data class ArtistKeyId(
+    @ColumnInfo(name = "artist_key") val artistKey: String,
+    @ColumnInfo(name = "artist_id") val artistId: String,
+)
+
+/**
+ * A song with no cover, or with a frame of a YouTube video for one (every cover the app takes from a video is on that
+ * host). A cover file on the phone counts as one: it is the picture inside the song's own file.
+ */
+private const val WANTS_COVER =
+    "(t.album_art_url IS NULL OR t.album_art_url = '' OR t.album_art_url LIKE '%i.ytimg.com/%') " +
+        "AND (t.album_art_path IS NULL OR t.album_art_path = '')"
+
 /** What a song is asked with: change any of it and it is another question. The length is left out: it is often filled in later. */
 internal const val ASKED_AS = "(t.title || char(10) || t.artist || char(10) || t.album || char(10) || COALESCE(t.isrc, ''))"
 
-/** The `song_identities` table (v86). Written by [com.stash.core.data.identity.SongIdentities] only. */
+/** The `song_identities` table (v86). Who a song is, only [com.stash.core.data.identity.SongIdentities] writes. */
 @Dao
 interface SongIdentityDao {
 
@@ -108,6 +137,73 @@ interface SongIdentityDao {
     /** Artist keys with at least one song placed: their artist is known, so other artists' songs go first. */
     @Query("SELECT DISTINCT artist_key FROM song_identities WHERE state = 'CERTAIN' AND artist_id IS NOT NULL")
     suspend fun knownArtistKeys(): List<String>
+
+    /** Every artist key with the ids of the artists its songs are by. A key with two is two artists of one name. */
+    @Query("SELECT DISTINCT artist_key, artist_id FROM song_identities WHERE state = 'CERTAIN' AND artist_id IS NOT NULL")
+    suspend fun artistKeysWithIds(): List<ArtistKeyId>
+
+    /**
+     * Placed library songs whose tags were never asked for, or not since [askAgainBefore], newest first. A song with
+     * tags from Last.fm keeps them.
+     */
+    @Query(
+        """
+        SELECT i.track_id AS id, i.recording_id, i.artist_id
+        FROM song_identities i JOIN tracks t ON t.id = i.track_id
+        WHERE i.state = 'CERTAIN' AND i.recording_id IS NOT NULL AND i.tags_checked_at < :askAgainBefore
+          AND NOT EXISTS (SELECT 1 FROM track_tags g
+                          WHERE g.track_id = i.track_id AND g.provider = 'lastfm' AND g.tag != '__untaggable__')
+          AND (""" + IN_LIBRARY + """)
+        ORDER BY i.track_id DESC
+        """,
+    )
+    suspend fun songsToTag(askAgainBefore: Long): List<SongToTag>
+
+    /** Files [rows], the tags of the [checked] songs. A song without any in [rows] keeps the ones it has. */
+    @Transaction
+    suspend fun saveTags(checked: List<Long>, rows: List<TrackTagEntity>, now: Long) {
+        val there = stillThere(checked).toSet()
+        val kept = rows.filter { it.trackId in there }
+        clearTags(kept.map { it.trackId }.distinct())
+        insertTags(kept)
+        markTagsChecked(checked, now)
+    }
+
+    @Query("DELETE FROM track_tags WHERE track_id IN (:trackIds)")
+    suspend fun clearTags(trackIds: List<Long>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertTags(rows: List<TrackTagEntity>)
+
+    @Query("UPDATE song_identities SET tags_checked_at = :now WHERE track_id IN (:trackIds)")
+    suspend fun markTagsChecked(trackIds: List<Long>, now: Long)
+
+    /** Placed library songs that want a cover ([WANTS_COVER]) and know their album, not asked since [askAgainBefore]. */
+    @Query(
+        """
+        SELECT i.track_id AS id, i.release_id, i.release_group_id
+        FROM song_identities i JOIN tracks t ON t.id = i.track_id
+        WHERE i.state = 'CERTAIN' AND (i.release_id IS NOT NULL OR i.release_group_id IS NOT NULL)
+          AND i.cover_checked_at < :askAgainBefore
+          AND """ + WANTS_COVER + """ AND (""" + IN_LIBRARY + """)
+        ORDER BY i.track_id DESC
+        """,
+    )
+    suspend fun songsToCover(askAgainBefore: Long): List<SongToCover>
+
+    /** Files the archive's answer for [trackIds]: [url], or null when it has no cover, which changes nothing in the song. */
+    @Transaction
+    suspend fun saveCover(trackIds: List<Long>, url: String?, now: Long) {
+        if (url != null) setCover(trackIds, url)
+        markCoverChecked(trackIds, now)
+    }
+
+    /** Only where a cover is still wanted: one that came meanwhile wins. */
+    @Query("UPDATE tracks SET album_art_url = :url WHERE id IN (SELECT t.id FROM tracks t WHERE t.id IN (:trackIds) AND " + WANTS_COVER + ")")
+    suspend fun setCover(trackIds: List<Long>, url: String)
+
+    @Query("UPDATE song_identities SET cover_checked_at = :now WHERE track_id IN (:trackIds)")
+    suspend fun markCoverChecked(trackIds: List<Long>, now: Long)
 
     /** The songs waiting for the listener, by artist and title. */
     @Query(

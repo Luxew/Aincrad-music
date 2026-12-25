@@ -52,8 +52,10 @@
     <string name="settings_update_check_failed">No se pudo comprobar si hay actualizaciones — inténtalo de nuevo más tarde</string>
     <string name="settings_version_label">Versión</string>
     <string name="settings_license_label">Licencia</string>
+    <string name="settings_musicbrainz_credit">MusicBrainz</string>
+    <string name="settings_musicbrainz_credit_detail">Qué grabación es cada canción y sus géneros vienen de MusicBrainz. Los géneros y etiquetas tienen licencia CC BY-NC-SA 3.0.</string>
     <string name="settings_album_art_credit">Portada del álbum</string>
-    <string name="settings_album_art_credit_detail">Las contraportadas y las páginas internas provienen de Cover Art Archive y Discogs. Esta aplicación usa la API de Discogs, pero no está afiliada a Discogs ni patrocinada ni respaldada por ella. «Discogs» es una marca comercial de Zink Media, LLC.</string>
+    <string name="settings_album_art_credit_detail">Algunas portadas provienen de Cover Art Archive; las contraportadas y las páginas internas, de allí y de Discogs. Esta aplicación usa la API de Discogs, pero no está afiliada a Discogs ni patrocinada ni respaldada por ella. «Discogs» es una marca comercial de Zink Media, LLC.</string>
     <string name="settings_checking_updates_toast">Buscando actualizaciones…</string>
     <string name="settings_checking_updates">Comprobando…</string>
     <string name="settings_check_updates">Buscar actualizaciones</string>

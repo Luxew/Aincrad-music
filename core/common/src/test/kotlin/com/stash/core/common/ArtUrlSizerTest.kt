@@ -409,6 +409,17 @@ class ArtUrlSizerTest {
     }
 
     @Test
+    fun `a cover art archive cover is asked for at 1200 where it is drawn big`() {
+        val stored = "https://coverartarchive.org/release/76df3287-6cda-33eb-8e9a-044b5e15ffdd/829521842-500.jpg"
+        assertEquals(stored, sized(stored, 144))
+        assertEquals(stored.replace("-500.jpg", "-1200.jpg"), sized(stored, 1080))
+        assertEquals(stored.replace("-500.jpg", "-1200.jpg"), ArtUrlSizer.forSizeGuaranteed(stored, 1080))
+        // The original has no size in its name, and is as big as it gets.
+        val original = "https://coverartarchive.org/release/76df3287-6cda-33eb-8e9a-044b5e15ffdd/829521842.jpg"
+        assertEquals(original, sized(original, 1080))
+    }
+
+    @Test
     fun `guaranteed sizing keeps the stored url where the bigger variant may be missing`() {
         val ytSqp = "https://i.ytimg.com/vi/abc/hqdefault.jpg?sqp=x"
         assertEquals(ytSqp, ArtUrlSizer.forSizeGuaranteed(ytSqp, 512)) // maxres: 18% missing

@@ -44,9 +44,10 @@ class GenreBarsTest {
     }
 
     @Test fun `the credit line says how much of the listening has a genre when not all of it does`() {
-        assertThat(genreCredit(0.99, en)).isEqualTo("Share of your listening time · Genres from Last.fm")
-        assertThat(genreCredit(0.95, en)).isEqualTo("Share of your listening time · Genres from Last.fm")
-        assertThat(genreCredit(0.809, en)).isEqualTo("Genre known for 80% of your listening · Genres from Last.fm")
+        assertThat(genreCredit(0.99, "MusicBrainz", en)).isEqualTo("Share of your listening time · Genres from MusicBrainz")
+        assertThat(genreCredit(0.95, "Last.fm", en)).isEqualTo("Share of your listening time · Genres from Last.fm")
+        assertThat(genreCredit(0.809, "MusicBrainz, Last.fm", en))
+            .isEqualTo("Genre known for 80% of your listening · Genres from MusicBrainz, Last.fm")
     }
 
     @Test fun `the thin state floors, says half or more, and tells not enough from on its way`() {
