@@ -1,6 +1,6 @@
 # Plan de implementación compartido
 
-Estado a 25 de diciembre de 2026: Foundation v0.1 está hecha en CI, y el propietario la prueba en su móvil con `v0.1.5-debug`. v0.2 Smart Mix tiene hechas en código las fases 1 y 2, que faltan por probar en el móvil; la siguiente es la 3.
+Estado a 25 de diciembre de 2026: Foundation v0.1 está hecha en CI, y el propietario la prueba en su móvil con `v0.1.5-debug`. v0.2 Smart Mix tiene hechas en código las fases 1, 2 y 3, que faltan por probar en el móvil; la 3 no está en esa versión. La siguiente es la 4.
 
 - La rama de trabajo es `feat/foundation`, que integra Stash. Lo que se fusiona en ella llega a `main` con un PR aparte.
 - El [registro de trabajo](HANDOFF.md) recoge compilaciones, pruebas y commits.
@@ -135,7 +135,7 @@ Va en cuatro PR, que siguen los commits 8 a 11 de la [auditoría](AUDITORIA_SMAR
 | 3.1 | Base común de las peticiones: nombre propio, ritmo por proveedor, corte automático y respuestas guardadas. La usan MusicBrainz, Cover Art Archive, Discogs y LRCLIB. | Hecho (PR #70) |
 | 3.2 | Saber qué grabación y qué artista de MusicBrainz es cada canción: por ISRC y, si no hay, por título y artista con su duración o su álbum. Se guarda de dónde sale y con qué seguridad. Lo dudoso queda en una lista para revisar. | Hecho (PR #71) |
 | 3.3 | Géneros de MusicBrainz y portadas de Cover Art Archive, en lugar de los trabajos que dependían de Last.fm y están parados. | Hecho (PR #72) |
-| 3.4 | Biografías de Wikipedia, con su enlace, su licencia y su idioma. | En curso |
+| 3.4 | Biografías de Wikipedia, con su enlace, su licencia y su idioma. | Hecho (PR #73) |
 
 **Fase 4 · Mezclas.**
 
