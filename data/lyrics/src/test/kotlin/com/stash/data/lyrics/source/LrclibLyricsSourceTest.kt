@@ -1,6 +1,7 @@
 package com.stash.data.lyrics.source
 
 import com.stash.core.common.AppVersionProvider
+import com.stash.core.common.source.SourceGate
 import java.io.IOException
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
@@ -23,8 +24,8 @@ class LrclibLyricsSourceTest {
     private lateinit var server: MockWebServer
     private lateinit var source: LrclibLyricsSource
     private val appVersion = object : AppVersionProvider {
-        override val versionName = "0.9.36"
-        override val versionCode = 9036
+        override val versionName = "0.1.5"
+        override val versionCode = 166
     }
 
     @Before fun setUp() {
@@ -34,7 +35,7 @@ class LrclibLyricsSourceTest {
             okHttpClient = OkHttpClient(),
             appVersion = appVersion,
             baseUrl = server.url("/").toString(),
-        )
+        ).apply { gate = SourceGate("test", minIntervalMs = 0L) }
     }
     @After  fun tearDown() { server.shutdown() }
 
@@ -54,7 +55,7 @@ class LrclibLyricsSourceTest {
         assertEquals("42", result.sourceLyricsId)
         val request = server.takeRequest()
         val ua = request.getHeader("User-Agent")
-        assertTrue("User-Agent header should mention Stash + version", ua!!.contains("Stash/0.9.36"))
+        assertEquals("AincradMusic/0.1.5 (https://github.com/Luxew/Aincrad-music)", ua)
         assertTrue(request.path!!.startsWith("/api/get"))
     }
 
@@ -144,6 +145,15 @@ class LrclibLyricsSourceTest {
         assertThrows(IOException::class.java) {
             kotlinx.coroutines.runBlocking { source.resolve(query(durationMs = 234_000)) }
         }
+    }
+
+    @Test fun `asked too often it is left alone, and that isn't a miss`() = runTest {
+        server.enqueue(MockResponse().setResponseCode(429).setHeader("Retry-After", "30"))
+        repeat(2) {
+            val failure = runCatching { source.resolve(query(durationMs = 200_000)) }.exceptionOrNull()
+            assertTrue("expected an IOException, got $failure", failure is IOException)
+        }
+        assertEquals(1, server.requestCount)
     }
 
     @Test fun `null duration skips get, goes straight to search`() = runTest {

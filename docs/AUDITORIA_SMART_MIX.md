@@ -251,6 +251,7 @@ Reglas comunes:
 3. **Discogs.** No está entre las fuentes del plan. Hoy aporta contraportadas.
    - Mantenerlo como fuente de apoyo, con el User-Agent propio.
    - O retirarlo.
+   - Releídas sus [condiciones](https://support.discogs.com/hc/en-us/articles/360009334593-API-Terms-of-Use) el 25 de diciembre: no se puede mostrar nada con más de seis horas y hay que poner «Data provided by Discogs» con enlace. La app ya cumple las dos cosas y deja apagarlo en Ajustes. La fase 3.1 lo mantiene.
 4. **Aprobar la tabla de la sección 2.** Con eso empieza la fase 1.
 
 ## 7. Plan en commits pequeños

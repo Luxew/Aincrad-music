@@ -1,22 +1,25 @@
 package com.stash.data.lyrics.source
 
 import com.stash.core.common.AppVersionProvider
+import com.stash.core.common.catalogueUserAgent
+import com.stash.core.common.source.SourceGate
+import com.stash.core.data.source.SourceHttp
+import com.stash.core.data.source.SourceReply
 import com.stash.data.lyrics.di.LrclibBaseUrl
 import java.io.IOException
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class LrclibLyricsSource @Inject constructor(
     okHttpClient: OkHttpClient,
-    private val appVersion: AppVersionProvider,
+    appVersion: AppVersionProvider,
     // Qualified so Hilt can resolve the SingletonComponent String binding
     // without colliding with other module-level @Provides String. Default
     // value is preserved for unit-test construction (see LrclibLyricsSourceTest)
@@ -28,17 +31,17 @@ class LrclibLyricsSource @Inject constructor(
     override val id: String = "lrclib"
     override val displayName: String = "LRCLIB"
 
-    // lrclib.net can be slow (seconds per call). Bound each call so a hung
-    // request can't stall the lyrics sheet near the shared client's 30s ceiling;
-    // shares the pool/dispatcher/TLS.
-    private val client: OkHttpClient = okHttpClient.newBuilder()
-        .callTimeout(CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        .build()
+    /** Test seam: the pace, and the pause when LRCLIB keeps failing or says "too many requests". */
+    internal var gate = SourceGate("LRCLIB", MIN_INTERVAL_MS)
+
+    // No answer is kept here: a song's lyrics are stored in the library once found.
+    private val http by lazy { SourceHttp(okHttpClient, appVersion.catalogueUserAgent(), gate) }
 
     /**
      * Returns null ONLY on a definitive miss (LRCLIB answered and has no
      * lyrics: get 404, empty search, or all candidates gate-rejected).
-     * Transport errors, non-404 HTTP statuses (429/5xx), and parse failures
+     * Transport errors, non-404 HTTP statuses (429/5xx), parse failures, and
+     * a request not sent because LRCLIB is paused ([SourceGate])
      * THROW instead — the repository must not confuse "couldn't ask" with
      * "asked, no lyrics". Conflating the two permanently miss-stamped ~72%
      * of the library's "No lyrics found" tracks (2026-07-05 forensics).
@@ -57,20 +60,37 @@ class LrclibLyricsSource @Inject constructor(
         return@withContext trySearch(query)
     }
 
-    private fun tryGet(query: LyricsQuery, durationSec: Int): LyricsResult? {
+    private suspend fun tryGet(query: LyricsQuery, durationSec: Int): LyricsResult? {
         val url = "${baseUrl.trimEnd('/')}/api/get".toHttpUrl().newBuilder()
             .addQueryParameter("track_name", query.title)
             .addQueryParameter("artist_name", query.artist)
             .addQueryParameter("duration", durationSec.toString())
             .build()
-        val req = Request.Builder().url(url).header("User-Agent", userAgent()).get().build()
-        client.newCall(req).execute().use { response ->
-            // 404 is lrclib's documented "no such track" answer -> definitive miss.
-            if (response.code == HTTP_NOT_FOUND) return null
-            if (!response.isSuccessful) throw IOException("lrclib get HTTP ${response.code}")
-            val body = response.body?.string() ?: throw IOException("lrclib get empty body")
-            val dto = JSON.decodeFromString<LrclibGetResponse>(body)
-            return LyricsResult(
+        val answer = ask("get", url)
+        // 404 is lrclib's documented "no such track" answer -> definitive miss.
+        if (answer.missing) return null
+        if (!answer.ok) throw IOException("lrclib get HTTP ${answer.code}")
+        val dto = JSON.decodeFromString<LrclibGetResponse>(answer.body)
+        return LyricsResult(
+            sourceId = id,
+            plainText = dto.plainLyrics,
+            syncedLrc = dto.syncedLyrics,
+            instrumental = dto.instrumental,
+            language = null,
+            sourceLyricsId = dto.id.toString(),
+        )
+    }
+
+    private suspend fun trySearch(query: LyricsQuery): LyricsResult? {
+        val url = "${baseUrl.trimEnd('/')}/api/search".toHttpUrl().newBuilder()
+            .addQueryParameter("q", "${query.artist} ${query.title}")
+            .build()
+        val answer = ask("search", url)
+        if (!answer.ok) throw IOException("lrclib search HTTP ${answer.code}")
+        val list = JSON.decodeFromString<List<LrclibGetResponse>>(answer.body)
+        if (list.isEmpty()) return null
+        return pickBestSearchHit(query, list)?.let { dto ->
+            LyricsResult(
                 sourceId = id,
                 plainText = dto.plainLyrics,
                 syncedLrc = dto.syncedLyrics,
@@ -81,28 +101,13 @@ class LrclibLyricsSource @Inject constructor(
         }
     }
 
-    private fun trySearch(query: LyricsQuery): LyricsResult? {
-        val url = "${baseUrl.trimEnd('/')}/api/search".toHttpUrl().newBuilder()
-            .addQueryParameter("q", "${query.artist} ${query.title}")
-            .build()
-        val req = Request.Builder().url(url).header("User-Agent", userAgent()).get().build()
-        client.newCall(req).execute().use { response ->
-            if (!response.isSuccessful) throw IOException("lrclib search HTTP ${response.code}")
-            val body = response.body?.string() ?: throw IOException("lrclib search empty body")
-            val list = JSON.decodeFromString<List<LrclibGetResponse>>(body)
-            if (list.isEmpty()) return null
-            return pickBestSearchHit(query, list)?.let { dto ->
-                LyricsResult(
-                    sourceId = id,
-                    plainText = dto.plainLyrics,
-                    syncedLrc = dto.syncedLyrics,
-                    instrumental = dto.instrumental,
-                    language = null,
-                    sourceLyricsId = dto.id.toString(),
-                )
-            }
+    /** What LRCLIB answered to [what]; throws when it didn't, or wasn't asked. */
+    private suspend fun ask(what: String, url: HttpUrl): SourceReply.Answer =
+        when (val reply = http.get(url.toString(), CALL_TIMEOUT_MS)) {
+            is SourceReply.Answer -> reply
+            is SourceReply.Unreachable -> throw reply.error
+            SourceReply.Paused -> throw IOException("lrclib $what not sent: paused")
         }
-    }
 
     private fun pickBestSearchHit(query: LyricsQuery, hits: List<LrclibGetResponse>): LrclibGetResponse? {
         val target = "${query.artist} ${query.title}".lowercase()
@@ -122,17 +127,15 @@ class LrclibLyricsSource @Inject constructor(
             }
     }
 
-    private fun userAgent(): String =
-        "Stash/${appVersion.versionName} (https://github.com/rawnaldclark/Stash)"
-
     companion object {
         const val DEFAULT_BASE_URL = "https://lrclib.net/"
 
-        private const val HTTP_NOT_FOUND = 404
-
         // Per-call ceiling. lrclib was observed at 4-14s/call; 20s bounds a true
         // hang without cutting a legitimately slow response.
-        private const val CALL_TIMEOUT_SECONDS = 20L
+        private const val CALL_TIMEOUT_MS = 20_000L
+
+        // No figure is published, but it answers 429 with a Retry-After header.
+        private const val MIN_INTERVAL_MS = 250L
 
         private val JSON = Json { ignoreUnknownKeys = true }
     }

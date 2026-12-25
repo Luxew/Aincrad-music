@@ -329,7 +329,7 @@
     <string name="record_mixes_none_action">Traer lo que has escuchado</string>
     <string name="record_mix_eyebrow">Mix de tu disco</string>
     <string name="record_mix_play">Reproducir</string>
-    <string name="record_mix_shuffle">[\'Aleatorio\']</string>
+    <string name="record_mix_shuffle">Aleatorio</string>
     <string name="record_mix_save">Guardar como playlist</string>
     <string name="record_mix_saving">Guardando…</string>
     <string name="record_mix_open_saved">Abrir «%1$s»</string>

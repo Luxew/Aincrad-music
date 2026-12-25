@@ -128,6 +128,15 @@ Entrega:
 - Lo dudoso queda para que lo revise el usuario.
 - Un 404 o una respuesta vacía nunca borra lo que ya hay, y lo manual no se sobrescribe.
 
+Va en cuatro PR, que siguen los commits 8 a 11 de la [auditoría](AUDITORIA_SMART_MIX.md):
+
+| Parte | Trabajo | Estado |
+|---|---|---|
+| 3.1 | Base común de las peticiones: nombre propio, ritmo por proveedor, corte automático y respuestas guardadas. La usan MusicBrainz, Cover Art Archive, Discogs y LRCLIB. | En curso |
+| 3.2 | Saber qué grabación y qué artista de MusicBrainz es cada canción: por ISRC y, si no hay, por título, artista y duración. Se guarda de dónde sale y con qué seguridad. Lo dudoso queda en una lista para revisar. | Pendiente |
+| 3.3 | Géneros de MusicBrainz y portadas de Cover Art Archive, en los trabajos que hoy dependen de Last.fm y están parados. | Pendiente |
+| 3.4 | Biografías de Wikipedia, con su enlace, su licencia y su idioma. | Pendiente |
+
 **Fase 4 · Mezclas.**
 
 - **Qué entra.**
@@ -191,7 +200,7 @@ Queda:
 
 - la página de Tu registro, un paquete web ya compilado de Stash con su propio fondo `#06060c`: cambiarlo obliga a recompilar ese paquete;
 - el logotipo de Stash (`wordmark_stash`) en la pantalla de cuentas de Stash, que está oculta;
-- el User-Agent `Stash/1.0`, que se cambia en la fase 3;
+- los User-Agent `Stash/…` de los complementos y del audio y las letras de otras fuentes. Los de los catálogos abiertos cambiaron en la fase 3.1;
 - el código sin entradas (`stashSongLink`, `LocalCreateTrackLink`, la hoja de compartir mezclas, las pantallas sociales), que se borra en la fase 5.
 
 ### Bloque D: la música en el teléfono, para cualquier reproductor
