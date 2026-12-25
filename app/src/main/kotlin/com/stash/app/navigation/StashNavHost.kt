@@ -851,9 +851,6 @@ private fun StashNavGraph(
                     // A double tap opens one story, not two (the second's cleanup would end the first's music).
                     navController.navigate(RecapRoute(kind, year, month)) { launchSingleTop = true }
                 },
-                onOpenLastFmRecap = { kind, year, month ->
-                    navController.navigate(RecapRoute(kind, year, month, source = "lastfm")) { launchSingleTop = true }
-                },
             )
         }
 
@@ -891,13 +888,6 @@ private fun StashNavGraph(
             // top songs" (two closes) must not pop Home as well.
             RecapScreen(
                 onClose = { if (navController.currentBackStackEntry === entry) navController.popBackStack() },
-                // A Last.fm recap with no account: the story gives way to Settings › Accounts.
-                onOpenLastFmSettings = {
-                    if (navController.currentBackStackEntry === entry) {
-                        navController.popBackStack()
-                        navController.navigate(SettingsAccountsRoute())
-                    }
-                },
             )
         }
 

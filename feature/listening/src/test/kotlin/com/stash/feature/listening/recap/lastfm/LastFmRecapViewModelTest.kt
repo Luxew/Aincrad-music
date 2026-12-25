@@ -20,6 +20,7 @@ import com.stash.feature.listening.recap.RecapSource
 import com.stash.feature.listening.recap.RecapStoryAudio
 import com.stash.feature.listening.recap.RecapUiState
 import com.stash.feature.listening.recap.RecapViewModel
+import com.stash.feature.listening.recap.RecapVoice
 import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
@@ -42,9 +43,10 @@ import org.junit.Test
 import java.time.YearMonth
 
 /**
- * The Recap story with route source "lastfm": labelled Last.fm, built from the Last.fm source, and
- * separate from Stash's own listening — Stash's history is never read beyond today's date, and
- * the end actions (which would touch the library or the queue) do nothing.
+ * The Recap story told by Last.fm (nothing in the app opens it since phase 2; it goes in phase 5):
+ * labelled Last.fm, built from the Last.fm source, and separate from Stash's own listening —
+ * Stash's history is never read beyond today's date, and the end actions (which would touch the
+ * library or the queue) do nothing.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LastFmRecapViewModelTest {
@@ -81,16 +83,17 @@ class LastFmRecapViewModelTest {
 
     @After fun tearDown() = Dispatchers.resetMain()
 
-    private fun TestScope.viewModel(source: LastFmRecapSource, routeSource: String? = "lastfm"): RecapViewModel {
+    private fun TestScope.viewModel(source: LastFmRecapSource, voice: RecapVoice = RecapVoice.LastFm): RecapViewModel {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
         val args = buildMap<String, Any?> {
             put("kind", "month"); put("year", 2026); put("month", 9)
-            if (routeSource != null) put("source", routeSource)
+            // What an old link to a Last.fm recap carried: the story takes no notice of it.
+            put("source", "lastfm")
         }
         return RecapViewModel(
             SavedStateHandle(args), history, artistImages, flowOf(ArtistGenreIndex.EMPTY), audio,
-            MutableStateFlow(false), {}, player, music, connectivity, dispatcher, source,
+            MutableStateFlow(false), {}, player, music, connectivity, dispatcher, voice, source,
         )
     }
 
@@ -178,13 +181,14 @@ class LastFmRecapViewModelTest {
         assertThat(offline.state.value).isInstanceOf(RecapUiState.Ready::class.java)
     }
 
-    @Test fun `without the source argument it is Stash's own recap - the Last_fm source is never asked`() = runTest {
+    @Test fun `the recap the app opens is the phone's own - the Last_fm source is never asked`() = runTest {
         val source = FakeSource(ready)
         // Stash's own recap reads the (strict) history: it fails into Empty here, which is fine —
         // the point is the Last.fm source isn't consulted.
-        viewModel(source, routeSource = null)
+        viewModel(source, voice = RecapVoice.Stash)
         advanceUntilIdle()
         assertThat(source.loads).isEqualTo(0)
+        verify { history.today() }
     }
 
     @Test fun `Past recaps - only spans with 20 scrobbles, months then years`() {

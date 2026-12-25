@@ -52,16 +52,24 @@ class ListeningHistoryRepository @VisibleForTesting internal constructor(
      * the one deleted. The artist-level shelves stay (other days still use those artists), as the genre cache does.
      */
     private val forgetSongShelf: suspend () -> Unit = {},
+    /** Has the mixes made again from what is left, once days or everything were cleared ([MixesAfterClear]). */
+    private val remakeMixes: suspend () -> Unit = {},
 ) {
 
     @Inject
-    constructor(dao: ListeningHistoryDao, artistGenreDao: ArtistGenreDao, homeShelves: HomeShelfStore) : this(
+    constructor(
+        dao: ListeningHistoryDao,
+        artistGenreDao: ArtistGenreDao,
+        homeShelves: HomeShelfStore,
+        mixesAfterClear: MixesAfterClear,
+    ) : this(
         dao,
         System::currentTimeMillis,
         { ZoneId.systemDefault() },
         { artistGenreDao.deleteAll() },
         { homeShelves.clear() },
         { homeShelves.delete(BecauseYouLikeRepository.FILE) },
+        { mixesAfterClear.remake() },
     )
 
     /** Today's epoch-day where the phone is now. */
@@ -178,16 +186,32 @@ class ListeningHistoryRepository @VisibleForTesting internal constructor(
         if (trackIds.isEmpty()) null else dao.firstListen(trackIds.distinct().take(MAX_BIND_IDS))
 
     // ── Privacy (this phone only) ────────────────────────────────────
+    //
+    // The figures are read from the events each time, so they are right as soon as the rows are gone. The mixes are
+    // stored playlists: clearing days or everything has them made again; one listen waits for the daily refresh.
 
     suspend fun deleteListen(eventId: Long): Int = dao.deleteEvent(eventId).also { if (it > 0) forgetSongShelf() }
 
-    suspend fun deleteDay(day: Long): Int = dao.deleteDay(day).also { if (it > 0) forgetSongShelf() }
+    suspend fun deleteDay(day: Long): Int = deleteRange(DayRange(day, day))
 
-    suspend fun deleteRange(range: DayRange): Int =
-        dao.deleteBetween(range.fromDay, range.toDay).also { if (it > 0) forgetSongShelf() }
+    /** Clears the listens and the skips of [range]. Returns how many listens went. */
+    suspend fun deleteRange(range: DayRange): Int {
+        val zone = zone()
+        val deleted = dao.deleteBetween(
+            range.fromDay,
+            range.toDay,
+            skippedFromMs = ListeningDay.startOf(range.fromDay, zone),
+            skippedUntilMs = ListeningDay.startOf(range.toDay + 1, zone),
+        )
+        if (deleted > 0) {
+            forgetSongShelf()
+            remakeMixes()
+        }
+        return deleted
+    }
 
     /**
-     * Clears every listen, and the genre cache with it: its artist names are a list of what was
+     * Clears every listen and skip, and the genre cache with them: its artist names are a list of what was
      * listened to. Home's saved shelves go too ("New from your artists" names your artists, "Because
      * you like" your songs). (A listen, day or range delete leaves the genre cache and the artist-level
      * shelves, as other days still use those artists, and drops only "Because you like".)
@@ -196,6 +220,7 @@ class ListeningHistoryRepository @VisibleForTesting internal constructor(
         val deleted = dao.deleteAll()
         clearArtistGenres()
         clearHomeShelves()
+        if (deleted > 0) remakeMixes()
         return deleted
     }
 

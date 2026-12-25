@@ -7,6 +7,7 @@ Aincrad Music es un reproductor Android open source inspirado en la experiencia 
 - docs/DESIGN.md: especificación visual y flujo de Link Start.
 - docs/ROADMAP.md: el plan único (versiones, fases, estado, orden y controles de calidad).
 - docs/SMART_MIX.md: especificación de v0.2 Smart Mix, resumen del documento «Aincrad Smart Mix» v2.0 del propietario.
+- docs/HISTORIAL_LOCAL.md: qué cuenta en cada cifra del historial y qué se va al borrar. Se actualiza en el mismo PR que cambie una regla.
 - prototype/index.html: demostración web de interfaz, sin servicios musicales reales.
 
 ## Flujo de trabajo con Codex
@@ -137,6 +138,12 @@ Resumen de dónde está el proyecto; el plan y el orden están en docs/ROADMAP.m
     - `Mp3Converter` usa el `ffmpeg` incluido (`libmp3lame`): pone el título, artista y álbum de la biblioteca y conserva la portada y las demás etiquetas de la descarga. Una descarga que ya es MP3 se copia tal cual.
     - Las conversiones van de una en una y en la caché. Si una falla no se guarda nada, cuenta como canción sin guardar y Ajustes ofrece reintentar.
     - La CI instala `ffmpeg` en `unit`: hasta ahora omitía las 7 pruebas que usan uno de verdad.
+- **Fase 2 de Smart Mix, historial local (25 de diciembre): en curso.** El propietario pidió empezarla mientras prueba `v0.1.4-debug`. Va en tres PR (docs/ROADMAP.md › Fase 2).
+  - **2.1** (`feat/historial-local`). El recap y Tu escucha salen solo de lo que ha sonado en el teléfono:
+    - desaparece «On Last.fm» de los recaps anteriores, lo último que lo pedía. Sus clases siguen hasta la fase 5, sin ninguna entrada en la app;
+    - borrar un día, un rango o todo se lleva también los saltos de esos días y rehace las mezclas. Antes los saltos se quedaban y seguían pesando en ellas;
+    - docs/HISTORIAL_LOCAL.md dice qué evento cuenta en cada cifra, qué dispara el scrobble y qué se va al borrar;
+    - `HistoryFiguresMatchEventsTest` compara cada cifra con los eventos, antes y después de borrar y al reabrir; `HistorySurvivesMigrationsTest`, tras migrar desde la v58 y la v59.
 - **`v0.1.4-debug` publicada (23 de diciembre), autorizada por el propietario para probar los bloques C y D.**
   - El PR #56 (`chore/prerelease-0.1.4`, ejecución 81 en verde) subió la versión a 0.1.4 (código 165) y se fusionó en `feat/foundation` en `b9d545c`. El PR #57 lo llevó a `main` en `e163c7c` (ejecución 82 en verde).
   - La [ejecución 6](https://github.com/Luxew/Aincrad-music/actions/runs/51501130149) de «Debug pre-release» publicó la [pre-release](https://github.com/Luxew/Aincrad-music/releases/tag/v0.1.4-debug) con el APK de la [ejecución 82](https://github.com/Luxew/Aincrad-music/actions/runs/51497994081):
@@ -152,4 +159,4 @@ Resumen de dónde está el proyecto; el plan y el orden están en docs/ROADMAP.m
     - firmada con la clave estable, con SHA-256 del certificado `2c78cffa…a4e1`;
     - SHA-256 del APK `70de73ff9474ea4f4954087816b25e74f3ded542890b45b3c36fbd5172a3cf50`, de 182 MB.
   - Comprobado sin sesión: la descarga responde 302 y la API de releases la lista como pre-release.
-- **Siguiente paso.** El propietario prueba `v0.1.4-debug` en el móvil. Se instala encima de `v0.1.3-debug` o `v0.1.2-debug` (misma clave estable), y estas pueden avisar de ella desde Ajustes. Qué probar: archivos del móvil, YouTube Music y Spotify (conectar, sincronizar, reproducir y descargar), Link Start, los temas, el menú al lado y abajo, sin red, una llamada, quitar los auriculares y el aviso de actualización. Y la fase 1: añadir su clave en Ajustes › Last.fm, conectar, ver Now Playing, un scrobble, y el modo avión con varias escuchas (cada una llega una vez). Los bloques C y D (nombre, icono y textos; guardar la música en el teléfono) se prueban en esa misma versión: guardar una canción y una playlist y abrirlas en otro reproductor, el interruptor de descargas nuevas, el MP3 y quitar una copia. Después sigue la fase 2. El orden completo y los restos de Stash que quedan están en docs/ROADMAP.md. Firmar y probar un APK release queda para antes de distribuir, que necesita autorización del propietario.
+- **Siguiente paso.** El propietario prueba `v0.1.4-debug` en el móvil. Se instala encima de `v0.1.3-debug` o `v0.1.2-debug` (misma clave estable), y estas pueden avisar de ella desde Ajustes. Qué probar: archivos del móvil, YouTube Music y Spotify (conectar, sincronizar, reproducir y descargar), Link Start, los temas, el menú al lado y abajo, sin red, una llamada, quitar los auriculares y el aviso de actualización. Y la fase 1: añadir su clave en Ajustes › Last.fm, conectar, ver Now Playing, un scrobble, y el modo avión con varias escuchas (cada una llega una vez). Los bloques C y D (nombre, icono y textos; guardar la música en el teléfono) se prueban en esa misma versión: guardar una canción y una playlist y abrirlas en otro reproductor, el interruptor de descargas nuevas, el MP3 y quitar una copia. Mientras tanto sigue la fase 2. El orden completo y los restos de Stash que quedan están en docs/ROADMAP.md. Firmar y probar un APK release queda para antes de distribuir, que necesita autorización del propietario.

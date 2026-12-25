@@ -1,6 +1,6 @@
 # Plan de implementación compartido
 
-Estado a 19 de diciembre de 2026: Foundation v0.1 está hecha en CI y falta probarla en un móvil. Lo siguiente es v0.2 Smart Mix.
+Estado a 25 de diciembre de 2026: Foundation v0.1 está hecha en CI, y el propietario la prueba en su móvil con `v0.1.4-debug`. v0.2 Smart Mix va por la fase 2.
 
 - La rama de trabajo es `feat/foundation`, que integra Stash. Lo que se fusiona en ella llega a `main` con un PR aparte.
 - El [registro de trabajo](HANDOFF.md) recoge compilaciones, pruebas y commits.
@@ -111,6 +111,14 @@ Entrega:
   - Se queda: conectar, scrobbling sí o no, Now Playing sí o no, «solo el primer artista», «sincronizar ahora» y desconectar borrando la sesión.
   - Last.fm deja de ser destino de «me gusta», porque `track.love` no está entre los cuatro métodos.
 - **Registros.** Ningún log lleva el secreto, la sesión, el token ni la firma.
+
+**Fase 2 · Historial local.** En tres PR:
+
+| Parte | Trabajo | Estado |
+|---|---|---|
+| 2.1 | El recap sale solo del historial del teléfono. Borrar días o todo se lleva también los saltos y rehace las mezclas. Pruebas de las cifras y [qué cuenta en cada una](HISTORIAL_LOCAL.md). | En curso |
+| 2.2 | Lo más saltado, los favoritos y lo redescubierto. Recap semanal. Rachas y horarios, solo si el usuario los activa. | Pendiente |
+| 2.3 | Evolución de los gustos por artista. Por género y estado de ánimo, cuando se conozca el género de bastante música: esas etiquetas llegan con la fase 3. | Pendiente |
 
 **Fase 3 · Peticiones a fuentes externas.**
 
