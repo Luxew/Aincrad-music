@@ -14,7 +14,8 @@
 
 ### Publicación
 
-- Tras fusionar este PR y llevar `feat/foundation` a `main`, «Debug pre-release» se lanza con el APK de la CI de ese último PR, que construye el mismo árbol que `main`.
+- Hecha el 25 de diciembre. PR #65 (ejecución 87 en verde) y PR #66 hacia `main` (`01f4d55`). Los datos del APK están en AGENTS.md › Progreso.
+- La ejecución 88, la del PR #66, falló en su primer intento: Maven Central respondió 429 al descargar `nativeruntime-dist-compat` y `core:media` no llegó a probarse. Se repitió solo `unit` y pasó.
 
 ### Pendiente
 
