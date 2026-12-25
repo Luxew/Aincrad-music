@@ -15,7 +15,7 @@ on:
       tag:
         description: 'Tag for the pre-release: v<versionName>-debug, with the versionName of app/build.gradle.kts'
         required: true
-        default: 'v0.1.4-debug'
+        default: 'v0.1.5-debug'
         type: string
 
 permissions:
