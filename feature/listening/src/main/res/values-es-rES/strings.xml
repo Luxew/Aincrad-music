@@ -111,4 +111,11 @@
         <item quantity="many">Saltada %1$d veces</item>
         <item quantity="other">Saltada %1$d veces</item>
     </plurals>
+
+    <string name="listening_taste_title">Cómo cambian tus gustos</string>
+    <string name="listening_taste_share">%1$d %%</string>
+    <string name="listening_taste_then">Después, %1$s</string>
+    <string name="listening_taste_then_genre">Después, %1$s · sobre todo %2$s</string>
+    <string name="listening_taste_rising">Más %1$s: del %2$d %% al %3$d %% de tus reproducciones</string>
+    <string name="listening_taste_fading">Menos %1$s: del %2$d %% al %3$d %% de tus reproducciones</string>
 </resources>

@@ -19,6 +19,8 @@ Detalles de la escucha:
 - Guarda el día y la hora del lugar donde se oyó. Un viaje no cambia los días pasados. La que cruza la medianoche es del día en que empezó.
 - Después sigue sumando el tiempo que suena de verdad (`listened_ms`), hasta que acaba o se cambia de canción.
 
+El historial importado de Spotify se guarda aparte, en Tu registro (`record_plays`), y no entra en estas cifras.
+
 No dejan ningún evento: el historial en pausa (Ajustes › Biblioteca y almacenamiento), los archivos de «Todas las canciones» y la música de fondo del recap.
 
 ## Las cifras
@@ -35,6 +37,7 @@ Todas se calculan al momento con `ListeningHistoryDao`; no hay totales guardados
 | Horas | Hora local en que empezó cada escucha. |
 | Tu favorita | La canción con «me gusta» que más ha sonado en el periodo, desde 2 veces. El porcentaje es la parte de las escuchas que son de canciones con «me gusta» ahora mismo. |
 | Redescubierta | Una canción que vuelve tras 90 días o más sin sonar y que desde entonces ha sonado al menos 3 veces. Si está dos veces en la biblioteca, cuentan las dos copias. |
+| Cómo cambian tus gustos | De los últimos seis meses, los que tengan 20 escuchas: los tres artistas más oídos y qué parte de las escuchas del mes es del primero. Lo que sube y lo que baja compara los dos últimos meses por porcentaje, desde 5 puntos, así un mes a medias se puede comparar con uno entero. El género del mes solo sale si se conoce el de la mitad de sus escuchas. |
 | La más saltada | La canción con más saltos en el periodo, desde 3. Los días van de medianoche a medianoche en la zona del teléfono, porque un salto no guarda su día. |
 | Canciones nuevas | Las que no tienen ninguna escucha antes del periodo. |
 | La más repetida en un día | La canción con más escuchas en un mismo día. |
@@ -72,5 +75,6 @@ El historial completo no sale del teléfono hacia ningún proveedor de metadatos
 - `HistoryFiguresMatchEventsTest`: calcula cada cifra a partir de la lista de eventos, sin el SQL de la app, y exige que coincidan. Lo repite en varios periodos, tras borrar una escucha, un día, un rango y todo, y al cerrar y abrir la base.
 - `HistorySurvivesMigrationsTest`: abre un historial escrito por una versión antigua (v58 y v59 de la base) con todas las migraciones y comprueba las cifras.
 - `HistoryHighlightsTest` y `RediscoveryTest`: la favorita, la más saltada y la redescubierta.
+- `TasteTimelineTest`: los gustos de cada mes y lo que sube y baja.
 - `ListeningHistoryDaoTest`: los borrados, también los saltos según la medianoche del teléfono.
 - `ListeningRecorderListenTimeTest`, `ListeningRecorderPauseTest` y `ListeningRecorderSkipTest`: el tiempo que suena de verdad, el historial en pausa y qué es un salto.

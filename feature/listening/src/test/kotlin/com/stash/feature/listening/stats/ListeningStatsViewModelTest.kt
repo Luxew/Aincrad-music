@@ -219,6 +219,24 @@ class ListeningStatsViewModelTest {
         assertThat(vm.state.value.hasHighlights).isTrue()
     }
 
+    @Test fun `the taste over time covers six months whatever the range, and follows new listens`() = runTest {
+        val fake = FakeHistory().apply {
+            repeat(20) { add(track(1, artist = "Nujabes"), TODAY - 40, it) }
+            repeat(19) { add(track(2, artist = "LiSA"), TODAY, it) }
+        }
+        val vm = viewModel(fake, range = ListeningRange.Days7.key)
+        backgroundScope.launch { vm.taste.collect {} }
+        advanceUntilIdle()
+        assertThat(vm.taste.value.months).hasSize(1)
+        assertThat(vm.taste.value.isShowable).isFalse()
+
+        fake.add(fake.track(2, artist = "LiSA"), TODAY, 30)
+        advanceUntilIdle()
+        assertThat(vm.taste.value.months.map { it.artists.single().name }).containsExactly("Nujabes", "LiSA").inOrder()
+        assertThat(vm.taste.value.rising?.name).isEqualTo("LiSA")
+        assertThat(vm.taste.value.fading?.name).isEqualTo("Nujabes")
+    }
+
     @Test fun `streaks and hours are off until the listener turns them on`() = runTest {
         val shown = MutableStateFlow(false)
         val dispatcher = StandardTestDispatcher(testScheduler)
