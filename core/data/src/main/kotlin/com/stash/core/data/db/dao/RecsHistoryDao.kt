@@ -9,6 +9,9 @@ data class HeardSong(val artist: String, val title: String, val lastAt: Long)
 /** A skip, with how far into the song it came. */
 data class SkipRow(val artist: String, val title: String, val at: Long, val positionMs: Long)
 
+/** An artist the listener keeps in [playlists] of the same playlists as some other songs. */
+data class ArtistTogether(val artist: String, val playlists: Int)
+
 /**
  * What the listener actually heard, for recommendations v2: its freshness (no repeats) and what skips teach a
  * station. Reads the existing `listening_events` (plays) and `track_skip_events` (skips, radio songs included:
@@ -38,4 +41,23 @@ interface RecsHistoryDao {
         """,
     )
     suspend fun earlySkipsSince(sinceMs: Long, maxPositionMs: Long): List<SkipRow>
+
+    /**
+     * The artists in the same playlists as [trackIds] (at most a few hundred), those in most of them first: what the
+     * listener puts together is near for them, and it is known without asking anyone. Not the app's own mixes, nor a
+     * playlist of more than [maxSongs] songs: everything is next to everything there.
+     */
+    @Query(
+        """
+        SELECT t.artist AS artist, COUNT(DISTINCT near.playlist_id) AS playlists
+        FROM playlist_tracks near JOIN tracks t ON t.id = near.track_id
+        WHERE near.removed_at IS NULL AND near.playlist_id IN (
+            SELECT mine.playlist_id FROM playlist_tracks mine JOIN playlists p ON p.id = mine.playlist_id
+            WHERE mine.track_id IN (:trackIds) AND mine.removed_at IS NULL AND p.is_active = 1 AND p.type = 'CUSTOM'
+              AND (SELECT COUNT(*) FROM playlist_tracks n WHERE n.playlist_id = p.id AND n.removed_at IS NULL) <= :maxSongs
+        )
+        GROUP BY t.artist ORDER BY playlists DESC, t.artist LIMIT :limit
+        """,
+    )
+    suspend fun artistsTogether(trackIds: List<Long>, maxSongs: Int, limit: Int): List<ArtistTogether>
 }

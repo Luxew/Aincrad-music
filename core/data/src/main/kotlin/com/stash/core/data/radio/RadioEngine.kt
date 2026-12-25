@@ -22,10 +22,13 @@ interface RadioStation {
  */
 enum class RadioEngineId(val key: String) {
     /**
-     * Stash's own radio: since recommendations v2, [com.stash.core.data.radio.v2.StashRadioEngine]. The key is
-     * the one "Stash" always had, so anyone who picked Stash gets Stash's current radio.
+     * The app's own radio: [com.stash.core.data.smartmix.SmartRadioEngine]. The key is the one the app's own radio
+     * always had, so anyone who picked it gets the current one.
      */
     STASH("stash"),
+
+    /** The app's own radio before Smart Mix ([com.stash.core.data.radio.v2.StashRadioEngine]), while the new one settles. */
+    PREVIOUS("stash_v2"),
 
     /** Stash Classic: the v1 generator ([LastFmRadioEngine]), kept as it was for anyone who prefers it. */
     CLASSIC("stash_classic"),
@@ -58,6 +61,12 @@ interface RadioEngine {
 
     /** The station, and a first batch already resolved — the player queues that batch before it grows. */
     suspend fun start(seed: RadioSeed): Pair<RadioStation, List<Track>>
+}
+
+/** An engine that can build a station from only the songs on the phone, for when nothing may stream. */
+interface OnPhoneRadio {
+    /** As [RadioEngine.start], for the whole of the station. Empty when nothing on the phone is near [seed]. */
+    suspend fun startOnPhone(seed: RadioSeed): Pair<RadioStation, List<Track>>
 }
 
 /**

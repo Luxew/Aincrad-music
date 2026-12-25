@@ -1,8 +1,43 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · `feat/smart-mix-radios`: radios sin Last.fm, fase 4.1 (Claude Code)
+
+### Punto de partida
+
+- La radio de la app (v2) y la clásica preguntaban a Last.fm quién se parece a quién. Desde la fase 1 no contesta, así que la v2 tiraba solo de YouTube y la clásica no arrancaba.
+- En modo Descarga no había radio.
+
+### Cambios
+
+- **`smartmix/`**, en `core/data`:
+  - `CandidateProvider`: lo que sabe una fuente. `YouTubeMusicCandidates` da artistas, canciones cercanas y las canciones de un artista. `ListenBrainzCandidates` da solo artistas, por el id de MusicBrainz que la fase 3 ya encontró.
+  - `MixLibrary`: la biblioteca con lo que dice de los gustos. Escuchas, «me gusta», saltos, géneros y qué artistas comparten playlist.
+  - `SmartMixEngine` y `MixOrder`: la puntuación y el reparto, sin red ni base de datos.
+  - `PlayableNow`: si puede sonar todo o solo lo que hay en el teléfono (modo Descarga, sin conexión, o datos móviles sin permiso para reproducir).
+  - `SmartRadioEngine`: las dos radios.
+- **«Hasta dónde ir»** decide también cuántas canciones son tuyas: cerca, 6 de cada 10; en medio, 4; lejos, 2.
+- **Selector de Ajustes**: «Aincrad» es la nueva, «Aincrad (anterior)» la v2. Si la elegida no encuentra nada, se prueba la siguiente.
+- **Modo Descarga**: `startRadio` pide la radio del teléfono, y la cola solo crece con canciones descargadas. Si no hay nada parecido, lo dice.
+- La vista previa de «Iniciar una radio» es la misma emisora que suena después: no se construye dos veces.
+
+### Cómo decide
+
+- Sale primero la canción o el artista elegido; vuelve 1 de cada 6 puestos al principio y 1 de cada 10 después.
+- No repite lo oído en 14 días mientras haya otra cosa. Tampoco pone lo bloqueado ni lo saltado al empezar tres veces, y dos saltos así a un mismo artista lo sacan de la emisora.
+- Es la misma todo el día y otra al siguiente.
+
+### Comprobado
+
+- En este equipo, 511 pruebas en verde: las 39 de `smartmix`, todas las de `core:media` y las de radio y ajustes que toca el cambio. El resto de `core:data` y el APK los comprueba la CI.
+
+### Sin comprobar
+
+- ListenBrainz real: corta la conexión con el equipo de desarrollo.
+- Cómo suena. Los pesos son los del documento, sin ajustar.
+
 ## 25 de diciembre de 2026 · Cierre de la fase 3 de Smart Mix (Claude Code)
 
-- Las cuatro partes están en `feat/foundation`: PR #70, #71, #72 y #73. El PR de `feat/foundation` a `main` va a continuación y lleva también la traducción al español de Tu escucha y el recap (PR #67).
+- Las cuatro partes están en `feat/foundation`: PR #70, #71, #72 y #73. El PR #75 las llevó a `main` en `021fd4f`, con la ejecución 94 en verde y la traducción al español de Tu escucha y el recap (PR #67).
 - La base de datos pasa de la versión 85 a la 87. Las dos migraciones añaden y no borran nada de la biblioteca.
 - `v0.1.5-debug` no incluye esta fase.
 

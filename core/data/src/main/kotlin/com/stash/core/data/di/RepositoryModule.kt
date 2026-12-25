@@ -91,10 +91,23 @@ abstract class RepositoryModule {
     @Singleton
     abstract fun bindRadioDepthPreference(impl: RadioEnginePreferencesManager): com.stash.core.data.prefs.RadioDepthPreference
 
-    /** The Stash engine (v2) is always in the graph: it is what [RadioEngines.active] falls back to first. */
+    /** The app's own engine is always in the graph: it is what [RadioEngines.active] falls back to first. */
+    @Binds
+    @IntoSet
+    abstract fun bindSmartRadioEngine(impl: com.stash.core.data.smartmix.SmartRadioEngine): RadioEngine
+
+    /** The one before it, kept until the new one has proved itself. */
     @Binds
     @IntoSet
     abstract fun bindStashRadioEngine(impl: com.stash.core.data.radio.v2.StashRadioEngine): RadioEngine
+
+    @Binds
+    @IntoSet
+    abstract fun bindYouTubeMusicCandidates(impl: com.stash.core.data.smartmix.YouTubeMusicCandidates): com.stash.core.data.smartmix.CandidateProvider
+
+    @Binds
+    @IntoSet
+    abstract fun bindListenBrainzCandidates(impl: com.stash.core.data.smartmix.ListenBrainzCandidates): com.stash.core.data.smartmix.CandidateProvider
 
     /** Stash Classic (v1), kept for anyone who prefers it, and the fallback when v2 finds nothing. */
     @Binds

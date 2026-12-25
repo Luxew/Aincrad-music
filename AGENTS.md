@@ -155,7 +155,7 @@ Resumen de dónde está el proyecto; el plan y el orden están en docs/ROADMAP.m
     - Fechas, meses, horas y números siguen el idioma de la app, no el del teléfono: cada idioma pone su patrón de fecha en `strings.xml`.
     - Un texto nuevo de ese módulo va en los dos `strings.xml`: `ListeningStringsTest` falla si falta en uno o si no tiene los mismos huecos. Fuera de los composables se usa `ListeningWords`, que da la pantalla.
     - `recap/lastfm/` queda como estaba: no tiene entrada en la app y se borra en la fase 5.
-- **Fase 3 de Smart Mix, peticiones a fuentes externas (25 de diciembre): hecha en código.** Falta probarla en el móvil: `v0.1.5-debug` no la incluye. También falta comprobarla con MusicBrainz y Cover Art Archive reales, que no contestan desde el equipo de desarrollo. Va en cuatro PR (docs/ROADMAP.md › Fase 3).
+- **Fase 3 de Smart Mix, peticiones a fuentes externas (25 de diciembre): hecha en código, en `main` con el PR #75 (`021fd4f`, ejecución 94 en verde).** Falta probarla en el móvil: `v0.1.5-debug` no la incluye. También falta comprobarla con MusicBrainz y Cover Art Archive reales, que no contestan desde el equipo de desarrollo. Va en cuatro PR (docs/ROADMAP.md › Fase 3).
   - **3.1** (PR #70, ejecución 90 en verde, fusionado en `8e63bbb`). Una base común para MusicBrainz, Cover Art Archive, Discogs y LRCLIB:
     - la app se presenta como `AincradMusic/<versión> (https://github.com/Luxew/Aincrad-music)` (`catalogueUserAgent`), también en la búsqueda de portadas de Tu registro;
     - `SourceGate` marca el ritmo de cada proveedor, uno para toda la app. MusicBrainz va a 1,1 s entre peticiones;
@@ -179,6 +179,14 @@ Resumen de dónde está el proyecto; el plan y el orden están en docs/ROADMAP.m
     - el artista se reconoce por el artículo que YouTube enlaza en su página, o por su id de MusicBrainz si la página enseña una canción o un álbum que está en la biblioteca. Por el nombre, nunca. Si los dos no coinciden, no se muestra nada;
     - texto y foto llevan debajo su fuente, su licencia y, en la foto, su autor, con enlaces (`SourceCredit`). Una foto sin autor o sin licencia no sale;
     - lo que una actualización no trae se queda como estaba.
+- **Fase 4 de Smart Mix, mezclas (25 de diciembre): en curso.** Va en cuatro PR (docs/ROADMAP.md › Fase 4).
+  - **4.1** (`feat/smart-mix-radios`). La radio de un artista o de una canción ya no depende de Last.fm:
+    - `SmartRadioEngine` es ahora la radio de la app («Aincrad» en Ajustes). La que había queda como «Aincrad (anterior)» y Stash Classic como estaba; se retiran cuando la nueva esté probada;
+    - los artistas cercanos salen de la biblioteca (mismas playlists y géneros), YouTube Music y ListenBrainz. Cada fuente es un `CandidateProvider`: si falla o tarda, la radio sale con las demás, y sin ninguna, solo con la biblioteca;
+    - `SmartMixEngine` puntúa cada canción con los pesos de docs/SMART_MIX.md y `MixOrder` las reparte, con tope por artista, por familia de artistas y por álbum. Lo que no se sabe de una canción no cuenta en contra;
+    - en modo Descarga, o sin red, la radio sale de las canciones que hay en el teléfono. Antes no arrancaba;
+    - ListenBrainz recibe solo ids públicos de MusicBrainz, sin cuenta y nunca el historial. No contesta desde el equipo de desarrollo: solo se ha probado con respuestas simuladas;
+    - la cola automática no usa todavía la radio del teléfono, y ListenBrainz no tiene interruptor propio hasta la 4.4.
 - **`v0.1.4-debug` publicada (23 de diciembre), autorizada por el propietario para probar los bloques C y D.**
   - El PR #56 (`chore/prerelease-0.1.4`, ejecución 81 en verde) subió la versión a 0.1.4 (código 165) y se fusionó en `feat/foundation` en `b9d545c`. El PR #57 lo llevó a `main` en `e163c7c` (ejecución 82 en verde).
   - La [ejecución 6](https://github.com/Luxew/Aincrad-music/actions/runs/51501130149) de «Debug pre-release» publicó la [pre-release](https://github.com/Luxew/Aincrad-music/releases/tag/v0.1.4-debug) con el APK de la [ejecución 82](https://github.com/Luxew/Aincrad-music/actions/runs/51497994081):
