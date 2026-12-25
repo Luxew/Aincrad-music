@@ -1,5 +1,31 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · `chore/prerelease-0.1.5`: versión 0.1.5 para probar la fase 2 (Claude Code)
+
+### Punto de partida
+
+- La fase 2 está en `main` (PR #64, `5955554`, ejecución 86 en verde). El propietario autorizó el 25 de diciembre publicar `v0.1.5-debug` para probarla en su móvil.
+
+### Cambios
+
+- `app/build.gradle.kts`: `versionName` 0.1.5 y `versionCode` 166.
+- `debug-prerelease.yml`: la etiqueta propuesta pasa a `v0.1.5-debug`.
+- AGENTS.md › Progreso y docs/ROADMAP.md.
+
+### Publicación
+
+- Tras fusionar este PR y llevar `feat/foundation` a `main`, «Debug pre-release» se lanza con el APK de la CI de ese último PR, que construye el mismo árbol que `main`.
+
+### Pendiente
+
+- La prueba del propietario con `v0.1.5-debug`, que se instala encima de `v0.1.4-debug` (misma clave estable). La base de datos sigue en la v85.
+  - Tu escucha: la favorita, la redescubierta y la más saltada.
+  - El recap de la semana, desde la tarjeta de Inicio (de lunes a miércoles) o desde los recaps anteriores.
+  - Encender y apagar rachas y horarios, en Tu escucha y en Ajustes › Historial de escucha.
+  - Borrar un día y ver que las cifras cambian.
+  - Cómo cambian tus gustos, cuando haya dos meses con 20 escuchas.
+  - Lo que quedaba de `v0.1.4-debug`: los bloques C y D y el scrobble de la fase 1.
+
 ## 25 de diciembre de 2026 · `docs/fase-2-cerrada`: cierre de la fase 2 (Claude Code)
 
 - Solo documentos. Las tres partes están en `feat/foundation` (`71db9c1`), con la CI en verde: 2.1 (PR #60, ejecución 83), 2.2 (PR #61, ejecución 84) y 2.3 (PR #62, ejecución 85).
