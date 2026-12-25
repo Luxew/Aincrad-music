@@ -93,7 +93,7 @@ class LastFmRecapViewModelTest {
         }
         return RecapViewModel(
             SavedStateHandle(args), history, artistImages, flowOf(ArtistGenreIndex.EMPTY), audio,
-            MutableStateFlow(false), {}, player, music, connectivity, dispatcher, voice, source,
+            MutableStateFlow(false), {}, player, music, connectivity, dispatcher, flowOf(true), voice, source,
         )
     }
 

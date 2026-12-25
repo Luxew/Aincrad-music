@@ -35,6 +35,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -47,6 +48,8 @@ import com.stash.core.ui.components.BlurredCoverBackdrop
 import com.stash.core.ui.theme.LocalIsAmoledTheme
 import com.stash.core.ui.theme.LocalIsDarkTheme
 import com.stash.core.ui.theme.StashTheme
+import com.stash.feature.listening.ListeningLabels
+import com.stash.feature.listening.R
 
 /** The ground this screen is drawn on, for cover colours that hold their contrast on it. */
 @Composable
@@ -68,6 +71,21 @@ internal fun rememberCoverRoles(art: ArtModel?, ground: Ground = currentGround()
     return roles
 }
 
+/** "Your October", "Your October so far", "Your week of Dec 14", "Your week so far", in the phone's language. */
+@Composable
+internal fun recapDoorTitle(offer: RecapOffer): String {
+    val period = offer.period
+    return when {
+        period is RecapPeriod.WeekOf && offer.soFar -> stringResource(R.string.recap_door_title_week_so_far)
+        period is RecapPeriod.WeekOf -> {
+            val monday = period.monday.toEpochDay()
+            stringResource(R.string.recap_door_title_week, ListeningLabels.shortDay(monday, monday))
+        }
+        offer.soFar -> stringResource(R.string.recap_door_title_so_far, period.name())
+        else -> stringResource(R.string.recap_door_title, period.name())
+    }
+}
+
 /**
  * The Recap door: a full-width card whose background is the #1 song's cover blurred under a dark
  * scrim, the cover, "Recap" over the title ("Your October so far"), the line ("11 h · #1 Garden")
@@ -80,10 +98,7 @@ fun RecapDoorCard(
     offer: RecapOffer,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    title: String = androidx.compose.ui.res.stringResource(
-        if (offer.soFar) com.stash.feature.listening.R.string.recap_door_title_so_far else com.stash.feature.listening.R.string.recap_door_title,
-        offer.period.name(),
-    ),
+    title: String = recapDoorTitle(offer),
     eyebrow: String? = androidx.compose.ui.res.stringResource(com.stash.feature.listening.R.string.recap_door_eyebrow),
 ) {
     val colors = StashTheme.extendedColors

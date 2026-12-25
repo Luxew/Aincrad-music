@@ -35,6 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -48,6 +49,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -96,6 +98,7 @@ import com.stash.feature.listening.ui.StatsSectionTitle
 import com.stash.feature.listening.ui.charts.ListeningBars
 import com.stash.feature.listening.ui.charts.ListeningClock
 import com.stash.feature.listening.ui.charts.ListeningHeatmap
+import kotlin.math.roundToInt
 
 /** Top songs listed on this screen; See all opens the full list. */
 private const val SONGS_SHOWN = 5
@@ -122,6 +125,7 @@ fun ListeningStatsScreen(
     val recap by viewModel.recapOffer.collectAsStateWithLifecycle()
     val pastRecaps by viewModel.pastRecaps.collectAsStateWithLifecycle()
     val selected by viewModel.range.collectAsStateWithLifecycle()
+    val habits by viewModel.habits.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val use24Hour = remember(context) { DateFormat.is24HourFormat(context) }
     LaunchedEffect(viewModel) {
@@ -170,7 +174,7 @@ fun ListeningStatsScreen(
             if (s.loading) return@LazyColumn
             if (s.coldStart) return@LazyColumn
 
-            item(key = "tiles") { Tiles(s) }
+            item(key = "tiles") { Tiles(s, streak = habits == true) }
 
             if (s.topArtists.isNotEmpty()) {
                 item(key = "artists_title") {
@@ -201,12 +205,15 @@ fun ListeningStatsScreen(
                 }
                 item(key = "genres") { GenresCard(s.topGenres.items, s.topGenres.coverage) }
             }
-            item(key = "clock_title") { StatsSectionTitle("When you listen") }
-            item(key = "clock") { ClockCard(s, use24Hour) }
+            if (habits == true) {
+                item(key = "clock_title") { StatsSectionTitle("When you listen") }
+                item(key = "clock") { ClockCard(s, use24Hour) }
+            }
             item(key = "days_title") { StatsSectionTitle("Your days") }
-            item(key = "days") { DaysCard(s, onOpenDay = { onOpenHistory(it) }) }
-            if (s.obsession != null || s.newSongs > 0) {
-                item(key = "highlights_title") { StatsSectionTitle("Highlights") }
+            item(key = "days") { DaysCard(s, streaks = habits == true, onOpenDay = { onOpenHistory(it) }) }
+            if (habits == false) item(key = "habits_offer") { HabitsOffer(onTurnOn = viewModel::showHabits) }
+            if (s.hasHighlights) {
+                item(key = "highlights_title") { StatsSectionTitle(stringResource(R.string.listening_highlights)) }
                 item(key = "highlights") { HighlightsCard(s, onOpenDay = { onOpenHistory(it) }) }
             }
             if (pastRecaps.isNotEmpty()) {
@@ -363,7 +370,7 @@ private fun bucketLabel(b: Bucket, g: Granularity, today: Long): String = when (
 private data class StatTile(val value: String, val label: String, val spoken: String)
 
 /**
- * Plays · Songs · Artists · streak as a 2×2 grid of big-number tiles in one glass card, hairlines
+ * Plays · Songs · Artists · streak (days listened with the streak off) as a 2×2 grid of big-number tiles in one glass card, hairlines
  * between them (owner 2026-11-01: the four-column strip clipped a five-digit play count). Each
  * number is 28 sp Space Grotesk, compacted past 9,999 ("12.3K", [CompactCount]) so it never needs
  * cutting, with its word under it, free to wrap. At a font so large that two tiles a row would
@@ -371,7 +378,7 @@ private data class StatTile(val value: String, val label: String, val spoken: St
  * main acts, the same as the Top artists list.
  */
 @Composable
-private fun Tiles(s: ListeningStatsState) {
+private fun Tiles(s: ListeningStatsState, streak: Boolean) {
     val locale = LocalConfiguration.current.locales[0]
     fun tile(count: Int, label: String, spoken: String = "${CompactCount.full(count.toLong(), locale)} $label") =
         StatTile(CompactCount.format(count.toLong(), locale), label, spoken)
@@ -379,11 +386,15 @@ private fun Tiles(s: ListeningStatsState) {
         tile(s.totals.plays, pluralStringResource(R.plurals.listening_stat_plays, s.totals.plays)),
         tile(s.totals.songs, pluralStringResource(R.plurals.listening_stat_songs, s.totals.songs)),
         tile(s.artistCount, pluralStringResource(R.plurals.listening_stat_artists, s.artistCount)),
-        tile(
-            s.currentStreak,
-            pluralStringResource(R.plurals.listening_stat_streak, s.currentStreak),
-            spoken = ListeningLabels.streak(s.currentStreak),
-        ),
+        if (streak) {
+            tile(
+                s.currentStreak,
+                pluralStringResource(R.plurals.listening_stat_streak, s.currentStreak),
+                spoken = ListeningLabels.streak(s.currentStreak),
+            )
+        } else {
+            tile(s.totals.days, pluralStringResource(R.plurals.listening_stat_days, s.totals.days))
+        },
     )
     BoxWithConstraints(Modifier.padding(start = Gutter, end = Gutter, top = 12.dp).fillMaxWidth()) {
         val columns = ListeningLayout.statTileColumns(maxWidth, LocalDensity.current.fontScale)
@@ -608,6 +619,7 @@ private fun PastRecapsRow(
             val name = when (val p = r.period) {
                 is RecapPeriod.YearOf -> "${p.year}"
                 is RecapPeriod.MonthOf -> if (p.year == thisYear) p.name() else p.longName()
+                is RecapPeriod.WeekOf -> p.name()
             }
             val line = buildString {
                 if (r.period.inProgress(today)) append("so far · ")
@@ -703,15 +715,18 @@ private fun ClockCard(s: ListeningStatsState, use24Hour: Boolean) {
 // ── Your days ───────────────────────────────────────────────────────────────
 
 @Composable
-private fun DaysCard(s: ListeningStatsState, onOpenDay: (Long) -> Unit) {
+private fun DaysCard(s: ListeningStatsState, streaks: Boolean, onOpenDay: (Long) -> Unit) {
     StatsCard(Modifier.padding(horizontal = Gutter)) {
-        Row(Modifier.fillMaxWidth()) {
-            DayFact("Current streak", ListeningLabels.days(s.currentStreak), Modifier.weight(1f))
-            DayFact("Longest streak", ListeningLabels.days(s.longestStreak?.days ?: 0), Modifier.weight(1f))
-            DayFact("Days listened", "${s.totals.days}", Modifier.weight(1f))
+        // Without the streaks, the days listened are already one of the tiles above.
+        if (streaks) {
+            Row(Modifier.fillMaxWidth()) {
+                DayFact("Current streak", ListeningLabels.days(s.currentStreak), Modifier.weight(1f))
+                DayFact("Longest streak", ListeningLabels.days(s.longestStreak?.days ?: 0), Modifier.weight(1f))
+                DayFact("Days listened", "${s.totals.days}", Modifier.weight(1f))
+            }
         }
         s.busiestDay?.let { busiest ->
-            Spacer(Modifier.height(12.dp))
+            if (streaks) Spacer(Modifier.height(12.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -756,6 +771,27 @@ private fun DayFact(label: String, value: String, modifier: Modifier = Modifier)
     }
 }
 
+/** Streaks and hours are off until asked for: what they add, and the button that turns them on. */
+@Composable
+private fun HabitsOffer(onTurnOn: () -> Unit) {
+    StatsCard(Modifier.padding(start = Gutter, end = Gutter, top = 12.dp)) {
+        Text(
+            stringResource(R.string.listening_habits_offer_title),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            stringResource(R.string.listening_habits_offer_body),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = onTurnOn, modifier = Modifier.align(Alignment.End)) {
+            Text(stringResource(R.string.listening_habits_offer_turn_on))
+        }
+    }
+}
+
 // ── Highlights ──────────────────────────────────────────────────────────────
 
 @Composable
@@ -763,25 +799,65 @@ private fun HighlightsCard(s: ListeningStatsState, onOpenDay: (Long) -> Unit) {
     StatsCard(Modifier.padding(horizontal = Gutter), contentPadding = 4.dp) {
         s.obsession?.let { o ->
             Highlight(
-                label = "On repeat",
+                label = stringResource(R.string.listening_highlight_on_repeat),
                 title = o.track.title,
-                line = "${ListeningLabels.times(o.plays)} on ${ListeningLabels.shortDay(o.day, s.today)}",
+                line = pluralStringResource(
+                    R.plurals.listening_highlight_on_repeat_line, o.plays, o.plays, ListeningLabels.shortDay(o.day, s.today),
+                ),
                 art = { ArtImage(o.track.albumArtPath, o.track.albumArtUrl, 52.dp, SquareArt) },
                 onClick = { onOpenDay(o.day) },
+            )
+        }
+        s.favourite?.let { f ->
+            Highlight(
+                label = stringResource(R.string.listening_highlight_favourite),
+                title = f.track.title,
+                line = pluralStringResource(
+                    R.plurals.listening_highlight_favourite_line, f.plays, f.plays, percentOf(s.likedPlays, s.totals.plays),
+                ),
+                art = { ArtImage(f.track.albumArtPath, f.track.albumArtUrl, 52.dp, SquareArt) },
+                onClick = null,
+            )
+        }
+        s.rediscovered?.let { r ->
+            val months = (r.awayDays / DAYS_PER_MONTH).coerceAtLeast(1)
+            Highlight(
+                label = stringResource(R.string.listening_highlight_rediscovered),
+                title = r.track.title,
+                line = pluralStringResource(R.plurals.listening_highlight_rediscovered_line, months, months, r.plays),
+                art = { ArtImage(r.track.albumArtPath, r.track.albumArtUrl, 52.dp, SquareArt) },
+                onClick = { onOpenDay(r.returnedDay) },
             )
         }
         if (s.newSongs > 0) {
             val best = s.bestNewFind
             Highlight(
-                label = "New to you",
-                title = if (s.newSongs == 1) "1 new song" else "${s.newSongs} new songs",
-                line = best?.let { "Best find: ${it.track.title} · ${it.track.artist}" } ?: "First heard in this period",
+                label = stringResource(R.string.listening_highlight_new),
+                title = pluralStringResource(R.plurals.listening_highlight_new_title, s.newSongs, s.newSongs),
+                line = best?.let { stringResource(R.string.listening_highlight_new_best, it.track.title, it.track.artist) }
+                    ?: stringResource(R.string.listening_highlight_new_plain),
                 art = { ArtImage(best?.track?.albumArtPath, best?.track?.albumArtUrl, 52.dp, SquareArt) },
+                onClick = null,
+            )
+        }
+        s.mostSkipped?.let { m ->
+            Highlight(
+                label = stringResource(R.string.listening_highlight_skipped),
+                title = m.track.title,
+                line = pluralStringResource(R.plurals.listening_highlight_skipped_line, m.skips, m.skips),
+                art = { ArtImage(m.track.albumArtPath, m.track.albumArtUrl, 52.dp, SquareArt) },
                 onClick = null,
             )
         }
     }
 }
+
+/** [part] of [whole] in whole percent, at least 1 for any part at all. */
+private fun percentOf(part: Int, whole: Int): Int =
+    if (part <= 0 || whole <= 0) 0 else (part * 100f / whole).roundToInt().coerceIn(1, 100)
+
+/** Months away, as a round number of thirty days. */
+private const val DAYS_PER_MONTH = 30
 
 @Composable
 private fun Highlight(

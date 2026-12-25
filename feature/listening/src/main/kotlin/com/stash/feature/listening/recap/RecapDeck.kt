@@ -352,7 +352,10 @@ object RecapDeck {
     }
 
     /** One seed per period, so reopening a recap asks the same quiz in the same order. */
-    fun seedOf(period: RecapPeriod): Int = period.year * 100 + period.monthArg
+    fun seedOf(period: RecapPeriod): Int = when (period) {
+        is RecapPeriod.WeekOf -> period.year * 1_000 + period.week
+        else -> period.year * 100 + period.monthArg
+    }
 
     /** The minutes card's big number (hours, rounded; minutes under two hours). */
     fun bigTime(ms: Long): BigTime =

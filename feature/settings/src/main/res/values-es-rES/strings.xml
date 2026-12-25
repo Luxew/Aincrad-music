@@ -517,6 +517,8 @@
     </plurals>
     <string name="settings_listening_history_pause_title">Pausar el historial</string>
     <string name="settings_listening_history_pause_subtitle">Mientras esté en pausa, nada de lo que reproduzcas se guarda, ni se envía a Last.fm o ListenBrainz.</string>
+    <string name="settings_listening_history_habits_title">Rachas y horarios</string>
+    <string name="settings_listening_history_habits_subtitle">Muestra tus días seguidos y las horas a las que escuchas en Inicio, en Tu escucha y en tus recaps.</string>
     <string name="settings_listening_history_clear_section">Borrar</string>
     <string name="settings_listening_history_clear_range_title">Borrar un rango de fechas</string>
     <string name="settings_listening_history_clear_range_subtitle">Selecciona el primer y último día</string>

@@ -76,12 +76,13 @@ class RecapViewModelTest {
         fake: FakeHistory,
         args: Map<String, Any?> = mapOf("kind" to "month", "year" to 2026, "month" to 10),
         muted: Boolean = false,
+        habits: Boolean = true,
     ): RecapViewModel {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
         return RecapViewModel(
             SavedStateHandle(args), fake.repository(), artistImages, flowOf(ArtistGenreIndex.EMPTY), audio,
-            MutableStateFlow(muted), {}, player, music, connectivity, dispatcher,
+            MutableStateFlow(muted), {}, player, music, connectivity, dispatcher, flowOf(habits),
         )
     }
 
@@ -100,6 +101,34 @@ class RecapViewModelTest {
         assertThat((s.cards.first() as RecapCard.Intro).plays).isEqualTo(60)
         val no1 = s.cards.filterIsInstance<RecapCard.TopSong>().single()
         assertThat(no1.firstListen?.localDay).isEqualTo(octoberStart)
+    }
+
+    @Test fun `streaks and hours are told only when they are on`() = runTest {
+        val on = viewModel(october(listens = 300))
+        advanceUntilIdle()
+        assertThat(on.ready().cards.filterIsInstance<RecapCard.Clock>()).hasSize(1)
+        assertThat(on.ready().cards.filterIsInstance<RecapCard.Streak>().single().longest).isNotNull()
+
+        val off = viewModel(october(listens = 300), habits = false)
+        advanceUntilIdle()
+        assertThat(off.ready().cards.filterIsInstance<RecapCard.Clock>()).isEmpty()
+        assertThat(off.ready().cards.filterIsInstance<RecapCard.Streak>().mapNotNull { it.longest }).isEmpty()
+        assertThat(off.ready().cards.last()).isInstanceOf(RecapCard.Summary::class.java)
+    }
+
+    @Test fun `a week's recap counts its seven days only`() = runTest {
+        every { music.getUserCreatedPlaylists() } returns flowOf(emptyList())
+        coEvery { music.createPlaylistWithTracks(any(), any()) } returns 7L
+        val fake = october(listens = 300)
+        val week = RecapPeriod.WeekOf.of(java.time.LocalDate.of(2026, 10, 7)) // Oct 5 - 11
+        val expected = fake.totals(week.fullRange()).plays
+        assertThat(expected).isAtLeast(20)
+        val vm = viewModel(fake, args = mapOf("kind" to week.kind, "year" to week.year, "month" to week.monthArg))
+        advanceUntilIdle()
+        assertThat((vm.ready().cards.first() as RecapCard.Intro).plays).isEqualTo(expected)
+        vm.saveAsPlaylist()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { music.createPlaylistWithTracks("Your week of Oct 5, 2026", any()) }
     }
 
     @Test fun `under twenty listens is empty and never touches the music`() = runTest {

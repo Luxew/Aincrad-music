@@ -116,8 +116,8 @@ Entrega:
 
 | Parte | Trabajo | Estado |
 |---|---|---|
-| 2.1 | El recap sale solo del historial del teléfono. Borrar días o todo se lleva también los saltos y rehace las mezclas. Pruebas de las cifras y [qué cuenta en cada una](HISTORIAL_LOCAL.md). | En curso |
-| 2.2 | Lo más saltado, los favoritos y lo redescubierto. Recap semanal. Rachas y horarios, solo si el usuario los activa. | Pendiente |
+| 2.1 | El recap sale solo del historial del teléfono. Borrar días o todo se lleva también los saltos y rehace las mezclas. Pruebas de las cifras y [qué cuenta en cada una](HISTORIAL_LOCAL.md). | Hecho (PR #60) |
+| 2.2 | Lo más saltado, los favoritos y lo redescubierto. Recap semanal. Rachas y horarios, solo si el usuario los activa. | En curso |
 | 2.3 | Evolución de los gustos por artista. Por género y estado de ánimo, cuando se conozca el género de bastante música: esas etiquetas llegan con la fase 3. | Pendiente |
 
 **Fase 3 · Peticiones a fuentes externas.**

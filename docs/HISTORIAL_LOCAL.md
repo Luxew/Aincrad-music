@@ -33,10 +33,15 @@ Todas se calculan al momento con `ListeningHistoryDao`; no hay totales guardados
 | Géneros | Tiempo escuchado de cada artista, repartido entre sus géneros conocidos. Solo se muestra si se conoce el género de una parte suficiente. |
 | Días y racha | Días con al menos una escucha, y cuántos van seguidos. |
 | Horas | Hora local en que empezó cada escucha. |
+| Tu favorita | La canción con «me gusta» que más ha sonado en el periodo, desde 2 veces. El porcentaje es la parte de las escuchas que son de canciones con «me gusta» ahora mismo. |
+| Redescubierta | Una canción que vuelve tras 90 días o más sin sonar y que desde entonces ha sonado al menos 3 veces. Si está dos veces en la biblioteca, cuentan las dos copias. |
+| La más saltada | La canción con más saltos en el periodo, desde 3. Los días van de medianoche a medianoche en la zona del teléfono, porque un salto no guarda su día. |
 | Canciones nuevas | Las que no tienen ninguna escucha antes del periodo. |
 | La más repetida en un día | La canción con más escuchas en un mismo día. |
-| Recap | Las mismas consultas, en un mes o un año natural. Necesita 20 escuchas. |
+| Recap | Las mismas consultas, en una semana de lunes a domingo, un mes o un año natural. Necesita 20 escuchas. |
 | Número de reproducciones en la Biblioteca y señales de las mezclas | Solo las escuchas de este teléfono (`origin_device` vacío). Tu escucha y el recap cuentan también las que llegan de otro dispositivo propio. |
+
+**Rachas y horarios están apagados** hasta que el usuario los enciende, en Tu escucha o en Ajustes › Biblioteca y almacenamiento › Historial de escucha. Apagados, no aparecen en Inicio, en Tu escucha ni en el recap. Solo cambia lo que se muestra: cada escucha guarda su hora igual, y al encenderlos cuentan también las anteriores.
 
 ## El scrobble
 
@@ -66,5 +71,6 @@ El historial completo no sale del teléfono hacia ningún proveedor de metadatos
 
 - `HistoryFiguresMatchEventsTest`: calcula cada cifra a partir de la lista de eventos, sin el SQL de la app, y exige que coincidan. Lo repite en varios periodos, tras borrar una escucha, un día, un rango y todo, y al cerrar y abrir la base.
 - `HistorySurvivesMigrationsTest`: abre un historial escrito por una versión antigua (v58 y v59 de la base) con todas las migraciones y comprueba las cifras.
+- `HistoryHighlightsTest` y `RediscoveryTest`: la favorita, la más saltada y la redescubierta.
 - `ListeningHistoryDaoTest`: los borrados, también los saltos según la medianoche del teléfono.
 - `ListeningRecorderListenTimeTest`, `ListeningRecorderPauseTest` y `ListeningRecorderSkipTest`: el tiempo que suena de verdad, el historial en pausa y qué es un salto.

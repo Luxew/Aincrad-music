@@ -243,6 +243,42 @@ internal object ListeningHistorySql {
         "FROM playlist_tracks pt INNER JOIN playlists p ON p.id = pt.playlist_id " +
             "WHERE p.type IN ('LIKED_SONGS', 'STASH_LIKED') AND p.is_active = 1 AND pt.removed_at IS NULL"
 
+    /** The range's most played liked songs ([TOP_TRACKS] over the Liked list). */
+    const val TOP_LIKED =
+        "SELECT t.*, a.plays AS plays, a.lastAt AS lastPlayedAt, " + TRACK_LISTENED + " AS listenedMs " +
+            "FROM " + PER_TRACK + " a INNER JOIN tracks t ON t.id = a.tid " +
+            "WHERE a.tid IN (SELECT pt.track_id " + LIKED_ROWS + ") " +
+            "ORDER BY a.plays DESC, a.lastAt DESC, a.tid ASC LIMIT :limit"
+
+    /** How many of the range's listens were of liked songs. */
+    const val LIKED_PLAYS =
+        "SELECT COALESCE(SUM(a.plays), 0) FROM " + PER_TRACK + " a WHERE a.tid IN (SELECT pt.track_id " + LIKED_ROWS + ")"
+
+    /** The songs skipped most in [:fromMs, :untilMs): counted off the skipped_at index, songs joined after. */
+    const val MOST_SKIPPED =
+        "SELECT t.*, s.skips AS skips, s.lastAt AS lastSkippedAt " +
+            "FROM (SELECT track_id AS tid, COUNT(*) AS skips, MAX(skipped_at) AS lastAt FROM track_skip_events " +
+            "WHERE skipped_at >= :fromMs AND skipped_at < :untilMs GROUP BY track_id " +
+            "ORDER BY skips DESC, lastAt DESC, tid ASC LIMIT :limit) s " +
+            "INNER JOIN tracks t ON t.id = s.tid ORDER BY s.skips DESC, s.lastAt DESC, s.tid ASC"
+
+    /**
+     * Each song's listens per day up to :toDay (the same day rule as [LE]), off the covering index in its own order: what
+     * [com.stash.core.data.listening.Rediscovery] reads.
+     */
+    const val SONG_DAYS =
+        "SELECT track_id AS trackId, local_day AS day, COUNT(*) AS plays FROM listening_events " +
+            "WHERE local_day <= :toDay GROUP BY local_day, track_id " +
+            "UNION ALL SELECT track_id, started_at / 86400000, COUNT(*) FROM listening_events " +
+            "WHERE local_day IS NULL AND started_at < (:toDay + 1) * 86400000 GROUP BY started_at / 86400000, track_id"
+
+    /** Whether another library row of the same song (same canonical words) was heard strictly between two days. */
+    const val OTHER_COPY_HEARD =
+        "SELECT EXISTS(SELECT 1 FROM tracks s INNER JOIN tracks o ON o.canonical_title = s.canonical_title " +
+            "AND o.canonical_artist = s.canonical_artist AND o.id != s.id " +
+            "INNER JOIN listening_events le ON le.track_id = o.id " +
+            "WHERE s.id = :trackId AND s.canonical_title != '' AND " + DAY + " > :afterDay AND " + DAY + " < :beforeDay)"
+
     /** How many songs are liked, each once however many services liked it. */
     const val LIKED_COUNT = "SELECT COUNT(DISTINCT pt.track_id) " + LIKED_ROWS
 
@@ -410,6 +446,29 @@ interface ListeningHistoryDao {
     /** The covers of the newest likes (see [ListeningHistorySql.LIKED_COVERS]). */
     @Query(ListeningHistorySql.LIKED_COVERS)
     suspend fun likedCovers(limit: Int): List<String>
+
+    /** The range's most played liked songs, counted as [observeTopTracks] counts them. */
+    @Query(ListeningHistorySql.TOP_LIKED)
+    suspend fun topLiked(fromDay: Long, toDay: Long, limit: Int): List<TopTrackRow>
+
+    /** How many of the range's listens were of songs that are liked now. */
+    @Query(ListeningHistorySql.LIKED_PLAYS)
+    suspend fun likedPlays(fromDay: Long, toDay: Long): Int
+
+    /** The songs skipped most from [fromMs] until [untilMs] (exclusive), the last skipped first on a tie. */
+    @Query(ListeningHistorySql.MOST_SKIPPED)
+    suspend fun mostSkipped(fromMs: Long, untilMs: Long, limit: Int): List<SkippedTrackRow>
+
+    /** Each song's listens per day, up to [toDay] (see [ListeningHistorySql.SONG_DAYS]). */
+    @Query(ListeningHistorySql.SONG_DAYS)
+    suspend fun songDays(toDay: Long): List<SongDay>
+
+    /** Whether the same song was heard from another library row between the two days, both left out. */
+    @Query(ListeningHistorySql.OTHER_COPY_HEARD)
+    suspend fun otherCopyHeard(trackId: Long, afterDay: Long, beforeDay: Long): Boolean
+
+    @Query("SELECT * FROM tracks WHERE id = :trackId")
+    suspend fun song(trackId: Long): TrackEntity?
 
     /** The earliest day with a listen (see [ListeningHistorySql.FIRST_LISTEN_DAY]), or null. */
     @Query(ListeningHistorySql.FIRST_LISTEN_DAY)
@@ -659,6 +718,16 @@ data class ObsessionRow(
     val day: Long,
     val plays: Int,
 )
+
+/** A song and how many times it was skipped in the range. */
+data class SkippedTrackRow(
+    @Embedded val track: TrackEntity,
+    val skips: Int,
+    val lastSkippedAt: Long,
+)
+
+/** One song's listens on one day. */
+data class SongDay(val trackId: Long, val day: Long, val plays: Int)
 
 data class UnstampedListen(
     val id: Long,

@@ -10,6 +10,7 @@ import com.stash.core.data.db.dao.TopTrackRow
 import com.stash.core.data.genre.ArtistGenreIndex
 import com.stash.core.data.genre.ArtistGenreRepository
 import com.stash.core.data.genre.TopGenresCalculator
+import com.stash.core.data.listening.ListeningHabitsPreference
 import com.stash.core.data.listening.ListeningHistoryRepository
 import com.stash.core.data.listening.ListeningStatsCalculator
 import com.stash.core.data.listening.RecapPreference
@@ -18,6 +19,7 @@ import com.stash.core.data.repository.MusicRepository
 import com.stash.core.media.PlayerRepository
 import com.stash.core.media.streaming.ConnectivityMonitor
 import com.stash.core.model.PlaybackSource
+import com.stash.feature.listening.ListeningLabels
 import com.stash.feature.listening.PlayPlan
 import com.stash.feature.listening.planTopSongs
 import com.stash.feature.listening.recap.lastfm.LastFmRecapLoad
@@ -101,6 +103,8 @@ class RecapViewModel @VisibleForTesting internal constructor(
     private val musicRepository: MusicRepository,
     private val connectivityMonitor: ConnectivityMonitor,
     private val computeDispatcher: CoroutineDispatcher,
+    /** Whether the listener turned on streaks and hours ([ListeningHabitsPreference]): without it, no card tells them. */
+    private val habits: Flow<Boolean>,
     /**
      * Whose listening the story tells. In the app always the phone's own history: the Last.fm recap is out of reach since
      * phase 2 of the Smart Mix plan (docs/HISTORIAL_LOCAL.md) and goes away in phase 5. Only its tests ask for it.
@@ -121,10 +125,11 @@ class RecapViewModel @VisibleForTesting internal constructor(
         playerRepository: PlayerRepository,
         musicRepository: MusicRepository,
         connectivityMonitor: ConnectivityMonitor,
+        habits: ListeningHabitsPreference,
     ) : this(
         savedStateHandle, history, artistImages, genres.genreIndex, audio,
         recapPreference.muted, recapPreference::setMuted, playerRepository, musicRepository, connectivityMonitor,
-        Dispatchers.Default,
+        Dispatchers.Default, habits.shown,
     )
 
     private val period: RecapPeriod? = RecapPeriod.fromRoute(
@@ -272,7 +277,9 @@ class RecapViewModel @VisibleForTesting internal constructor(
             history.artistDays(days).filter { ListeningInsights.artistKey(it.artist) == topArtistKey }.map { it.day }.toSet()
         }
 
-        val hourly = ListeningInsights.hourly(history.observeHourHistogram(days).first()).toList()
+        // Streaks and hours are for listeners who asked for them: left out, their cards don't exist.
+        val habits = habits.first()
+        val hourly = if (habits) ListeningInsights.hourly(history.observeHourHistogram(days).first()).toList() else List(24) { 0 }
         val dayCounts = history.observeDayCounts(days).first()
         val busiest = ListeningStatsCalculator.busiestDay(dayCounts)
         // The busiest day's top songs (one row per song, as everywhere), most played first.
@@ -308,7 +315,7 @@ class RecapViewModel @VisibleForTesting internal constructor(
             genreSong = genreSong,
             topArtistDays = topArtistDays,
             hourly = hourly,
-            longestStreak = ListeningStatsCalculator.longestStreak(dayCounts),
+            longestStreak = if (habits) ListeningStatsCalculator.longestStreak(dayCounts) else null,
             busiestDay = busiest,
             busiestDaySongs = busiestSongs,
             obsession = history.obsession(days),
@@ -479,6 +486,7 @@ class RecapViewModel @VisibleForTesting internal constructor(
         const val NEW_FINDS = 5
 
         /** "Your October 2026" / "Your 2026". */
-        fun playlistName(period: RecapPeriod): String = "Your ${period.longName()}"
+        fun playlistName(period: RecapPeriod): String = 
+            if (period is RecapPeriod.WeekOf) "Your week of ${ListeningLabels.shortDay(period.monday.toEpochDay(), 0)}" else "Your ${period.longName()}"
     }
 }
