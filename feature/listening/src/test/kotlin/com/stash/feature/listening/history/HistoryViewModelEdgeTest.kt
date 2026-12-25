@@ -8,6 +8,7 @@ import com.stash.core.media.PlayerRepository
 import com.stash.core.media.streaming.ConnectivityMonitor
 import com.stash.feature.listening.FakeHistory
 import com.stash.feature.listening.FakeHistory.Companion.TODAY
+import com.stash.feature.listening.TestWords
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
@@ -34,6 +35,8 @@ import java.time.ZoneOffset
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class HistoryViewModelEdgeTest {
+
+    private val en = TestWords.english()
 
     private val paused = MutableStateFlow(false)
     private val preference = mockk<ListeningHistoryPreference>(relaxed = true).also { every { it.paused } returns paused }
@@ -102,7 +105,7 @@ class HistoryViewModelEdgeTest {
         fake.add(fake.track(1), TODAY - 40, 60)
         val vm = viewModel(fake.repository())
         advanceUntilIdle()
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<HistoryMessage>()
         val scrolls = mutableListOf<Long>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { messages += it } }
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.scrollToDay.collect { scrolls += it } }
@@ -117,7 +120,7 @@ class HistoryViewModelEdgeTest {
         assertThat(s.days.last().day).isEqualTo(TODAY - 29)
         assertThat(s.hasNewer).isTrue()
         assertThat(scrolls.last()).isEqualTo(TODAY - 29)
-        assertThat(messages.last()).startsWith("No matches on or before")
+        assertThat(messages.last().text(en)).startsWith("No matches on or before")
     }
 
     @Test fun `a list scrolled deeper than one reload chunk keeps its depth when read again`() = runTest {

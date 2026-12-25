@@ -10,11 +10,16 @@ import com.stash.core.data.genre.GenreShare
 import com.stash.core.data.genre.TopGenres
 import com.stash.core.data.listening.DayRange
 import com.stash.core.data.listening.ListeningStatsCalculator
+import com.stash.feature.listening.TestWords
 import com.stash.feature.listening.stats.TopArtistUi
 import org.junit.Test
 
 /** The Recap deck: which cards a history earns, their order, the quiz, the labels and the music. */
 class RecapDeckTest {
+
+    private val en = TestWords.english()
+
+    private fun ClockLabel.name() = en.text(kind.title)
 
     private val october = RecapPeriod.MonthOf(2026, 10)
     private val today = 20_744L // 2026-10-18
@@ -53,7 +58,7 @@ class RecapDeckTest {
     )
 
     @Test fun `a full month tells every card, in the story's order`() {
-        val cards = RecapDeck.build(full(), "Your October so far")
+        val cards = RecapDeck.build(full())
         assertThat(cards.map { it::class.simpleName }).containsExactly(
             "Intro", "Minutes", "Genres", "TopArtist", "TopArtists", "Quiz", "TopSong", "TopSongs",
             "OnRepeat", "Clock", "Streak", "Discoveries", "Summary",
@@ -69,8 +74,8 @@ class RecapDeckTest {
     }
 
     @Test fun `under twenty listens there is no story`() {
-        assertThat(RecapDeck.build(full().copy(totals = totals(19)), "t")).isEmpty()
-        assertThat(RecapDeck.build(full().copy(totals = totals(20)), "t")).isNotEmpty()
+        assertThat(RecapDeck.build(full().copy(totals = totals(19)))).isEmpty()
+        assertThat(RecapDeck.build(full().copy(totals = totals(20)))).isNotEmpty()
     }
 
     @Test fun `thin cards are skipped`() {
@@ -83,7 +88,7 @@ class RecapDeckTest {
             busiestDay = DayCount(days.fromDay, 4, 1),
             newSongs = 2,
         )
-        val kinds = RecapDeck.build(thin, "t").map { it::class.simpleName }
+        val kinds = RecapDeck.build(thin).map { it::class.simpleName }
         assertThat(kinds).containsExactly("Intro", "Minutes", "TopSong", "TopSongs", "Clock", "Summary").inOrder()
     }
 
@@ -111,53 +116,53 @@ class RecapDeckTest {
     }
 
     @Test fun `big time is hours, or minutes under two hours`() {
-        assertThat(RecapDeck.bigTime(38 * 3_600_000L + 20 * 60_000L)).isEqualTo(BigTime(38, "hours"))
-        assertThat(RecapDeck.bigTime(94 * 60_000L)).isEqualTo(BigTime(94, "minutes"))
-        assertThat(RecapDeck.bigTime(20_000L)).isEqualTo(BigTime(1, "minute"))
-        assertThat(RecapDeck.bigTime(2 * 3_600_000L)).isEqualTo(BigTime(2, "hours"))
+        assertThat(RecapDeck.bigTime(38 * 3_600_000L + 20 * 60_000L)).isEqualTo(BigTime(38, BigTimeUnit.HOURS))
+        assertThat(RecapDeck.bigTime(94 * 60_000L)).isEqualTo(BigTime(94, BigTimeUnit.MINUTES))
+        assertThat(RecapDeck.bigTime(20_000L)).isEqualTo(BigTime(1, BigTimeUnit.MINUTES))
+        assertThat(RecapDeck.bigTime(2 * 3_600_000L)).isEqualTo(BigTime(2, BigTimeUnit.HOURS))
     }
 
     @Test fun `the translation picks days, movies or albums by size`() {
-        assertThat(RecapDeck.translation(38 * 3_600_000L)).isEqualTo("That's 1.6 days of music.")
-        assertThat(RecapDeck.translation(48 * 3_600_000L)).isEqualTo("That's 2 days of music.")
-        assertThat(RecapDeck.translation(11 * 3_600_000L)).isEqualTo("That's as long as 6 movies.")
-        assertThat(RecapDeck.translation(90 * 60_000L)).isEqualTo("That's about 2 albums, start to finish.")
-        assertThat(RecapDeck.translation(10 * 60_000L)).isEqualTo("That's about one album, start to finish.")
+        assertThat(RecapDeck.translation(38 * 3_600_000L).text(en)).isEqualTo("That's 1.6 days of music.")
+        assertThat(RecapDeck.translation(48 * 3_600_000L).text(en)).isEqualTo("That's 2 days of music.")
+        assertThat(RecapDeck.translation(11 * 3_600_000L).text(en)).isEqualTo("That's as long as 6 movies.")
+        assertThat(RecapDeck.translation(90 * 60_000L).text(en)).isEqualTo("That's about 2 albums, start to finish.")
+        assertThat(RecapDeck.translation(10 * 60_000L).text(en)).isEqualTo("That's about one album, start to finish.")
     }
 
     private fun hours(vararg pairs: Pair<Int, Int>): List<Int> = MutableList(24) { 0 }.also { l -> pairs.forEach { (h, n) -> l[h] = n } }
 
     @Test fun `night owl needs 35 percent between 10 PM and 4 AM, with the number shown`() {
         val owl = RecapDeck.clockLabel(hours(23 to 20, 1 to 15, 14 to 65))!!
-        assertThat(owl.title).isEqualTo("Night owl")
+        assertThat(owl.name()).isEqualTo("Night owl")
         assertThat(owl.percent).isEqualTo(35)
-        assertThat(owl.line).isEqualTo("35% of your listening after 10 PM")
+        assertThat(owl.line(en)).isEqualTo("35% of your listening after 10 PM")
         // 4 AM is not night: 34%.
-        assertThat(RecapDeck.clockLabel(hours(23 to 34, 4 to 1, 14 to 65))!!.title).isNotEqualTo("Night owl")
+        assertThat(RecapDeck.clockLabel(hours(23 to 34, 4 to 1, 14 to 65))!!.name()).isNotEqualTo("Night owl")
     }
 
     @Test fun `early bird needs 30 percent between 5 and 9 AM`() {
         val bird = RecapDeck.clockLabel(hours(6 to 30, 15 to 70))!!
-        assertThat(bird.title).isEqualTo("Early bird")
-        assertThat(bird.line).isEqualTo("30% of your listening before 9 AM")
+        assertThat(bird.name()).isEqualTo("Early bird")
+        assertThat(bird.line(en)).isEqualTo("30% of your listening before 9 AM")
         // 9 AM is not early: falls to the biggest part of the day.
         val morning = RecapDeck.clockLabel(hours(9 to 60, 15 to 40))!!
-        assertThat(morning.title).isEqualTo("Morning listener")
+        assertThat(morning.name()).isEqualTo("Morning listener")
         assertThat(morning.percent).isEqualTo(60)
     }
 
     @Test fun `otherwise the biggest part of the day names the listener`() {
-        assertThat(RecapDeck.clockLabel(hours(18 to 50, 13 to 30, 9 to 20))!!.title).isEqualTo("Evening listener")
+        assertThat(RecapDeck.clockLabel(hours(18 to 50, 13 to 30, 9 to 20))!!.name()).isEqualTo("Evening listener")
         val afternoon = RecapDeck.clockLabel(hours(13 to 60, 18 to 40))!!
-        assertThat(afternoon.title).isEqualTo("Afternoon listener")
-        assertThat(afternoon.line).isEqualTo("60% of your listening between noon and 5 PM")
+        assertThat(afternoon.name()).isEqualTo("Afternoon listener")
+        assertThat(afternoon.line(en)).isEqualTo("60% of your listening between noon and 5 PM")
         assertThat(RecapDeck.clockLabel(List(24) { 0 })).isNull()
     }
 
     @Test fun `each card's music follows the spec, quiz silent, others keep the song before`() {
         val base = full()
         val data = base.copy(artistTopSongs = mapOf(base.topArtists[0].key to base.topSongs[2]), genreSong = base.topSongs[6])
-        val cards = RecapDeck.build(data, "t")
+        val cards = RecapDeck.build(data)
         val cues = RecapDeck.cues(cards, data)
         val byKind = cards.map { it::class.simpleName }.zip(cues).toMap()
         fun id(kind: String) = (byKind[kind] as? SongCue.Play)?.song?.track?.id
@@ -175,13 +180,13 @@ class RecapDeckTest {
     }
 
     @Test fun `the quiz wears Stash purple, not the answer's cover`() {
-        val quiz = RecapDeck.build(full(), "t").filterIsInstance<RecapCard.Quiz>().single()
+        val quiz = RecapDeck.build(full()).filterIsInstance<RecapCard.Quiz>().single()
         assertThat(quiz.tint).isNull()
     }
 
     @Test fun `an artist with no song but the number one keeps the song before, never plays the answer`() {
         val data = full().copy(artistTopSongs = emptyMap())
-        val cards = RecapDeck.build(data, "t")
+        val cards = RecapDeck.build(data)
         val cues = RecapDeck.cues(cards, data)
         val kinds = cards.map { it::class.simpleName }
         val beforeQuiz = cues.subList(0, kinds.indexOf("Quiz"))
@@ -190,14 +195,14 @@ class RecapDeckTest {
 
     @Test fun `the busiest day on the same day as On repeat shows the day's top covers, not the song again`() {
         // On repeat and the busiest day are both days.fromDay + 10, both song 1.
-        val streak = RecapDeck.build(full(), "t").filterIsInstance<RecapCard.Streak>().single()
+        val streak = RecapDeck.build(full()).filterIsInstance<RecapCard.Streak>().single()
         assertThat(streak.busiestSong).isNull()
         assertThat(streak.dayTop.map { it.track.id }).containsExactly(1L, 2L, 3L).inOrder()
     }
 
     @Test fun `a different busiest day shows its song as a row`() {
         val data = full().copy(busiestDay = DayCount(days.fromDay + 3, 28, 4_000_000), busiestDaySongs = listOf(TopTrackRow(track(7), 9, 0L)))
-        val streak = RecapDeck.build(data, "t").filterIsInstance<RecapCard.Streak>().single()
+        val streak = RecapDeck.build(data).filterIsInstance<RecapCard.Streak>().single()
         assertThat(streak.busiestSong?.track?.id).isEqualTo(7L)
         assertThat(streak.dayTop).isEmpty()
     }
@@ -208,24 +213,24 @@ class RecapDeckTest {
             busiestDay = DayCount(days.fromDay + 3, 28, 4_000_000),
             busiestDaySongs = listOf(TopTrackRow(track(4), 9, 0L)),
         )
-        val best = RecapDeck.build(data, "t").filterIsInstance<RecapCard.Discoveries>().single().best
+        val best = RecapDeck.build(data).filterIsInstance<RecapCard.Discoveries>().single().best
         assertThat(best?.track?.id).isEqualTo(6L)
         // With no other new song, the truth stands: the same song.
         val only = data.copy(newFinds = listOf(TopTrackRow(track(4), 12, 0L)))
-        assertThat(RecapDeck.build(only, "t").filterIsInstance<RecapCard.Discoveries>().single().best?.track?.id).isEqualTo(4L)
+        assertThat(RecapDeck.build(only).filterIsInstance<RecapCard.Discoveries>().single().best?.track?.id).isEqualTo(4L)
     }
 
     @Test fun `times are about when estimated, on every card that shows one`() {
-        val cards = RecapDeck.build(full(), "t")
+        val cards = RecapDeck.build(full())
         assertThat(cards.filterIsInstance<RecapCard.TopSong>().single().estimated).isTrue()
         assertThat(cards.filterIsInstance<RecapCard.TopArtist>().single().estimated).isTrue()
         assertThat(cards.filterIsInstance<RecapCard.Streak>().single().estimated).isTrue()
-        assertThat(playsAndTime(7, 600_000, estimated = true)).isEqualTo("7 plays · about 10 min")
-        assertThat(playsAndTime(7, 600_000, estimated = false)).isEqualTo("7 plays · 10 min")
+        assertThat(playsAndTime(7, 600_000, estimated = true, words = en)).isEqualTo("7 plays · about 10 min")
+        assertThat(playsAndTime(7, 600_000, estimated = false, words = en)).isEqualTo("7 plays · 10 min")
     }
 
     @Test fun `reveal cards stay up longer`() {
-        val cards = RecapDeck.build(full(), "t")
+        val cards = RecapDeck.build(full())
         assertThat(RecapDeck.durationMs(cards.first { it is RecapCard.Intro })).isEqualTo(RecapDeck.CARD_MS)
         assertThat(RecapDeck.durationMs(cards.first { it is RecapCard.TopSongs })).isEqualTo(RecapDeck.REVEAL_MS)
         assertThat(RecapDeck.durationMs(cards.first { it is RecapCard.TopSong })).isEqualTo(RecapDeck.REVEAL_MS)

@@ -16,7 +16,7 @@
     <string name="listening_recent_playing">Sonando</string>
 
     <string name="listening_week_eyebrow">Últimos 7 días</string>
-    <string name="listening_about">unos</string>
+    <string name="listening_about">cerca de</string>
     <string name="listening_week_nothing">Nada en los últimos 7 días</string>
     <string name="listening_week_spoken">Últimos 7 días, %1$s de escucha. %2$s. Abre Tu escucha.</string>
 
@@ -118,4 +118,325 @@
     <string name="listening_taste_then_genre">Después, %1$s · sobre todo %2$s</string>
     <string name="listening_taste_rising">Más %1$s: del %2$d %% al %3$d %% de tus reproducciones</string>
     <string name="listening_taste_fading">Menos %1$s: del %2$d %% al %3$d %% de tus reproducciones</string>
+
+    <string name="listening_language">es</string>
+
+    <string name="listening_date_short">d MMM</string>
+    <string name="listening_date_short_year">d MMM yyyy</string>
+    <string name="listening_date_weekday">EEE, d MMM</string>
+    <string name="listening_date_weekday_year">EEE, d MMM yyyy</string>
+    <string name="listening_date_month">LLLL \'de\' yyyy</string>
+    <string name="listening_date_full">EEEE, d \'de\' MMMM</string>
+    <string name="listening_day_today">Hoy</string>
+    <string name="listening_day_yesterday">Ayer</string>
+
+    <plurals name="listening_plays">
+        <item quantity="one">%1$d reproducción</item>
+        <item quantity="many">%1$d reproducciones</item>
+        <item quantity="other">%1$d reproducciones</item>
+    </plurals>
+    <plurals name="listening_plays_short">
+        <item quantity="one">%1$d reprod.</item>
+        <item quantity="many">%1$d reprod.</item>
+        <item quantity="other">%1$d reprod.</item>
+    </plurals>
+    <plurals name="listening_songs">
+        <item quantity="one">%1$d canción</item>
+        <item quantity="many">%1$d canciones</item>
+        <item quantity="other">%1$d canciones</item>
+    </plurals>
+    <plurals name="listening_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <plurals name="listening_times">
+        <item quantity="one">%1$d vez</item>
+        <item quantity="many">%1$d veces</item>
+        <item quantity="other">%1$d veces</item>
+    </plurals>
+    <plurals name="listening_streak">
+        <item quantity="one">%1$d día seguido</item>
+        <item quantity="many">%1$d días seguidos</item>
+        <item quantity="other">%1$d días seguidos</item>
+    </plurals>
+    <string name="listening_time_minutes">%1$s min</string>
+    <string name="listening_time_hours">%1$s h</string>
+    <string name="listening_time_hours_minutes">%1$s h %2$s min</string>
+    <string name="listening_about_time">cerca de %1$s</string>
+    <string name="listening_percent">%1$d\u00A0%%</string>
+    <string name="listening_percent_under_one">&lt;1\u00A0%</string>
+    <string name="listening_ago_now">hace un momento</string>
+    <string name="listening_ago_minutes">hace %1$d min</string>
+    <string name="listening_ago_hours">hace %1$d h</string>
+    <string name="listening_ago_yesterday">ayer</string>
+    <plurals name="listening_ago_days">
+        <item quantity="one">hace %1$d día</item>
+        <item quantity="many">hace %1$d días</item>
+        <item quantity="other">hace %1$d días</item>
+    </plurals>
+    <string name="listening_compact_thousands">%1$sK</string>
+    <string name="listening_compact_millions">%1$sM</string>
+    <string name="listening_compact_billions">%1$s mil M</string>
+    <string name="listening_compact_trillions">%1$sB</string>
+
+    <string name="listening_range_7_days">7 días</string>
+    <string name="listening_range_30_days">30 días</string>
+    <string name="listening_range_3_months">3 meses</string>
+    <string name="listening_range_6_months">6 meses</string>
+    <string name="listening_range_12_months">12 meses</string>
+    <string name="listening_range_all_time">Todo</string>
+    <string name="listening_range_custom">Personalizado</string>
+
+    <string name="listening_back">Atrás</string>
+    <string name="listening_cancel">Cancelar</string>
+    <string name="listening_remove">Quitar</string>
+    <string name="listening_retry">Reintentar</string>
+    <string name="listening_play">Reproducir</string>
+    <string name="listening_shuffle">Aleatorio</string>
+    <string name="listening_see_all">Ver todo</string>
+    <string name="listening_scale_less">Menos</string>
+    <string name="listening_scale_more">Más</string>
+    <string name="listening_rank_spoken">Número %1$d</string>
+    <string name="listening_estimated_note">Parte del tiempo de escucha se estima a partir de la duración de las canciones.</string>
+    <string name="listening_origin_web">Web</string>
+    <string name="listening_origin_other">Otro dispositivo</string>
+    <string name="listening_recent_playing_from">Escuchado hace poco</string>
+
+    <string name="listening_song_needs_connection">No hay conexión a internet y esta canción no está descargada.</string>
+    <string name="listening_day_needs_connection">Ninguna canción de este día está descargada. Conéctate para escucharlas.</string>
+    <string name="listening_top_needs_connection">Ninguna de estas canciones está descargada. Conéctate para escucharlas.</string>
+    <string name="listening_card_nothing_left">Sus canciones ya no están disponibles.</string>
+
+    <string name="listening_genres_credit">Parte de tu tiempo de escucha · Géneros de Last.fm</string>
+    <string name="listening_genres_credit_partial">Género conocido en el %1$d %% de lo que escuchas · Géneros de Last.fm</string>
+    <string name="listening_genres_thin">Por ahora conocemos el género del %1$d %% de lo que escuchaste en este periodo. Los géneros aparecerán aquí cuando sea la mitad o más.</string>
+    <string name="listening_genres_not_enough">Todavía no hay suficiente para ordenar los géneros de este periodo.</string>
+    <string name="listening_genres_on_their_way">Los géneros de tus artistas aún están llegando de Last.fm. Aparecerán aquí cuando lleguen.</string>
+    <string name="listening_genre_spoken">%1$s, %2$s de lo que escuchas</string>
+
+    <string name="listening_time_listened">Tiempo de escucha</string>
+    <string name="listening_cold_start">Tus canciones y artistas más escuchados y tus hábitos aparecerán aquí después de %1$d reproducciones.</string>
+    <string name="listening_thin_period">Todavía hay pocas reproducciones en este periodo. Prueba con uno más largo.</string>
+    <string name="listening_delta_up">+%1$d\u00A0%%</string>
+    <string name="listening_delta_down">−%1$d\u00A0%%</string>
+    <string name="listening_delta_same">Igual</string>
+    <string name="listening_delta_vs_day">frente al día anterior</string>
+    <string name="listening_delta_vs_week">frente a la semana anterior</string>
+    <string name="listening_delta_vs_30_days">frente a los 30 días anteriores</string>
+    <string name="listening_delta_vs_3_months">frente a los 3 meses anteriores</string>
+    <string name="listening_delta_vs_6_months">frente a los 6 meses anteriores</string>
+    <string name="listening_delta_vs_year">frente al año anterior</string>
+    <string name="listening_delta_vs_period">frente al periodo anterior</string>
+    <string name="listening_chart_per_day">Tiempo de escucha por día</string>
+    <string name="listening_chart_per_week">Tiempo de escucha por semana</string>
+    <string name="listening_chart_per_month">Tiempo de escucha por mes</string>
+    <string name="listening_chart_most">Máximo: %1$s, %2$s.</string>
+    <string name="listening_open_in_history">Abrir %1$s en el historial</string>
+
+    <string name="listening_top_songs">Top canciones</string>
+    <string name="listening_top_artists">Top artistas</string>
+    <string name="listening_top_albums">Top álbumes</string>
+    <string name="listening_top_genres">Top géneros</string>
+    <string name="listening_top_songs_of">Top canciones · %1$s</string>
+    <string name="listening_kind_songs">Canciones</string>
+    <string name="listening_kind_artists">Artistas</string>
+    <string name="listening_kind_albums">Álbumes</string>
+    <string name="listening_kind_genres">Géneros</string>
+    <string name="listening_top_empty">Todavía no has escuchado nada en este periodo.</string>
+    <string name="listening_album_spoken">Número %1$d, %2$s, de %3$s, %4$s</string>
+
+    <string name="listening_clock_title">Cuándo escuchas</string>
+    <string name="listening_clock_peak">Pico</string>
+    <string name="listening_clock_spoken">Reloj de escucha.</string>
+    <string name="listening_clock_spoken_peak">Cuando más escuchas es a esta hora: %1$s.</string>
+    <string name="listening_clock_spoken_parts">Mañana %1$d %%, tarde %2$d %%, tarde-noche %3$d %%, noche %4$d %%.</string>
+    <string name="listening_part_morning">Mañana</string>
+    <string name="listening_part_afternoon">Tarde</string>
+    <string name="listening_part_evening">Tarde-noche</string>
+    <string name="listening_part_night">Noche</string>
+    <string name="listening_days_title">Tus días</string>
+    <string name="listening_streak_current">Racha actual</string>
+    <string name="listening_streak_longest">Mejor racha</string>
+    <string name="listening_days_listened">Días con música</string>
+    <string name="listening_busiest_day">El día con más música</string>
+    <plurals name="listening_calendar_spoken">
+        <item quantity="one">Calendario de tus días, %1$d día con música.</item>
+        <item quantity="many">Calendario de tus días, %1$d días con música.</item>
+        <item quantity="other">Calendario de tus días, %1$d días con música.</item>
+    </plurals>
+    <string name="listening_past_recaps">Recaps anteriores</string>
+    <string name="listening_past_recap_so_far">hasta hoy · %1$s</string>
+    <string name="listening_past_recap_spoken">Tu recap de %1$s, %2$s</string>
+
+    <string name="listening_history_title">Historial</string>
+    <string name="listening_history_search">Buscar en el historial</string>
+    <string name="listening_history_search_close">Cerrar la búsqueda</string>
+    <string name="listening_history_search_hint">Busca en tu historial</string>
+    <string name="listening_history_no_match">Nada en tu historial coincide con «%1$s»</string>
+    <string name="listening_history_jump">Ir a un día</string>
+    <string name="listening_history_back_to_today">Volver a hoy</string>
+    <string name="listening_history_day_options">Opciones de %1$s</string>
+    <string name="listening_history_play_day">Reproducir este día</string>
+    <string name="listening_history_remove_day">Quitar este día</string>
+    <string name="listening_history_remove">Quitar del historial</string>
+    <string name="listening_history_remove_today_title">¿Quitar lo de hoy de tu historial?</string>
+    <string name="listening_history_remove_yesterday_title">¿Quitar lo de ayer de tu historial?</string>
+    <string name="listening_history_remove_day_title">¿Quitar el %1$s de tu historial?</string>
+    <plurals name="listening_history_remove_day_plays">
+        <item quantity="one">Su %1$d reproducción sale del historial de escucha de este teléfono.</item>
+        <item quantity="many">Sus %1$d reproducciones salen del historial de escucha de este teléfono.</item>
+        <item quantity="other">Sus %1$d reproducciones salen del historial de escucha de este teléfono.</item>
+    </plurals>
+    <string name="listening_history_remove_day_keeps">Esto no borra nada que ya se haya enviado a Last.fm, ListenBrainz o YouTube Music.</string>
+    <string name="listening_history_removed">Se quitó del historial</string>
+    <string name="listening_history_removed_today">Lo de hoy ya no está en el historial</string>
+    <string name="listening_history_removed_yesterday">Lo de ayer ya no está en el historial</string>
+    <string name="listening_history_removed_day">El %1$s ya no está en el historial</string>
+    <string name="listening_history_nothing_to_remove">No hay nada que quitar</string>
+    <string name="listening_history_nearest_after">No hay coincidencias el %1$s ni antes. Se muestra la más cercana después.</string>
+    <string name="listening_history_read_failed">No se pudo leer tu historial. Inténtalo de nuevo.</string>
+    <string name="listening_history_older_failed">No se pudo cargar lo más antiguo</string>
+    <string name="listening_history_paused_title">El historial está en pausa</string>
+    <string name="listening_history_paused_body">Lo que escuches no se guarda ni se envía como scrobble.</string>
+    <string name="listening_history_resume">Reanudar</string>
+    <string name="listening_history_start_title">Tu historial empieza aquí</string>
+    <string name="listening_history_start_body">Cada canción que escuches aparecerá aquí, la más reciente primero. Una canción cuenta cuando has oído la mitad: 30 segundos como mínimo y 4 minutos como máximo.</string>
+    <string name="listening_calendar_previous">Mes anterior</string>
+    <string name="listening_calendar_next">Mes siguiente</string>
+    <string name="listening_calendar_hint">Toca un día para ir a él</string>
+    <string name="listening_calendar_month_none">Sin reproducciones</string>
+    <string name="listening_calendar_day_none">sin reproducciones</string>
+
+    <string name="recap_door_top_song">N.º 1: %1$s</string>
+    <string name="recap_title_plain">Tu recap</string>
+    <string name="recap_week_headline">Tu semana</string>
+    <string name="recap_not_enough">Todavía no hay música suficiente para un recap. Aparecen cuando una semana o un mes llega a %1$d reproducciones.</string>
+    <string name="recap_close">Cerrar</string>
+    <string name="recap_try_again">Reintentar</string>
+    <string name="recap_open_settings">Abrir Ajustes</string>
+    <string name="recap_music_on">Activar la música del recap</string>
+    <string name="recap_music_off">Silenciar la música del recap</string>
+    <string name="recap_next_card">Tarjeta siguiente</string>
+    <string name="recap_previous_card">Tarjeta anterior</string>
+    <string name="recap_skip">Omitir</string>
+    <string name="recap_play_top">Reproducir tu top de canciones</string>
+    <string name="recap_save">Crear playlist</string>
+    <string name="recap_saved">Guardada</string>
+    <string name="recap_share">Compartir</string>
+    <string name="recap_share_title">Comparte tu recap</string>
+    <string name="recap_share_image_failed">No se pudo crear la imagen. Inténtalo de nuevo.</string>
+    <string name="recap_share_failed">No se pudo compartir la imagen.</string>
+    <string name="recap_playlist_saved">Guardada en tus playlists</string>
+    <string name="recap_playlist_updated">Se actualizó tu playlist</string>
+    <string name="recap_playlist_failed">No se pudo guardar la playlist. Inténtalo de nuevo.</string>
+
+    <string name="recap_intro_lead">Le diste al play</string>
+    <string name="recap_intro_times">veces.</string>
+    <string name="recap_intro_spoken">Le diste al play %1$s veces.</string>
+    <string name="recap_minutes_lead">Escuchaste música durante</string>
+    <string name="recap_minutes_lead_about">Escuchaste música durante cerca de</string>
+    <plurals name="recap_hours">
+        <item quantity="one">hora</item>
+        <item quantity="many">horas</item>
+        <item quantity="other">horas</item>
+    </plurals>
+    <plurals name="recap_minutes">
+        <item quantity="one">minuto</item>
+        <item quantity="many">minutos</item>
+        <item quantity="other">minutos</item>
+    </plurals>
+    <string name="recap_time_days">Son %1$s días de música.</string>
+    <plurals name="recap_time_movies">
+        <item quantity="one">Es lo que dura %1$d película.</item>
+        <item quantity="many">Es lo que duran %1$d películas.</item>
+        <item quantity="other">Es lo que duran %1$d películas.</item>
+    </plurals>
+    <plurals name="recap_time_albums">
+        <item quantity="one">Es más o menos un álbum de principio a fin.</item>
+        <item quantity="many">Son más o menos %1$d álbumes de principio a fin.</item>
+        <item quantity="other">Son más o menos %1$d álbumes de principio a fin.</item>
+    </plurals>
+    <string name="recap_top_genres">Tus géneros más escuchados</string>
+    <string name="recap_top_artist">Tu artista número 1</string>
+    <string name="recap_top_artists">Tus artistas más escuchados</string>
+    <string name="recap_top_song">Tu canción número 1</string>
+    <string name="recap_top_songs">Tus canciones más escuchadas</string>
+    <string name="recap_top_artist_days">Sonó %1$s días</string>
+    <string name="recap_top_artist_days_of">%1$d de %2$d</string>
+    <string name="recap_first_played">Primera escucha: %1$s, %2$s</string>
+    <string name="recap_quiz_eyebrow">Una pregunta rápida</string>
+    <string name="recap_quiz_question">¿Qué canción escuchaste más?</string>
+    <string name="recap_quiz_option">%1$s, de %2$s</string>
+    <string name="recap_quiz_option_number_one">%1$s, de %2$s, tu número uno</string>
+    <string name="recap_quiz_option_picked">%1$s, de %2$s, la que elegiste</string>
+    <string name="recap_quiz_right">Acertaste.</string>
+    <string name="recap_quiz_wrong">Casi. Era %1$s.</string>
+    <string name="recap_quiz_skipped">Era %1$s.</string>
+    <string name="recap_on_repeat_day">El %1$s escuchaste</string>
+    <string name="recap_on_repeat_times">veces en un día.</string>
+    <string name="recap_streak_longest">Tu racha más larga</string>
+    <string name="recap_streak_days">días seguidos</string>
+    <string name="recap_busiest_day">Tu día con más música</string>
+    <string name="recap_busiest_day_top">Lo que más sonó ese día</string>
+    <plurals name="recap_new_songs">
+        <item quantity="one">canción nueva</item>
+        <item quantity="many">canciones nuevas</item>
+        <item quantity="other">canciones nuevas</item>
+    </plurals>
+    <string name="recap_best_find">El mejor hallazgo</string>
+    <string name="recap_clock_night_owl">Ave nocturna</string>
+    <string name="recap_clock_early_bird">Ave madrugadora</string>
+    <string name="recap_clock_morning">Oyente de mañana</string>
+    <string name="recap_clock_afternoon">Oyente de tarde</string>
+    <string name="recap_clock_evening">Oyente de tarde-noche</string>
+    <string name="recap_clock_night">Oyente de noche</string>
+    <string name="recap_clock_line">%1$s de lo que escuchas, %2$s</string>
+    <string name="recap_clock_after_10_pm">desde las 22:00</string>
+    <string name="recap_clock_before_9_am">antes de las 9:00</string>
+    <string name="recap_clock_5_am_to_noon">de 5:00 a 12:00</string>
+    <string name="recap_clock_noon_to_5_pm">de 12:00 a 17:00</string>
+    <string name="recap_clock_5_to_10_pm">de 17:00 a 22:00</string>
+    <string name="recap_summary_about">Cerca de</string>
+    <plurals name="recap_hours_listened">
+        <item quantity="one">hora de música</item>
+        <item quantity="many">horas de música</item>
+        <item quantity="other">horas de música</item>
+    </plurals>
+    <plurals name="recap_minutes_listened">
+        <item quantity="one">minuto de música</item>
+        <item quantity="many">minutos de música</item>
+        <item quantity="other">minutos de música</item>
+    </plurals>
+    <string name="recap_summary_genre">Género principal</string>
+
+    <string name="recap_file_intro">intro</string>
+    <string name="recap_file_time">tiempo</string>
+    <string name="recap_file_genres">generos</string>
+    <string name="recap_file_top_artist">artista top</string>
+    <string name="recap_file_top_artists">top artistas</string>
+    <string name="recap_file_quiz">pregunta</string>
+    <string name="recap_file_top_song">cancion top</string>
+    <string name="recap_file_top_songs">top canciones</string>
+    <string name="recap_file_on_repeat">en bucle</string>
+    <string name="recap_file_clock">reloj</string>
+    <string name="recap_file_streak">racha</string>
+    <string name="recap_file_new_to_you">nuevo para ti</string>
+    <string name="recap_file_summary">resumen</string>
+
+    <string name="recap_lastfm_title">%1$s en Last.fm</string>
+    <string name="recap_lastfm_intro_lead">Hiciste scrobble</string>
+    <string name="recap_lastfm_intro_spoken">Hiciste scrobble %1$s veces.</string>
+    <string name="recap_lastfm_credit">Scrobbles de Last.fm</string>
+    <string name="recap_lastfm_reading">Leyendo tus scrobbles de Last.fm…</string>
+    <string name="recap_lastfm_reading_so_far">Leyendo tus scrobbles… %1$s</string>
+    <string name="recap_lastfm_reading_of">Leyendo tus scrobbles… %1$s de %2$s</string>
+    <string name="recap_lastfm_finishing">Montando tu recap…</string>
+    <string name="recap_lastfm_not_connected">Conecta Last.fm en Ajustes para ver este recap.</string>
+    <string name="recap_lastfm_not_enough">Todavía no hay scrobbles suficientes para un recap. Hacen falta %1$d.</string>
+    <string name="recap_lastfm_private">Este perfil de Last.fm tiene su escucha en privado y Aincrad Music no puede leerla. Puedes cambiarlo en los ajustes de privacidad de Last.fm.</string>
+    <string name="recap_lastfm_not_found">Last.fm ya no reconoce este perfil.</string>
+    <string name="recap_lastfm_offline">No se pudo conectar con Last.fm. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="recap_lastfm_busy">Last.fm está saturado ahora mismo. Inténtalo de nuevo en un minuto.</string>
+    <string name="recap_lastfm_failed">No se pudo leer tu historial de Last.fm. Inténtalo de nuevo.</string>
 </resources>

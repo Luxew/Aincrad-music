@@ -13,8 +13,8 @@ import com.stash.core.data.repository.MusicRepository
 import com.stash.core.media.PlayerRepository
 import com.stash.core.media.streaming.ConnectivityMonitor
 import com.stash.core.model.Track
+import com.stash.feature.listening.TestWords
 import com.stash.feature.listening.recap.LastFmRecapVoice
-import com.stash.feature.listening.recap.RecapCard
 import com.stash.feature.listening.recap.RecapPeriod
 import com.stash.feature.listening.recap.RecapSource
 import com.stash.feature.listening.recap.RecapStoryAudio
@@ -50,6 +50,8 @@ import java.time.YearMonth
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LastFmRecapViewModelTest {
+
+    private val en = TestWords.english()
 
     private class FakeAudio : RecapStoryAudio {
         val calls = mutableListOf<String>()
@@ -102,12 +104,11 @@ class LastFmRecapViewModelTest {
         advanceUntilIdle()
         val s = vm.state.value as RecapUiState.Ready
         assertThat(s.voice.source).isEqualTo(RecapSource.LASTFM)
-        assertThat(s.title).isEqualTo("Your September on Last.fm")
-        assertThat(s.footer).isEqualTo("Aincrad Music · Last.fm · September 2026")
-        assertThat(s.voice.introLead).isEqualTo("You scrobbled")
-        assertThat(s.voice.credit).isEqualTo("Scrobbles from Last.fm")
+        assertThat(s.title.text(en)).isEqualTo("Your September on Last.fm")
+        assertThat(s.title.footer(en)).isEqualTo("Aincrad Music · Last.fm · September 2026")
+        assertThat(en.text(s.voice.introLead)).isEqualTo("You scrobbled")
+        assertThat(en.text(s.voice.credit!!)).isEqualTo("Scrobbles from Last.fm")
         assertThat(s.voice.endActions).isFalse()
-        assertThat((s.cards.last() as RecapCard.Summary).title).isEqualTo("Your September on Last.fm")
     }
 
     @Test fun `Stash's own history is never read for it`() = runTest {
@@ -121,8 +122,8 @@ class LastFmRecapViewModelTest {
     @Test fun `the end actions do nothing - no queue, no playlist, no library rows`() = runTest {
         val vm = viewModel(FakeSource(ready))
         advanceUntilIdle()
-        vm.playTopSongs()
-        vm.saveAsPlaylist()
+        vm.playTopSongs(en)
+        vm.saveAsPlaylist(en)
         advanceUntilIdle()
         confirmVerified(player, music)
         assertThat(vm.saved.value).isFalse()
@@ -150,7 +151,7 @@ class LastFmRecapViewModelTest {
         val seen = ArrayList<RecapUiState>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect { seen += it } }
         advanceUntilIdle()
-        val lines = seen.filterIsInstance<RecapUiState.Fetching>().map { it.line }
+        val lines = seen.filterIsInstance<RecapUiState.Fetching>().map { LastFmRecapVoice.progressLine(it.progress, en) }
         assertThat(lines).contains("Reading your scrobbles… 200 of 939")
     }
 
@@ -166,7 +167,7 @@ class LastFmRecapViewModelTest {
         val private = viewModel(source)
         advanceUntilIdle()
         val p = private.state.value as RecapUiState.Empty
-        assertThat(p.message).contains("private")
+        assertThat(en.text(p.message)).contains("private")
         assertThat(p.canRetry).isFalse()
 
         source.result = LastFmRecapLoad.Failed(LastFmRecapException.Reason.OFFLINE)

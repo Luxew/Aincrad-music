@@ -13,6 +13,7 @@ import com.stash.core.model.Playlist
 import com.stash.core.model.Track
 import com.stash.feature.listening.FakeHistory
 import com.stash.feature.listening.FakeHistory.Companion.TODAY
+import com.stash.feature.listening.TestWords
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -33,6 +34,8 @@ import org.junit.Test
 /** The Recap ViewModel: the story it builds, and the RecapAudio calls it makes (begin / play / pause / end). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecapViewModelTest {
+
+    private val en = TestWords.english()
 
     /** Records every call, in order. */
     private class FakeAudio : RecapStoryAudio {
@@ -92,8 +95,8 @@ class RecapViewModelTest {
         val vm = viewModel(october())
         advanceUntilIdle()
         val s = vm.ready()
-        assertThat(s.title).isEqualTo("Your October so far")
-        assertThat(s.longName).isEqualTo("October 2026")
+        assertThat(s.title.text(en)).isEqualTo("Your October so far")
+        assertThat(s.title.footer(en)).isEqualTo("Aincrad Music · October 2026")
         assertThat(s.cards.first()).isInstanceOf(RecapCard.Intro::class.java)
         assertThat(s.cards.last()).isInstanceOf(RecapCard.Summary::class.java)
         assertThat(s.cues).hasSize(s.cards.size)
@@ -126,7 +129,7 @@ class RecapViewModelTest {
         val vm = viewModel(fake, args = mapOf("kind" to week.kind, "year" to week.year, "month" to week.monthArg))
         advanceUntilIdle()
         assertThat((vm.ready().cards.first() as RecapCard.Intro).plays).isEqualTo(expected)
-        vm.saveAsPlaylist()
+        vm.saveAsPlaylist(en)
         advanceUntilIdle()
         coVerify(exactly = 1) { music.createPlaylistWithTracks("Your week of Oct 5, 2026", any()) }
     }
@@ -201,7 +204,7 @@ class RecapViewModelTest {
         val vm = viewModel(october())
         advanceUntilIdle()
         vm.startAudio()
-        vm.playTopSongs()
+        vm.playTopSongs(en)
         advanceUntilIdle()
         assertThat(audio.calls).contains("endAndWait false")
         coVerify { player.setQueue(match { it.first().id == 1L }, 0, PlaybackSource.Listening("Your October so far")) }
@@ -214,8 +217,8 @@ class RecapViewModelTest {
         coEvery { music.createPlaylistWithTracks(any(), any()) } returns 7L
         val vm = viewModel(october())
         advanceUntilIdle()
-        vm.saveAsPlaylist()
-        vm.saveAsPlaylist()
+        vm.saveAsPlaylist(en)
+        vm.saveAsPlaylist(en)
         advanceUntilIdle()
         coVerify(exactly = 1) { music.createPlaylistWithTracks("Your October 2026", match { it.first() == 1L }) }
         assertThat(vm.saved.value).isTrue()
@@ -237,8 +240,8 @@ class RecapViewModelTest {
         val vm = viewModel(october())
         advanceUntilIdle()
         vm.startAudio()
-        vm.playTopSongs()
-        vm.playTopSongs()
+        vm.playTopSongs(en)
+        vm.playTopSongs(en)
         advanceUntilIdle()
         coVerify(exactly = 1) { player.setQueue(any(), any(), any()) }
         assertThat(audio.calls.count { it.startsWith("endAndWait") }).isEqualTo(1)
@@ -250,7 +253,7 @@ class RecapViewModelTest {
         every { music.getTracksByPlaylist(9) } returns flowOf(listOf(Track(id = 1, title = "Song 1", artist = "Artist 1")))
         val vm = viewModel(october())
         advanceUntilIdle()
-        vm.saveAsPlaylist()
+        vm.saveAsPlaylist(en)
         advanceUntilIdle()
         coVerify(exactly = 0) { music.createPlaylistWithTracks(any(), any()) }
         coVerify(exactly = 1) { music.addTracksToPlaylist(match { 1L !in it && it.isNotEmpty() }, 9) }

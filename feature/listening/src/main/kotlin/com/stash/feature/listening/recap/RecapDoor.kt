@@ -48,8 +48,8 @@ import com.stash.core.ui.components.BlurredCoverBackdrop
 import com.stash.core.ui.theme.LocalIsAmoledTheme
 import com.stash.core.ui.theme.LocalIsDarkTheme
 import com.stash.core.ui.theme.StashTheme
-import com.stash.feature.listening.ListeningLabels
 import com.stash.feature.listening.R
+import com.stash.feature.listening.listeningWords
 
 /** The ground this screen is drawn on, for cover colours that hold their contrast on it. */
 @Composable
@@ -71,19 +71,12 @@ internal fun rememberCoverRoles(art: ArtModel?, ground: Ground = currentGround()
     return roles
 }
 
-/** "Your October", "Your October so far", "Your week of Dec 14", "Your week so far", in the phone's language. */
+/** "Your October", "Your October so far", "Your week of Dec 14", "Your week so far", in the app's language. */
 @Composable
 internal fun recapDoorTitle(offer: RecapOffer): String {
     val period = offer.period
-    return when {
-        period is RecapPeriod.WeekOf && offer.soFar -> stringResource(R.string.recap_door_title_week_so_far)
-        period is RecapPeriod.WeekOf -> {
-            val monday = period.monday.toEpochDay()
-            stringResource(R.string.recap_door_title_week, ListeningLabels.shortDay(monday, monday))
-        }
-        offer.soFar -> stringResource(R.string.recap_door_title_so_far, period.name())
-        else -> stringResource(R.string.recap_door_title, period.name())
-    }
+    // Read from the week itself: a door never spells out the year.
+    return period.title(offer.soFar, period.fullRange().fromDay, listeningWords())
 }
 
 /**
@@ -99,12 +92,13 @@ fun RecapDoorCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     title: String = recapDoorTitle(offer),
-    eyebrow: String? = androidx.compose.ui.res.stringResource(com.stash.feature.listening.R.string.recap_door_eyebrow),
+    eyebrow: String? = stringResource(R.string.recap_door_eyebrow),
 ) {
     val colors = StashTheme.extendedColors
     val roles = rememberCoverRoles(offer.art, Ground.DARK)
     val accent by animateColorAsState(roles.accent, tween(600), label = "accent")
-    val description = androidx.compose.ui.res.stringResource(com.stash.feature.listening.R.string.recap_door_cd, title, offer.subtitle)
+    val subtitle = offer.subtitle(listeningWords())
+    val description = stringResource(R.string.recap_door_cd, title, subtitle)
     Surface(
         onClick = onClick,
         modifier = modifier
@@ -143,7 +137,7 @@ fun RecapDoorCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        offer.subtitle,
+                        subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = 0.72f),
                         maxLines = 1,

@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +48,9 @@ import com.stash.core.common.ArtUrlUpgrader
 import com.stash.core.data.listening.ListeningRange
 import com.stash.core.ui.components.CrispChipRow
 import com.stash.core.ui.theme.StashTheme
+import com.stash.feature.listening.ListeningLabels
+import com.stash.feature.listening.R
+import com.stash.feature.listening.listeningWords
 import com.stash.feature.listening.stats.ListeningInsights
 
 /** Side gutter shared with Home and Library (20 dp). */
@@ -63,7 +67,7 @@ internal fun ListeningTopBar(
         modifier = Modifier.fillMaxWidth().padding(end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.listening_back)) }
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
@@ -79,11 +83,13 @@ internal fun ListeningTopBar(
 /** The range chips (7 days · 30 days · 3 months · 12 months · All time). */
 @Composable
 internal fun RangeChips(selected: ListeningRange, onSelect: (ListeningRange) -> Unit, modifier: Modifier = Modifier) {
+    val words = listeningWords()
     val ranges = ListeningInsights.RANGES
+    val labels = ranges.map { ListeningLabels.range(it, words) }
     CrispChipRow(
-        chips = ranges.map { it.label },
-        selected = selected.label,
-        onSelect = { label -> ranges.firstOrNull { it.label == label }?.let(onSelect) },
+        chips = labels,
+        selected = ListeningLabels.range(selected, words),
+        onSelect = { label -> ranges.getOrNull(labels.indexOf(label))?.let(onSelect) },
         modifier = modifier,
     )
 }
@@ -180,14 +186,15 @@ internal val ArtistGlyph: ImageVector get() = Icons.Rounded.Person
 
 /**
  * One ranked row: a big rank numeral (Space Grotesk), the art, title and subtitle, and the
- * numbers on the right ("23 plays" over "1 h 12 m"). TalkBack reads it as one sentence.
+ * numbers on the right ("23 plays" over "1 h 12 m"). TalkBack reads it as one sentence, with the
+ * plays in full where the row cuts the word short ([ListeningLabels.playsShort]).
  */
 @Composable
 internal fun RankedRow(
     rank: Int,
     title: String,
     subtitle: String,
-    plays: String,
+    plays: Int,
     time: String?,
     onClick: () -> Unit,
     art: @Composable () -> Unit,
@@ -195,12 +202,14 @@ internal fun RankedRow(
     highlighted: Boolean = false,
 ) {
     val colors = StashTheme.extendedColors
-    val spoken = buildString {
-        append("Number $rank, $title")
-        if (subtitle.isNotEmpty()) append(", $subtitle")
-        append(", $plays")
-        if (time != null) append(", $time")
-    }
+    val words = listeningWords()
+    val spoken = listOfNotNull(
+        words.text(R.string.listening_rank_spoken, rank),
+        title,
+        subtitle.takeIf { it.isNotEmpty() },
+        ListeningLabels.plays(plays, words),
+        time,
+    ).joinToString(", ")
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -245,7 +254,12 @@ internal fun RankedRow(
         }
         Spacer(Modifier.width(12.dp))
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.Center) {
-            Text(plays, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+            Text(
+                text = ListeningLabels.playsShort(plays, words),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+            )
             if (time != null) {
                 Text(time, style = MaterialTheme.typography.bodySmall, color = colors.textTertiary, maxLines = 1)
             }
@@ -257,7 +271,7 @@ internal fun RankedRow(
 @Composable
 internal fun EstimatedFootnote(modifier: Modifier = Modifier) {
     Text(
-        text = "Some listening time is estimated from song length.",
+        text = stringResource(R.string.listening_estimated_note),
         style = MaterialTheme.typography.bodySmall,
         color = StashTheme.extendedColors.textTertiary,
         modifier = modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 16.dp),

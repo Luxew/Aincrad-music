@@ -150,6 +150,11 @@ Resumen de dónde está el proyecto; el plan y el orden están en docs/ROADMAP.m
     - rachas y horarios quedan apagados hasta que el usuario los enciende, en Tu escucha o en Ajustes › Historial de escucha;
     - los textos nuevos están en español e inglés, y el español cubre todo lo que ese módulo ya tenía en recursos.
   - **2.3** (PR #62, ejecución 85 en verde, fusionado en `71db9c1`). Sección «Cómo cambian tus gustos» en Tu escucha: los artistas más oídos de cada uno de los últimos seis meses y cuál sube o baja. El género sale cuando se conoce el de la mitad del mes; el estado de ánimo espera a la fase 3.
+  - **Tu escucha y el recap, en español** (rama `feat/escucha-en-espanol`, 25 de diciembre). No va en `v0.1.5-debug`.
+    - Los textos heredados de Stash que seguían fijos en inglés en `feature/listening` pasan a recursos, en inglés y español: 242 cadenas nuevas, y el inglés no cambia.
+    - Fechas, meses, horas y números siguen el idioma de la app, no el del teléfono: cada idioma pone su patrón de fecha en `strings.xml`.
+    - Un texto nuevo de ese módulo va en los dos `strings.xml`: `ListeningStringsTest` falla si falta en uno o si no tiene los mismos huecos. Fuera de los composables se usa `ListeningWords`, que da la pantalla.
+    - `recap/lastfm/` queda como estaba: no tiene entrada en la app y se borra en la fase 5.
 - **`v0.1.4-debug` publicada (23 de diciembre), autorizada por el propietario para probar los bloques C y D.**
   - El PR #56 (`chore/prerelease-0.1.4`, ejecución 81 en verde) subió la versión a 0.1.4 (código 165) y se fusionó en `feat/foundation` en `b9d545c`. El PR #57 lo llevó a `main` en `e163c7c` (ejecución 82 en verde).
   - La [ejecución 6](https://github.com/Luxew/Aincrad-music/actions/runs/51501130149) de «Debug pre-release» publicó la [pre-release](https://github.com/Luxew/Aincrad-music/releases/tag/v0.1.4-debug) con el APK de la [ejecución 82](https://github.com/Luxew/Aincrad-music/actions/runs/51497994081):

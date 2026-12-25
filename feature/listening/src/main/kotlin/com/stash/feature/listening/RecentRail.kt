@@ -30,15 +30,15 @@ data class RecentItem(
 
     /**
      * The queue it starts: an album, a playlist or the Liked list plays as its page does, so Now Playing names it
-     * and the next listens count as it again. A song card's queue is the rail's ([YourListeningViewModel.playRecent]).
+     * and the next listens count as it again. A song card's queue is the rail's ([YourListeningViewModel.playRecent]),
+     * named [recentLabel] ("Recently played", in the screen's language).
      */
-    val source: PlaybackSource
-        get() = when (play) {
-            is RecentPlay.Song -> PlaybackSource.Listening(YourListeningViewModel.RECENT_LABEL)
-            is RecentPlay.Album -> PlaybackSource.Album(play.name, play.artist, play.albumId)
-            is RecentPlay.Playlist -> PlaybackSource.Playlist(play.playlistId, play.name)
-            is RecentPlay.Liked -> PlaybackSource.Liked(PlayedFrom.LIKED_ALL)
-        }
+    fun source(recentLabel: String): PlaybackSource = when (play) {
+        is RecentPlay.Song -> PlaybackSource.Listening(recentLabel)
+        is RecentPlay.Album -> PlaybackSource.Album(play.name, play.artist, play.albumId)
+        is RecentPlay.Playlist -> PlaybackSource.Playlist(play.playlistId, play.name)
+        is RecentPlay.Liked -> PlaybackSource.Liked(PlayedFrom.LIKED_ALL)
+    }
 
     /** The player's queue is this album, playlist or Liked list ([source] is what it plays from). Never a song card. */
     fun isQueueOf(source: PlaybackSource?): Boolean = when (play) {

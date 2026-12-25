@@ -33,6 +33,7 @@ import com.stash.core.data.mapper.toDomain
 import com.stash.core.media.PlayerRepository
 import com.stash.core.media.streaming.ConnectivityMonitor
 import com.stash.core.model.PlaybackSource
+import com.stash.feature.listening.ListeningWords
 import com.stash.feature.listening.PlayPlan
 import com.stash.feature.listening.planTopSongs
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -218,10 +219,10 @@ class ListeningStatsViewModel @VisibleForTesting internal constructor(
 
     private val today = MutableStateFlow(history.today())
 
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    private val _messages = MutableSharedFlow<Int>(extraBufferCapacity = 1)
 
-    /** One-off messages for a toast ("None of these songs are downloaded…"). */
-    val messages: SharedFlow<String> = _messages.asSharedFlow()
+    /** One-off messages for a toast ("None of these songs are downloaded…"), as this module's strings. */
+    val messages: SharedFlow<Int> = _messages.asSharedFlow()
 
     val state: StateFlow<ListeningStatsState> = combine(_range, today) { r, t -> r to t }
         .flatMapLatest { (r, t) ->
@@ -314,15 +315,15 @@ class ListeningStatsViewModel @VisibleForTesting internal constructor(
     }
 
     /** Play on the Top songs card: the range's top songs from #1. */
-    fun playTopSongs() = playTop(null)
+    fun playTopSongs(words: ListeningWords) = playTop(null, words)
 
     /**
      * A tapped top song: the list from that song on. By song id, not position: the list may have
      * moved (a listen landed) between drawing the row and the tap.
      */
-    fun playTopSong(trackId: Long) = playTop(trackId)
+    fun playTopSong(trackId: Long, words: ListeningWords) = playTop(trackId, words)
 
-    private fun playTop(trackId: Long?) {
+    private fun playTop(trackId: Long?, words: ListeningWords) {
         val s = state.value
         val tracks = s.topSongs.map { it.track.toDomain() }
         if (tracks.isEmpty()) return
@@ -330,7 +331,7 @@ class ListeningStatsViewModel @VisibleForTesting internal constructor(
         viewModelScope.launch {
             when (val plan = planTopSongs(tracks, index, connectivityMonitor.isConnected(), tapped = trackId != null)) {
                 is PlayPlan.Play -> playerRepository.setQueue(
-                    plan.tracks, plan.startIndex, PlaybackSource.Listening(ListeningInsights.topSongsLabel(s.range)),
+                    plan.tracks, plan.startIndex, PlaybackSource.Listening(ListeningInsights.topSongsLabel(s.range, words)),
                 )
                 is PlayPlan.Blocked -> _messages.tryEmit(plan.message)
             }

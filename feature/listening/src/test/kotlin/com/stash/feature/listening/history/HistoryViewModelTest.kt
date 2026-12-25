@@ -12,6 +12,7 @@ import com.stash.core.model.PlaybackSource
 import com.stash.core.model.Track
 import com.stash.feature.listening.FakeHistory
 import com.stash.feature.listening.FakeHistory.Companion.TODAY
+import com.stash.feature.listening.TestWords
 import com.stash.feature.listening.SONG_NEEDS_CONNECTION
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -38,6 +39,8 @@ import java.time.ZoneOffset
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HistoryViewModelTest {
+
+    private val en = TestWords.english()
 
     private val paused = MutableStateFlow(false)
     private val preference = mockk<ListeningHistoryPreference>(relaxed = true).also {
@@ -335,7 +338,7 @@ class HistoryViewModelTest {
         val source = slot<PlaybackSource>()
         coEvery { player.setQueue(capture(queue), capture(start), capture(source)) } returns Unit
 
-        vm.play(tapped); advanceUntilIdle()
+        vm.play(tapped, en); advanceUntilIdle()
         // As the list reads, newest first: the row above stays for Previous.
         assertThat(queue.captured.map { it.id }).containsExactly(1L, 3L, 2L, 1L, 4L).inOrder()
         assertThat(start.captured).isEqualTo(1)
@@ -355,11 +358,11 @@ class HistoryViewModelTest {
         val start = slot<Int>()
         coEvery { player.setQueue(capture(queue), capture(start), any()) } returns Unit
 
-        vm.play(last); advanceUntilIdle()
+        vm.play(last, en); advanceUntilIdle()
         assertThat(queue.captured.map { it.id }).containsExactly(3L, 2L, 1L, 4L).inOrder()
         assertThat(start.captured).isEqualTo(0)
 
-        vm.play(first); advanceUntilIdle()
+        vm.play(first, en); advanceUntilIdle()
         assertThat(queue.captured[start.captured].id).isEqualTo(1L)
         assertThat(queue.captured.drop(start.captured + 1).map { it.id }).containsExactly(4L)
     }
@@ -374,7 +377,7 @@ class HistoryViewModelTest {
         val start = slot<Int>()
         coEvery { player.setQueue(capture(queue), capture(start), any()) } returns Unit
 
-        vm.play(loaded.last()); advanceUntilIdle()
+        vm.play(loaded.last(), en); advanceUntilIdle()
         // The tapped row was the last loaded one: all 100 read ahead follow it.
         assertThat(queue.captured.size - start.captured - 1).isEqualTo(HistoryViewModel.QUEUE_READ_AHEAD)
         // Only the queue grew: the list on screen is as it was.
@@ -392,7 +395,7 @@ class HistoryViewModelTest {
         val start = slot<Int>()
         coEvery { player.setQueue(capture(queue), capture(start), any()) } returns Unit
 
-        vm.play(loaded.last()); advanceUntilIdle()
+        vm.play(loaded.last(), en); advanceUntilIdle()
         assertThat(queue.captured[start.captured].id).isEqualTo(loaded.last().track.id)
         assertThat(start.captured).isEqualTo(queue.captured.lastIndex)
     }
@@ -411,8 +414,8 @@ class HistoryViewModelTest {
         val queues = mutableListOf<Int>()
         coEvery { player.setQueue(any(), capture(queues), any()) } returns Unit
 
-        vm.play(loaded.last())   // reads ahead (slow)
-        vm.play(loaded.first())  // no read-ahead
+        vm.play(loaded.last(), en)   // reads ahead (slow)
+        vm.play(loaded.first(), en)  // no read-ahead
         advanceUntilIdle()
         // Only the second tap's queue reached the player.
         assertThat(queues).hasSize(1)
@@ -425,12 +428,12 @@ class HistoryViewModelTest {
         val row = fake.add(fake.track(1), TODAY, 60)
         val vm = viewModel(fake.repository())
         advanceUntilIdle()
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<HistoryMessage>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { messages += it } }
         runCurrent()
-        vm.play(row); advanceUntilIdle()
+        vm.play(row, en); advanceUntilIdle()
         coVerify(exactly = 0) { player.setQueue(any(), any(), any()) }
-        assertThat(messages).contains(SONG_NEEDS_CONNECTION)
+        assertThat(messages).contains(HistoryMessage.Fixed(SONG_NEEDS_CONNECTION))
     }
 
     @Test fun `play this day starts at its first song`() = runTest {
@@ -442,7 +445,7 @@ class HistoryViewModelTest {
         val queue = slot<List<Track>>()
         val start = slot<Int>()
         coEvery { player.setQueue(capture(queue), capture(start), any()) } returns Unit
-        vm.playDay(TODAY); advanceUntilIdle()
+        vm.playDay(TODAY, en); advanceUntilIdle()
         assertThat(queue.captured.map { it.id }).containsExactly(1L, 2L).inOrder()
         assertThat(start.captured).isEqualTo(0)
     }
