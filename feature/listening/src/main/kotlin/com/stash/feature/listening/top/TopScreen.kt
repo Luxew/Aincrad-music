@@ -183,7 +183,7 @@ fun TopScreen(
                         }
                         item(key = "genres_credit") {
                             Text(
-                                text = genreCredit(s.genreCoverage, words),
+                                text = genreCredit(s.genreCoverage, s.genreSource, words),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = StashTheme.extendedColors.textTertiary,
                                 modifier = Modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = 12.dp),

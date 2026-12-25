@@ -256,11 +256,11 @@
     <string name="listening_card_nothing_left">Its songs aren\'t available anymore.</string>
 
     <!-- Genres: where they come from, and why there are none. -->
-    <string name="listening_genres_credit">Share of your listening time · Genres from Last.fm</string>
-    <string name="listening_genres_credit_partial">Genre known for %1$d%% of your listening · Genres from Last.fm</string>
+    <string name="listening_genres_credit">Share of your listening time · Genres from %1$s</string>
+    <string name="listening_genres_credit_partial">Genre known for %1$d%% of your listening · Genres from %2$s</string>
     <string name="listening_genres_thin">We know the genre of %1$d%% of your listening in this period so far. Genres show up here once that\'s half or more.</string>
     <string name="listening_genres_not_enough">Not enough to rank genres for this period yet.</string>
-    <string name="listening_genres_on_their_way">Genres for your artists are still on their way from Last.fm. They show up here once they\'ve arrived.</string>
+    <string name="listening_genres_on_their_way">Genres for your artists are still on their way. They show up here as the songs in your library are looked up in MusicBrainz.</string>
     <!-- TalkBack: "dream pop, 23% of your listening". -->
     <string name="listening_genre_spoken">%1$s, %2$s of your listening</string>
 

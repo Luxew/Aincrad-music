@@ -1072,6 +1072,40 @@ class DiffWorkerTest {
     }
 
     @Test
+    fun `a video frame from the sync doesn't take the place of a cover found since`() = runBlocking {
+        val frame = "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
+        val cover = "https://coverartarchive.org/release/a/1-500.jpg"
+        assertEquals(cover, artAfterSync(stored = cover, synced = frame))
+        assertEquals(frame, artAfterSync(stored = null, synced = frame))
+        assertEquals(cover, artAfterSync(stored = frame, synced = cover))
+    }
+
+    /** The cover of a library song stored with [stored] once a playlist brings it back with [synced]. */
+    private suspend fun artAfterSync(stored: String?, synced: String): String? {
+        coEvery { streamingPreference.current() } returns true
+        every { syncPreferencesManager.spotifySyncMode } returns flowOf(SyncMode.ACCUMULATE)
+        val uri = "spotify:track:${java.util.UUID.randomUUID()}"
+        val trackId = db.trackDao().insert(
+            TrackEntity(title = uri, artist = "Artist", spotifyUri = uri, albumArtUrl = stored, canonicalTitle = uri, canonicalArtist = "artist"),
+        )
+        db.playlistDao().insert(
+            PlaylistEntity(name = uri, source = MusicSource.SPOTIFY, sourceId = uri, type = PlaylistType.CUSTOM, syncEnabled = true),
+        )
+        coEvery { remoteSnapshotDao.getPlaylistSnapshotsBySyncId(1L) } returns listOf(
+            RemotePlaylistSnapshotEntity(
+                id = 9L, syncId = 1L, source = MusicSource.SPOTIFY, sourcePlaylistId = uri, playlistName = uri, playlistType = PlaylistType.CUSTOM,
+            ),
+        )
+        coEvery { remoteSnapshotDao.getTrackSnapshotsByPlaylistId(9L) } returns listOf(
+            RemoteTrackSnapshotEntity(
+                id = 91L, syncId = 1L, snapshotPlaylistId = 9L, title = uri, artist = "Artist", spotifyUri = uri, albumArtUrl = synced, position = 0,
+            ),
+        )
+        buildWorker().doWork()
+        return db.trackDao().getById(trackId)?.albumArtUrl
+    }
+
+    @Test
     fun `LIKED_SONGS backfills missing art from the snapshot`() = runBlocking {
         assertEquals(
             "https://cdn.example/new-cover.jpg",

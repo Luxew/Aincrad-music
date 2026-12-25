@@ -89,7 +89,7 @@ sealed interface RecapCard {
         override val tint: ArtModel?,
     ) : RecapCard
 
-    data class Genres(val genres: List<GenreShare>, override val tint: ArtModel?) : RecapCard
+    data class Genres(val genres: List<GenreShare>, val source: String, override val tint: ArtModel?) : RecapCard
 
     data class TopArtist(
         val artist: TopArtistUi,
@@ -309,7 +309,7 @@ object RecapDeck {
                 )
             }
             if (data.genres.isShowable) {
-                add(RecapCard.Genres(data.genres.items.take(GENRES_SHOWN), data.genreSong?.art() ?: no1))
+                add(RecapCard.Genres(data.genres.items.take(GENRES_SHOWN), data.genres.credit, data.genreSong?.art() ?: no1))
             }
             val top = artists.firstOrNull()
             if (top != null && top.plays >= TOP_ARTIST_MIN_PLAYS) {

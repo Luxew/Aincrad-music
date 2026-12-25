@@ -7,6 +7,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.room.withTransaction
 import androidx.work.workDataOf
+import com.stash.core.common.ArtUrlUpgrader
 import com.stash.core.common.TrackCanonical
 import com.stash.core.data.db.StashDatabase
 import com.stash.core.data.db.dao.DownloadQueueDao
@@ -953,7 +954,11 @@ class DiffWorker @AssistedInject constructor(
             }
 
             val snapshotArt = snapshot.albumArtUrl
-            if (!snapshotArt.isNullOrBlank() && snapshotArt != batchTrack.entity.albumArtUrl) {
+            // A frame of the video doesn't take the place of a cover found since (LibraryCovers, the player).
+            val stepsBack = ArtUrlUpgrader.isYouTubeVideoThumbnail(snapshotArt) &&
+                !batchTrack.entity.albumArtUrl.isNullOrBlank() &&
+                !ArtUrlUpgrader.isYouTubeVideoThumbnail(batchTrack.entity.albumArtUrl)
+            if (!snapshotArt.isNullOrBlank() && snapshotArt != batchTrack.entity.albumArtUrl && !stepsBack) {
                 trackDao.updateAlbumArtUrl(existingTrack.id, snapshotArt)
                 batchTrack.entity = batchTrack.entity.copy(albumArtUrl = snapshotArt)
             }

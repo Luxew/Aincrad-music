@@ -40,6 +40,9 @@ interface MusicBrainzClient {
     /** Artists named like [name] (Lucene search, scored, up to 5); null on failure. For artist families. */
     suspend fun searchArtists(name: String): JsonObject? = null
 
+    /** The artists with these ids, up to 100, each with its tags; null on failure. One gone or merged is left out. */
+    suspend fun searchArtistsByIds(mbids: List<String>): JsonObject? = null
+
     /** An artist with its relationships to other artists (members, bands, performance names); null on failure. */
     suspend fun artistRels(mbid: String): JsonObject? = null
 

@@ -37,16 +37,16 @@ internal const val FULL_COVERAGE = 0.95
 internal fun coveragePercent(coverage: Double): Int = floor(coverage.coerceIn(0.0, 1.0) * 100).toInt()
 
 /**
- * The line under genre bars: "Share of your listening time · Genres from Last.fm", or, when a
+ * The line under genre bars: "Share of your listening time · Genres from MusicBrainz", or, when a
  * part of the listening has no known genre, "Genre known for 80% of your listening · Genres from
- * Last.fm" (the shares are of all the listening, so they add up to that 80% at most). Both carry the
- * credit every screen showing genres does (Last.fm's terms; DESIGN.md phase 2).
+ * MusicBrainz" (the shares are of all the listening, so they add up to that 80% at most). Both name
+ * [source], who the genres come from, as MusicBrainz's licence (CC BY-NC-SA 3.0) and Last.fm's terms ask.
  */
-internal fun genreCredit(coverage: Double, words: ListeningWords): String =
+internal fun genreCredit(coverage: Double, source: String, words: ListeningWords): String =
     if (coverage >= FULL_COVERAGE) {
-        words.text(R.string.listening_genres_credit)
+        words.text(R.string.listening_genres_credit, source)
     } else {
-        words.text(R.string.listening_genres_credit_partial, coveragePercent(coverage))
+        words.text(R.string.listening_genres_credit_partial, coveragePercent(coverage), source)
     }
 
 /**

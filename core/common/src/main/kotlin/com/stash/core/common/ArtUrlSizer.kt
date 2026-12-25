@@ -43,6 +43,7 @@ package com.stash.core.common
  * | mzstatic.com (iTunes)        | any `NxNbb`                              | 3000               |
  * | c.saavncdn.com (JioSaavn)    | 50x50, 150x150, 500x500                  | 500                |
  * | dzcdn.net (Deezer)           | any `NxN-…`; 1000 is cover_xl            | 1000               |
+ * | coverartarchive.org          | 250, 500, 1200 (its API page), original  | 1200               |
  *
  * Unknown hosts, unparseable URLs, local paths and `content://` URIs pass through unchanged.
  */
@@ -129,6 +130,11 @@ object ArtUrlSizer {
     private val DEEZER_FILE = Regex("""(/images/(?:cover|artist)/[0-9a-f]+/)(\d+)x(\d+)(-[^/]*)$""")
     private val DEEZER_TIERS = intArrayOf(250, 500, 1000)
 
+    // ── Cover Art Archive ──────────────────────────────────────────────────────────────────────
+    // It makes these three of every image. The original, a scan of any weight, is never asked for.
+    private val CAA_FILE = Regex("""(/release/[^/]+/\d+-)(\d+)(\.jpg)$""")
+    private val CAA_TIERS = intArrayOf(250, 500, 1200)
+
     /**
      * The cap [forSize] should use: [DATA_SAVER_MAX_PX] on a metered network when Android's Data
      * Saver applies to this app ([dataSaverRestricting]: `RESTRICT_BACKGROUND_STATUS_ENABLED`) or
@@ -167,6 +173,7 @@ object ArtUrlSizer {
             host.endsWith(".mzstatic.com") -> itunes(url, px, cap)
             host.endsWith("saavncdn.com") -> saavn(url, px, cap)
             host.endsWith(".dzcdn.net") -> deezer(url, px, cap)
+            host == "coverartarchive.org" -> coverArtArchive(url, px, cap)
             else -> url
         }
     }
@@ -226,6 +233,14 @@ object ArtUrlSizer {
     private fun tierFor(px: Int, tiers: IntArray, cap: Int): Int {
         val allowed = tiers.filter { it <= cap }.ifEmpty { listOf(tiers.first()) }
         return allowed.firstOrNull { it >= px } ?: allowed.last()
+    }
+
+    private fun coverArtArchive(url: String, px: Int, cap: Int): String {
+        val m = CAA_FILE.find(url) ?: return url
+        val stored = m.groupValues[2].px() ?: return url
+        if (bigEnough(stored, px)) return url
+        val target = tierFor(px, CAA_TIERS, cap)
+        return if (target <= stored) url else url.replaceRange(m.range, "${m.groupValues[1]}$target${m.groupValues[3]}")
     }
 
     private fun google(url: String, px: Int, cap: Int): String {

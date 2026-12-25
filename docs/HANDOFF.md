@@ -1,5 +1,41 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · `feat/generos-y-portadas`: géneros y portadas sin Last.fm, fase 3.3 (Claude Code)
+
+### Punto de partida
+
+- Los géneros de los artistas, las etiquetas de las canciones y parte de las portadas venían de Last.fm, y esas lecturas están apagadas desde la fase 1. Las mezclas y Top de géneros se quedaban sin datos nuevos.
+
+### Cambios
+
+- **`LibraryTags`**: pide a MusicBrainz, por id y de 40 en 40, las etiquetas de cada grabación y de cada artista.
+  - El peso de una etiqueta son sus votos frente a la más votada. Las que tienen votos en contra no cuentan.
+  - Una canción con menos de tres etiquetas propias toma las de su artista, marcadas como suyas.
+  - La década sale de la fecha del primer lanzamiento, con poco peso. Sustituye a las fechas que la gente escribe como etiqueta.
+  - Un nombre que en la biblioteca son dos artistas se queda sin géneros: el nombre no dice cuál sonó.
+- **`LibraryCovers`**: la portada del lanzamiento de la canción o, si no tiene, la de su álbum. Solo cuando la canción no tiene portada o tiene un fotograma de un vídeo, y nunca si hay una imagen en el teléfono. Se guarda la dirección del archivo, que dice de dónde sale.
+- **Room 86 → 87**: `track_tags.provider`, `artist_genres.source` y `source_id`, y cuándo se preguntó por las etiquetas y la portada de cada canción. Lo que ya había queda marcado como de Last.fm. Se borran sus «este artista no tiene género», que no dicen nada de MusicBrainz.
+- **`SongIdentityWorker`**: cinco minutos para identificar y el resto, hasta ocho, para etiquetas, géneros y portadas. **`ArtistGenreWorker`** pasa a MusicBrainz, y sigue corriendo al abrir Tu escucha.
+- Una respuesta vacía no borra géneros, etiquetas ni portadas. Sin respuesta, no se apunta nada y se vuelve a intentar.
+- Al sincronizar, un fotograma de YouTube ya no sustituye a una portada encontrada después.
+- **Créditos**: Tu escucha y el recap dicen de quién son los géneros que muestran. Ajustes › Acerca de tiene una entrada de MusicBrainz: sus etiquetas tienen licencia CC BY-NC-SA 3.0, que pide citarla y no permite uso comercial (leída ese día en su página «MusicBrainz Database»).
+
+### Límites
+
+- Solo se identifican canciones de la biblioteca, así que un artista que solo se ha oído en streaming, sin guardar nada suyo, no tiene género.
+- `TagEnrichmentWorker` y la parte de Last.fm de `ArtBackfillWorker` y de `DownloadManager` siguen en el código, paradas, hasta la fase 5.
+
+### Pruebas
+
+- En local, solo las clases afectadas: 654 pruebas sin fallos (`core:data` 306, `feature:listening` 271, `core:common` 43, `feature:settings` 23, `feature:library` 11). El resto queda para la CI, que además compila `app`.
+- `MigrationV86V87Test`: de 86 a 87 y de 85 a 87, contra el esquema exportado. Géneros, etiquetas e identidades siguen y dicen de quién son.
+- `MusicBrainzTagsTest`, `LibraryTagsTest` y `LibraryCoversTest`: pesos, votos en contra, décadas, nombres repetidos, respuestas vacías o ausentes y portadas que no se pisan.
+
+### Pendiente
+
+- Comprobar con MusicBrainz real que la búsqueda por varios ids trae las etiquetas y la fecha de cada grabación. Las de artista están confirmadas en una respuesta archivada; las de grabación, solo en su documentación. Si no llegaran, la canción usa las de su artista.
+- Ver en el teléfono las portadas nuevas y la línea de créditos.
+
 ## 25 de diciembre de 2026 · `feat/identidad-canciones`: qué canción es cada una en MusicBrainz, fase 3.2 (Claude Code)
 
 ### Punto de partida
@@ -23,6 +59,7 @@
 ### Pruebas
 
 - En local, solo las clases afectadas: 75 pruebas sin fallos (`core:data` 59, `feature:settings` 16). El resto queda para la CI, que además compila `app`.
+- CI del PR #71 en la ejecución n.º 91, id `51840266217`. Intento 1: `unit` falló porque Maven no entregó `nativeruntime-dist-compat-1.0.18.jar`, de Robolectric. Intento 2, solo ese trabajo: `unit`, `debug` y `native` en verde. Fusionado en `9a44ad0`.
 - `MigrationV85V86Test`: de 85 a 86 y de 84 a 86, contra el esquema exportado, sin tocar la biblioteca.
 - `RecordingMatchingTest`: homónimos, directos, remezclas, duraciones, álbumes e ISRC mal puestos.
 - `IdentityResolverTest`: qué se pregunta y en qué orden, qué se guarda, y que sin respuesta no se guarda nada.

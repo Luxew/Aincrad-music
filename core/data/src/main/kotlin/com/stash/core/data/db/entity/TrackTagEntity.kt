@@ -52,6 +52,9 @@ data class TrackTagEntity(
     /** Epoch millis; used to decide when to re-enrich stale tags. */
     @ColumnInfo(name = "fetched_at")
     val fetchedAt: Long,
+    /** Whose tag it is: "lastfm" or "musicbrainz" (v87). */
+    @ColumnInfo(name = "provider", defaultValue = "lastfm")
+    val provider: String = "lastfm",
 ) {
     companion object {
         const val SOURCE_TRACK = "TRACK"

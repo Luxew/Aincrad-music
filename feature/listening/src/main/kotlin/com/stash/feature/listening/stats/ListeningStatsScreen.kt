@@ -65,7 +65,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stash.core.data.db.dao.TopAlbumRow
 import com.stash.core.data.db.dao.TopTrackRow
-import com.stash.core.data.genre.GenreShare
+import com.stash.core.data.genre.TopGenres
 import com.stash.core.data.listening.ListeningStatsCalculator.Bucket
 import com.stash.core.data.listening.ListeningStatsCalculator.Granularity
 import com.stash.core.ui.components.bottomChromePadding
@@ -210,7 +210,7 @@ fun ListeningStatsScreen(
                 item(key = "genres_title") {
                     StatsSectionTitle(words.text(R.string.listening_top_genres), action = seeAll, onAction = { onOpenTop("genres", rangeKey) })
                 }
-                item(key = "genres") { GenresCard(s.topGenres.items, s.topGenres.coverage) }
+                item(key = "genres") { GenresCard(s.topGenres) }
             }
             if (habits == true) {
                 item(key = "clock_title") { StatsSectionTitle(stringResource(R.string.listening_clock_title)) }
@@ -683,9 +683,10 @@ private fun PastRecapsRow(
 
 // ── Top genres ──────────────────────────────────────────────────────────────
 
-/** Up to five genres as bars, each "% of your listening" time, with Last.fm's credit under them. */
+/** Up to five genres as bars, each "% of your listening" time, with who they come from under them. */
 @Composable
-private fun GenresCard(genres: List<GenreShare>, coverage: Double) {
+private fun GenresCard(top: TopGenres) {
+    val genres = top.items
     val fractions = remember(genres) { genreFractions(genres) }
     StatsCard(Modifier.padding(horizontal = Gutter)) {
         genres.forEachIndexed { i, genre ->
@@ -698,7 +699,7 @@ private fun GenresCard(genres: List<GenreShare>, coverage: Double) {
         }
     }
     Text(
-        text = genreCredit(coverage, listeningWords()),
+        text = genreCredit(top.coverage, top.credit, listeningWords()),
         style = MaterialTheme.typography.bodySmall,
         color = StashTheme.extendedColors.textTertiary,
         modifier = Modifier.padding(start = Gutter, end = Gutter, top = 8.dp),
