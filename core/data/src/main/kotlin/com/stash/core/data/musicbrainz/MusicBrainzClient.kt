@@ -9,11 +9,8 @@ import kotlinx.serialization.json.jsonPrimitive
 /** Client-direct MusicBrainz access. Returns the relations-bearing artist
  *  JsonObject (from `?inc=url-rels&fmt=json`) or null on failure/no-match. */
 interface MusicBrainzClient {
-    /** MBID lookup; null on 404/failure (caller then tries [searchByName]). */
+    /** MBID lookup; null on 404/failure. */
     suspend fun lookupUrlRels(mbid: String): JsonObject?
-    /** Name search that resolves an MBID (score+type gated) then fetches its
-     *  url-rels; null if no confident match. */
-    suspend fun searchByName(name: String): JsonObject?
 
     /** Recordings with this ISRC, each with its releases (release group and media inside); null on
      *  failure, an empty `recordings` list when MusicBrainz has none. */

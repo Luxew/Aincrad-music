@@ -31,7 +31,7 @@ class ArtistCacheFirstPaintTest {
     /** An enricher that answers only when the test lets it. */
     private class GatedEnricher : ArtistAboutEnricher {
         val gate = CompletableDeferred<ArtistAbout?>()
-        override suspend fun enrich(artistName: String): ArtistAbout? = gate.await()
+        override suspend fun enrich(page: ArtistProfile): ArtistAbout? = gate.await()
     }
 
     @Test

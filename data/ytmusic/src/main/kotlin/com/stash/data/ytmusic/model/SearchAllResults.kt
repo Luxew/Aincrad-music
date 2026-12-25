@@ -178,6 +178,11 @@ data class ArtistProfile(
      * before this field existed.
      */
     val releaseDates: List<DatedRelease> = emptyList(),
+    /**
+     * The Wikipedia article YouTube links under the artist's description: which of several artists
+     * of one name the page is about. Null when the description is the artist's own, or there is none.
+     */
+    val wikipediaUrl: String? = null,
 )
 
 /**

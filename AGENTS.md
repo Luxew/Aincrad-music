@@ -168,12 +168,17 @@ Resumen de dónde está el proyecto; el plan y el orden están en docs/ROADMAP.m
     - si encajan dos artistas del mismo nombre, la canción queda en Ajustes › Salud de la biblioteca › Canciones por confirmar. Lo que elige el usuario no se vuelve a preguntar ni se pisa;
     - `SongIdentityWorker` pregunta una vez al día, con Wi-Fi y batería: 25 canciones con ISRC por petición, o una sin él. Solo canciones de la biblioteca, sin decir qué se ha oído;
     - géneros, portadas y biografías se piden con `SongIdentities`, nunca buscando un nombre.
-  - **3.3** (rama `feat/generos-y-portadas`). Géneros y portadas sin Last.fm, para las canciones ya identificadas:
+  - **3.3** (PR #72, ejecución 92 en verde, fusionado en `4f411c7`). Géneros y portadas sin Last.fm, para las canciones ya identificadas:
     - `LibraryTags` pide a MusicBrainz las etiquetas de canciones y artistas por su id, 40 por petición. Cada género y etiqueta guarda de quién es (Room 86 → 87);
     - `LibraryCovers` pide a Cover Art Archive la portada del álbum, solo para canciones sin portada o con un fotograma de YouTube. Si no hay, se queda lo que había;
     - los hace `SongIdentityWorker` después de identificar. `ArtistGenreWorker` pide géneros al abrir Tu escucha;
     - lo que vino de Last.fm con una copia de Stash se conserva, y la pantalla dice de quién son los géneros que muestra;
     - `TagEnrichmentWorker` y la parte de Last.fm de `ArtBackfillWorker` y `DownloadManager` siguen paradas: se borran en la fase 5.
+  - **3.4** (rama `feat/biografias`). La biografía de la página del artista sale de Wikipedia, sin Last.fm:
+    - `WikimediaBios` lee la entrada del artista en Wikidata, el comienzo de su artículo y, si Spotify no da fotos, la de Wikimedia Commons;
+    - el artista se reconoce por el artículo que YouTube enlaza en su página, o por su id de MusicBrainz si la página enseña una canción o un álbum que está en la biblioteca. Por el nombre, nunca. Si los dos no coinciden, no se muestra nada;
+    - texto y foto llevan debajo su fuente, su licencia y, en la foto, su autor, con enlaces (`SourceCredit`). Una foto sin autor o sin licencia no sale;
+    - lo que una actualización no trae se queda como estaba.
 - **`v0.1.4-debug` publicada (23 de diciembre), autorizada por el propietario para probar los bloques C y D.**
   - El PR #56 (`chore/prerelease-0.1.4`, ejecución 81 en verde) subió la versión a 0.1.4 (código 165) y se fusionó en `feat/foundation` en `b9d545c`. El PR #57 lo llevó a `main` en `e163c7c` (ejecución 82 en verde).
   - La [ejecución 6](https://github.com/Luxew/Aincrad-music/actions/runs/51501130149) de «Debug pre-release» publicó la [pre-release](https://github.com/Luxew/Aincrad-music/releases/tag/v0.1.4-debug) con el APK de la [ejecución 82](https://github.com/Luxew/Aincrad-music/actions/runs/51497994081):

@@ -166,7 +166,7 @@ class ArtistCache(
             // then try to refresh.
             emit(CachedProfile.Stale(cachedProfile))
             try {
-                val refreshed = fetchAndMerge(artistId).keepingSpotifyListenersOf(cachedProfile)
+                val refreshed = fetchAndMerge(artistId).keepingAboutOf(cachedProfile)
                 persist(refreshed)
                 emit(CachedProfile.Fresh(refreshed))
             } catch (t: Throwable) {
@@ -256,7 +256,7 @@ class ArtistCache(
         }
         val aboutDeferred = async {
             try {
-                withTimeout(ABOUT_TIMEOUT_MS) { aboutEnricher.enrich(yt.name) }
+                withTimeout(ABOUT_TIMEOUT_MS) { aboutEnricher.enrich(yt) }
             } catch (e: TimeoutCancellationException) { null }
             catch (e: CancellationException) { throw e }
             catch (e: Exception) { null }
@@ -274,17 +274,30 @@ class ArtistCache(
     }
 
     /**
-     * A refresh whose Spotify part gave no monthly listeners (it timed out, or failed) keeps the
-     * ones [previous] had, with the top tracks they were checked against, instead of swapping
-     * Spotify's 1.7M for YouTube's 574K for the next 6 hours. Signed out of Spotify, the kept
-     * number isn't shown: the artist page reads Spotify's number only while Spotify is connected.
+     * What a refresh didn't bring (a source timed out, or failed) stays as [previous] had it:
+     *  - Spotify's monthly listeners, with the top tracks they were checked against, instead of
+     *    swapping its 1.7M for YouTube's 574K for the next 6 hours. Signed out of Spotify, the kept
+     *    number isn't shown: the artist page reads Spotify's number only while Spotify is connected;
+     *  - the bio, the links and the photo, each with its credit. Not when the refresh found that the
+     *    page is about someone else.
      */
-    private fun ArtistProfile.keepingSpotifyListenersOf(previous: ArtistProfile): ArtistProfile {
-        val kept = previous.about?.takeIf { it.monthlyListeners != null } ?: return this
-        if (about?.monthlyListeners != null) return this
-        val base = about ?: ArtistAbout()
-        return copy(about = base.copy(monthlyListeners = kept.monthlyListeners, topTrackTitles = kept.topTrackTitles))
+    private fun ArtistProfile.keepingAboutOf(previous: ArtistProfile): ArtistProfile {
+        val old = previous.about ?: return this
+        val new = about ?: ArtistAbout()
+        var kept = new
+        if (new.monthlyListeners == null) {
+            kept = kept.copy(monthlyListeners = old.monthlyListeners, topTrackTitles = old.topTrackTitles)
+        }
+        val (was, isNow) = old.entityId to new.entityId
+        if (was == null || isNow == null || was == isNow) {
+            if (new.bio == null) kept = kept.copy(bio = old.bio, bioCredit = old.bioCredit)
+            if (new.socials.isEmpty()) kept = kept.copy(socials = old.socials)
+            if (new.photoUrl == null) kept = kept.copy(photoUrl = old.photoUrl, photoCredit = old.photoCredit)
+        }
+        return copy(about = kept.takeIf { it != ArtistAbout() })
     }
+
+    private val ArtistAbout.entityId: String? get() = bioCredit?.entityId ?: photoCredit?.entityId
 
     /**
      * Write [profile] to both tiers with a fresh `fetchedAt`, then trim

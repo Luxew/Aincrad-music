@@ -134,8 +134,8 @@ Va en cuatro PR, que siguen los commits 8 a 11 de la [auditoría](AUDITORIA_SMAR
 |---|---|---|
 | 3.1 | Base común de las peticiones: nombre propio, ritmo por proveedor, corte automático y respuestas guardadas. La usan MusicBrainz, Cover Art Archive, Discogs y LRCLIB. | Hecho (PR #70) |
 | 3.2 | Saber qué grabación y qué artista de MusicBrainz es cada canción: por ISRC y, si no hay, por título y artista con su duración o su álbum. Se guarda de dónde sale y con qué seguridad. Lo dudoso queda en una lista para revisar. | Hecho (PR #71) |
-| 3.3 | Géneros de MusicBrainz y portadas de Cover Art Archive, en lugar de los trabajos que dependían de Last.fm y están parados. | En curso |
-| 3.4 | Biografías de Wikipedia, con su enlace, su licencia y su idioma. | Pendiente |
+| 3.3 | Géneros de MusicBrainz y portadas de Cover Art Archive, en lugar de los trabajos que dependían de Last.fm y están parados. | Hecho (PR #72) |
+| 3.4 | Biografías de Wikipedia, con su enlace, su licencia y su idioma. | En curso |
 
 **Fase 4 · Mezclas.**
 

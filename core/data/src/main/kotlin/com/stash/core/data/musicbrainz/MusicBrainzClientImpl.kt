@@ -9,10 +9,7 @@ import com.stash.core.data.source.SourceHttp
 import com.stash.core.data.source.SourceReply
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.int
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 import java.net.URLEncoder
 import javax.inject.Inject
@@ -44,22 +41,6 @@ class MusicBrainzClientImpl @Inject constructor(
     private val http by lazy { SourceHttp(okHttpClient, appVersion.catalogueUserAgent(), gate, cache.cache, KEPT) }
 
     override suspend fun lookupUrlRels(mbid: String): JsonObject? = getQuick("artist/$mbid?inc=url-rels&fmt=json")
-
-    override suspend fun searchByName(name: String): JsonObject? {
-        val query = URLEncoder.encode("artist:\"${escapeLucene(name)}\"", "UTF-8")
-        val body = getQuick("artist?query=$query&fmt=json") ?: return null
-        val mbid = runCatching { certainArtist(body) }.getOrNull() ?: return null
-        return lookupUrlRels(mbid)
-    }
-
-    /** The first hit's MBID, when it is a person or a group and MusicBrainz is all but sure of it. */
-    private fun certainArtist(search: JsonObject): String? {
-        val first = search["artists"]?.jsonArray?.firstOrNull()?.jsonObject ?: return null
-        val score = first["score"]?.jsonPrimitive?.int ?: return null
-        val type = first["type"]?.jsonPrimitive?.content
-        if (score < 95 || type !in setOf("Person", "Group")) return null
-        return first["id"]?.jsonPrimitive?.content
-    }
 
     override suspend fun searchRecordingsByIsrc(isrc: String): JsonObject? =
         getOrNull("recording?query=${URLEncoder.encode("isrc:${escapeLucene(isrc)}", "UTF-8")}&limit=$SEARCH_LIMIT&fmt=json")

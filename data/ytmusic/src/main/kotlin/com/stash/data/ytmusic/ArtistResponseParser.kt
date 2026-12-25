@@ -251,6 +251,18 @@ internal fun parseMonthlyAudience(header: JsonObject): Long? {
     return parseCompactCount(text)
 }
 
+/**
+ * The Wikipedia article an artist header's description is taken from: YouTube writes "From Wikipedia
+ * (https://en.wikipedia.org/wiki/Rick_As...)" under it, with the whole address in the run's link.
+ * Null for a description the artist wrote, which has none.
+ */
+internal fun parseWikipediaUrl(header: JsonObject): String? =
+    header["description"]?.asObject()?.get("runs")?.asArray()
+        ?.mapNotNull { it.asObject()?.navigatePath("navigationEndpoint", "urlEndpoint", "url")?.asString() }
+        ?.firstOrNull { WIKIPEDIA_ARTICLE.containsMatchIn(it) }
+
+private val WIKIPEDIA_ARTICLE = Regex("""^https?://[a-z.-]+\.wikipedia\.org/wiki/""")
+
 /** A leading number, its grouping commas, and an optional K / M / B scale: "1.2M", "574K", "1,234". */
 private val LEADING_COUNT = Regex("""^\s*(\d[\d,]*(?:\.\d+)?)\s*([KMB])?(?![A-Za-z])""", RegexOption.IGNORE_CASE)
 
