@@ -1,6 +1,6 @@
 # Plan de implementación compartido
 
-Estado a 25 de diciembre de 2026: Foundation v0.1 está hecha en CI, y el propietario la prueba en su móvil con `v0.1.4-debug`. v0.2 Smart Mix tiene hechas en código las fases 1 y 2, que faltan por probar en el móvil; la siguiente es la 3.
+Estado a 25 de diciembre de 2026: Foundation v0.1 está hecha en CI, y el propietario la prueba en su móvil con `v0.1.5-debug`. v0.2 Smart Mix tiene hechas en código las fases 1 y 2, que faltan por probar en el móvil; la siguiente es la 3.
 
 - La rama de trabajo es `feat/foundation`, que integra Stash. Lo que se fusiona en ella llega a `main` con un PR aparte.
 - El [registro de trabajo](HANDOFF.md) recoge compilaciones, pruebas y commits.
@@ -216,7 +216,7 @@ Reglas: una copia borrada desde otra app no se rehace sola, borrar una canción 
 | 4 | Fase 1 | Clave en Ajustes y prueba del scrobble. |
 | 5 | Restos de Stash, bloque C (hecho el 20 de diciembre) | Verlo en el móvil. |
 | 6 | Bloques C y D | Probar `v0.1.4-debug`, publicada el 23 de diciembre. |
-| 7 | Fase 2 (hecha en CI el 25 de diciembre) | Probar `v0.1.5-debug`, autorizada el 25 de diciembre. |
+| 7 | Fase 2 (hecha en CI el 25 de diciembre) | Probar `v0.1.5-debug`, publicada el 25 de diciembre. |
 | 8 | Fase 3 | No. |
 | 9 | Fase 4 | Probar las mezclas. |
 | 10 | Fases 5 y 6 | Aprobar el borrado. |
