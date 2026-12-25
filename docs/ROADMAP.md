@@ -1,6 +1,6 @@
 # Plan de implementación compartido
 
-Estado a 25 de diciembre de 2026: Foundation v0.1 está hecha en CI, y el propietario la prueba en su móvil con `v0.1.5-debug`. v0.2 Smart Mix tiene hechas en código las fases 1 y 2, que faltan por probar en el móvil; la siguiente es la 3.
+Estado a 25 de diciembre de 2026: Foundation v0.1 está hecha en CI, y el propietario la prueba en su móvil con `v0.1.5-debug`. v0.2 Smart Mix tiene hechas en código las fases 1, 2 y 3, que faltan por probar en el móvil; la 3 no está en esa versión. La siguiente es la 4.
 
 - La rama de trabajo es `feat/foundation`, que integra Stash. Lo que se fusiona en ella llega a `main` con un PR aparte.
 - El [registro de trabajo](HANDOFF.md) recoge compilaciones, pruebas y commits.
@@ -128,6 +128,15 @@ Entrega:
 - Lo dudoso queda para que lo revise el usuario.
 - Un 404 o una respuesta vacía nunca borra lo que ya hay, y lo manual no se sobrescribe.
 
+Va en cuatro PR, que siguen los commits 8 a 11 de la [auditoría](AUDITORIA_SMART_MIX.md):
+
+| Parte | Trabajo | Estado |
+|---|---|---|
+| 3.1 | Base común de las peticiones: nombre propio, ritmo por proveedor, corte automático y respuestas guardadas. La usan MusicBrainz, Cover Art Archive, Discogs y LRCLIB. | Hecho (PR #70) |
+| 3.2 | Saber qué grabación y qué artista de MusicBrainz es cada canción: por ISRC y, si no hay, por título y artista con su duración o su álbum. Se guarda de dónde sale y con qué seguridad. Lo dudoso queda en una lista para revisar. | Hecho (PR #71) |
+| 3.3 | Géneros de MusicBrainz y portadas de Cover Art Archive, en lugar de los trabajos que dependían de Last.fm y están parados. | Hecho (PR #72) |
+| 3.4 | Biografías de Wikipedia, con su enlace, su licencia y su idioma. | Hecho (PR #73) |
+
 **Fase 4 · Mezclas.**
 
 - **Qué entra.**
@@ -191,7 +200,7 @@ Queda:
 
 - la página de Tu registro, un paquete web ya compilado de Stash con su propio fondo `#06060c`: cambiarlo obliga a recompilar ese paquete;
 - el logotipo de Stash (`wordmark_stash`) en la pantalla de cuentas de Stash, que está oculta;
-- el User-Agent `Stash/1.0`, que se cambia en la fase 3;
+- los User-Agent `Stash/…` de los complementos y del audio y las letras de otras fuentes. Los de los catálogos abiertos cambiaron en la fase 3.1;
 - el código sin entradas (`stashSongLink`, `LocalCreateTrackLink`, la hoja de compartir mezclas, las pantallas sociales), que se borra en la fase 5.
 
 ### Bloque D: la música en el teléfono, para cualquier reproductor

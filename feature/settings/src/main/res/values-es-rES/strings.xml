@@ -52,8 +52,10 @@
     <string name="settings_update_check_failed">No se pudo comprobar si hay actualizaciones — inténtalo de nuevo más tarde</string>
     <string name="settings_version_label">Versión</string>
     <string name="settings_license_label">Licencia</string>
+    <string name="settings_musicbrainz_credit">MusicBrainz</string>
+    <string name="settings_musicbrainz_credit_detail">Qué grabación es cada canción y sus géneros vienen de MusicBrainz. Los géneros y etiquetas tienen licencia CC BY-NC-SA 3.0.</string>
     <string name="settings_album_art_credit">Portada del álbum</string>
-    <string name="settings_album_art_credit_detail">Las contraportadas y las páginas internas provienen de Cover Art Archive y Discogs. Esta aplicación usa la API de Discogs, pero no está afiliada a Discogs ni patrocinada ni respaldada por ella. «Discogs» es una marca comercial de Zink Media, LLC.</string>
+    <string name="settings_album_art_credit_detail">Algunas portadas provienen de Cover Art Archive; las contraportadas y las páginas internas, de allí y de Discogs. Esta aplicación usa la API de Discogs, pero no está afiliada a Discogs ni patrocinada ni respaldada por ella. «Discogs» es una marca comercial de Zink Media, LLC.</string>
     <string name="settings_checking_updates_toast">Buscando actualizaciones…</string>
     <string name="settings_checking_updates">Comprobando…</string>
     <string name="settings_check_updates">Buscar actualizaciones</string>
@@ -1027,6 +1029,17 @@
     <string name="settings_album_colours_title">Colores del álbum</string>
     <string name="settings_web_link_section_handoff">Handoff</string>
     <string name="settings_web_link_handoff_title">Retoma donde lo dejaste</string>
+    <plurals name="settings_identity_count">
+        <item quantity="one">%d canción encaja con más de un artista o grabación. Di cuál es.</item>
+        <item quantity="many">%d canciones encajan con más de un artista o grabación. Di cuál es cada una.</item>
+        <item quantity="other">%d canciones encajan con más de un artista o grabación. Di cuál es cada una.</item>
+    </plurals>
+    <string name="settings_identity_title">Canciones por confirmar</string>
+    <string name="settings_identity_desc">MusicBrainz tiene más de un artista o grabación que encaja con estas canciones. Con lo que elijas se buscan sus géneros, portadas y biografías. Hasta entonces no se busca nada para ellas.</string>
+    <string name="settings_identity_none">No hay canciones por confirmar.</string>
+    <string name="settings_identity_this">Es esta</string>
+    <string name="settings_identity_this_spoken">Es esta: %1$s, %2$s</string>
+    <string name="settings_identity_none_of_these">Ninguna de estas</string>
     <string name="settings_duplicates_none">No hay posibles duplicados.</string>
     <string name="settings_duplicates_title">Posibles duplicados</string>
     <string name="settings_duplicates_kind_same_song">La misma canción</string>

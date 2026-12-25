@@ -33,8 +33,14 @@ data class ArtistGenreEntity(
     @ColumnInfo(name = "genres") val genres: String,
     @ColumnInfo(name = "status") val status: String,
     @ColumnInfo(name = "fetched_at") val fetchedAt: Long,
+    /** Who said so: "lastfm" or "musicbrainz" (v87). */
+    @ColumnInfo(name = "source", defaultValue = "lastfm") val source: String = SOURCE_LASTFM,
+    /** The artist's id at [source]: a MusicBrainz id, or null for Last.fm, which was asked by name. */
+    @ColumnInfo(name = "source_id") val sourceId: String? = null,
 ) {
     companion object {
+        const val SOURCE_LASTFM = "lastfm"
+
         const val STATUS_TAGGED = "TAGGED"
         const val STATUS_UNTAGGABLE = "UNTAGGABLE"
         const val STATUS_FAILED = "FAILED"

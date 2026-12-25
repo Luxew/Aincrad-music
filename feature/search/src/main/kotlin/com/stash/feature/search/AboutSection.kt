@@ -25,13 +25,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.LinkInteractionListener
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.stash.core.common.ArtUrlUpgrader
 import com.stash.data.ytmusic.model.ArtistAbout
+import com.stash.data.ytmusic.model.SourceCredit
+import java.util.Locale
 
 /**
  * Maps a [com.stash.data.ytmusic.model.SocialLink] `kind` to its brand-logo
@@ -98,6 +109,10 @@ fun AboutSection(
                     .height(200.dp)
                     .clip(RoundedCornerShape(12.dp)),
             )
+            about.photoCredit?.takeIf { photo == about.photoUrl }?.let { credit ->
+                Spacer(Modifier.height(4.dp))
+                CreditLine(stringResource(R.string.artist_photo_credit, listOfNotNull(credit.author, credit.source).joinToString(", ")), credit)
+            }
             Spacer(Modifier.height(12.dp))
         }
 
@@ -152,12 +167,49 @@ fun AboutSection(
 
         if (bio != null) {
             Spacer(Modifier.height(4.dp))
-            Text(
-                text = "via Last.fm",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            val credit = about.bioCredit
+            if (credit != null) {
+                CreditLine(stringResource(R.string.artist_bio_credit, credit.source, languageName(credit.language)), credit)
+            } else {
+                // A page cached before the texts carried their source.
+                Text(
+                    text = "via Last.fm",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
     }
+}
+
+/** "español" for "es", in the app's own language. */
+@Composable
+private fun languageName(tag: String?): String =
+    Locale.forLanguageTag(tag.orEmpty()).getDisplayLanguage(LocalConfiguration.current.locales[0])
+
+/** Where a text or a photo is from: [said] opens it at its source, and the licence beside it opens its terms. */
+@Composable
+private fun CreditLine(said: String, credit: SourceCredit) {
+    val uriHandler = LocalUriHandler.current
+    val text = remember(said, credit, uriHandler) {
+        // A phone with no browser for the link does nothing, not crash.
+        val openLink = LinkInteractionListener { link ->
+            (link as? LinkAnnotation.Url)?.let { runCatching { uriHandler.openUri(it.url) } }
+        }
+        val style = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
+        buildAnnotatedString {
+            withLink(LinkAnnotation.Url(credit.url, style, openLink)) { append(said) }
+            credit.license?.let { license ->
+                append(" · ")
+                val terms = credit.licenseUrl
+                if (terms != null) withLink(LinkAnnotation.Url(terms, style, openLink)) { append(license) } else append(license)
+            }
+        }
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }

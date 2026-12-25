@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,6 +47,8 @@ import com.stash.core.ui.components.CrispChipRow
 import com.stash.core.ui.components.bottomChromePadding
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.listening.ListeningLabels
+import com.stash.feature.listening.R
+import com.stash.feature.listening.listeningWords
 import com.stash.feature.listening.stats.ListeningInsights
 import com.stash.feature.listening.ui.ArtImage
 import com.stash.feature.listening.ui.ArtistGlyph
@@ -80,24 +83,26 @@ fun TopScreen(
     val nowPlayingId by viewModel.nowPlayingTrackId.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val listState = rememberLazyListState()
-    LaunchedEffect(viewModel) {
+    LaunchedEffect(viewModel, context) {
         viewModel.messages.collect { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
     }
     RefreshTodayEffect(viewModel, viewModel::refreshToday)
     // A new list starts at its top.
     LaunchedEffect(kind, range) { listState.scrollToItem(0) }
     val s = state
+    val words = listeningWords()
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        ListeningTopBar(title = "Top ${kind.label.lowercase()}", onBack = onBack)
+        ListeningTopBar(title = words.text(kind.title), onBack = onBack)
+        val kinds = TopKind.entries.map { words.text(it.label) }
         CrispChipRow(
-            chips = TopKind.entries.map { it.label },
-            selected = kind.label,
-            onSelect = { label -> TopKind.entries.firstOrNull { it.label == label }?.let(viewModel::selectKind) },
+            chips = kinds,
+            selected = words.text(kind.label),
+            onSelect = { label -> TopKind.entries.getOrNull(kinds.indexOf(label))?.let(viewModel::selectKind) },
         )
         RangeChips(selected = range, onSelect = viewModel::selectRange)
         Text(
-            text = s.days?.let { ListeningLabels.rangeCaption(it.fromDay, it.toDay, s.today) }.orEmpty(),
+            text = s.days?.let { ListeningLabels.rangeCaption(it.fromDay, it.toDay, s.today, words) }.orEmpty(),
             style = MaterialTheme.typography.bodySmall,
             color = StashTheme.extendedColors.textTertiary,
             modifier = Modifier.padding(start = Gutter, end = Gutter, top = 8.dp, bottom = 4.dp),
@@ -111,7 +116,7 @@ fun TopScreen(
             if (s.isEmpty && !stale) {
                 item(key = "empty") {
                     Text(
-                        text = "Nothing heard in this period yet.",
+                        text = words.text(R.string.listening_top_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -123,16 +128,16 @@ fun TopScreen(
             when (s.kind) {
                 TopKind.SONGS -> {
                     if (s.songs.isNotEmpty()) {
-                        item(key = "actions") { PlayShuffleRow(onPlay = viewModel::play, onShuffle = viewModel::shuffle) }
+                        item(key = "actions") { PlayShuffleRow(onPlay = { viewModel.play(words) }, onShuffle = { viewModel.shuffle(words) }) }
                     }
                     itemsIndexed(s.songs, key = { _, r -> "s${r.track.id}" }) { i, row ->
                         RankedRow(
                             rank = i + 1,
                             title = row.track.title,
                             subtitle = row.track.artist,
-                            plays = ListeningLabels.plays(row.plays),
-                            time = row.listenedMs.takeIf { it > 0 }?.let(ListeningLabels::listenTime),
-                            onClick = { viewModel.playFrom(row.track.id) },
+                            plays = row.plays,
+                            time = row.listenedMs.takeIf { it > 0 }?.let { ListeningLabels.listenTime(it, words) },
+                            onClick = { viewModel.playFrom(row.track.id, words) },
                             highlighted = row.track.id == nowPlayingId,
                             art = { ArtImage(row.track.albumArtPath, row.track.albumArtUrl, 48.dp, SquareArt) },
                         )
@@ -142,9 +147,9 @@ fun TopScreen(
                     RankedRow(
                         rank = i + 1,
                         title = artist.name,
-                        subtitle = if (artist.songs == 1) "1 song" else "${artist.songs} songs",
-                        plays = ListeningLabels.plays(artist.plays),
-                        time = artist.listenedMs.takeIf { it > 0 }?.let(ListeningLabels::listenTime),
+                        subtitle = words.count(R.plurals.listening_songs, artist.songs),
+                        plays = artist.plays,
+                        time = artist.listenedMs.takeIf { it > 0 }?.let { ListeningLabels.listenTime(it, words) },
                         onClick = { onOpenArtist(artist.name) },
                         art = {
                             ArtImage(
@@ -162,15 +167,15 @@ fun TopScreen(
                         rank = i + 1,
                         title = album.album,
                         subtitle = album.artist,
-                        plays = ListeningLabels.plays(album.plays),
-                        time = album.listenedMs.takeIf { it > 0 }?.let(ListeningLabels::listenTime),
+                        plays = album.plays,
+                        time = album.listenedMs.takeIf { it > 0 }?.let { ListeningLabels.listenTime(it, words) },
                         onClick = { onOpenAlbum(album.album, album.artist) },
                         art = { ArtImage(album.albumArtPath, album.albumArtUrl, 48.dp, SquareArt) },
                     )
                 }
                 TopKind.GENRES -> {
                     if (s.genresTooThin) {
-                        item(key = "genres_thin") { GenresComingIn(genresThinMessage(s.genreCoverage, s.genresCached)) }
+                        item(key = "genres_thin") { GenresComingIn(genresThinMessage(s.genreCoverage, s.genresCached, words)) }
                     } else {
                         val fractions = genreFractions(s.genres.map { it.genre })
                         itemsIndexed(s.genres, key = { _, g -> "g${g.genre.key}" }) { i, g ->
@@ -178,7 +183,7 @@ fun TopScreen(
                         }
                         item(key = "genres_credit") {
                             Text(
-                                text = genreCredit(s.genreCoverage),
+                                text = genreCredit(s.genreCoverage, s.genreSource, words),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = StashTheme.extendedColors.textTertiary,
                                 modifier = Modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = 12.dp),
@@ -255,8 +260,8 @@ private fun PlayShuffleRow(onPlay: () -> Unit, onShuffle: () -> Unit) {
         modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ActionButton("Play", Icons.Rounded.PlayArrow, filled = true, onClick = onPlay, modifier = Modifier.weight(1f))
-        ActionButton("Shuffle", Icons.Rounded.Shuffle, filled = false, onClick = onShuffle, modifier = Modifier.weight(1f))
+        ActionButton(stringResource(R.string.listening_play), Icons.Rounded.PlayArrow, filled = true, onClick = onPlay, modifier = Modifier.weight(1f))
+        ActionButton(stringResource(R.string.listening_shuffle), Icons.Rounded.Shuffle, filled = false, onClick = onShuffle, modifier = Modifier.weight(1f))
     }
 }
 

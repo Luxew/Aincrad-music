@@ -24,11 +24,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.stash.core.data.genre.GenreShare
 import com.stash.core.ui.theme.StashTheme
+import com.stash.feature.listening.ListeningWords
+import com.stash.feature.listening.R
+import com.stash.feature.listening.listeningWords
 import kotlin.math.floor
 import kotlin.math.roundToInt
-
-/** The credit every screen showing genres carries (Last.fm's terms; DESIGN.md phase 2). */
-internal const val GENRES_CREDIT = "Genres from Last.fm"
 
 /** Below this coverage the credit line says how much of the listening has a genre. */
 internal const val FULL_COVERAGE = 0.95
@@ -37,15 +37,16 @@ internal const val FULL_COVERAGE = 0.95
 internal fun coveragePercent(coverage: Double): Int = floor(coverage.coerceIn(0.0, 1.0) * 100).toInt()
 
 /**
- * The line under genre bars: "Share of your listening time · Genres from Last.fm", or, when a
+ * The line under genre bars: "Share of your listening time · Genres from MusicBrainz", or, when a
  * part of the listening has no known genre, "Genre known for 80% of your listening · Genres from
- * Last.fm" (the shares are of all the listening, so they add up to that 80% at most).
+ * MusicBrainz" (the shares are of all the listening, so they add up to that 80% at most). Both name
+ * [source], who the genres come from, as MusicBrainz's licence (CC BY-NC-SA 3.0) and Last.fm's terms ask.
  */
-internal fun genreCredit(coverage: Double): String =
+internal fun genreCredit(coverage: Double, source: String, words: ListeningWords): String =
     if (coverage >= FULL_COVERAGE) {
-        "Share of your listening time · $GENRES_CREDIT"
+        words.text(R.string.listening_genres_credit, source)
     } else {
-        "Genre known for ${coveragePercent(coverage)}% of your listening · $GENRES_CREDIT"
+        words.text(R.string.listening_genres_credit_partial, coveragePercent(coverage), source)
     }
 
 /**
@@ -53,12 +54,12 @@ internal fun genreCredit(coverage: Double): String =
  * how far along it is, "not enough" when genres exist but none for this period, and "on their way"
  * only before any genre has arrived at all.
  */
-internal fun genresThinMessage(coverage: Double, genresCached: Boolean): String {
+internal fun genresThinMessage(coverage: Double, genresCached: Boolean, words: ListeningWords): String {
     val pct = coveragePercent(coverage)
     return when {
-        pct > 0 -> "We know the genre of $pct% of your listening in this period so far. Genres show up here once that's half or more."
-        genresCached -> "Not enough to rank genres for this period yet."
-        else -> "Genres for your artists are still on their way from Last.fm. They show up here once they've arrived."
+        pct > 0 -> words.text(R.string.listening_genres_thin, pct)
+        genresCached -> words.text(R.string.listening_genres_not_enough)
+        else -> words.text(R.string.listening_genres_on_their_way)
     }
 }
 
@@ -66,9 +67,9 @@ internal fun genresThinMessage(coverage: Double, genresCached: Boolean): String 
  * A genre's share as whole percent: "34%", "<1%" for a sliver (never "0%" for a genre that is
  * there). [share] is 0..1.
  */
-internal fun genrePercent(share: Double): String {
+internal fun genrePercent(share: Double, words: ListeningWords): String {
     val pct = (share * 100).roundToInt()
-    return if (pct < 1) "<1%" else "$pct%"
+    return if (pct < 1) words.text(R.string.listening_percent_under_one) else words.text(R.string.listening_percent, pct)
 }
 
 /**
@@ -85,8 +86,10 @@ internal fun GenreBar(
     color: Color = MaterialTheme.colorScheme.primary,
     barHeight: Dp = 6.dp,
 ) {
-    val percent = genrePercent(genre.share)
-    Column(modifier.clearAndSetSemantics { contentDescription = "${genre.name}, $percent of your listening" }) {
+    val words = listeningWords()
+    val percent = genrePercent(genre.share, words)
+    val spoken = words.text(R.string.listening_genre_spoken, genre.name, percent)
+    Column(modifier.clearAndSetSemantics { contentDescription = spoken }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = genre.name,

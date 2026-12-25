@@ -1,5 +1,186 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · Cierre de la fase 3 de Smart Mix (Claude Code)
+
+- Las cuatro partes están en `feat/foundation`: PR #70, #71, #72 y #73. El PR de `feat/foundation` a `main` va a continuación y lleva también la traducción al español de Tu escucha y el recap (PR #67).
+- La base de datos pasa de la versión 85 a la 87. Las dos migraciones añaden y no borran nada de la biblioteca.
+- `v0.1.5-debug` no incluye esta fase.
+
+### Sin comprobar
+
+- **MusicBrainz y Cover Art Archive reales.** Cortan la conexión con el equipo de desarrollo, así que ese código solo se ha probado con respuestas simuladas. Hay que confirmarlo en el móvil o desde otra red.
+- Nada de la fase 3 se ha visto en un teléfono.
+
+### Qué probar en el móvil
+
+Hace falta un APK nuevo. La primera pasada empieza al abrir la app con wifi y batería, y dura hasta ocho minutos. Después hay una al día: una biblioteca grande tarda varias en completarse.
+
+1. Tras la primera pasada, Tu escucha › Top géneros se va llenando y dice «Géneros de MusicBrainz».
+2. Ajustes › Salud de la biblioteca: si hay canciones dudosas, sale «Canciones por confirmar». Elegir una opción la quita de la lista y no vuelve.
+3. Una canción que tenía un fotograma de YouTube enseña la portada del álbum. Las portadas del teléfono no cambian.
+4. La página de un artista conocido enseña su texto en español, con «Extracto de Wikipedia» y su licencia. Los enlaces se abren.
+5. La página de un artista con un nombre repetido (Nirvana, por ejemplo) enseña el texto del correcto, o ninguno.
+6. Sin red, todo lo anterior sigue como estaba.
+
+## 25 de diciembre de 2026 · `feat/biografias`: biografías de Wikipedia, fase 3.4 (Claude Code)
+
+### Punto de partida
+
+- La biografía venía de Last.fm, apagada desde la fase 1. Los enlaces del artista salían de MusicBrainz buscando su nombre, y con el nombre se confunden dos artistas.
+- YouTube ya dice quién es cada uno: bajo la descripción de su página enlaza el artículo de Wikipedia del que la toma. La app lo ignoraba.
+
+### Cambios
+
+- **`parseWikipediaUrl`** lee ese enlace, y `ArtistProfile.wikipediaUrl` lo guarda. Una descripción escrita por el artista no lo lleva.
+- **`ArtistBioProvider`**, y `WikimediaBios` para Wikimedia. Cuatro preguntas seguidas como mucho: la entrada en Wikidata, sus datos, el comienzo del artículo y la foto. El idioma es el del teléfono (el de la app, desde Android 13); si no hay artículo, en inglés y después en español.
+- **De quién es la página**, en este orden:
+  - el id de MusicBrainz del artista, si la página enseña una canción o un álbum suyo que está en la biblioteca (`SongIdentities.artistOnPage`);
+  - el artículo que enlaza YouTube. Si Wikidata le da otro id de MusicBrainz que la biblioteca, son dos artistas y no se toma ninguno.
+- **Enlaces**: los de Wikidata, sin los que ya no están en vigor. MusicBrainz solo se pregunta, por id, si Wikidata no tiene ninguno. Se borra `searchByName`.
+- **`SourceCredit`**: fuente, dirección, licencia, autor, idioma, id, seguridad y fecha, guardados con cada texto y cada foto. En pantalla: «Extracto de Wikipedia, en español · CC BY-SA 4.0» y «Foto: autor, Wikimedia Commons · licencia». Cada parte abre su enlace.
+- **Al actualizar una página**, lo que no llega (texto, enlaces, foto) se queda como estaba. Antes, una respuesta vacía lo borraba. No se conserva si la página resulta ser de otro artista.
+- Una biografía guardada antes de este cambio sigue diciendo «via Last.fm».
+
+### Límites
+
+- Un artista sin artículo enlazado y sin canciones en la biblioteca no tiene biografía.
+- Por debajo de Android 13, si la app está en otro idioma que el teléfono, manda el del teléfono.
+
+### Pruebas
+
+- En local, solo las clases afectadas: 569 pruebas sin fallos (`feature:search` 317, `core:data` 210, `data:ytmusic` 42). El resto queda para la CI, que además compila `app`.
+- CI del PR #73: `unit`, `debug` y `native` en verde a la primera, en la ejecución n.º 93, id `51848126838`. Fusionado en `8f80ac7`.
+- `WikimediaBiosTest`: quién es el artista por id y por artículo, dos que no coinciden, idiomas, enlaces que ya no valen, licencias y fotos sin autor.
+- `ArtistAboutEnricherTest` y `ArtistCacheAboutTest`: una fuente lenta no cuesta las demás, y una actualización vacía no borra nada.
+- Con las webs reales, el 25 de diciembre: Rick Astley por el enlace de YouTube, y los dos Nirvana, el estadounidense y el británico, cada uno por su id y con su artículo. Entre 0,6 y 1,5 segundos en total. También un artículo que cambió de nombre. Las hizo un guion con las mismas direcciones que usa el código, no la app.
+
+### Pendiente
+
+- Ver en el teléfono el texto, la línea de créditos y sus enlaces.
+
+## 25 de diciembre de 2026 · `feat/generos-y-portadas`: géneros y portadas sin Last.fm, fase 3.3 (Claude Code)
+
+### Punto de partida
+
+- Los géneros de los artistas, las etiquetas de las canciones y parte de las portadas venían de Last.fm, y esas lecturas están apagadas desde la fase 1. Las mezclas y Top de géneros se quedaban sin datos nuevos.
+
+### Cambios
+
+- **`LibraryTags`**: pide a MusicBrainz, por id y de 40 en 40, las etiquetas de cada grabación y de cada artista.
+  - El peso de una etiqueta son sus votos frente a la más votada. Las que tienen votos en contra no cuentan.
+  - Una canción con menos de tres etiquetas propias toma las de su artista, marcadas como suyas.
+  - La década sale de la fecha del primer lanzamiento, con poco peso. Sustituye a las fechas que la gente escribe como etiqueta.
+  - Un nombre que en la biblioteca son dos artistas se queda sin géneros: el nombre no dice cuál sonó.
+- **`LibraryCovers`**: la portada del lanzamiento de la canción o, si no tiene, la de su álbum. Solo cuando la canción no tiene portada o tiene un fotograma de un vídeo, y nunca si hay una imagen en el teléfono. Se guarda la dirección del archivo, que dice de dónde sale.
+- **Room 86 → 87**: `track_tags.provider`, `artist_genres.source` y `source_id`, y cuándo se preguntó por las etiquetas y la portada de cada canción. Lo que ya había queda marcado como de Last.fm. Se borran sus «este artista no tiene género», que no dicen nada de MusicBrainz.
+- **`SongIdentityWorker`**: cinco minutos para identificar y el resto, hasta ocho, para etiquetas, géneros y portadas. **`ArtistGenreWorker`** pasa a MusicBrainz, y sigue corriendo al abrir Tu escucha.
+- Una respuesta vacía no borra géneros, etiquetas ni portadas. Sin respuesta, no se apunta nada y se vuelve a intentar.
+- Al sincronizar, un fotograma de YouTube ya no sustituye a una portada encontrada después.
+- **Créditos**: Tu escucha y el recap dicen de quién son los géneros que muestran. Ajustes › Acerca de tiene una entrada de MusicBrainz: sus etiquetas tienen licencia CC BY-NC-SA 3.0, que pide citarla y no permite uso comercial (leída ese día en su página «MusicBrainz Database»).
+
+### Límites
+
+- Solo se identifican canciones de la biblioteca, así que un artista que solo se ha oído en streaming, sin guardar nada suyo, no tiene género.
+- `TagEnrichmentWorker` y la parte de Last.fm de `ArtBackfillWorker` y de `DownloadManager` siguen en el código, paradas, hasta la fase 5.
+
+### Pruebas
+
+- En local, solo las clases afectadas: 654 pruebas sin fallos (`core:data` 306, `feature:listening` 271, `core:common` 43, `feature:settings` 23, `feature:library` 11). El resto queda para la CI, que además compila `app`.
+- CI del PR #72 en verde a la primera (`unit`, `debug` y `native`), en la ejecución n.º 92, id `51845119531`. Fusionado en `4f411c7`.
+- `MigrationV86V87Test`: de 86 a 87 y de 85 a 87, contra el esquema exportado. Géneros, etiquetas e identidades siguen y dicen de quién son.
+- `MusicBrainzTagsTest`, `LibraryTagsTest` y `LibraryCoversTest`: pesos, votos en contra, décadas, nombres repetidos, respuestas vacías o ausentes y portadas que no se pisan.
+
+### Pendiente
+
+- Comprobar con MusicBrainz real que la búsqueda por varios ids trae las etiquetas y la fecha de cada grabación. Las de artista están confirmadas en una respuesta archivada; las de grabación, solo en su documentación. Si no llegaran, la canción usa las de su artista.
+- Ver en el teléfono las portadas nuevas y la línea de créditos.
+
+## 25 de diciembre de 2026 · `feat/identidad-canciones`: qué canción es cada una en MusicBrainz, fase 3.2 (Claude Code)
+
+### Punto de partida
+
+- Géneros, portadas y biografías necesitan saber de quién es cada canción. Last.fm lo decía por el nombre, y con el nombre solo se confunden artistas que se llaman igual.
+
+### Cambios
+
+- **`song_identities`** (Room 85 → 86): una fila por canción preguntada, con la grabación, el artista, el lanzamiento, cómo se supo, la seguridad (0 a 100) y la fecha. Empieza vacía. `tracks.mbid` no se toca ni se copia: no consta con qué seguridad lo dio Last.fm.
+- **`RecordingMatching`** decide, sin red:
+  - por ISRC, si además coinciden el título o el artista, porque hay códigos mal puestos;
+  - sin ISRC, título y artista iguales y, además, la duración (5 s) o el álbum;
+  - si aún encajan dos artistas, o la duración se aleja hasta 20 s, es dudoso. Más allá, no es la canción;
+  - «en directo», «remix» y similares cuentan como otra grabación, también cuando MusicBrainz lo dice en la nota y no en el título.
+- **`IdentityResolver`** pregunta: 25 ISRC por petición; las demás, de una en una, empezando por artistas de los que aún no se sabe nada. Guarda cada respuesta al llegar. Sin respuesta, no guarda nada.
+- **`SongIdentityWorker`**: una vez al día, con red sin límite de datos y batería, ocho minutos como mucho. Solo canciones de la biblioteca. No se envía qué se ha oído, cuándo ni cuántas veces.
+- **Canciones por confirmar**, en Ajustes › Salud de la biblioteca: cada canción dudosa con hasta tres opciones, o «Ninguna de estas». La tarjeta solo sale si hay alguna. Lo elegido no se vuelve a preguntar.
+- Al combinar dos duplicados, la fila que queda conserva su identidad, salvo que el usuario solo hubiera decidido la de la otra.
+- Lo que no se encontró se vuelve a preguntar a los 90 días, o antes si cambian el título, el artista, el álbum o el ISRC.
+
+### Pruebas
+
+- En local, solo las clases afectadas: 75 pruebas sin fallos (`core:data` 59, `feature:settings` 16). El resto queda para la CI, que además compila `app`.
+- CI del PR #71 en la ejecución n.º 91, id `51840266217`. Intento 1: `unit` falló porque Maven no entregó `nativeruntime-dist-compat-1.0.18.jar`, de Robolectric. Intento 2, solo ese trabajo: `unit`, `debug` y `native` en verde. Fusionado en `9a44ad0`.
+- `MigrationV85V86Test`: de 85 a 86 y de 84 a 86, contra el esquema exportado, sin tocar la biblioteca.
+- `RecordingMatchingTest`: homónimos, directos, remezclas, duraciones, álbumes e ISRC mal puestos.
+- `IdentityResolverTest`: qué se pregunta y en qué orden, qué se guarda, y que sin respuesta no se guarda nada.
+
+### Pendiente
+
+- Comprobar con MusicBrainz real la búsqueda por varios ISRC y la de título y artista. Su documentación describe los campos, pero el servidor no contestó desde este equipo. Si la respuesta no dijera de quién es cada ISRC, se pregunta canción a canción.
+- Ver la pantalla en el teléfono.
+
+## 25 de diciembre de 2026 · `feat/fuentes-externas`: una base común para las peticiones, fase 3.1 (Claude Code)
+
+### Punto de partida
+
+- El propietario pidió empezar la fase 3 mientras prueba `v0.1.5-debug`. La reparte docs/ROADMAP.md › Fase 3 en cuatro PR; este es el primero.
+- Normas releídas ese día. MusicBrainz: una petición por segundo por dirección, y un 503 a todo si se pasa. Cover Art Archive: un 503 si se le pide demasiado, sin cifra. Discogs: nada con más de seis horas, y su aviso con enlace.
+
+### Cambios
+
+- **`catalogueUserAgent()`** (`core/common`): el nombre con que la app se presenta. Sustituye a `Stash/1.0` en MusicBrainz, Cover Art Archive, Discogs, LRCLIB y la búsqueda de portadas de Tu registro.
+- **`SourceGate`** (`core/common/source`): el turno de un proveedor. Separa las peticiones y las corta tras varios fallos seguidos, o al primer «demasiadas peticiones». La pausa empieza en un minuto y se dobla hasta media hora. Hay uno por proveedor para toda la app.
+- **`SourceHttp`** (`core/data/source`): tiempo de espera, reintentos y respuestas guardadas. Contesta `Answer`, `Unreachable` o `Paused`, para que quien pregunta no confunda «no existe» con «no contestó».
+- **Lo guardado** va en `cacheDir/catalogue_answers`, 20 MB como mucho: MusicBrainz y Cover Art Archive, 7 días; un «no existe», 1 día. Si el proveedor dice otra cosa en su cabecera, manda la suya. Lo guardado se sirve también durante una pausa.
+- **Se quedan como estaban**, a propósito: el `Stash/<versión>` de los complementos, que es parte de su protocolo, y los de las otras fuentes de letras y de audio.
+- `record_mix_shuffle` en español pasa a «Aleatorio», como en el resto de la app.
+
+### Pruebas
+
+- En local, solo las clases afectadas: 241 pruebas sin fallos (`core:common` 9, `core:data` 151, `data:lyrics` 17, `feature:record` 64). El resto queda para la CI.
+- `SourceGateTest`: diez peticiones a la vez salen de una en una; la pausa empieza, se dobla y termina.
+- `SourceHttpTest`, con un servidor local: qué se guarda y cuánto, los reintentos, el corte, un teléfono sin red y una petición cancelada.
+- Cada cliente comprueba su `User-Agent` en la petición que llega al servidor.
+
+### Pendiente
+
+- ~~La CI de este PR y fusionarlo.~~ PR #70, con la [ejecución 90](https://github.com/Luxew/Aincrad-music/actions/runs/51833797973) en verde (`unit`, `debug` y `native`), fusionado en `feat/foundation` en `8e63bbb`.
+- Una petición real a MusicBrainz y Cover Art Archive con este código. Desde este equipo ninguna dirección de MetaBrainz contestó el 25 de diciembre (la conexión se cortaba); las demás fuentes sí. Sus normas se leyeron en copias de Internet Archive de ese mes.
+
+## 25 de diciembre de 2026 · `feat/escucha-en-espanol`: Tu escucha y el recap en español (Claude Code)
+
+### Cambios
+
+- **Textos.** Los que seguían fijos en inglés en `feature/listening` pasan a `values/strings.xml` y `values-es-rES/strings.xml`: 242 cadenas nuevas en cada uno. El inglés no cambia. `recap/lastfm/` no se toca, porque se borra en la fase 5; sí salen de recursos los textos que el recap comparte con él.
+- **`ListeningWords`.** Las palabras y el idioma con que se escribe una etiqueta. Las da la pantalla (`listeningWords()`). Los view models guardan datos e identificadores de cadena, y reciben las palabras solo donde un texto sale de la pantalla: la línea «Sonando desde» de la cola y el nombre de la playlist del recap. Por debajo de Android 13, el contexto de la aplicación sigue en el idioma del teléfono, así que un view model no sabe el de la app.
+- **Fechas, horas y números.** Siguen el idioma de la app. Los patrones de fecha son cadenas, para que cada idioma ordene el día y el mes. Si el teléfono está en un idioma sin traducir, las fechas salen en inglés, como el resto.
+- **Decisiones de redacción:**
+  - «reprod.» en los sitios estrechos: a la derecha de una fila y bajo una portada pequeña;
+  - «cerca de» para el tiempo aproximado, también donde ya ponía «unos», que no sirve con horas («unos 2 h»);
+  - «Crear playlist» en el botón del recap, donde caben unas 16 letras;
+  - en español, las franjas del reloj del recap van en 24 horas («desde las 22:00»).
+- Los nombres de archivo de las tarjetas que se comparten también siguen el idioma.
+
+### Pruebas
+
+- `:feature:listening:testDebugUnitTest` en local, con la JVM en inglés como en la CI: 271 pruebas sin fallos.
+- `TestWords` lee los `strings.xml` de verdad, así que las pruebas de etiquetas comprueban lo que se ve. Los textos esperados en inglés son los de antes.
+- `ListeningStringsTest`, nueva: los dos ficheros tienen los mismos nombres, los mismos huecos y las formas de plural de cada idioma, y las etiquetas principales se leen bien en español.
+
+### Pendiente
+
+- Verlo en el teléfono, sobre todo lo que ocupa más en español: los botones del final del recap, las filas del top y las tarjetas que se comparten.
+- Un recap guardado como playlist en inglés se busca por su nombre: guardarlo otra vez en español crea una segunda playlist.
+
 ## 25 de diciembre de 2026 · `chore/prerelease-0.1.5`: versión 0.1.5 para probar la fase 2 (Claude Code)
 
 ### Punto de partida

@@ -1,6 +1,10 @@
 package com.stash.core.data.musicbrainz
 
 import com.google.common.truth.Truth.assertThat
+import com.stash.core.data.source.NO_CACHE
+import com.stash.core.data.source.TEST_USER_AGENT
+import com.stash.core.data.source.TestVersion
+import com.stash.core.data.source.openGate
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -17,9 +21,9 @@ class MusicBrainzLookupCallsTest {
 
     @Before fun setUp() {
         server.start()
-        client = MusicBrainzClientImpl(OkHttpClient()).apply {
+        client = MusicBrainzClientImpl(OkHttpClient(), TestVersion, NO_CACHE).apply {
             base = server.url("/").toString()
-            minIntervalMs = 0L
+            gate = openGate()
             busyRetryMs = 0L
         }
     }
@@ -64,6 +68,21 @@ class MusicBrainzLookupCallsTest {
         assertThat(rels.toString()).contains("discogs.com/master/38722")
         server.takeRequest()
         assertThat(server.takeRequest().path).isEqualTo("/release-group/f6a4b0a1-5a0d-3a61-bb8b-57b8f1a2c7e6?inc=url-rels&fmt=json")
+    }
+
+    @Test fun `it asks under the app's own name`() = runTest {
+        server.enqueue(MockResponse().setBody(groups))
+        client.searchReleaseGroups("The Beatles", "Abbey Road")
+        assertThat(server.takeRequest().getHeader("User-Agent")).isEqualTo(TEST_USER_AGENT)
+    }
+
+    @Test fun `a MusicBrainz that keeps failing isn't asked any more`() = runTest {
+        client.gate = openGate(failures = 2)
+        repeat(2) { server.enqueue(MockResponse().setResponseCode(500)) }
+        repeat(2) { assertThat(client.browseReleases("rg")).isNull() }
+        assertThat(client.browseReleases("rg")).isNull()
+        assertThat(client.lookupUrlRels("artist")).isNull()
+        assertThat(server.requestCount).isEqualTo(2)
     }
 
     @Test fun `the search asks for the album and the artist by phrase`() = runTest {

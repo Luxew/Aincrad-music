@@ -13,6 +13,7 @@ import com.stash.core.model.PlayerState
 import com.stash.core.model.Track
 import com.stash.feature.listening.FakeHistory
 import com.stash.feature.listening.FakeHistory.Companion.TODAY
+import com.stash.feature.listening.TestWords
 import com.stash.feature.listening.SONG_NEEDS_CONNECTION
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -39,6 +40,8 @@ import kotlin.random.Random
 /** Top: kinds, ranges, ranked rows with time, and Play / Shuffle / tap. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TopViewModelTest {
+
+    private val en = TestWords.english()
 
     private val player = mockk<PlayerRepository>(relaxed = true).also {
         MutableStateFlow(PlayerState()).let { s -> every { it.playerState } returns s; every { it.shownState } returns s }
@@ -118,15 +121,15 @@ class TopViewModelTest {
         val start = slot<Int>()
         coEvery { player.setQueue(capture(queue), capture(start), any()) } returns Unit
 
-        vm.play(); advanceUntilIdle()
+        vm.play(en); advanceUntilIdle()
         assertThat(queue.captured.map { it.id }).containsExactly(1L, 2L, 3L).inOrder()
         assertThat(start.captured).isEqualTo(0)
         coVerify { player.setQueue(any(), any(), PlaybackSource.Listening("Top songs · 30 days")) }
 
-        vm.playFrom(3L); advanceUntilIdle()
+        vm.playFrom(3L, en); advanceUntilIdle()
         assertThat(start.captured).isEqualTo(2)
 
-        vm.shuffle(); advanceUntilIdle()
+        vm.shuffle(en); advanceUntilIdle()
         assertThat(queue.captured.map { it.id }).containsExactly(1L, 2L, 3L)
         assertThat(queue.captured.map { it.id }).isEqualTo(listOf(1L, 2L, 3L).shuffled(Random(7)))
         assertThat(start.captured).isEqualTo(0)
@@ -135,7 +138,7 @@ class TopViewModelTest {
     @Test fun `a tap on a song that has left the list plays nothing`() = runTest {
         val vm = viewModel(library())
         advanceUntilIdle()
-        vm.playFrom(999L); advanceUntilIdle()
+        vm.playFrom(999L, en); advanceUntilIdle()
         coVerify(exactly = 0) { player.setQueue(any(), any(), any()) }
     }
 
@@ -163,7 +166,7 @@ class TopViewModelTest {
     @Test fun `Play does nothing on artists`() = runTest {
         val vm = viewModel(library(), mapOf(TopViewModel.ARG_KIND to "artists"))
         advanceUntilIdle()
-        vm.play(); advanceUntilIdle()
+        vm.play(en); advanceUntilIdle()
         coVerify(exactly = 0) { player.setQueue(any(), any(), any()) }
     }
 
@@ -171,10 +174,10 @@ class TopViewModelTest {
         every { connectivity.isConnected() } returns false
         val vm = viewModel(library())
         advanceUntilIdle()
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<Int>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { messages += it } }
         runCurrent()
-        vm.playFrom(1L); advanceUntilIdle()
+        vm.playFrom(1L, en); advanceUntilIdle()
         assertThat(messages).containsExactly(SONG_NEEDS_CONNECTION)
         coVerify(exactly = 0) { player.setQueue(any(), any(), any()) }
     }

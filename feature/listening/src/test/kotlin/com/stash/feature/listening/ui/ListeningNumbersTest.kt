@@ -82,6 +82,13 @@ class ListeningNumbersTest {
         assertThat(listenTimeParts("0 min")).containsExactly("0" to "min")
     }
 
+    @Test fun `a number keeps its separator, whatever the language groups with`() {
+        assertThat(listenTimeParts("1.234 h 5 min")).containsExactly("1.234" to "h", "5" to "min").inOrder()
+        assertThat(listenTimeParts("12\u00A0345 h")).containsExactly("12\u00A0345" to "h")
+        assertThat(listenTimeParts("12\u202F345 h")).containsExactly("12\u202F345" to "h")
+        assertThat(listenTimeParts("12’345 h")).containsExactly("12’345" to "h")
+    }
+
     @Test fun `text without a number comes back whole`() {
         assertThat(listenTimeParts("soon")).containsExactly("" to "soon")
         assertThat(listenTimeParts("")).containsExactly("" to "")

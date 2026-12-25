@@ -52,13 +52,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,11 +70,14 @@ import com.stash.core.data.listening.DayRange
 import com.stash.core.ui.theme.Inter
 import com.stash.core.ui.theme.SpaceGrotesk
 import com.stash.feature.listening.ListeningLabels
+import com.stash.feature.listening.ListeningLabels.capitalized
+import com.stash.feature.listening.ListeningWords
+import com.stash.feature.listening.R
+import com.stash.feature.listening.listeningWords
 import com.stash.feature.listening.ui.charts.ListeningClock
 import com.stash.feature.listening.ui.genrePercent
 import java.time.LocalDate
 import java.time.temporal.WeekFields
-import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlin.math.ceil
 
@@ -247,15 +251,19 @@ private fun ThinBar(fraction: Float, color: Color, modifier: Modifier = Modifier
     }
 }
 
-private fun plays(n: Int) = ListeningLabels.plays(n)
-
 /** "7 plays · about 10 min" when the time is partly estimated (the Minutes card's rule), else exact. */
-internal fun playsAndTime(plays: Int, listenedMs: Long, estimated: Boolean): String =
-    if (listenedMs <= 0) ListeningLabels.plays(plays)
-    else "${ListeningLabels.plays(plays)} · ${if (estimated) "about " else ""}${ListeningLabels.listenTime(listenedMs)}"
+internal fun playsAndTime(plays: Int, listenedMs: Long, estimated: Boolean, words: ListeningWords): String {
+    val count = ListeningLabels.plays(plays, words)
+    if (listenedMs <= 0) return count
+    return "$count · ${ListeningLabels.aboutTime(ListeningLabels.listenTime(listenedMs, words), estimated, words)}"
+}
 
-/** "28 plays · about 1 h 36 min" (the same rule). */
-internal fun daySummary(plays: Int, listenedMs: Long, estimated: Boolean): String = playsAndTime(plays, listenedMs, estimated)
+/** [text] with its first [part] in [style]: the number inside a sentence, wherever the language puts it. */
+private fun highlighted(text: String, part: String, style: SpanStyle): AnnotatedString = buildAnnotatedString {
+    append(text)
+    val at = text.indexOf(part)
+    if (at >= 0) addStyle(style, at, at + part.length)
+}
 
 // ── The cards ───────────────────────────────────────────────────────────────
 
@@ -266,7 +274,7 @@ internal fun daySummary(plays: Int, listenedMs: Long, estimated: Boolean): Strin
 @Composable
 internal fun RecapCardContent(
     card: RecapCard,
-    period: RecapPeriod,
+    title: RecapTitle,
     colors: CardColors,
     mode: CardMode,
     quizAnswer: Int?,
@@ -275,7 +283,7 @@ internal fun RecapCardContent(
 ) {
     Column(modifier.fillMaxSize()) {
         when (card) {
-            is RecapCard.Intro -> IntroCard(card, period, colors, mode)
+            is RecapCard.Intro -> IntroCard(card, title.period, colors, mode)
             is RecapCard.Minutes -> MinutesCard(card, colors, mode)
             is RecapCard.Genres -> GenresCard(card, colors, mode)
             is RecapCard.TopArtist -> TopArtistCard(card, colors, mode)
@@ -287,7 +295,7 @@ internal fun RecapCardContent(
             is RecapCard.Clock -> ClockCard(card, colors, mode)
             is RecapCard.Streak -> StreakCard(card, colors, mode)
             is RecapCard.Discoveries -> DiscoveriesCard(card, colors, mode)
-            is RecapCard.Summary -> SummaryPoster(card, period, colors, mode)
+            is RecapCard.Summary -> SummaryPoster(card, title, colors, mode)
         }
     }
 }
@@ -296,21 +304,22 @@ internal fun RecapCardContent(
 private fun ColumnScope.IntroCard(card: RecapCard.Intro, period: RecapPeriod, colors: CardColors, mode: CardMode) {
     val count = countUp(card.plays, mode, delayMs = 500)
     val voice = LocalRecapVoice.current
+    val words = listeningWords()
     Spacer(Modifier.weight(1f))
     Text(
-        "${period.headline()}.",
+        "${period.headline(words)}.",
         style = RecapType.big.copy(fontSize = 64.sp, lineHeight = 66.sp),
         color = RecapInk.primary,
         modifier = Modifier.rise(appear(mode, 0)),
     )
     if (period is RecapPeriod.WeekOf) {
-        Text(period.name(), style = RecapType.body, color = RecapInk.secondary, modifier = Modifier.rise(appear(mode, 150)))
+        Text(period.name(words), style = RecapType.body, color = RecapInk.secondary, modifier = Modifier.rise(appear(mode, 150)))
     }
     Spacer(Modifier.height(28.dp))
-    Column(Modifier.rise(appear(mode, 350)).clearAndSetSemantics { contentDescription = voice.introSentence(card.plays) }) {
-        Text(voice.introLead, style = RecapType.body.copy(fontSize = 22.sp), color = RecapInk.secondary)
-        Text("%,d".format(count), style = RecapType.huge, color = colors.accent, maxLines = 1)
-        Text("times.", style = RecapType.body.copy(fontSize = 22.sp), color = RecapInk.secondary)
+    Column(Modifier.rise(appear(mode, 350)).clearAndSetSemantics { contentDescription = voice.introSentence(card.plays, words) }) {
+        Text(words.text(voice.introLead), style = RecapType.body.copy(fontSize = 22.sp), color = RecapInk.secondary)
+        Text(words.number(count.toLong()), style = RecapType.huge, color = colors.accent, maxLines = 1)
+        Text(words.text(R.string.recap_intro_times), style = RecapType.body.copy(fontSize = 22.sp), color = RecapInk.secondary)
     }
     Spacer(Modifier.weight(1f))
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -320,7 +329,7 @@ private fun ColumnScope.IntroCard(card: RecapCard.Intro, period: RecapPeriod, co
     }
     voice.credit?.let { credit ->
         Spacer(Modifier.height(14.dp))
-        Text(credit, style = RecapType.small, color = RecapInk.tertiary, modifier = Modifier.rise(appear(mode, 1_400)))
+        Text(words.text(credit), style = RecapType.small, color = RecapInk.tertiary, modifier = Modifier.rise(appear(mode, 1_400)))
     }
     Spacer(Modifier.height(8.dp))
 }
@@ -328,18 +337,22 @@ private fun ColumnScope.IntroCard(card: RecapCard.Intro, period: RecapPeriod, co
 @Composable
 private fun ColumnScope.MinutesCard(card: RecapCard.Minutes, colors: CardColors, mode: CardMode) {
     val value = countUp(card.big.value, mode, delayMs = 300)
+    val words = listeningWords()
+    val lead = words.text(if (card.estimated) R.string.recap_minutes_lead_about else R.string.recap_minutes_lead)
+    val unit = words.count(card.big.unit.unit, card.big.value)
+    val comparison = card.translation.text(words)
     Spacer(Modifier.weight(1f))
     Column(
         Modifier.clearAndSetSemantics {
-            contentDescription = "You listened for ${if (card.estimated) "about " else ""}${card.big.value} ${card.big.unit}. ${card.translation}"
+            contentDescription = "$lead ${words.number(card.big.value.toLong())} $unit. $comparison"
         },
     ) {
-        Eyebrow(if (card.estimated) "You listened for about" else "You listened for", Modifier.rise(appear(mode, 0)))
+        Eyebrow(lead, Modifier.rise(appear(mode, 0)))
         Spacer(Modifier.height(4.dp))
-        Text("%,d".format(value), style = RecapType.huge.copy(fontSize = 136.sp, lineHeight = 132.sp), color = colors.accent, maxLines = 1)
-        Text(card.big.unit, style = RecapType.statement.copy(fontSize = 40.sp), color = RecapInk.primary)
+        Text(words.number(value.toLong()), style = RecapType.huge.copy(fontSize = 136.sp, lineHeight = 132.sp), color = colors.accent, maxLines = 1)
+        Text(unit, style = RecapType.statement.copy(fontSize = 40.sp), color = RecapInk.primary)
         Spacer(Modifier.height(28.dp))
-        Text(card.translation, style = RecapType.body.copy(fontSize = 21.sp, lineHeight = 28.sp), color = RecapInk.secondary, modifier = Modifier.rise(appear(mode, 1_200)))
+        Text(comparison, style = RecapType.body.copy(fontSize = 21.sp, lineHeight = 28.sp), color = RecapInk.secondary, modifier = Modifier.rise(appear(mode, 1_200)))
     }
     Spacer(Modifier.weight(1.3f))
 }
@@ -347,12 +360,15 @@ private fun ColumnScope.MinutesCard(card: RecapCard.Minutes, colors: CardColors,
 @Composable
 private fun ColumnScope.GenresCard(card: RecapCard.Genres, colors: CardColors, mode: CardMode) {
     val top = card.genres.maxOfOrNull { it.share } ?: 1.0
+    val words = listeningWords()
     Spacer(Modifier.weight(1f))
-    Eyebrow("Your top genres", Modifier.rise(appear(mode, 0)))
+    Eyebrow(words.text(R.string.recap_top_genres), Modifier.rise(appear(mode, 0)))
     Spacer(Modifier.height(22.dp))
     card.genres.forEachIndexed { i, g ->
         val p = appear(mode, 250L + i * 260)
-        Column(Modifier.rise(p).clearAndSetSemantics { contentDescription = "Number ${i + 1}, ${g.name}, ${genrePercent(g.share)} of your listening" }) {
+        val percent = genrePercent(g.share, words)
+        val spoken = "${words.text(R.string.listening_rank_spoken, i + 1)}, ${words.text(R.string.listening_genre_spoken, g.name, percent)}"
+        Column(Modifier.rise(p).clearAndSetSemantics { contentDescription = spoken }) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     g.name,
@@ -363,7 +379,7 @@ private fun ColumnScope.GenresCard(card: RecapCard.Genres, colors: CardColors, m
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(Modifier.width(10.dp))
-                Text(genrePercent(g.share), style = RecapType.name, color = if (i == 0) colors.accent else RecapInk.secondary)
+                Text(percent, style = RecapType.name, color = if (i == 0) colors.accent else RecapInk.secondary)
             }
             Spacer(Modifier.height(10.dp))
             ThinBar((g.share / top).toFloat() * p, if (i == 0) colors.accent else colors.accent.copy(alpha = 0.55f))
@@ -371,14 +387,16 @@ private fun ColumnScope.GenresCard(card: RecapCard.Genres, colors: CardColors, m
         Spacer(Modifier.height(26.dp))
     }
     Spacer(Modifier.weight(1f))
-    Text("Share of your listening time · Genres from Last.fm", style = RecapType.small, color = RecapInk.tertiary)
+    Text(words.text(R.string.listening_genres_credit, card.source), style = RecapType.small, color = RecapInk.tertiary)
 }
 
 @Composable
 private fun ColumnScope.TopArtistCard(card: RecapCard.TopArtist, colors: CardColors, mode: CardMode) {
     val photo = appear(mode, 0, 700)
+    val words = listeningWords()
+    val daysOf = words.text(R.string.recap_top_artist_days_of, card.daysPlayed, card.daysInPeriod)
     Spacer(Modifier.weight(0.7f))
-    Eyebrow("Your top artist", Modifier.rise(appear(mode, 0)))
+    Eyebrow(words.text(R.string.recap_top_artist), Modifier.rise(appear(mode, 0)))
     Spacer(Modifier.height(18.dp))
     RecapArt(
         card.artist.art(), 156.dp, CircleShape,
@@ -396,11 +414,11 @@ private fun ColumnScope.TopArtistCard(card: RecapCard.TopArtist, colors: CardCol
     )
     Spacer(Modifier.height(8.dp))
     Text(
-        buildAnnotatedString {
-            append("You played them on ")
-            withStyle(SpanStyle(color = RecapInk.primary, fontWeight = FontWeight.SemiBold)) { append("${card.daysPlayed} of ${card.daysInPeriod}") }
-            append(" days")
-        },
+        highlighted(
+            words.text(R.string.recap_top_artist_days, daysOf),
+            daysOf,
+            SpanStyle(color = RecapInk.primary, fontWeight = FontWeight.SemiBold),
+        ),
         style = RecapType.body,
         color = RecapInk.secondary,
         modifier = Modifier.rise(appear(mode, 500)),
@@ -409,7 +427,7 @@ private fun ColumnScope.TopArtistCard(card: RecapCard.TopArtist, colors: CardCol
     DayDots(card.grid, card.playedDays, card.today, colors.accent, appear(mode, 700, 900))
     Spacer(Modifier.height(16.dp))
     Text(
-        playsAndTime(card.artist.plays, card.artist.listenedMs, card.estimated),
+        playsAndTime(card.artist.plays, card.artist.listenedMs, card.estimated, words),
         style = RecapType.small,
         color = RecapInk.tertiary,
         modifier = Modifier.rise(appear(mode, 900)),
@@ -424,7 +442,8 @@ private fun ColumnScope.TopArtistCard(card: RecapCard.TopArtist, colors: CardCol
  */
 @Composable
 internal fun DayDots(grid: DayRange, played: Set<Long>, today: Long, accent: Color, reveal: Float) {
-    val firstDow = remember { WeekFields.of(Locale.getDefault()).firstDayOfWeek }
+    val locale = listeningWords().locale
+    val firstDow = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
     val start = LocalDate.ofEpochDay(grid.fromDay)
     val offset = ((start.dayOfWeek.value - firstDow.value) + 7) % 7
     val cells = offset + grid.length.toInt()
@@ -457,7 +476,7 @@ internal fun DayDots(grid: DayRange, played: Set<Long>, today: Long, accent: Col
 @Composable
 private fun ColumnScope.TopArtistsCard(card: RecapCard.TopArtists, colors: CardColors, mode: CardMode) {
     Spacer(Modifier.weight(0.8f))
-    Eyebrow("Your top artists", Modifier.rise(appear(mode, 0)))
+    Eyebrow(stringResource(R.string.recap_top_artists), Modifier.rise(appear(mode, 0)))
     Spacer(Modifier.height(20.dp))
     val n = card.artists.size
     card.artists.forEachIndexed { i, a ->
@@ -467,7 +486,7 @@ private fun ColumnScope.TopArtistsCard(card: RecapCard.TopArtists, colors: CardC
             rank = i + 1,
             title = a.name,
             subtitle = null,
-            trailing = plays(a.plays),
+            trailing = ListeningLabels.playsShort(a.plays, listeningWords()),
             art = { RecapArt(a.art(), if (i == 0) 60.dp else 50.dp, CircleShape, glyph = Icons.Rounded.Person) },
             colors = colors,
             modifier = Modifier.rise(p),
@@ -480,7 +499,7 @@ private fun ColumnScope.TopArtistsCard(card: RecapCard.TopArtists, colors: CardC
 @Composable
 private fun ColumnScope.TopSongsCard(card: RecapCard.TopSongs, colors: CardColors, mode: CardMode) {
     Spacer(Modifier.weight(0.8f))
-    Eyebrow("Your top songs", Modifier.rise(appear(mode, 0)))
+    Eyebrow(stringResource(R.string.recap_top_songs), Modifier.rise(appear(mode, 0)))
     Spacer(Modifier.height(20.dp))
     val n = card.songs.size
     card.songs.forEachIndexed { i, s ->
@@ -489,7 +508,7 @@ private fun ColumnScope.TopSongsCard(card: RecapCard.TopSongs, colors: CardColor
             rank = i + 1,
             title = s.displayTitle,
             subtitle = s.track.artist,
-            trailing = plays(s.plays),
+            trailing = ListeningLabels.playsShort(s.plays, listeningWords()),
             art = { RecapArt(s.art(), if (i == 0) 60.dp else 50.dp, RoundedCornerShape(8.dp)) },
             colors = colors,
             modifier = Modifier.rise(p),
@@ -508,10 +527,11 @@ private fun ColumnScope.QuizCard(
     onAnswer: (Int) -> Unit,
 ) {
     val answered = answer != null && answer >= 0
+    val words = listeningWords()
     Spacer(Modifier.weight(0.7f))
-    Eyebrow("Quick question", Modifier.rise(appear(mode, 0)))
+    Eyebrow(words.text(R.string.recap_quiz_eyebrow), Modifier.rise(appear(mode, 0)))
     Spacer(Modifier.height(8.dp))
-    Text("Which song did you play the most?", style = RecapType.statement, color = RecapInk.primary, modifier = Modifier.rise(appear(mode, 120)))
+    Text(words.text(R.string.recap_quiz_question), style = RecapType.statement, color = RecapInk.primary, modifier = Modifier.rise(appear(mode, 120)))
     Spacer(Modifier.height(24.dp))
     card.options.forEachIndexed { i, song ->
         val correct = i == card.correctIndex
@@ -537,11 +557,15 @@ private fun ColumnScope.QuizCard(
                 .border(BorderStroke(if (revealed && correct) 2.dp else 1.dp, border), RoundedCornerShape(16.dp))
                 .then(if (!revealed && !mode.share) Modifier.clickable { onAnswer(i) } else Modifier)
                 .semantics(mergeDescendants = true) {
-                    contentDescription = buildString {
-                        append("${song.displayTitle} by ${song.track.artist}")
-                        if (revealed && correct) append(", your number one")
-                        else if (picked) append(", your pick")
-                    }
+                    contentDescription = words.text(
+                        when {
+                            revealed && correct -> R.string.recap_quiz_option_number_one
+                            picked -> R.string.recap_quiz_option_picked
+                            else -> R.string.recap_quiz_option
+                        },
+                        song.displayTitle,
+                        song.track.artist,
+                    )
                 }
                 .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -568,9 +592,9 @@ private fun ColumnScope.QuizCard(
     Text(
         text = when {
             answer == null -> ""
-            answered && answer == card.correctIndex -> "You got it."
-            answered -> "Not quite. It was ${card.options[card.correctIndex].displayTitle}."
-            else -> "It was ${card.options[card.correctIndex].displayTitle}."
+            answered && answer == card.correctIndex -> words.text(R.string.recap_quiz_right)
+            answered -> words.text(R.string.recap_quiz_wrong, card.options[card.correctIndex].displayTitle)
+            else -> words.text(R.string.recap_quiz_skipped, card.options[card.correctIndex].displayTitle)
         },
         style = RecapType.name,
         color = RecapInk.primary,
@@ -584,8 +608,9 @@ private fun ColumnScope.QuizCard(
 @Composable
 private fun ColumnScope.TopSongCard(card: RecapCard.TopSong, colors: CardColors, mode: CardMode) {
     val cover = appear(mode, 150, 800)
+    val words = listeningWords()
     Spacer(Modifier.weight(0.6f))
-    Eyebrow("Your #1 song", Modifier.rise(appear(mode, 0)))
+    Eyebrow(words.text(R.string.recap_top_song), Modifier.rise(appear(mode, 0)))
     Spacer(Modifier.height(18.dp))
     RecapArt(
         card.song.art(), 232.dp, RoundedCornerShape(16.dp),
@@ -603,23 +628,28 @@ private fun ColumnScope.TopSongCard(card: RecapCard.TopSong, colors: CardColors,
     Text(card.song.track.artist, style = RecapType.body, color = RecapInk.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.rise(appear(mode, 800)))
     Spacer(Modifier.height(14.dp))
     Column(Modifier.rise(appear(mode, 1_100))) {
-        Text(playsAndTime(card.song.plays, card.song.listenedMs, card.estimated), style = RecapType.name.copy(fontSize = 17.sp), color = colors.accent)
+        Text(playsAndTime(card.song.plays, card.song.listenedMs, card.estimated, words), style = RecapType.name.copy(fontSize = 17.sp), color = colors.accent)
         card.firstListen?.let { f ->
             Spacer(Modifier.height(4.dp))
-            Text("First played ${firstPlayed(f)}", style = RecapType.small, color = RecapInk.tertiary)
+            Text(firstPlayed(f), style = RecapType.small, color = RecapInk.tertiary)
         }
     }
     Spacer(Modifier.weight(1f))
 }
 
-/** "Oct 2 at 8:11 PM" (+ year outside this one), in the phone's 12/24-hour style. */
+/** "First played Oct 2 at 8:11 PM" (+ year outside this one), in the phone's 12/24-hour style. */
 @Composable
 private fun firstPlayed(f: FirstListen): String {
     val context = androidx.compose.ui.platform.LocalContext.current
     val use24 = remember(context) { android.text.format.DateFormat.is24HourFormat(context) }
     val today = remember { LocalDate.now().toEpochDay() }
     val day = f.localDay ?: java.time.Instant.ofEpochMilli(f.startedAt).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay()
-    return "${ListeningLabels.shortDay(day, today)} at ${ListeningLabels.timeOfDay(f.localMinute, f.startedAt, use24)}"
+    val words = listeningWords()
+    return words.text(
+        R.string.recap_first_played,
+        ListeningLabels.shortDay(day, today, words),
+        ListeningLabels.timeOfDay(f.localMinute, f.startedAt, use24, words),
+    )
 }
 
 @Composable
@@ -627,10 +657,16 @@ private fun ColumnScope.OnRepeatCard(card: RecapCard.OnRepeat, colors: CardColor
     val o = card.obsession
     val count = countUp(o.plays, mode, delayMs = 700)
     val today = remember { LocalDate.now().toEpochDay() }
+    val words = listeningWords()
     Spacer(Modifier.weight(1f))
-    Eyebrow("On repeat", Modifier.rise(appear(mode, 0)))
+    Eyebrow(words.text(R.string.listening_highlight_on_repeat), Modifier.rise(appear(mode, 0)))
     Spacer(Modifier.height(10.dp))
-    Text("On ${ListeningLabels.shortDay(o.day, today)} you played", style = RecapType.body.copy(fontSize = 22.sp), color = RecapInk.secondary, modifier = Modifier.rise(appear(mode, 150)))
+    Text(
+        words.text(R.string.recap_on_repeat_day, ListeningLabels.shortDay(o.day, today, words)),
+        style = RecapType.body.copy(fontSize = 22.sp),
+        color = RecapInk.secondary,
+        modifier = Modifier.rise(appear(mode, 150)),
+    )
     Spacer(Modifier.height(16.dp))
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.rise(appear(mode, 350))) {
         RecapArt((o.track.albumArtPath ?: o.track.albumArtUrl)?.let(::ArtModel), 72.dp, RoundedCornerShape(12.dp))
@@ -642,7 +678,7 @@ private fun ColumnScope.OnRepeatCard(card: RecapCard.OnRepeat, colors: CardColor
     }
     Spacer(Modifier.height(10.dp))
     Text("$count", style = RecapType.huge.copy(fontSize = 136.sp, lineHeight = 132.sp), color = colors.accent)
-    Text("times in one day.", style = RecapType.statement.copy(fontSize = 30.sp), color = RecapInk.primary)
+    Text(words.text(R.string.recap_on_repeat_times), style = RecapType.statement.copy(fontSize = 30.sp), color = RecapInk.primary)
     Spacer(Modifier.weight(1.2f))
 }
 
@@ -650,18 +686,22 @@ private fun ColumnScope.OnRepeatCard(card: RecapCard.OnRepeat, colors: CardColor
 private fun ColumnScope.ClockCard(card: RecapCard.Clock, colors: CardColors, mode: CardMode) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val use24 = remember(context) { android.text.format.DateFormat.is24HourFormat(context) }
-    val labels = remember(use24) { listOf(0, 6, 12, 18).map { ListeningLabels.hour(it, use24) } }
-    val peak = ListeningLabels.hour(card.peakHour, use24)
+    val words = listeningWords()
+    val labels = remember(use24, words) { listOf(0, 6, 12, 18).map { ListeningLabels.hour(it, use24, words) } }
+    val peak = ListeningLabels.hour(card.peakHour, use24, words)
+    val kind = words.text(card.label.kind.title)
+    val line = card.label.line(words)
     Spacer(Modifier.weight(0.6f))
-    Eyebrow("When you listen", Modifier.rise(appear(mode, 0)))
+    Eyebrow(words.text(R.string.listening_clock_title), Modifier.rise(appear(mode, 0)))
     Spacer(Modifier.height(6.dp))
-    Text(card.label.title, style = RecapType.statement.copy(fontSize = 44.sp, lineHeight = 48.sp), color = RecapInk.primary, modifier = Modifier.rise(appear(mode, 150)))
+    Text(kind, style = RecapType.statement.copy(fontSize = 44.sp, lineHeight = 48.sp), color = RecapInk.primary, modifier = Modifier.rise(appear(mode, 150)))
     Spacer(Modifier.height(6.dp))
     Text(
-        buildAnnotatedString {
-            withStyle(SpanStyle(color = colors.accent, fontWeight = FontWeight.SemiBold)) { append("${card.label.percent}%") }
-            append(card.label.line.removePrefix("${card.label.percent}%"))
-        },
+        highlighted(
+            line,
+            words.text(R.string.listening_percent, card.label.percent),
+            SpanStyle(color = colors.accent, fontWeight = FontWeight.SemiBold),
+        ),
         style = RecapType.body,
         color = RecapInk.secondary,
         modifier = Modifier.rise(appear(mode, 300)),
@@ -674,9 +714,13 @@ private fun ColumnScope.ClockCard(card: RecapCard.Clock, colors: CardColors, mod
         hourly = card.hourly.map { (it * shown).toInt() },
         peakHour = card.peakHour,
         hourLabels = labels,
-        centerTop = "Peak",
+        centerTop = words.text(R.string.listening_clock_peak),
         centerValue = peak,
-        summary = "Listening clock. You listen most around $peak. ${card.label.title}: ${card.label.line}.",
+        summary = listOf(
+            words.text(R.string.listening_clock_spoken),
+            words.text(R.string.listening_clock_spoken_peak, peak),
+            "$kind: $line.",
+        ).joinToString(" "),
         modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth().align(Alignment.CenterHorizontally),
     )
     }
@@ -685,16 +729,17 @@ private fun ColumnScope.ClockCard(card: RecapCard.Clock, colors: CardColors, mod
 
 @Composable
 private fun ColumnScope.StreakCard(card: RecapCard.Streak, colors: CardColors, mode: CardMode) {
+    val words = listeningWords()
     Spacer(Modifier.weight(1f))
     card.longest?.let { s ->
         val n = countUp(s.days, mode, delayMs = 300)
-        Eyebrow("Your longest streak", Modifier.rise(appear(mode, 0)))
+        Eyebrow(words.text(R.string.recap_streak_longest), Modifier.rise(appear(mode, 0)))
         Row(verticalAlignment = Alignment.Bottom) {
             Text("$n", style = RecapType.huge, color = colors.accent)
             Spacer(Modifier.width(12.dp))
-            Text("days in a row", style = RecapType.statement.copy(fontSize = 28.sp), color = RecapInk.primary, modifier = Modifier.padding(bottom = 18.dp))
+            Text(words.text(R.string.recap_streak_days), style = RecapType.statement.copy(fontSize = 28.sp), color = RecapInk.primary, modifier = Modifier.padding(bottom = 18.dp))
         }
-        Text(ListeningLabels.rangeCaption(s.fromDay, s.toDay, card.today), style = RecapType.small, color = RecapInk.tertiary)
+        Text(ListeningLabels.rangeCaption(s.fromDay, s.toDay, card.today, words), style = RecapType.small, color = RecapInk.tertiary)
         if (card.busiest != null) {
             Spacer(Modifier.height(30.dp))
             Box(Modifier.fillMaxWidth().height(1.dp).background(RecapInk.faint))
@@ -703,37 +748,41 @@ private fun ColumnScope.StreakCard(card: RecapCard.Streak, colors: CardColors, m
     }
     card.busiest?.let { b ->
         Column(Modifier.rise(appear(mode, if (card.longest != null) 700 else 0))) {
-            Eyebrow("Your busiest day")
+            Eyebrow(words.text(R.string.recap_busiest_day))
             Spacer(Modifier.height(6.dp))
-            Text(ListeningLabels.absoluteDay(b.day, card.today), style = RecapType.statement, color = RecapInk.primary)
+            Text(
+                ListeningLabels.absoluteDay(b.day, card.today, words).capitalized(words.locale),
+                style = RecapType.statement,
+                color = RecapInk.primary,
+            )
             Spacer(Modifier.height(6.dp))
-            Text(daySummary(b.plays, b.listenedMs, card.estimated), style = RecapType.body, color = RecapInk.secondary)
+            Text(playsAndTime(b.plays, b.listenedMs, card.estimated, words), style = RecapType.body, color = RecapInk.secondary)
             card.busiestSong?.let { s ->
                 Spacer(Modifier.height(18.dp))
-                Text("Most played that day", style = RecapType.small, color = RecapInk.tertiary)
+                Text(words.text(R.string.recap_busiest_day_top), style = RecapType.small, color = RecapInk.tertiary)
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RecapArt(s.art(), 48.dp, RoundedCornerShape(8.dp))
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(s.displayTitle, style = RecapType.name.copy(fontSize = 17.sp), color = RecapInk.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(ListeningLabels.times(s.plays), style = RecapType.small, color = RecapInk.tertiary)
+                        Text(ListeningLabels.times(s.plays, words), style = RecapType.small, color = RecapInk.tertiary)
                     }
                 }
             }
             // The day's song was already an earlier card's hero: the day's top songs as covers.
             if (card.busiestSong == null && card.dayTop.isNotEmpty()) {
                 Spacer(Modifier.height(18.dp))
-                Text("Most played that day", style = RecapType.small, color = RecapInk.tertiary)
+                Text(words.text(R.string.recap_busiest_day_top), style = RecapType.small, color = RecapInk.tertiary)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     card.dayTop.forEach { s ->
                         Column(Modifier.width(76.dp).semantics(mergeDescendants = true) {
-                            contentDescription = "${s.displayTitle}, ${ListeningLabels.times(s.plays)}"
+                            contentDescription = "${s.displayTitle}, ${ListeningLabels.times(s.plays, words)}"
                         }) {
                             RecapArt(s.art(), 76.dp, RoundedCornerShape(10.dp))
                             Spacer(Modifier.height(6.dp))
-                            Text(ListeningLabels.times(s.plays), style = RecapType.small, color = RecapInk.secondary, maxLines = 1)
+                            Text(ListeningLabels.times(s.plays, words), style = RecapType.small, color = RecapInk.secondary, maxLines = 1)
                         }
                     }
                 }
@@ -746,14 +795,15 @@ private fun ColumnScope.StreakCard(card: RecapCard.Streak, colors: CardColors, m
 @Composable
 private fun ColumnScope.DiscoveriesCard(card: RecapCard.Discoveries, colors: CardColors, mode: CardMode) {
     val n = countUp(card.newSongs, mode, delayMs = 300)
+    val words = listeningWords()
     Spacer(Modifier.weight(1f))
-    Eyebrow("New to you", Modifier.rise(appear(mode, 0)))
+    Eyebrow(words.text(R.string.listening_highlight_new), Modifier.rise(appear(mode, 0)))
     Text("$n", style = RecapType.huge, color = colors.accent)
-    Text(if (card.newSongs == 1) "new song found" else "new songs found", style = RecapType.statement, color = RecapInk.primary)
+    Text(words.count(R.plurals.recap_new_songs, card.newSongs), style = RecapType.statement, color = RecapInk.primary)
     card.best?.let { s ->
         Spacer(Modifier.height(34.dp))
         Column(Modifier.rise(appear(mode, 1_000))) {
-            Eyebrow("Best find")
+            Eyebrow(words.text(R.string.recap_best_find))
             Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 RecapArt(s.art(), 60.dp, RoundedCornerShape(10.dp))
@@ -763,7 +813,7 @@ private fun ColumnScope.DiscoveriesCard(card: RecapCard.Discoveries, colors: Car
                     Text(s.track.artist, style = RecapType.small, color = RecapInk.tertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Spacer(Modifier.width(10.dp))
-                Text(plays(s.plays), style = RecapType.small, color = RecapInk.secondary)
+                Text(ListeningLabels.playsShort(s.plays, words), style = RecapType.small, color = RecapInk.secondary)
             }
         }
     }
@@ -775,18 +825,19 @@ private fun ColumnScope.DiscoveriesCard(card: RecapCard.Discoveries, colors: Car
  * the top genre and the clock label. On screen and in the share image alike.
  */
 @Composable
-private fun ColumnScope.SummaryPoster(card: RecapCard.Summary, period: RecapPeriod, colors: CardColors, mode: CardMode) {
+private fun ColumnScope.SummaryPoster(card: RecapCard.Summary, title: RecapTitle, colors: CardColors, mode: CardMode) {
+    val words = listeningWords()
     val big = RecapDeck.bigTime(card.listenedMs)
     val value = countUp(big.value, mode, delayMs = 200)
     Spacer(Modifier.weight(0.5f))
-    Text(card.title, style = RecapType.statement.copy(fontSize = 28.sp, lineHeight = 32.sp), color = RecapInk.primary, maxLines = 2)
+    Text(title.text(words), style = RecapType.statement.copy(fontSize = 28.sp, lineHeight = 32.sp), color = RecapInk.primary, maxLines = 2)
     Spacer(Modifier.height(14.dp))
-    if (card.estimated) Text("About", style = RecapType.small, color = RecapInk.tertiary)
+    if (card.estimated) Text(words.text(R.string.recap_summary_about), style = RecapType.small, color = RecapInk.tertiary)
     Row(verticalAlignment = Alignment.Bottom) {
-        Text("%,d".format(value), style = RecapType.big.copy(fontSize = 60.sp, lineHeight = 60.sp), color = colors.accent)
+        Text(words.number(value.toLong()), style = RecapType.big.copy(fontSize = 60.sp, lineHeight = 60.sp), color = colors.accent)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.padding(bottom = 8.dp).weight(1f)) {
-            Text("${big.unit} listened", style = RecapType.name.copy(fontSize = 18.sp), color = RecapInk.primary)
+            Text(words.count(big.unit.listened, big.value), style = RecapType.name.copy(fontSize = 18.sp), color = RecapInk.primary)
         }
         RecapArt(card.songs.firstOrNull()?.art(), 72.dp, RoundedCornerShape(12.dp))
     }
@@ -794,29 +845,29 @@ private fun ColumnScope.SummaryPoster(card: RecapCard.Summary, period: RecapPeri
     Box(Modifier.fillMaxWidth().height(1.dp).background(RecapInk.faint))
     Spacer(Modifier.height(18.dp))
     Row(Modifier.fillMaxWidth()) {
-        SummaryList("Top artists", card.artists.map { it.name }, colors, Modifier.weight(1f))
+        SummaryList(words.text(R.string.listening_top_artists), card.artists.map { it.name }, colors, Modifier.weight(1f))
         Spacer(Modifier.width(16.dp))
-        SummaryList("Top songs", card.songs.map { it.displayTitle }, colors, Modifier.weight(1f))
+        SummaryList(words.text(R.string.listening_top_songs), card.songs.map { it.displayTitle }, colors, Modifier.weight(1f))
     }
     if (card.topGenre != null || card.clockLabel != null) {
         Spacer(Modifier.height(18.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(RecapInk.faint))
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth()) {
-            card.topGenre?.let { SummaryFact("Top genre", it, Modifier.weight(1f)) }
+            card.topGenre?.let { SummaryFact(words.text(R.string.recap_summary_genre), it, Modifier.weight(1f)) }
             if (card.topGenre != null && card.clockLabel != null) Spacer(Modifier.width(16.dp))
-            card.clockLabel?.let { SummaryFact(it.title, "${it.percent}% ${clockShort(it)}", Modifier.weight(1f)) }
+            card.clockLabel?.let {
+                val share = words.text(R.string.listening_percent, it.percent)
+                SummaryFact(words.text(it.kind.title), "$share ${words.text(it.kind.hours)}", Modifier.weight(1f))
+            }
         }
     }
     LocalRecapVoice.current.credit?.let { credit ->
         Spacer(Modifier.height(16.dp))
-        Text(credit, style = RecapType.small, color = RecapInk.tertiary)
+        Text(words.text(credit), style = RecapType.small, color = RecapInk.tertiary)
     }
     Spacer(Modifier.weight(1f))
 }
-
-/** The clock label's hours in a few words for the summary ("after 10 PM"). */
-private fun clockShort(label: ClockLabel): String = label.line.substringAfter("of your listening ").ifBlank { "" }
 
 @Composable
 private fun SummaryList(title: String, items: List<String>, colors: CardColors, modifier: Modifier) {

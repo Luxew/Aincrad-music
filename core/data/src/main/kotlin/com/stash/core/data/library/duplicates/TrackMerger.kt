@@ -118,6 +118,8 @@ class TrackMerger @Inject constructor(
         dao.moveCloudUploads(loserId, keeperId)
         dao.clearEmptyPhoneCopy(loserId, keeperId)
         dao.movePhoneCopy(loserId, keeperId)
+        dao.clearUnsettledIdentity(loserId, keeperId)
+        dao.moveIdentity(loserId, keeperId)
         dao.moveSpotifyResolution(loserId, keeperId)
         dao.dropSpotifyResolution(loserId)
         dao.moveUndoMemberships(loserId, keeperId)

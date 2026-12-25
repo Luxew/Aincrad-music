@@ -13,6 +13,9 @@ import com.stash.core.data.genre.ArtistWeight
 import com.stash.core.data.listening.DayRange
 import com.stash.core.data.listening.ListeningRange
 import com.stash.core.data.listening.MainArtists
+import com.stash.feature.listening.ListeningLabels
+import com.stash.feature.listening.ListeningWords
+import com.stash.feature.listening.R
 import kotlin.math.roundToInt
 
 /**
@@ -92,14 +95,21 @@ internal object ListeningInsights {
     }
 
     /** "vs the week before", "vs the 30 days before", … for the delta pill's caption. */
-    fun previousPhrase(range: ListeningRange): String = when (range) {
-        ListeningRange.Days7 -> "vs the week before"
-        ListeningRange.Months12 -> "vs the year before"
-        else -> "vs the ${range.label.lowercase()} before"
-    }
+    fun previousPhrase(range: ListeningRange, words: ListeningWords): String = words.text(
+        when (range) {
+            ListeningRange.Today -> R.string.listening_delta_vs_day
+            ListeningRange.Days7 -> R.string.listening_delta_vs_week
+            ListeningRange.Days30 -> R.string.listening_delta_vs_30_days
+            ListeningRange.Months3 -> R.string.listening_delta_vs_3_months
+            ListeningRange.Months6 -> R.string.listening_delta_vs_6_months
+            ListeningRange.Months12 -> R.string.listening_delta_vs_year
+            ListeningRange.AllTime, is ListeningRange.Custom -> R.string.listening_delta_vs_period
+        },
+    )
 
     /** The "Playing from" line of a queue started from a top songs list: "Top songs · 30 days". */
-    fun topSongsLabel(range: ListeningRange): String = "Top songs · ${range.label}"
+    fun topSongsLabel(range: ListeningRange, words: ListeningWords): String =
+        words.text(R.string.listening_top_songs_of, ListeningLabels.range(range, words))
 
     // ── The clock ───────────────────────────────────────────────────────
 

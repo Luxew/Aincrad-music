@@ -966,6 +966,7 @@ class YTMusicApiClient @Inject constructor(
         )?.firstArray()?.firstOrNull()?.asObject()?.get("text")?.asString()
         // The listener count the page shows when Spotify has none: YouTube's monthly audience.
         val monthlyAudience = header?.let { parseMonthlyAudience(it) }
+        val wikipediaUrl = header?.let { parseWikipediaUrl(it) }
 
         val sections = response.navigatePath(
             "contents", "singleColumnBrowseResultsRenderer", "tabs",
@@ -1085,6 +1086,7 @@ class YTMusicApiClient @Inject constructor(
             singles = singles,
             related = related,
             monthlyAudience = monthlyAudience,
+            wikipediaUrl = wikipediaUrl,
         )
     }
 

@@ -1,10 +1,11 @@
 package com.stash.feature.listening.ui
 
+import com.stash.feature.listening.ListeningWords
+import com.stash.feature.listening.R
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
 import java.text.NumberFormat
-import java.util.Locale
 
 /**
  * A count short enough for a big-number tile: written out in full below [COMPACT_FROM] ("9,876"),
@@ -16,8 +17,8 @@ import java.util.Locale
  * 9,999, and three significant digits after it ("12.3K") say more than "12K". This one is local and
  * pure (#770's lives in feature:search and needs Android's ICU, which a JVM test can't load).
  * TODO: one shared count formatter once #770 is merged, with both rules as its options.
- * The unit letters are English, as everything in this module is today; the digits, the grouping and
- * the decimal separator follow [Locale].
+ * The unit letters are the module's strings; the digits, the grouping and the decimal separator
+ * follow the words' [ListeningWords.locale].
  */
 internal object CompactCount {
 
@@ -27,19 +28,19 @@ internal object CompactCount {
     /** Digits kept once compacted: "12.3K", "123K", "1.23M". */
     private const val SIGNIFICANT = 3
 
-    /** Each unit's size and letter, smallest first. */
+    /** Each unit's size and its count ("%1$sK"), smallest first. */
     private val UNITS = listOf(
-        1_000L to "K",
-        1_000_000L to "M",
-        1_000_000_000L to "B",
-        1_000_000_000_000L to "T",
+        1_000L to R.string.listening_compact_thousands,
+        1_000_000L to R.string.listening_compact_millions,
+        1_000_000_000L to R.string.listening_compact_billions,
+        1_000_000_000_000L to R.string.listening_compact_trillions,
     )
 
     private val THOUSAND = BigDecimal.valueOf(1_000L)
 
     /** [count] as a tile shows it ("12.3K"); see [CompactCount]. */
-    fun format(count: Long, locale: Locale = Locale.getDefault()): String {
-        if (count < COMPACT_FROM) return full(count, locale)
+    fun format(count: Long, words: ListeningWords): String {
+        if (count < COMPACT_FROM) return full(count, words)
         var unit = UNITS.indexOfLast { count >= it.first }
         var value = scaled(count, unit)
         // 999,950 rounds to "1000K": that is the next unit's "1M".
@@ -47,17 +48,16 @@ internal object CompactCount {
             unit++
             value = scaled(count, unit)
         }
-        val digits = NumberFormat.getNumberInstance(locale).apply {
+        val digits = NumberFormat.getNumberInstance(words.locale).apply {
             minimumFractionDigits = 0
             maximumFractionDigits = SIGNIFICANT - 1
             isGroupingUsed = false
         }
-        return digits.format(value.stripTrailingZeros()) + UNITS[unit].second
+        return words.text(UNITS[unit].second, digits.format(value.stripTrailingZeros()))
     }
 
     /** [count] in full with the locale's grouping ("12,345"): what TalkBack reads for a compacted tile. */
-    fun full(count: Long, locale: Locale = Locale.getDefault()): String =
-        NumberFormat.getIntegerInstance(locale).format(count)
+    fun full(count: Long, words: ListeningWords): String = words.number(count)
 
     /** [count] in [unit]s, rounded half-to-even to [SIGNIFICANT] digits (as ICU rounds). */
     private fun scaled(count: Long, unit: Int): BigDecimal =

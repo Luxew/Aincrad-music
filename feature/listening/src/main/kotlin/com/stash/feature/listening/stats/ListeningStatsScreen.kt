@@ -45,7 +45,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -66,12 +65,15 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stash.core.data.db.dao.TopAlbumRow
 import com.stash.core.data.db.dao.TopTrackRow
-import com.stash.core.data.genre.GenreShare
+import com.stash.core.data.genre.TopGenres
 import com.stash.core.data.listening.ListeningStatsCalculator.Bucket
 import com.stash.core.data.listening.ListeningStatsCalculator.Granularity
 import com.stash.core.ui.components.bottomChromePadding
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.listening.ListeningLabels
+import com.stash.feature.listening.ListeningLabels.capitalized
+import com.stash.feature.listening.ListeningWords
+import com.stash.feature.listening.listeningWords
 import com.stash.feature.listening.R
 import com.stash.feature.listening.recap.PastRecap
 import com.stash.feature.listening.recap.RecapDoorCard
@@ -100,7 +102,6 @@ import com.stash.feature.listening.ui.charts.ListeningBars
 import com.stash.feature.listening.ui.charts.ListeningClock
 import com.stash.feature.listening.ui.charts.ListeningHeatmap
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Top songs listed on this screen; See all opens the full list. */
@@ -132,20 +133,22 @@ fun ListeningStatsScreen(
     val taste by viewModel.taste.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val use24Hour = remember(context) { DateFormat.is24HourFormat(context) }
-    LaunchedEffect(viewModel) {
+    LaunchedEffect(viewModel, context) {
         viewModel.messages.collect { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
     }
     RefreshTodayEffect(viewModel, viewModel::refreshToday)
     val s = state
     val rangeKey = s.range.key
+    val words = listeningWords()
+    val seeAll = stringResource(R.string.listening_see_all)
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         ListeningTopBar(
-            title = "Your listening",
+            title = stringResource(R.string.listening_title),
             onBack = onBack,
             actions = {
                 IconButton(onClick = { onOpenHistory(null) }) {
-                    Icon(Icons.Rounded.History, contentDescription = "History")
+                    Icon(Icons.Rounded.History, contentDescription = stringResource(R.string.listening_history_title))
                 }
             },
         )
@@ -156,7 +159,7 @@ fun ListeningStatsScreen(
             item(key = "range") {
                 RangeChips(selected = selected, onSelect = viewModel::selectRange)
                 Text(
-                    text = s.days?.let { ListeningLabels.rangeCaption(it.fromDay, it.toDay, s.today) }.orEmpty(),
+                    text = s.days?.let { ListeningLabels.rangeCaption(it.fromDay, it.toDay, s.today, words) }.orEmpty(),
                     style = MaterialTheme.typography.bodySmall,
                     color = StashTheme.extendedColors.textTertiary,
                     modifier = Modifier.padding(start = Gutter, end = Gutter, top = 8.dp),
@@ -182,22 +185,22 @@ fun ListeningStatsScreen(
 
             if (s.topArtists.isNotEmpty()) {
                 item(key = "artists_title") {
-                    StatsSectionTitle("Top artists", action = "See all", onAction = { onOpenTop("artists", rangeKey) })
+                    StatsSectionTitle(words.text(R.string.listening_top_artists), action = seeAll, onAction = { onOpenTop("artists", rangeKey) })
                 }
                 // Keyed on the range: a new range's row starts at its #1, not where the last one was scrolled.
                 item(key = "artists") { key(s.range) { TopArtistsRow(s.topArtists, onOpenArtist) } }
             }
             if (s.topSongs.isNotEmpty()) {
                 item(key = "songs_title") {
-                    TopSongsTitle(onPlay = viewModel::playTopSongs, onSeeAll = { onOpenTop("songs", rangeKey) })
+                    TopSongsTitle(onPlay = { viewModel.playTopSongs(words) }, onSeeAll = { onOpenTop("songs", rangeKey) })
                 }
                 itemsIndexed(s.topSongs.take(SONGS_SHOWN), key = { _, r -> "song${r.track.id}" }) { i, row ->
-                    TopSongRow(rank = i + 1, row = row, onClick = { viewModel.playTopSong(row.track.id) })
+                    TopSongRow(rank = i + 1, row = row, onClick = { viewModel.playTopSong(row.track.id, words) })
                 }
             }
             if (s.topAlbums.isNotEmpty()) {
                 item(key = "albums_title") {
-                    StatsSectionTitle("Top albums", action = "See all", onAction = { onOpenTop("albums", rangeKey) })
+                    StatsSectionTitle(words.text(R.string.listening_top_albums), action = seeAll, onAction = { onOpenTop("albums", rangeKey) })
                 }
                 item(key = "albums") { key(s.range) { TopAlbumsRow(s.topAlbums, onOpenAlbum) } }
             }
@@ -205,15 +208,15 @@ fun ListeningStatsScreen(
             // of it would be a guess shown as a fact).
             if (s.topGenres.isShowable) {
                 item(key = "genres_title") {
-                    StatsSectionTitle("Top genres", action = "See all", onAction = { onOpenTop("genres", rangeKey) })
+                    StatsSectionTitle(words.text(R.string.listening_top_genres), action = seeAll, onAction = { onOpenTop("genres", rangeKey) })
                 }
-                item(key = "genres") { GenresCard(s.topGenres.items, s.topGenres.coverage) }
+                item(key = "genres") { GenresCard(s.topGenres) }
             }
             if (habits == true) {
-                item(key = "clock_title") { StatsSectionTitle("When you listen") }
+                item(key = "clock_title") { StatsSectionTitle(stringResource(R.string.listening_clock_title)) }
                 item(key = "clock") { ClockCard(s, use24Hour) }
             }
-            item(key = "days_title") { StatsSectionTitle("Your days") }
+            item(key = "days_title") { StatsSectionTitle(stringResource(R.string.listening_days_title)) }
             item(key = "days") { DaysCard(s, streaks = habits == true, onOpenDay = { onOpenHistory(it) }) }
             if (habits == false) item(key = "habits_offer") { HabitsOffer(onTurnOn = viewModel::showHabits) }
             if (s.hasHighlights) {
@@ -225,7 +228,7 @@ fun ListeningStatsScreen(
                 item(key = "taste") { TasteCard(taste) }
             }
             if (pastRecaps.isNotEmpty()) {
-                item(key = "past_recaps_title") { StatsSectionTitle("Past recaps") }
+                item(key = "past_recaps_title") { StatsSectionTitle(stringResource(R.string.listening_past_recaps)) }
                 item(key = "past_recaps") {
                     PastRecapsRow(pastRecaps, s.today, onOpen = { p -> onOpenRecap(p.kind, p.year, p.monthArg) })
                 }
@@ -239,9 +242,10 @@ fun ListeningStatsScreen(
 
 @Composable
 private fun HeroCard(s: ListeningStatsState, onOpenDay: (Long) -> Unit) {
+    val words = listeningWords()
     StatsCard(Modifier.padding(start = Gutter, end = Gutter, top = 16.dp)) {
         Text(
-            text = "Time listened",
+            text = words.text(R.string.listening_time_listened),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -251,14 +255,14 @@ private fun HeroCard(s: ListeningStatsState, onOpenDay: (Long) -> Unit) {
         } else {
             // Set like Home's week card: the numbers big, their units small; wraps rather than clips.
             ListenTimeText(
-                time = ListeningLabels.listenTime(s.totals.listenedMs),
+                time = ListeningLabels.listenTime(s.totals.listenedMs, words),
                 about = s.estimated,
                 numberSize = MaterialTheme.typography.displaySmall.fontSize,
             )
         }
         if (!s.loading && s.deltaPercent != null && !s.coldStart) {
             Spacer(Modifier.height(6.dp))
-            DeltaPill(s.deltaPercent, ListeningInsights.previousPhrase(s.range))
+            DeltaPill(s.deltaPercent, ListeningInsights.previousPhrase(s.range, words))
         }
         when {
             s.loading -> Spacer(Modifier.height(132.dp))
@@ -266,9 +270,9 @@ private fun HeroCard(s: ListeningStatsState, onOpenDay: (Long) -> Unit) {
                 Spacer(Modifier.height(10.dp))
                 Text(
                     text = if (s.coversWholeHistory) {
-                        "Your top songs, artists and listening habits show up here after ${ListeningInsights.COLD_START_PLAYS} listens."
+                        words.text(R.string.listening_cold_start, ListeningInsights.COLD_START_PLAYS)
                     } else {
-                        "Not many listens in this period yet. Try a longer range."
+                        words.text(R.string.listening_thin_period)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -291,9 +295,9 @@ private fun DeltaPill(percent: Int, caption: String) {
         else -> Icons.AutoMirrored.Rounded.TrendingFlat to MaterialTheme.colorScheme.onSurfaceVariant
     }
     val number = when {
-        percent > 0 -> "+$percent%"
-        percent < 0 -> "−${-percent}%"
-        else -> "Same"
+        percent > 0 -> stringResource(R.string.listening_delta_up, percent)
+        percent < 0 -> stringResource(R.string.listening_delta_down, -percent)
+        else -> stringResource(R.string.listening_delta_same)
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -321,16 +325,24 @@ private fun HeroBars(s: ListeningStatsState, onOpenDay: (Long) -> Unit) {
     if (buckets.isEmpty()) return
     val values = remember(buckets) { buckets.map { it.listenedMs } }
     val peak = remember(values) { values.indices.maxByOrNull { values[it] }?.takeIf { values[it] > 0 } }
-    val unit = when (s.granularity) {
-        Granularity.DAY -> "day"
-        Granularity.WEEK -> "week"
-        Granularity.MONTH -> "month"
+    val words = listeningWords()
+    val perUnit = when (s.granularity) {
+        Granularity.DAY -> R.string.listening_chart_per_day
+        Granularity.WEEK -> R.string.listening_chart_per_week
+        Granularity.MONTH -> R.string.listening_chart_per_month
     }
     val summary = buildString {
-        append("Listening time per $unit")
-        s.days?.let { append(", ${ListeningLabels.rangeCaption(it.fromDay, it.toDay, s.today)}") }
+        append(words.text(perUnit))
+        s.days?.let { append(", ${ListeningLabels.rangeCaption(it.fromDay, it.toDay, s.today, words)}") }
         if (peak != null) {
-            append(". Most: ${bucketLabel(buckets[peak], s.granularity, s.today)}, ${ListeningLabels.listenTime(values[peak])}.")
+            append(". ")
+            append(
+                words.text(
+                    R.string.listening_chart_most,
+                    bucketLabel(buckets[peak], s.granularity, s.today, words),
+                    ListeningLabels.listenTime(values[peak], words),
+                ),
+            )
         }
     }
     // A time axis reads oldest to newest left to right in every language: the bars and their
@@ -343,18 +355,24 @@ private fun HeroBars(s: ListeningStatsState, onOpenDay: (Long) -> Unit) {
         highlight = peak,
         onBarClick = { i -> onOpenDay(minOf(buckets[i].toDay, s.today)) },
         // TalkBack can't tap a bar: each bar with listening is an action in its actions menu.
-        barActionLabel = { i -> "Open ${bucketLabel(buckets[i], s.granularity, s.today)} in History" },
+        barActionLabel = { i ->
+            words.text(R.string.listening_open_in_history, bucketLabel(buckets[i], s.granularity, s.today, words))
+        },
     )
     Spacer(Modifier.height(6.dp))
     Row(Modifier.fillMaxWidth()) {
         Text(
-            bucketLabel(buckets.first(), s.granularity, s.today),
+            bucketLabel(buckets.first(), s.granularity, s.today, words),
             style = MaterialTheme.typography.labelSmall,
             color = StashTheme.extendedColors.textTertiary,
             modifier = Modifier.weight(1f),
         )
         Text(
-            if (buckets.last().toDay == s.today && s.granularity == Granularity.DAY) "Today" else bucketLabel(buckets.last(), s.granularity, s.today),
+            if (buckets.last().toDay == s.today && s.granularity == Granularity.DAY) {
+                words.text(R.string.listening_day_today)
+            } else {
+                bucketLabel(buckets.last(), s.granularity, s.today, words)
+            },
             style = MaterialTheme.typography.labelSmall,
             color = StashTheme.extendedColors.textTertiary,
         )
@@ -364,12 +382,12 @@ private fun HeroBars(s: ListeningStatsState, onOpenDay: (Long) -> Unit) {
 }
 
 /** A bar's name: "Oct 11" for a day or the week's first day, "Oct" (+ year) for a month. */
-private fun bucketLabel(b: Bucket, g: Granularity, today: Long): String = when (g) {
+private fun bucketLabel(b: Bucket, g: Granularity, today: Long, words: ListeningWords): String = when (g) {
     Granularity.MONTH -> java.time.LocalDate.ofEpochDay(b.fromDay).let { d ->
         val pattern = if (d.year == java.time.LocalDate.ofEpochDay(today).year) "MMM" else "MMM yyyy"
-        d.format(java.time.format.DateTimeFormatter.ofPattern(pattern))
+        d.format(DateTimeFormatter.ofPattern(pattern, words.locale))
     }
-    else -> ListeningLabels.shortDay(b.fromDay, today)
+    else -> ListeningLabels.shortDay(b.fromDay, today, words)
 }
 
 // ── Tiles ───────────────────────────────────────────────────────────────────
@@ -387,9 +405,9 @@ private data class StatTile(val value: String, val label: String, val spoken: St
  */
 @Composable
 private fun Tiles(s: ListeningStatsState, streak: Boolean) {
-    val locale = LocalConfiguration.current.locales[0]
-    fun tile(count: Int, label: String, spoken: String = "${CompactCount.full(count.toLong(), locale)} $label") =
-        StatTile(CompactCount.format(count.toLong(), locale), label, spoken)
+    val words = listeningWords()
+    fun tile(count: Int, label: String, spoken: String = "${CompactCount.full(count.toLong(), words)} $label") =
+        StatTile(CompactCount.format(count.toLong(), words), label, spoken)
     val tiles = listOf(
         tile(s.totals.plays, pluralStringResource(R.plurals.listening_stat_plays, s.totals.plays)),
         tile(s.totals.songs, pluralStringResource(R.plurals.listening_stat_songs, s.totals.songs)),
@@ -398,7 +416,7 @@ private fun Tiles(s: ListeningStatsState, streak: Boolean) {
             tile(
                 s.currentStreak,
                 pluralStringResource(R.plurals.listening_stat_streak, s.currentStreak),
-                spoken = ListeningLabels.streak(s.currentStreak),
+                spoken = ListeningLabels.streak(s.currentStreak, words),
             )
         } else {
             tile(s.totals.days, pluralStringResource(R.plurals.listening_stat_days, s.totals.days))
@@ -465,6 +483,7 @@ private val TileNumberLineHeight = 34.sp
 
 @Composable
 private fun TopArtistsRow(artists: List<TopArtistUi>, onOpenArtist: (String) -> Unit) {
+    val words = listeningWords()
     LazyRow(
         contentPadding = PaddingValues(horizontal = Gutter),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -479,7 +498,11 @@ private fun TopArtistsRow(artists: List<TopArtistUi>, onOpenArtist: (String) -> 
                     .clip(RoundedCornerShape(12.dp))
                     .clickable { onOpenArtist(artist.name) }
                     .semantics(mergeDescendants = true) {
-                        contentDescription = "Number ${i + 1}, ${artist.name}, ${ListeningLabels.plays(artist.plays)}"
+                        contentDescription = listOf(
+                            words.text(R.string.listening_rank_spoken, i + 1),
+                            artist.name,
+                            ListeningLabels.plays(artist.plays, words),
+                        ).joinToString(", ")
                     },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -501,7 +524,7 @@ private fun TopArtistsRow(artists: List<TopArtistUi>, onOpenArtist: (String) -> 
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
-                    ListeningLabels.plays(artist.plays),
+                    ListeningLabels.playsShort(artist.plays, words),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -519,11 +542,11 @@ private fun TopSongsTitle(onPlay: () -> Unit, onSeeAll: () -> Unit) {
         modifier = Modifier.fillMaxWidth().padding(start = Gutter, end = Gutter - 4.dp, top = 28.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        StatsTitleText("Top songs", Modifier.weight(1f))
+        StatsTitleText(stringResource(R.string.listening_top_songs), Modifier.weight(1f))
         PlayPill(onPlay)
         Spacer(Modifier.width(12.dp))
         Text(
-            text = "See all",
+            text = stringResource(R.string.listening_see_all),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onSeeAll).padding(4.dp),
@@ -538,7 +561,7 @@ private fun StatsTitleText(text: String, modifier: Modifier = Modifier) {
 
 /** A small filled "Play" pill. */
 @Composable
-internal fun PlayPill(onClick: () -> Unit, label: String = "Play") {
+internal fun PlayPill(onClick: () -> Unit, label: String = stringResource(R.string.listening_play)) {
     Surface(onClick = onClick, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primary) {
         Row(
             modifier = Modifier.padding(start = 8.dp, end = 12.dp, top = 5.dp, bottom = 5.dp),
@@ -553,12 +576,13 @@ internal fun PlayPill(onClick: () -> Unit, label: String = "Play") {
 
 @Composable
 private fun TopSongRow(rank: Int, row: TopTrackRow, onClick: () -> Unit) {
+    val words = listeningWords()
     RankedRow(
         rank = rank,
         title = row.track.title,
         subtitle = row.track.artist,
-        plays = ListeningLabels.plays(row.plays),
-        time = row.listenedMs.takeIf { it > 0 }?.let(ListeningLabels::listenTime),
+        plays = row.plays,
+        time = row.listenedMs.takeIf { it > 0 }?.let { ListeningLabels.listenTime(it, words) },
         onClick = onClick,
         art = { ArtImage(row.track.albumArtPath, row.track.albumArtUrl, 48.dp, SquareArt) },
     )
@@ -566,6 +590,7 @@ private fun TopSongRow(rank: Int, row: TopTrackRow, onClick: () -> Unit) {
 
 @Composable
 private fun TopAlbumsRow(albums: List<TopAlbumRow>, onOpenAlbum: (String, String) -> Unit) {
+    val words = listeningWords()
     LazyRow(
         contentPadding = PaddingValues(horizontal = Gutter),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -577,7 +602,9 @@ private fun TopAlbumsRow(albums: List<TopAlbumRow>, onOpenAlbum: (String, String
                     .clip(RoundedCornerShape(10.dp))
                     .clickable { onOpenAlbum(album.album, album.artist) }
                     .semantics(mergeDescendants = true) {
-                        contentDescription = "Number ${i + 1}, ${album.album} by ${album.artist}, ${ListeningLabels.plays(album.plays)}"
+                        contentDescription = words.text(
+                            R.string.listening_album_spoken, i + 1, album.album, album.artist, ListeningLabels.plays(album.plays, words),
+                        )
                     },
             ) {
                 Box {
@@ -618,6 +645,7 @@ private fun PastRecapsRow(
     onOpen: (RecapPeriod) -> Unit,
 ) {
     val colors = StashTheme.extendedColors
+    val words = listeningWords()
     val thisYear = java.time.LocalDate.ofEpochDay(today).year
     LazyRow(
         contentPadding = PaddingValues(horizontal = Gutter),
@@ -626,22 +654,26 @@ private fun PastRecapsRow(
         itemsIndexed(recaps, key = { _, r -> r.period.kind + r.period.year + "-" + r.period.monthArg }) { _, r ->
             val name = when (val p = r.period) {
                 is RecapPeriod.YearOf -> "${p.year}"
-                is RecapPeriod.MonthOf -> if (p.year == thisYear) p.name() else p.longName()
-                is RecapPeriod.WeekOf -> p.name()
+                is RecapPeriod.MonthOf -> if (p.year == thisYear) p.name(words) else p.longName(words)
+                is RecapPeriod.WeekOf -> p.name(words)
             }
-            val line = buildString {
-                if (r.period.inProgress(today)) append("so far · ")
-                append(ListeningLabels.plays(r.plays))
-            }
+            val plays = ListeningLabels.plays(r.plays, words)
+            val line = if (r.period.inProgress(today)) words.text(R.string.listening_past_recap_so_far, plays) else plays
+            val spoken = words.text(R.string.listening_past_recap_spoken, name, line)
             Surface(
                 onClick = { onOpen(r.period) },
                 shape = MaterialTheme.shapes.medium,
                 color = colors.glassBackground,
                 border = androidx.compose.foundation.BorderStroke(1.dp, colors.glassBorder),
-                modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Your $name recap, $line" },
+                modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = spoken },
             ) {
                 Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                    Text(name, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                    Text(
+                        text = name.capitalized(words.locale),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                    )
                     Text(line, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
             }
@@ -651,9 +683,10 @@ private fun PastRecapsRow(
 
 // ── Top genres ──────────────────────────────────────────────────────────────
 
-/** Up to five genres as bars, each "% of your listening" time, with Last.fm's credit under them. */
+/** Up to five genres as bars, each "% of your listening" time, with who they come from under them. */
 @Composable
-private fun GenresCard(genres: List<GenreShare>, coverage: Double) {
+private fun GenresCard(top: TopGenres) {
+    val genres = top.items
     val fractions = remember(genres) { genreFractions(genres) }
     StatsCard(Modifier.padding(horizontal = Gutter)) {
         genres.forEachIndexed { i, genre ->
@@ -666,7 +699,7 @@ private fun GenresCard(genres: List<GenreShare>, coverage: Double) {
         }
     }
     Text(
-        text = genreCredit(coverage),
+        text = genreCredit(top.coverage, top.credit, listeningWords()),
         style = MaterialTheme.typography.bodySmall,
         color = StashTheme.extendedColors.textTertiary,
         modifier = Modifier.padding(start = Gutter, end = Gutter, top = 8.dp),
@@ -679,40 +712,44 @@ private fun GenresCard(genres: List<GenreShare>, coverage: Double) {
 private fun ClockCard(s: ListeningStatsState, use24Hour: Boolean) {
     val peak = s.peakHour
     val split = s.daySplit
-    val labels = remember(use24Hour) { listOf(0, 6, 12, 18).map { ListeningLabels.hour(it, use24Hour) } }
-    val peakText = peak?.let { ListeningLabels.hour(it, use24Hour) } ?: "—"
-    val summary = buildString {
-        append("Listening clock.")
-        if (peak != null) append(" You listen most around $peakText.")
-        if (split != null) {
-            append(" Morning ${split.morning}%, afternoon ${split.afternoon}%, evening ${split.evening}%, night ${split.night}%.")
-        }
-    }
+    val words = listeningWords()
+    val labels = remember(use24Hour, words) { listOf(0, 6, 12, 18).map { ListeningLabels.hour(it, use24Hour, words) } }
+    val peakText = peak?.let { ListeningLabels.hour(it, use24Hour, words) } ?: "—"
+    val summary = listOfNotNull(
+        words.text(R.string.listening_clock_spoken),
+        peak?.let { words.text(R.string.listening_clock_spoken_peak, peakText) },
+        split?.let { words.text(R.string.listening_clock_spoken_parts, it.morning, it.afternoon, it.evening, it.night) },
+    ).joinToString(" ")
     StatsCard(Modifier.padding(horizontal = Gutter)) {
         ListeningClock(
             hourly = s.hourly,
             peakHour = peak,
             hourLabels = labels,
-            centerTop = "Peak",
+            centerTop = words.text(R.string.listening_clock_peak),
             centerValue = peakText,
             summary = summary,
             modifier = Modifier.widthIn(max = 280.dp).fillMaxWidth().align(Alignment.CenterHorizontally),
         )
         if (split != null) {
             Spacer(Modifier.height(12.dp))
-            val parts = listOf("Morning" to split.morning, "Afternoon" to split.afternoon, "Evening" to split.evening, "Night" to split.night)
+            val parts = listOf(
+                R.string.listening_part_morning to split.morning,
+                R.string.listening_part_afternoon to split.afternoon,
+                R.string.listening_part_evening to split.evening,
+                R.string.listening_part_night to split.night,
+            )
             val top = parts.maxOf { it.second }
             Row(Modifier.fillMaxWidth()) {
                 parts.forEach { (name, pct) ->
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         // The top part in weight as well as colour (the idle accent is near-white).
                         Text(
-                            "$pct%",
+                            words.text(R.string.listening_percent, pct),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = if (pct == top) androidx.compose.ui.text.font.FontWeight.Bold else null,
                             color = if (pct == top) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                         )
-                        Text(name, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(words.text(name), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -724,13 +761,18 @@ private fun ClockCard(s: ListeningStatsState, use24Hour: Boolean) {
 
 @Composable
 private fun DaysCard(s: ListeningStatsState, streaks: Boolean, onOpenDay: (Long) -> Unit) {
+    val words = listeningWords()
     StatsCard(Modifier.padding(horizontal = Gutter)) {
         // Without the streaks, the days listened are already one of the tiles above.
         if (streaks) {
             Row(Modifier.fillMaxWidth()) {
-                DayFact("Current streak", ListeningLabels.days(s.currentStreak), Modifier.weight(1f))
-                DayFact("Longest streak", ListeningLabels.days(s.longestStreak?.days ?: 0), Modifier.weight(1f))
-                DayFact("Days listened", "${s.totals.days}", Modifier.weight(1f))
+                DayFact(words.text(R.string.listening_streak_current), ListeningLabels.days(s.currentStreak, words), Modifier.weight(1f))
+                DayFact(
+                    words.text(R.string.listening_streak_longest),
+                    ListeningLabels.days(s.longestStreak?.days ?: 0, words),
+                    Modifier.weight(1f),
+                )
+                DayFact(words.text(R.string.listening_days_listened), "${s.totals.days}", Modifier.weight(1f))
             }
         }
         s.busiestDay?.let { busiest ->
@@ -745,15 +787,15 @@ private fun DaysCard(s: ListeningStatsState, streaks: Boolean, onOpenDay: (Long)
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Busiest day", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(words.text(R.string.listening_busiest_day), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
-                        ListeningLabels.absoluteDay(busiest.day, s.today),
+                        ListeningLabels.absoluteDay(busiest.day, s.today, words).capitalized(words.locale),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 Text(
-                    ListeningLabels.daySummary(busiest.plays, busiest.listenedMs).orEmpty(),
+                    ListeningLabels.daySummary(busiest.plays, busiest.listenedMs, words).orEmpty(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -763,8 +805,10 @@ private fun DaysCard(s: ListeningStatsState, streaks: Boolean, onOpenDay: (Long)
             Spacer(Modifier.height(16.dp))
             ListeningHeatmap(
                 weeks = s.heatmap,
-                summary = "Calendar of listening days, ${s.totals.days} days with listens.",
-                dayActionLabel = { day -> "Open ${ListeningLabels.absoluteDay(day, s.today)} in History" },
+                summary = words.count(R.plurals.listening_calendar_spoken, s.totals.days),
+                dayActionLabel = { day ->
+                    words.text(R.string.listening_open_in_history, ListeningLabels.absoluteDay(day, s.today, words))
+                },
                 onDayClick = onOpenDay,
             )
         }
@@ -805,7 +849,8 @@ private fun HabitsOffer(onTurnOn: () -> Unit) {
 /** The last months, newest first: the artist heard most with their part of it, who came next, and the genre when known. */
 @Composable
 private fun TasteCard(taste: TasteTimeline) {
-    val monthNames = remember { DateTimeFormatter.ofPattern("LLLL", Locale.getDefault()) }
+    val locale = listeningWords().locale
+    val monthNames = remember(locale) { DateTimeFormatter.ofPattern("LLLL", locale) }
     StatsCard(Modifier.padding(horizontal = Gutter)) {
         taste.months.asReversed().forEachIndexed { i, m ->
             if (i > 0) Spacer(Modifier.height(16.dp))
@@ -815,7 +860,7 @@ private fun TasteCard(taste: TasteTimeline) {
             val genre = m.genre?.name
             Column(Modifier.semantics(mergeDescendants = true) {}) {
                 Text(
-                    text = m.month.format(monthNames).replaceFirstChar { it.titlecase(Locale.getDefault()) },
+                    text = m.month.format(monthNames).capitalized(locale),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -876,7 +921,7 @@ private fun HighlightsCard(s: ListeningStatsState, onOpenDay: (Long) -> Unit) {
                 label = stringResource(R.string.listening_highlight_on_repeat),
                 title = o.track.title,
                 line = pluralStringResource(
-                    R.plurals.listening_highlight_on_repeat_line, o.plays, o.plays, ListeningLabels.shortDay(o.day, s.today),
+                    R.plurals.listening_highlight_on_repeat_line, o.plays, o.plays, ListeningLabels.shortDay(o.day, s.today, listeningWords()),
                 ),
                 art = { ArtImage(o.track.albumArtPath, o.track.albumArtUrl, 52.dp, SquareArt) },
                 onClick = { onOpenDay(o.day) },

@@ -6,19 +6,22 @@ import com.stash.core.data.genre.ArtistGenreIndex
 import com.stash.core.data.genre.GenreShare
 import com.stash.core.data.genre.WeightedGenre
 import com.stash.feature.listening.OncePerDayGate
+import com.stash.feature.listening.TestWords
 import com.stash.feature.listening.stats.ListeningInsights
 import org.junit.Test
 
 /** Genre bars' words and lengths, a genre's top artists, and Home's once-a-day genre request. */
 class GenreBarsTest {
 
+    private val en = TestWords.english()
+
     private fun share(key: String, s: Double) = GenreShare(key, key, s, s * 100)
 
     @Test fun `percent is whole, a sliver is under one, never zero`() {
-        assertThat(genrePercent(0.344)).isEqualTo("34%")
-        assertThat(genrePercent(0.005)).isEqualTo("1%")
-        assertThat(genrePercent(0.004)).isEqualTo("<1%")
-        assertThat(genrePercent(1.0)).isEqualTo("100%")
+        assertThat(genrePercent(0.344, en)).isEqualTo("34%")
+        assertThat(genrePercent(0.005, en)).isEqualTo("1%")
+        assertThat(genrePercent(0.004, en)).isEqualTo("<1%")
+        assertThat(genrePercent(1.0, en)).isEqualTo("100%")
     }
 
     @Test fun `bars are relative to the strongest genre`() {
@@ -41,16 +44,17 @@ class GenreBarsTest {
     }
 
     @Test fun `the credit line says how much of the listening has a genre when not all of it does`() {
-        assertThat(genreCredit(0.99)).isEqualTo("Share of your listening time · Genres from Last.fm")
-        assertThat(genreCredit(0.95)).isEqualTo("Share of your listening time · Genres from Last.fm")
-        assertThat(genreCredit(0.809)).isEqualTo("Genre known for 80% of your listening · Genres from Last.fm")
+        assertThat(genreCredit(0.99, "MusicBrainz", en)).isEqualTo("Share of your listening time · Genres from MusicBrainz")
+        assertThat(genreCredit(0.95, "Last.fm", en)).isEqualTo("Share of your listening time · Genres from Last.fm")
+        assertThat(genreCredit(0.809, "MusicBrainz, Last.fm", en))
+            .isEqualTo("Genre known for 80% of your listening · Genres from MusicBrainz, Last.fm")
     }
 
     @Test fun `the thin state floors, says half or more, and tells not enough from on its way`() {
-        assertThat(genresThinMessage(0.499, genresCached = true)).contains("49% of your listening")
-        assertThat(genresThinMessage(0.499, genresCached = true)).contains("half or more")
-        assertThat(genresThinMessage(0.0, genresCached = true)).isEqualTo("Not enough to rank genres for this period yet.")
-        assertThat(genresThinMessage(0.0, genresCached = false)).contains("on their way")
+        assertThat(genresThinMessage(0.499, genresCached = true, words = en)).contains("49% of your listening")
+        assertThat(genresThinMessage(0.499, genresCached = true, words = en)).contains("half or more")
+        assertThat(genresThinMessage(0.0, genresCached = true, words = en)).isEqualTo("Not enough to rank genres for this period yet.")
+        assertThat(genresThinMessage(0.0, genresCached = false, words = en)).contains("on their way")
     }
 
     @Test fun `a genre's top artists are the ones giving it the most time`() {

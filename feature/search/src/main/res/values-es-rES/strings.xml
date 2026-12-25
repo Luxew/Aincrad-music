@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Página del artista, Acerca de: bajo la biografía. %1$s es la fuente («Wikipedia») y %2$s el idioma del texto («español»). Después va la licencia. -->
+    <string name="artist_bio_credit">Extracto de %1$s, en %2$s</string>
+    <!-- Bajo la foto. %1$s es quien la hizo y de dónde sale («Jane Doe, Wikimedia Commons»). Después va la licencia. -->
+    <string name="artist_photo_credit">Foto: %1$s</string>
+</resources>

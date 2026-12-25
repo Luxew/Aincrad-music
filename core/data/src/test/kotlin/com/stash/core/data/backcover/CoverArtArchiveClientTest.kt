@@ -1,6 +1,10 @@
 package com.stash.core.data.backcover
 
 import com.google.common.truth.Truth.assertThat
+import com.stash.core.data.source.NO_CACHE
+import com.stash.core.data.source.TEST_USER_AGENT
+import com.stash.core.data.source.TestVersion
+import com.stash.core.data.source.openGate
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -17,8 +21,9 @@ class CoverArtArchiveClientTest {
 
     @Before fun setUp() {
         server.start()
-        client = CoverArtArchiveClientImpl(OkHttpClient()).apply {
+        client = CoverArtArchiveClientImpl(OkHttpClient(), TestVersion, NO_CACHE).apply {
             base = server.url("/").toString()
+            gate = openGate()
             retryMs = 0
         }
     }
@@ -29,12 +34,22 @@ class CoverArtArchiveClientTest {
         server.enqueue(MockResponse().setBody(File("src/test/resources/backcover/caa_release_nevermind_vinyl.json").readText()))
         val listing = client.release("006cb56d-6eff-4b7d-853f-ecd2db97f3b2")
         assertThat(listing!!.images.any { it.back }).isTrue()
-        assertThat(server.takeRequest().path).isEqualTo("/release/006cb56d-6eff-4b7d-853f-ecd2db97f3b2")
+        val request = server.takeRequest()
+        assertThat(request.path).isEqualTo("/release/006cb56d-6eff-4b7d-853f-ecd2db97f3b2")
+        assertThat(request.getHeader("User-Agent")).isEqualTo(TEST_USER_AGENT)
     }
 
     @Test fun `no art is an answer, not a failure`() = runTest {
         server.enqueue(MockResponse().setResponseCode(404))
         assertThat(client.releaseGroup("rg")).isEqualTo(CaaListing.NONE)
+    }
+
+    @Test fun `asked too often is a failure, not a missing cover`() = runTest {
+        server.enqueue(MockResponse().setResponseCode(429))
+        assertThat(client.release("r")).isNull()
+        // Left alone for a while: the next album isn't asked for, and that isn't a missing cover either.
+        assertThat(client.release("other")).isNull()
+        assertThat(server.requestCount).isEqualTo(1)
     }
 
     @Test fun `a server error is tried again`() = runTest {

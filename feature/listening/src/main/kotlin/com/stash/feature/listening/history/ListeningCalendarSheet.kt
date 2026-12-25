@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -46,13 +47,14 @@ import com.stash.core.data.db.dao.DayCount
 import com.stash.core.ui.components.sheetBarsFollow
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.listening.ListeningLabels
+import com.stash.feature.listening.ListeningLabels.capitalized
+import com.stash.feature.listening.R
+import com.stash.feature.listening.listeningWords
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
-import java.util.Locale
 
 /**
  * Jump to a day: a month pager from the first listen to this month, each day with listens filled
@@ -68,7 +70,8 @@ internal fun ListeningCalendarSheet(
     onPick: (Long) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val locale = Locale.getDefault()
+    val words = listeningWords()
+    val locale = words.locale
     val months = remember(firstDay, today) { monthsBetween(firstDay, today) }
     val thresholds = remember(dayCounts) { calendarThresholds(dayCounts.values.map { it.plays }) }
     val pager = rememberPagerState(initialPage = months.lastIndex) { months.size }
@@ -91,15 +94,19 @@ internal fun ListeningCalendarSheet(
                 IconButton(
                     onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
                     enabled = pager.currentPage > 0,
-                ) { Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous month") }
+                ) { Icon(Icons.Rounded.ChevronLeft, contentDescription = words.text(R.string.listening_calendar_previous)) }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)),
+                        text = ListeningLabels.date(month.atDay(1).toEpochDay(), words, R.string.listening_date_month).capitalized(locale),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = if (monthPlays == 0) "No listens" else ListeningLabels.plays(monthPlays),
+                        text = if (monthPlays == 0) {
+                            words.text(R.string.listening_calendar_month_none)
+                        } else {
+                            ListeningLabels.plays(monthPlays, words)
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -107,7 +114,7 @@ internal fun ListeningCalendarSheet(
                 IconButton(
                     onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
                     enabled = pager.currentPage < months.lastIndex,
-                ) { Icon(Icons.Rounded.ChevronRight, contentDescription = "Next month") }
+                ) { Icon(Icons.Rounded.ChevronRight, contentDescription = words.text(R.string.listening_calendar_next)) }
             }
             Spacer(Modifier.height(12.dp))
             val firstDow = WeekFields.of(locale).firstDayOfWeek
@@ -189,8 +196,9 @@ private fun DayCell(date: LocalDate, plays: Int, level: Int, isToday: Boolean, o
         val behind = fill.compositeOver(sheet)
         listOf(onSurface, onPrimary).maxBy { com.stash.core.ui.ambient.contrastRatio(it, behind) }
     }
-    val label = "${date.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.getDefault()))}, " +
-        if (plays == 0) "no listens" else ListeningLabels.plays(plays)
+    val words = listeningWords()
+    val label = ListeningLabels.date(date.toEpochDay(), words, R.string.listening_date_full) + ", " +
+        if (plays == 0) words.text(R.string.listening_calendar_day_none) else ListeningLabels.plays(plays, words)
     Box(
         modifier = Modifier
             .size(38.dp)
@@ -221,9 +229,9 @@ private fun Legend() {
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Tap a day to jump to it", style = MaterialTheme.typography.bodySmall, color = colors.textTertiary)
+        Text(stringResource(R.string.listening_calendar_hint), style = MaterialTheme.typography.bodySmall, color = colors.textTertiary)
         Spacer(Modifier.weight(1f))
-        Text("Less", style = MaterialTheme.typography.labelSmall, color = colors.textTertiary)
+        Text(stringResource(R.string.listening_scale_less), style = MaterialTheme.typography.labelSmall, color = colors.textTertiary)
         Spacer(Modifier.width(6.dp))
         for (level in 1..4) {
             Box(
@@ -235,7 +243,7 @@ private fun Legend() {
             )
         }
         Spacer(Modifier.width(6.dp))
-        Text("More", style = MaterialTheme.typography.labelSmall, color = colors.textTertiary)
+        Text(stringResource(R.string.listening_scale_more), style = MaterialTheme.typography.labelSmall, color = colors.textTertiary)
     }
 }
 

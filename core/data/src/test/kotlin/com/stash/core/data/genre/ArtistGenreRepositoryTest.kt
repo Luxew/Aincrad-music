@@ -90,7 +90,17 @@ class ArtistGenreRepositoryTest {
         )
     }
 
-    @Test fun `an artist Last_fm was asked about and has no genre for is told apart from one not asked yet`() {
+    @Test fun `the index says who its genres come from, and only those`() {
+        fun credit(vararg rows: ArtistGenreEntity) = ArtistGenreRepository.toIndex(rows.toList()).credit
+        val stash = row("Drake", ArtistGenreEntity.STATUS_TAGGED, hipHop)
+        val ours = row("SZA", ArtistGenreEntity.STATUS_TAGGED, hipHop).copy(source = "musicbrainz", sourceId = "a1")
+        assertEquals("Last.fm", credit(stash))
+        assertEquals("MusicBrainz", credit(ours, row("Nobody", ArtistGenreEntity.STATUS_UNTAGGABLE)))
+        assertEquals("MusicBrainz, Last.fm", credit(stash, ours))
+        assertEquals("", credit())
+    }
+
+    @Test fun `an artist that was asked about and has no genre is told apart from one not asked yet`() {
         val index = ArtistGenreRepository.toIndex(
             listOf(
                 row("Drake", ArtistGenreEntity.STATUS_TAGGED, hipHop),

@@ -16,6 +16,7 @@ import com.stash.core.model.PlaybackSource
 import com.stash.core.model.Track
 import com.stash.feature.listening.FakeHistory
 import com.stash.feature.listening.FakeHistory.Companion.TODAY
+import com.stash.feature.listening.TestWords
 import com.stash.feature.listening.SONG_NEEDS_CONNECTION
 import com.stash.feature.listening.TOP_NEEDS_CONNECTION
 import io.mockk.coEvery
@@ -42,6 +43,8 @@ import java.time.DayOfWeek
 /** "Your listening": ranges, the delta rule, cold start, top lists and what Play plays. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ListeningStatsViewModelTest {
+
+    private val en = TestWords.english()
 
     private val player = mockk<PlayerRepository>(relaxed = true)
     private val connectivity = mockk<ConnectivityMonitor>().also { every { it.isConnected() } returns true }
@@ -337,13 +340,13 @@ class ListeningStatsViewModelTest {
         val queue = slot<List<Track>>()
         val start = slot<Int>()
         coEvery { player.setQueue(capture(queue), capture(start), any()) } returns Unit
-        vm.playTopSongs(); advanceUntilIdle()
+        vm.playTopSongs(en); advanceUntilIdle()
         assertThat(queue.captured.take(2).map { it.id }).containsExactly(1L, 2L).inOrder()
         assertThat(queue.captured).hasSize(8)
         assertThat(start.captured).isEqualTo(0)
         coVerify { player.setQueue(any(), any(), PlaybackSource.Listening("Top songs · 30 days")) }
 
-        vm.playTopSong(2L); advanceUntilIdle()
+        vm.playTopSong(2L, en); advanceUntilIdle()
         assertThat(start.captured).isEqualTo(1)
         assertThat(queue.captured).hasSize(8)
     }
@@ -357,16 +360,16 @@ class ListeningStatsViewModelTest {
         }
         val vm = viewModel(fake)
         advanceUntilIdle()
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<Int>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { messages += it } }
         runCurrent()
         val queue = slot<List<Track>>()
         coEvery { player.setQueue(capture(queue), any(), any()) } returns Unit
 
-        vm.playTopSongs(); advanceUntilIdle()
+        vm.playTopSongs(en); advanceUntilIdle()
         assertThat(queue.captured.map { it.id }).containsExactly(2L)
 
-        vm.playTopSong(1L); advanceUntilIdle()
+        vm.playTopSong(1L, en); advanceUntilIdle()
         assertThat(messages).containsExactly(SONG_NEEDS_CONNECTION)
     }
 
@@ -375,10 +378,10 @@ class ListeningStatsViewModelTest {
         val fake = FakeHistory().apply { listens(TODAY, 10) }
         val vm = viewModel(fake)
         advanceUntilIdle()
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<Int>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.messages.collect { messages += it } }
         runCurrent()
-        vm.playTopSongs(); advanceUntilIdle()
+        vm.playTopSongs(en); advanceUntilIdle()
         assertThat(messages).containsExactly(TOP_NEEDS_CONNECTION)
         coVerify(exactly = 0) { player.setQueue(any(), any(), any()) }
     }

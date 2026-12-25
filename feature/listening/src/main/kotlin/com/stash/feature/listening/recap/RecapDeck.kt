@@ -1,5 +1,7 @@
 package com.stash.feature.listening.recap
 
+import androidx.annotation.PluralsRes
+import androidx.annotation.StringRes
 import com.stash.core.data.db.dao.DayCount
 import com.stash.core.data.db.dao.FirstListen
 import com.stash.core.data.db.dao.ListeningTotals
@@ -9,8 +11,11 @@ import com.stash.core.data.genre.GenreShare
 import com.stash.core.data.genre.TopGenres
 import com.stash.core.data.listening.DayRange
 import com.stash.core.data.listening.ListeningStatsCalculator.Streak
+import com.stash.feature.listening.ListeningWords
+import com.stash.feature.listening.R
 import com.stash.feature.listening.stats.ListeningInsights
 import com.stash.feature.listening.stats.TopArtistUi
+import java.text.NumberFormat
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
@@ -80,11 +85,11 @@ sealed interface RecapCard {
         val listenedMs: Long,
         val estimated: Boolean,
         val big: BigTime,
-        val translation: String,
+        val translation: TimeComparison,
         override val tint: ArtModel?,
     ) : RecapCard
 
-    data class Genres(val genres: List<GenreShare>, override val tint: ArtModel?) : RecapCard
+    data class Genres(val genres: List<GenreShare>, val source: String, override val tint: ArtModel?) : RecapCard
 
     data class TopArtist(
         val artist: TopArtistUi,
@@ -155,7 +160,6 @@ sealed interface RecapCard {
     data class Discoveries(val newSongs: Int, val best: TopTrackRow?, override val tint: ArtModel?) : RecapCard
 
     data class Summary(
-        val title: String,
         val listenedMs: Long,
         val estimated: Boolean,
         val artists: List<TopArtistUi>,
@@ -178,14 +182,53 @@ fun TopTrackRow.art(): ArtModel? = (track.albumArtPath ?: track.albumArtUrl)?.ta
 /** The artist's photo, else the cover of their latest song. */
 fun TopArtistUi.art(): ArtModel? = (photoUrl ?: artPath ?: artUrl)?.takeIf { it.isNotBlank() }?.let(::ArtModel)
 
+/** What the minutes card's big number counts: [unit] is the word under it, [listened] the summary's ("hours listened"). */
+enum class BigTimeUnit(@param:PluralsRes val unit: Int, @param:PluralsRes val listened: Int) {
+    HOURS(R.plurals.recap_hours, R.plurals.recap_hours_listened),
+    MINUTES(R.plurals.recap_minutes, R.plurals.recap_minutes_listened),
+}
+
 /** The minutes card's big number: "38" + "hours", or "94" + "minutes" under two hours. */
-data class BigTime(val value: Int, val unit: String)
+data class BigTime(val value: Int, val unit: BigTimeUnit)
+
+/** What the time listened compares to, for the minutes card's line ([text]). */
+sealed interface TimeComparison {
+    /** That many days of music, in tenths of a day (16 = 1.6 days). */
+    data class Days(val tenths: Int) : TimeComparison
+
+    data class Movies(val count: Int) : TimeComparison
+
+    data class Albums(val count: Int) : TimeComparison
+
+    fun text(words: ListeningWords): String = when (this) {
+        is Days -> {
+            val days = NumberFormat.getNumberInstance(words.locale).apply { maximumFractionDigits = 1 }.format(tenths / 10.0)
+            words.text(R.string.recap_time_days, days)
+        }
+        is Movies -> words.count(R.plurals.recap_time_movies, count)
+        is Albums -> words.count(R.plurals.recap_time_albums, count)
+    }
+}
+
+/** When most of the listening happens: its name ("Night owl") and its hours ("after 10 PM"). */
+enum class ClockKind(@param:StringRes val title: Int, @param:StringRes val hours: Int) {
+    NIGHT_OWL(R.string.recap_clock_night_owl, R.string.recap_clock_after_10_pm),
+    EARLY_BIRD(R.string.recap_clock_early_bird, R.string.recap_clock_before_9_am),
+    MORNING(R.string.recap_clock_morning, R.string.recap_clock_5_am_to_noon),
+    AFTERNOON(R.string.recap_clock_afternoon, R.string.recap_clock_noon_to_5_pm),
+    EVENING(R.string.recap_clock_evening, R.string.recap_clock_5_to_10_pm),
+    NIGHT(R.string.recap_clock_night, R.string.recap_clock_after_10_pm),
+}
 
 /**
  * The listening-clock label, only ever shown with the number that earns it (DESIGN.md: labels
  * traceable to the user's own behaviour). [percent] of listens fall in the label's hours.
  */
-data class ClockLabel(val title: String, val percent: Int, val line: String)
+data class ClockLabel(val kind: ClockKind, val percent: Int) {
+    /** "35% of your listening after 10 PM". */
+    fun line(words: ListeningWords): String =
+        words.text(R.string.recap_clock_line, words.text(R.string.listening_percent, percent), words.text(kind.hours))
+}
 
 /** The music a card plays (story audio, PHASE3-STORY-SPEC "Music"). */
 sealed interface SongCue {
@@ -247,7 +290,7 @@ object RecapDeck {
     private const val HOUR_MS = 3_600_000L
     private const val TWO_HOURS_MS = 2 * HOUR_MS
 
-    fun build(data: RecapData, title: String): List<RecapCard> {
+    fun build(data: RecapData): List<RecapCard> {
         if (data.totals.plays < MIN_PLAYS) return emptyList()
         val songs = data.topSongs
         val artists = data.topArtists
@@ -266,7 +309,7 @@ object RecapDeck {
                 )
             }
             if (data.genres.isShowable) {
-                add(RecapCard.Genres(data.genres.items.take(GENRES_SHOWN), data.genreSong?.art() ?: no1))
+                add(RecapCard.Genres(data.genres.items.take(GENRES_SHOWN), data.genres.credit, data.genreSong?.art() ?: no1))
             }
             val top = artists.firstOrNull()
             if (top != null && top.plays >= TOP_ARTIST_MIN_PLAYS) {
@@ -323,7 +366,6 @@ object RecapDeck {
             }
             add(
                 RecapCard.Summary(
-                    title = title,
                     listenedMs = data.totals.listenedMs,
                     estimated = data.estimated,
                     artists = artists.take(RANKED),
@@ -361,28 +403,21 @@ object RecapDeck {
     fun bigTime(ms: Long): BigTime =
         if (ms < TWO_HOURS_MS) {
             val m = ((ms + 30_000) / 60_000).toInt().coerceAtLeast(1)
-            BigTime(m, if (m == 1) "minute" else "minutes")
+            BigTime(m, BigTimeUnit.MINUTES)
         } else {
-            BigTime((ms.toDouble() / HOUR_MS).roundToInt(), "hours")
+            BigTime((ms.toDouble() / HOUR_MS).roundToInt(), BigTimeUnit.HOURS)
         }
 
     /**
      * One relatable line for the time listened, picked by size: days of music for a lot, movies
      * for some, albums for a little.
      */
-    fun translation(ms: Long): String {
+    fun translation(ms: Long): TimeComparison {
         val hours = ms.toDouble() / HOUR_MS
         return when {
-            hours >= 36 -> {
-                val days = hours / 24
-                val text = if ((days * 10).roundToInt() % 10 == 0) "${days.roundToInt()}" else "%.1f".format(java.util.Locale.US, days)
-                "That's $text days of music."
-            }
-            hours >= 4 -> "That's as long as ${(hours / 2).roundToInt()} movies."
-            else -> {
-                val albums = (ms / (45 * 60_000.0)).roundToInt().coerceAtLeast(1)
-                if (albums == 1) "That's about one album, start to finish." else "That's about $albums albums, start to finish."
-            }
+            hours >= 36 -> TimeComparison.Days((hours / 24 * 10).roundToInt())
+            hours >= 4 -> TimeComparison.Movies((hours / 2).roundToInt())
+            else -> TimeComparison.Albums((ms / (45 * 60_000.0)).roundToInt().coerceAtLeast(1))
         }
     }
 
@@ -396,17 +431,17 @@ object RecapDeck {
         fun share(hours: Iterable<Int>) = hours.sumOf { hourly.getOrElse(it) { 0 } }.toDouble() / total
         fun pct(s: Double) = (s * 100).roundToInt()
         val night = share(listOf(22, 23, 0, 1, 2, 3))
-        if (night >= NIGHT_OWL_SHARE) return ClockLabel("Night owl", pct(night), "${pct(night)}% of your listening after 10 PM")
+        if (night >= NIGHT_OWL_SHARE) return ClockLabel(ClockKind.NIGHT_OWL, pct(night))
         val early = share(5..8)
-        if (early >= EARLY_BIRD_SHARE) return ClockLabel("Early bird", pct(early), "${pct(early)}% of your listening before 9 AM")
+        if (early >= EARLY_BIRD_SHARE) return ClockLabel(ClockKind.EARLY_BIRD, pct(early))
         val parts = listOf(
-            Triple("Morning listener", share(5..11), "between 5 AM and noon"),
-            Triple("Afternoon listener", share(12..16), "between noon and 5 PM"),
-            Triple("Evening listener", share(17..21), "between 5 and 10 PM"),
-            Triple("Night listener", night, "after 10 PM"),
+            ClockKind.MORNING to share(5..11),
+            ClockKind.AFTERNOON to share(12..16),
+            ClockKind.EVENING to share(17..21),
+            ClockKind.NIGHT to night,
         )
-        val best = parts.maxBy { it.second }
-        return ClockLabel(best.first, pct(best.second), "${pct(best.second)}% of your listening ${best.third}")
+        val (kind, most) = parts.maxBy { it.second }
+        return ClockLabel(kind, pct(most))
     }
 
     /**

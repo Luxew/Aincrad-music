@@ -6,6 +6,7 @@ import com.stash.data.ytmusic.model.AlbumSummary
 import com.stash.data.ytmusic.model.ArtistAbout
 import com.stash.data.ytmusic.model.ArtistProfile
 import com.stash.data.ytmusic.model.SocialLink
+import com.stash.data.ytmusic.model.SourceCredit
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -38,7 +39,7 @@ class ArtistCacheAboutTest {
     private class FakeEnricher(
         val block: suspend () -> ArtistAbout?,
     ) : ArtistAboutEnricher {
-        override suspend fun enrich(artistName: String): ArtistAbout? = block()
+        override suspend fun enrich(page: ArtistProfile): ArtistAbout? = block()
     }
 
     private val album = AlbumSummary(
@@ -137,10 +138,38 @@ class ArtistCacheAboutTest {
     }
 
     @Test
-    fun `a refresh with no About at all still keeps the count, and opens no section`() = runTest {
+    fun `a refresh with no About at all keeps the count and the bio`() = runTest {
         val about = refreshed(withSpotify, null).about!!
         assertEquals(1_734_567L, about.monthlyListeners)
-        assertTrue(!about.hasSection)
+        assertEquals("b", about.bio)
+    }
+
+    private fun credited(entity: String) = SourceCredit(source = "Wikipedia", url = "https://es.wikipedia.org/wiki/$entity", entityId = entity)
+
+    private val withText = ArtistAbout(
+        bio = "old bio",
+        bioCredit = credited("Q1"),
+        socials = listOf(SocialLink("website", "https://mbv.example")),
+        photoUrl = "https://photo",
+        photoCredit = credited("Q1"),
+    )
+
+    @Test
+    fun `what a refresh doesn't bring keeps its text, links and photo, each with its credit`() = runTest {
+        val about = refreshed(withText, ArtistAbout(monthlyListeners = 5L)).about!!
+        assertEquals(withText.copy(monthlyListeners = 5L), about)
+    }
+
+    @Test
+    fun `a refresh that finds another artist keeps nothing of the old one`() = runTest {
+        val other = ArtistAbout(bio = "new bio", bioCredit = credited("Q2"))
+        assertEquals(other, refreshed(withText, other).about)
+    }
+
+    @Test
+    fun `an artist nothing was ever found of has no About`() = runTest {
+        assertNull(refreshed(null, null).about)
+        assertNull(refreshed(ArtistAbout(gallery = listOf("https://i/1")), null).about)
     }
 
     @Test

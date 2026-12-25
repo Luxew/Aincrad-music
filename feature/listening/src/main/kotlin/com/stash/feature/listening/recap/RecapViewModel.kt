@@ -1,6 +1,7 @@
 package com.stash.feature.listening.recap
 
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -19,10 +20,12 @@ import com.stash.core.data.repository.MusicRepository
 import com.stash.core.media.PlayerRepository
 import com.stash.core.media.streaming.ConnectivityMonitor
 import com.stash.core.model.PlaybackSource
-import com.stash.feature.listening.ListeningLabels
+import com.stash.feature.listening.ListeningWords
 import com.stash.feature.listening.PlayPlan
+import com.stash.feature.listening.R
 import com.stash.feature.listening.planTopSongs
 import com.stash.feature.listening.recap.lastfm.LastFmRecapLoad
+import com.stash.feature.listening.recap.lastfm.LastFmRecapProgress
 import com.stash.feature.listening.recap.lastfm.LastFmRecapSource
 import com.stash.feature.listening.stats.ListeningInsights
 import com.stash.feature.listening.stats.artistsWithPhotos
@@ -46,38 +49,35 @@ import javax.inject.Inject
 sealed interface RecapUiState {
     data object Loading : RecapUiState
 
-    /** A Last.fm recap reading its scrobbles: [line] says how far ("Reading your scrobbles… 400 of 939"). */
-    data class Fetching(val title: String, val line: String) : RecapUiState
+    /** A Last.fm recap reading its scrobbles: [progress] says how far ("Reading your scrobbles… 400 of 939"). */
+    data class Fetching(val title: RecapTitle, val progress: LastFmRecapProgress) : RecapUiState
 
     /**
-     * No story: too few listens in the period (or the route named no period). [message] replaces
-     * the default line (a Last.fm recap's reasons: not connected, private profile, offline…);
-     * [canRetry] offers Try again (offline, busy).
+     * No story: too few listens in the period (or the route named no period: no [title] either).
+     * [message] replaces the default line (a Last.fm recap's reasons: not connected, private profile,
+     * offline…) and may name [RecapAvailability.MIN_PLAYS]; [canRetry] offers Try again (offline, busy).
      */
     data class Empty(
-        val title: String,
-        val message: String? = null,
+        val title: RecapTitle?,
+        @param:StringRes val message: Int = R.string.recap_not_enough,
         val canRetry: Boolean = false,
         /** Offer "Open Settings" (Last.fm isn't connected). */
         val openSettings: Boolean = false,
     ) : RecapUiState
 
     data class Ready(
-        val period: RecapPeriod,
-        /** "Your October so far". */
-        val title: String,
-        /** "October 2026": the share images' footer and the saved playlist's name. */
-        val longName: String,
+        /** "Your October so far", and whose listening this is. */
+        val title: RecapTitle,
         val cards: List<RecapCard>,
         /** The music under each card, index for index. */
         val cues: List<SongCue>,
         /** Songs "Play your top songs" plays and "Save as playlist" saves, #1 first. */
         val topSongs: List<TopTrackRow>,
-        /** Whose listening this is (Stash's own or Last.fm's), and the words that go with it. */
-        val voice: RecapVoice = RecapVoice.Stash,
     ) : RecapUiState {
-        /** The share images' footer: "Aincrad Music · October 2026" / "Aincrad Music · Last.fm · October 2026". */
-        val footer: String get() = voice.footer(longName)
+        val period: RecapPeriod get() = title.period
+
+        /** Whose listening this is (Stash's own or Last.fm's), and the words that go with it. */
+        val voice: RecapVoice get() = title.voice
     }
 }
 
@@ -156,8 +156,10 @@ class RecapViewModel @VisibleForTesting internal constructor(
     /** "Save as playlist" has saved this recap's playlist. */
     val saved: StateFlow<Boolean> = _saved.asStateFlow()
 
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 2)
-    val messages: SharedFlow<String> = _messages.asSharedFlow()
+    private val _messages = MutableSharedFlow<Int>(extraBufferCapacity = 2)
+
+    /** One-off messages for a toast, as this module's strings. */
+    val messages: SharedFlow<Int> = _messages.asSharedFlow()
 
     private val _closeRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
@@ -183,19 +185,19 @@ class RecapViewModel @VisibleForTesting internal constructor(
 
     private suspend fun load() {
         val p = period ?: run {
-            _state.value = RecapUiState.Empty("Your recap")
+            _state.value = RecapUiState.Empty(title = null)
             return
         }
         val today = history.today()
-        val title = voice.title(p.title(today))
+        val title = RecapTitle(p, today, voice)
         if (voice.source == RecapSource.LASTFM) return loadLastFm(p, today, title)
         _state.value = try {
             val data = withContext(computeDispatcher) { readData(p, today) }
-            val cards = RecapDeck.build(data, title)
+            val cards = RecapDeck.build(data)
             if (cards.isEmpty()) {
                 RecapUiState.Empty(title)
             } else {
-                RecapUiState.Ready(p, title, p.longName(), cards, RecapDeck.cues(cards, data), data.topSongs)
+                RecapUiState.Ready(title, cards, RecapDeck.cues(cards, data), data.topSongs)
             }
         } catch (e: CancellationException) {
             throw e
@@ -209,20 +211,20 @@ class RecapViewModel @VisibleForTesting internal constructor(
      * The Last.fm recap: scrobbles from Last.fm mapped to the same [RecapData], so the same deck,
      * music and share images follow. Nothing of Stash's own history is read or written for it.
      */
-    private suspend fun loadLastFm(p: RecapPeriod, today: Long, title: String) {
-        _state.value = RecapUiState.Fetching(title, LastFmRecapVoice.READING)
+    private suspend fun loadLastFm(p: RecapPeriod, today: Long, title: RecapTitle) {
+        _state.value = RecapUiState.Fetching(title, LastFmRecapProgress.Reading(read = 0, expected = 0))
         _state.value = try {
             // Off the main thread: matching the library, the look-ups and the mapping are real work.
             val load = withContext(computeDispatcher) {
-                lastFm.load(p, today) { progress -> _state.value = RecapUiState.Fetching(title, LastFmRecapVoice.progressLine(progress)) }
+                lastFm.load(p, today) { progress -> _state.value = RecapUiState.Fetching(title, progress) }
             }
             when (load) {
                 is LastFmRecapLoad.Ready -> {
-                    val cards = withContext(computeDispatcher) { RecapDeck.build(load.data, title) }
+                    val cards = withContext(computeDispatcher) { RecapDeck.build(load.data) }
                     if (cards.isEmpty()) {
                         RecapUiState.Empty(title, LastFmRecapVoice.NOT_ENOUGH)
                     } else {
-                        RecapUiState.Ready(p, title, p.longName(), cards, RecapDeck.cues(cards, load.data), load.data.topSongs, voice)
+                        RecapUiState.Ready(title, cards, RecapDeck.cues(cards, load.data), load.data.topSongs)
                     }
                 }
                 LastFmRecapLoad.NotConnected -> RecapUiState.Empty(title, LastFmRecapVoice.NOT_CONNECTED, openSettings = true)
@@ -403,8 +405,11 @@ class RecapViewModel @VisibleForTesting internal constructor(
 
     // ── End actions ──────────────────────────────────────────────────
 
-    /** "Play your top songs": the story's music ends without bringing the old queue back, then the top songs play. */
-    fun playTopSongs() {
+    /**
+     * "Play your top songs": the story's music ends without bringing the old queue back, then the top songs play.
+     * [words] name the queue after the recap, in the screen's language.
+     */
+    fun playTopSongs(words: ListeningWords) {
         val ready = _state.value as? RecapUiState.Ready ?: return
         // A Last.fm recap's songs may not be in the library: it has no end actions (the screen hides them).
         if (!ready.voice.endActions) return
@@ -420,7 +425,7 @@ class RecapViewModel @VisibleForTesting internal constructor(
                         audioOn = false
                         audio.endAndWait(restoreMain = false)
                     }
-                    playerRepository.setQueue(plan.tracks, plan.startIndex, PlaybackSource.Listening(ready.title))
+                    playerRepository.setQueue(plan.tracks, plan.startIndex, PlaybackSource.Listening(ready.title.text(words)))
                     _closeRequests.tryEmit(Unit)
                 }
                 is PlayPlan.Blocked -> {
@@ -435,7 +440,7 @@ class RecapViewModel @VisibleForTesting internal constructor(
      * "Save as playlist": the top songs as a playlist named "Your October 2026". Saving the same
      * recap again (here or a later visit) adds to that playlist rather than making a second one.
      */
-    fun saveAsPlaylist() {
+    fun saveAsPlaylist(words: ListeningWords) {
         val ready = _state.value as? RecapUiState.Ready ?: return
         // A playlist needs library rows: never for a Last.fm recap.
         if (!ready.voice.endActions) return
@@ -445,7 +450,7 @@ class RecapViewModel @VisibleForTesting internal constructor(
         _saved.value = true
         viewModelScope.launch {
             try {
-                val name = playlistName(ready.period)
+                val name = playlistName(ready.period, words)
                 val existing = musicRepository.getUserCreatedPlaylists().first()
                     .firstOrNull { it.name.equals(name, ignoreCase = true) }
                 if (existing != null) {
@@ -453,17 +458,17 @@ class RecapViewModel @VisibleForTesting internal constructor(
                     val have = musicRepository.getTracksByPlaylist(existing.id).first().map { it.id }.toSet()
                     val missing = ids.filter { it !in have }
                     if (missing.isNotEmpty()) musicRepository.addTracksToPlaylist(missing, existing.id)
-                    _messages.tryEmit("Updated your playlist")
+                    _messages.tryEmit(R.string.recap_playlist_updated)
                 } else {
                     musicRepository.createPlaylistWithTracks(name, ids)
-                    _messages.tryEmit("Saved to your playlists")
+                    _messages.tryEmit(R.string.recap_playlist_saved)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "save as playlist failed", e)
                 _saved.value = false
-                _messages.tryEmit("Couldn't save the playlist. Try again.")
+                _messages.tryEmit(R.string.recap_playlist_failed)
             }
         }
     }
@@ -485,8 +490,12 @@ class RecapViewModel @VisibleForTesting internal constructor(
         /** New songs read for the best find, so one already shown on an earlier card can be skipped. */
         const val NEW_FINDS = 5
 
-        /** "Your October 2026" / "Your 2026". */
-        fun playlistName(period: RecapPeriod): String = 
-            if (period is RecapPeriod.WeekOf) "Your week of ${ListeningLabels.shortDay(period.monday.toEpochDay(), 0)}" else "Your ${period.longName()}"
+        /** "Your October 2026" / "Your 2026" / "Your week of Oct 5, 2026" (read from 1970, the date carries its year). */
+        fun playlistName(period: RecapPeriod, words: ListeningWords): String =
+            if (period is RecapPeriod.WeekOf) {
+                period.title(soFar = false, today = 0, words)
+            } else {
+                words.text(R.string.recap_door_title, period.longName(words))
+            }
     }
 }

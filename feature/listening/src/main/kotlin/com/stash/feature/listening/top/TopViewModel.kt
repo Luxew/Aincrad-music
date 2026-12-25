@@ -1,6 +1,7 @@
 package com.stash.feature.listening.top
 
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -20,7 +21,9 @@ import com.stash.core.data.mapper.toDomain
 import com.stash.core.media.PlayerRepository
 import com.stash.core.media.streaming.ConnectivityMonitor
 import com.stash.core.model.PlaybackSource
+import com.stash.feature.listening.ListeningWords
 import com.stash.feature.listening.PlayPlan
+import com.stash.feature.listening.R
 import com.stash.feature.listening.planTopSongs
 import com.stash.feature.listening.stats.ListeningInsights
 import com.stash.feature.listening.stats.TopArtistUi
@@ -52,12 +55,12 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.random.Random
 
-/** What the Top screen ranks. [key] is the nav argument. */
-enum class TopKind(val key: String, val label: String) {
-    SONGS("songs", "Songs"),
-    ARTISTS("artists", "Artists"),
-    ALBUMS("albums", "Albums"),
-    GENRES("genres", "Genres"),
+/** What the Top screen ranks. [key] is the nav argument, [label] its chip ("Songs"), [title] the screen's title ("Top songs"). */
+enum class TopKind(val key: String, @param:StringRes val label: Int, @param:StringRes val title: Int) {
+    SONGS("songs", R.string.listening_kind_songs, R.string.listening_top_songs),
+    ARTISTS("artists", R.string.listening_kind_artists, R.string.listening_top_artists),
+    ALBUMS("albums", R.string.listening_kind_albums, R.string.listening_top_albums),
+    GENRES("genres", R.string.listening_kind_genres, R.string.listening_top_genres),
     ;
 
     companion object {
@@ -82,6 +85,8 @@ data class TopUiState(
     val genres: List<TopGenreUi> = emptyList(),
     /** How much of the range's listening time has a known genre, 0..1 (genres list only). */
     val genreCoverage: Double = 0.0,
+    /** Who the genres come from ([TopGenres.credit]). */
+    val genreSource: String = "",
     /** The range has listens to take genres from (genres list only). */
     val genreHasListens: Boolean = false,
     /** The genre cache has any artist at all (no genre in the range then means "not enough", not "on its way"). */
@@ -146,10 +151,10 @@ class TopViewModel @VisibleForTesting internal constructor(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    private val _messages = MutableSharedFlow<Int>(extraBufferCapacity = 1)
 
-    /** One-off messages for a toast. */
-    val messages: SharedFlow<String> = _messages.asSharedFlow()
+    /** One-off messages for a toast, as this module's strings. */
+    val messages: SharedFlow<Int> = _messages.asSharedFlow()
 
     val state: StateFlow<TopUiState> = combine(_kind, _range, today) { k, r, t -> Triple(k, r, t) }
         .flatMapLatest { (k, r, t) ->
@@ -182,19 +187,19 @@ class TopViewModel @VisibleForTesting internal constructor(
         today.value = history.today()
     }
 
-    /** Play: the songs from #1. */
-    fun play() = playSongs(null, shuffle = false)
+    /** Play: the songs from #1. [words] name the queue ("Top songs · 30 days") in the screen's language, as below. */
+    fun play(words: ListeningWords) = playSongs(null, shuffle = false, words)
 
     /** Shuffle: the same songs in a random order. */
-    fun shuffle() = playSongs(null, shuffle = true)
+    fun shuffle(words: ListeningWords) = playSongs(null, shuffle = true, words)
 
     /**
      * A tapped song: the list from that song on. By song id, not position: the list may have
      * moved (a listen landed) between drawing the row and the tap.
      */
-    fun playFrom(trackId: Long) = playSongs(trackId, shuffle = false)
+    fun playFrom(trackId: Long, words: ListeningWords) = playSongs(trackId, shuffle = false, words)
 
-    private fun playSongs(trackId: Long?, shuffle: Boolean) {
+    private fun playSongs(trackId: Long?, shuffle: Boolean, words: ListeningWords) {
         val s = state.value
         if (s.kind != TopKind.SONGS || s.songs.isEmpty()) return
         val tracks = s.songs.map { it.track.toDomain() }
@@ -207,7 +212,7 @@ class TopViewModel @VisibleForTesting internal constructor(
                     val queue = if (shuffle) plan.tracks.shuffled(random) else plan.tracks
                     playerRepository.setQueue(
                         queue, if (shuffle) 0 else plan.startIndex,
-                        PlaybackSource.Listening(ListeningInsights.topSongsLabel(s.range)),
+                        PlaybackSource.Listening(ListeningInsights.topSongsLabel(s.range, words)),
                     )
                 }
                 is PlayPlan.Blocked -> _messages.tryEmit(plan.message)
@@ -255,6 +260,7 @@ class TopViewModel @VisibleForTesting internal constructor(
                 base.copy(
                     genres = top.items.map { TopGenreUi(it, artists[it.key].orEmpty()) },
                     genreCoverage = top.coverage,
+                    genreSource = top.credit,
                     genreHasListens = rows.any { it.listenedMs > 0 },
                     genresCached = index.size > 0,
                     estimated = est,

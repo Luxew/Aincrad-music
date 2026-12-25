@@ -16,7 +16,6 @@ import com.stash.core.data.listening.RecentPlayTracks
 import com.stash.core.data.mapper.toDomain
 import com.stash.core.media.PlayerRepository
 import com.stash.core.media.streaming.ConnectivityMonitor
-import com.stash.core.model.PlaybackSource
 import com.stash.core.model.Track
 import com.stash.feature.listening.stats.ListeningInsights
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -143,10 +142,10 @@ class YourListeningViewModel @VisibleForTesting internal constructor(
         }
     }
 
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    private val _messages = MutableSharedFlow<Int>(extraBufferCapacity = 1)
 
-    /** One-off messages for a toast ("This song isn't downloaded…"). */
-    val messages: SharedFlow<String> = _messages.asSharedFlow()
+    /** One-off messages for a toast ("This song isn't downloaded…"), as this module's strings. */
+    val messages: SharedFlow<Int> = _messages.asSharedFlow()
 
     private val today: Flow<Long> = clock.map { history.today() }.distinctUntilChanged()
 
@@ -246,18 +245,20 @@ class YourListeningViewModel @VisibleForTesting internal constructor(
      * starting it over, or carrying on what already plays, would do nothing the listener can see. Any other card
      * plays ([playRecent]).
      */
-    fun tapRecent(item: RecentItem, openNowPlaying: () -> Unit) {
-        if (item.playing) openNowPlaying() else playRecent(item)
+    fun tapRecent(item: RecentItem, recentLabel: String, openNowPlaying: () -> Unit) {
+        if (item.playing) openNowPlaying() else playRecent(item, recentLabel)
     }
 
     /**
      * Plays [item] from the rail. A song plays with the rail's other songs around it (as the rail did before it
      * held albums and playlists). An album, a playlist or the Liked list plays from its start, as its page lists
      * it now, under its own name; when it is already the queue (paused), it carries on instead.
+     *
+     * @param recentLabel the "Playing from" line of a song's queue ("Recently played"), in the screen's language.
      */
-    fun playRecent(item: RecentItem) {
+    fun playRecent(item: RecentItem, recentLabel: String) {
         if (item.play is RecentPlay.Song) {
-            playSong(item)
+            playSong(item, recentLabel)
             return
         }
         viewModelScope.launch {
@@ -281,19 +282,19 @@ class YourListeningViewModel @VisibleForTesting internal constructor(
                 return@launch
             }
             when (val plan = planPlay(tracks, 0, online, tapped = false, noneMessage = TOP_NEEDS_CONNECTION)) {
-                is PlayPlan.Play -> playerRepository.setQueue(plan.tracks, plan.startIndex, item.source)
+                is PlayPlan.Play -> playerRepository.setQueue(plan.tracks, plan.startIndex, item.source(recentLabel))
                 is PlayPlan.Blocked -> _messages.tryEmit(plan.message)
             }
         }
     }
 
     /** A song card: the song, with the rail's other songs around it, newest first. */
-    private fun playSong(item: RecentItem) {
+    private fun playSong(item: RecentItem, recentLabel: String) {
         val songs = state.value?.recent.orEmpty().filter { it.play is RecentPlay.Song }.map { it.track }
         val index = songs.indexOfFirst { it.id == item.track.id }.takeIf { it >= 0 } ?: return
         viewModelScope.launch {
             when (val plan = planPlay(songs, index, connectivityMonitor.isConnected(), tapped = true)) {
-                is PlayPlan.Play -> playerRepository.setQueue(plan.tracks, plan.startIndex, PlaybackSource.Listening(RECENT_LABEL))
+                is PlayPlan.Play -> playerRepository.setQueue(plan.tracks, plan.startIndex, item.source(recentLabel))
                 is PlayPlan.Blocked -> _messages.tryEmit(plan.message)
             }
         }
@@ -301,9 +302,6 @@ class YourListeningViewModel @VisibleForTesting internal constructor(
 
     companion object {
         private const val TAG = "YourListening"
-
-        /** The "Playing from" line of a queue started from the rail. */
-        const val RECENT_LABEL = "Recently played"
 
         /** The current time now and then once a minute, while collected. */
         private fun minuteClock(): Flow<Long> = flow {

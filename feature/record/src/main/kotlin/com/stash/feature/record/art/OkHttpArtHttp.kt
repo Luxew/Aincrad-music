@@ -11,16 +11,16 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 
 /**
- * [ArtHttp] on the app's shared client (its TLS, DNS and logging), with the Worker's 6 s limit per request and the Worker's
- * User-Agent. Cancelling the coroutine cancels the call. A body is read only from a success, and at most [MAX_BODY] of it
+ * [ArtHttp] on the app's shared client (its TLS, DNS and logging), with the Worker's 6 s limit per request and the app's own
+ * [userAgent]. Cancelling the coroutine cancels the call. A body is read only from a success, and at most [MAX_BODY] of it
  * (a search of ten hits is about 10 KB).
  */
-class OkHttpArtHttp(client: OkHttpClient) : ArtHttp {
+class OkHttpArtHttp(client: OkHttpClient, private val userAgent: String) : ArtHttp {
     private val client = client.newBuilder().callTimeout(TIMEOUT_S, TimeUnit.SECONDS).build()
 
     override suspend fun get(url: String): ArtReply = suspendCancellableCoroutine { cont ->
         val request = try {
-            Request.Builder().url(url).header("User-Agent", USER_AGENT).header("Accept", "application/json").build()
+            Request.Builder().url(url).header("User-Agent", userAgent).header("Accept", "application/json").build()
         } catch (e: IllegalArgumentException) {
             cont.resume(ArtReply(0))
             return@suspendCancellableCoroutine
@@ -48,6 +48,5 @@ class OkHttpArtHttp(client: OkHttpClient) : ArtHttp {
     private companion object {
         const val TIMEOUT_S = 6L
         const val MAX_BODY = 512L * 1024
-        const val USER_AGENT = "Stash/1.0 (stashfm.app)"
     }
 }

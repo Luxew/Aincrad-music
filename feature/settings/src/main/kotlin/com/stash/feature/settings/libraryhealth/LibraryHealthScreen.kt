@@ -60,13 +60,16 @@ import com.stash.feature.settings.R
 fun LibraryHealthScreen(
     onNavigateBack: () -> Unit,
     onOpenPossibleDuplicates: () -> Unit = {},
+    onOpenSongsToConfirm: () -> Unit = {},
     viewModel: LibraryHealthViewModel = hiltViewModel(),
     lyricsViewModel: LyricsFetchViewModel = hiltViewModel(),
     flacViewModel: FlacUpgradeViewModel = hiltViewModel(),
     duplicatesViewModel: PossibleDuplicatesViewModel = hiltViewModel(),
+    toConfirmViewModel: SongsToConfirmViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val duplicates by duplicatesViewModel.state.collectAsStateWithLifecycle()
+    val toConfirm by toConfirmViewModel.state.collectAsStateWithLifecycle()
     // Back from Possible duplicates: the count follows the merges made there.
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
         duplicatesViewModel.refresh()
@@ -134,6 +137,8 @@ fun LibraryHealthScreen(
         DuplicatesSection(state = duplicates, onReview = onOpenPossibleDuplicates)
 
         Spacer(Modifier.height(20.dp))
+
+        SongsToConfirmSection(state = toConfirm, onReview = onOpenSongsToConfirm)
 
         QualityInfoRefreshSection(onClick = viewModel::runQualityInfoBackfill)
 

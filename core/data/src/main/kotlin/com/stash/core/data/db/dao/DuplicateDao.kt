@@ -112,6 +112,19 @@ interface DuplicateDao {
     @Query("UPDATE OR IGNORE phone_copies SET track_id = :keeperId WHERE track_id = :loserId")
     suspend fun movePhoneCopy(loserId: Long, keeperId: Long)
 
+    /** The kept row's identity, when the listener settled the merged-away row's and not this one ([moveIdentity] needs its place). */
+    @Query(
+        """
+        DELETE FROM song_identities WHERE track_id = :keeperId AND how != 'LISTENER'
+            AND EXISTS (SELECT 1 FROM song_identities l WHERE l.track_id = :loserId AND l.how = 'LISTENER')
+        """,
+    )
+    suspend fun clearUnsettledIdentity(loserId: Long, keeperId: Long)
+
+    /** Which recording the song is: the kept row takes it over, unless it has its own. */
+    @Query("UPDATE OR IGNORE song_identities SET track_id = :keeperId WHERE track_id = :loserId")
+    suspend fun moveIdentity(loserId: Long, keeperId: Long)
+
     @Query("UPDATE OR IGNORE spotify_resolution SET trackId = :keeperId WHERE trackId = :loserId")
     suspend fun moveSpotifyResolution(loserId: Long, keeperId: Long)
 

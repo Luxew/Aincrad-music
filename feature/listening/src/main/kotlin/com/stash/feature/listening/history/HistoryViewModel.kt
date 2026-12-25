@@ -19,7 +19,9 @@ import com.stash.core.model.PlaybackSource
 import com.stash.core.model.Track
 import com.stash.feature.listening.DAY_NEEDS_CONNECTION
 import com.stash.feature.listening.ListeningLabels
+import com.stash.feature.listening.ListeningWords
 import com.stash.feature.listening.PlayPlan
+import com.stash.feature.listening.R
 import com.stash.feature.listening.dayQueue
 import com.stash.feature.listening.listQueue
 import com.stash.feature.listening.planPlay
@@ -157,10 +159,10 @@ class HistoryViewModel @VisibleForTesting internal constructor(
     )
     val state: StateFlow<HistoryUiState> = _state.asStateFlow()
 
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    private val _messages = MutableSharedFlow<HistoryMessage>(extraBufferCapacity = 4)
 
     /** One-off messages for the snackbar. */
-    val messages: SharedFlow<String> = _messages.asSharedFlow()
+    val messages: SharedFlow<HistoryMessage> = _messages.asSharedFlow()
 
     private val _scrollToDay = MutableSharedFlow<Long>(extraBufferCapacity = 1)
 
@@ -318,11 +320,11 @@ class HistoryViewModel @VisibleForTesting internal constructor(
      * (a day's last song used to queue nothing after it). Tapped near the end of what's loaded, the
      * next older listens are read first so the queue doesn't end early.
      */
-    fun play(row: HistoryRow) {
+    fun play(row: HistoryRow, words: ListeningWords) {
         val index = rows.indexOfFirst { it.event.id == row.event.id }
         if (index < 0) {
             // Gone from the list since it was drawn: its day from the nearest listen.
-            playDayFrom(row.event.day, row.event.id, row.event.startedAt)
+            playDayFrom(row.event.day, row.event.id, row.event.startedAt, words)
             return
         }
         // Only the rows the queue can hold, not a list scrolled thousands deep.
@@ -333,6 +335,7 @@ class HistoryViewModel @VisibleForTesting internal constructor(
         // (it would mix the new search's songs into the old list's queue).
         val cursor = olderCursor.takeIf { hasOlder && !_state.value.loading && from + listed.size == rows.size }
         val query = appliedQuery
+        val label = words.text(R.string.listening_history_title)
         playJob?.cancel()
         playJob = viewModelScope.launch {
             var queueRows = listed
@@ -351,16 +354,17 @@ class HistoryViewModel @VisibleForTesting internal constructor(
             }
             val queue = listQueue(queueRows, tapped, before = QUEUE_ABOVE, after = QUEUE_BELOW)
             when (val plan = planPlay(queue.tracks, queue.startIndex, connectivityMonitor.isConnected(), tapped = true)) {
-                is PlayPlan.Play -> playerRepository.setQueue(plan.tracks, plan.startIndex, PlaybackSource.Listening("History"))
-                is PlayPlan.Blocked -> _messages.tryEmit(plan.message)
+                is PlayPlan.Play -> playerRepository.setQueue(plan.tracks, plan.startIndex, PlaybackSource.Listening(label))
+                is PlayPlan.Blocked -> _messages.tryEmit(HistoryMessage.Fixed(plan.message))
             }
         }
     }
 
     /** Header overflow › Play this day: the day from its first song. */
-    fun playDay(day: Long) = playDayFrom(day, null, null)
+    fun playDay(day: Long, words: ListeningWords) = playDayFrom(day, null, null, words)
 
-    private fun playDayFrom(day: Long, startEventId: Long?, startedAt: Long?) {
+    private fun playDayFrom(day: Long, startEventId: Long?, startedAt: Long?, words: ListeningWords) {
+        val label = "${words.text(R.string.listening_history_title)} · ${ListeningLabels.absoluteDay(day, _state.value.today, words)}"
         // A later tap wins: an earlier one still reading the database must not replace its queue.
         playJob?.cancel()
         playJob = viewModelScope.launch {
@@ -371,11 +375,8 @@ class HistoryViewModel @VisibleForTesting internal constructor(
                 tapped = startEventId != null, noneMessage = DAY_NEEDS_CONNECTION,
             )
             when (plan) {
-                is PlayPlan.Play -> playerRepository.setQueue(
-                    plan.tracks, plan.startIndex,
-                    PlaybackSource.Listening("History · " + ListeningLabels.absoluteDay(day, _state.value.today)),
-                )
-                is PlayPlan.Blocked -> _messages.tryEmit(plan.message)
+                is PlayPlan.Play -> playerRepository.setQueue(plan.tracks, plan.startIndex, PlaybackSource.Listening(label))
+                is PlayPlan.Blocked -> _messages.tryEmit(HistoryMessage.Fixed(plan.message))
             }
         }
     }
@@ -387,7 +388,7 @@ class HistoryViewModel @VisibleForTesting internal constructor(
     /** Start radio on a song's menu: a song radio seeded from [track], as every other song menu starts. */
     fun startRadio(track: Track) {
         val starter = radioStarter ?: return
-        viewModelScope.launch { starter.fromSong(track)?.let { _messages.tryEmit(it) } }
+        viewModelScope.launch { starter.fromSong(track)?.let { _messages.tryEmit(HistoryMessage.Plain(it)) } }
     }
 
     fun addToQueue(track: Track) {
@@ -413,7 +414,7 @@ class HistoryViewModel @VisibleForTesting internal constructor(
             val removed = runCatchingLoad { history.deleteListen(row.event.id) } ?: return@launch
             if (rowIds.remove(row.event.id)) rows.removeAll { it.event.id == row.event.id }
             publish()
-            if (removed > 0) _messages.tryEmit("Removed from history")
+            if (removed > 0) _messages.tryEmit(HistoryMessage.Fixed(R.string.listening_history_removed))
         }
     }
 
@@ -423,10 +424,13 @@ class HistoryViewModel @VisibleForTesting internal constructor(
             val removed = runCatchingLoad { history.deleteDay(day) } ?: return@launch
             dropDays { it == day }
             publish()
-            val today = _state.value.today
-            // "Removed today from history", "Removed Sat, Oct 11 from history".
-            val title = ListeningLabels.dayTitle(day, today).let { if (day >= today - 1) it.lowercase() else it }
-            _messages.tryEmit(if (removed > 0) "Removed $title from history" else "Nothing to remove")
+            _messages.tryEmit(
+                if (removed > 0) {
+                    HistoryMessage.DayRemoved(day, _state.value.today)
+                } else {
+                    HistoryMessage.Fixed(R.string.listening_history_nothing_to_remove)
+                },
+            )
         }
     }
 
@@ -473,8 +477,7 @@ class HistoryViewModel @VisibleForTesting internal constructor(
                 hasNewer = newer.next != null
                 hasOlder = false
                 target = rows.last().event.day
-                val on = ListeningLabels.absoluteDay(day, _state.value.today)
-                _messages.tryEmit("No matches on or before $on. Showing the nearest after it.")
+                _messages.tryEmit(HistoryMessage.NearestAfter(day, _state.value.today))
             }
         }
         _state.update { it.copy(loading = false) }
@@ -586,7 +589,7 @@ class HistoryViewModel @VisibleForTesting internal constructor(
         throw e
     } catch (e: Exception) {
         android.util.Log.w(TAG, "History read failed", e)
-        _messages.tryEmit("Couldn't read your history. Try again.")
+        _messages.tryEmit(HistoryMessage.Fixed(R.string.listening_history_read_failed))
         null
     }
 

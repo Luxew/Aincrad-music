@@ -48,7 +48,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -121,10 +120,11 @@ fun YourListeningSection(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    LaunchedEffect(viewModel) {
+    LaunchedEffect(viewModel, context) {
         viewModel.messages.collect { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
     }
     val s = state ?: return
+    val recentLabel = stringResource(R.string.listening_recent_playing_from)
     Column(Modifier.fillMaxWidth()) {
         Spacer(Modifier.height(16.dp))
         SectionTitle(
@@ -137,7 +137,7 @@ fun YourListeningSection(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             items(s.recent, key = { it.key }) { item ->
-                RecentCard(item = item, onClick = { viewModel.tapRecent(item, onOpenNowPlaying) })
+                RecentCard(item = item, onClick = { viewModel.tapRecent(item, recentLabel, onOpenNowPlaying) })
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -235,18 +235,18 @@ private data class WeekStat(val text: String, val number: String, val spoken: St
  */
 @Composable
 private fun weekStats(week: WeekSummary): List<WeekStat> {
-    val locale = LocalConfiguration.current.locales[0]
+    val words = listeningWords()
     val plays = pluralStringResource(R.plurals.listening_stat_plays, week.plays)
     val songs = pluralStringResource(R.plurals.listening_stat_songs, week.songs)
-    val playsCount = CompactCount.format(week.plays.toLong(), locale)
-    val songsCount = CompactCount.format(week.songs.toLong(), locale)
-    val streakCount = CompactCount.format(week.streak.toLong(), locale)
+    val playsCount = CompactCount.format(week.plays.toLong(), words)
+    val songsCount = CompactCount.format(week.songs.toLong(), words)
+    val streakCount = CompactCount.format(week.streak.toLong(), words)
     // "4‑day streak" in a sentence; the stats screen's tile keeps "4" over "days streak".
     val streak = pluralStringResource(R.plurals.listening_week_streak, week.streak, streakCount)
     return buildList {
-        add(WeekStat("$playsCount $plays", playsCount, "${CompactCount.full(week.plays.toLong(), locale)} $plays"))
-        add(WeekStat("$songsCount $songs", songsCount, "${CompactCount.full(week.songs.toLong(), locale)} $songs"))
-        if (week.streak >= 2) add(WeekStat(streak, streakCount, ListeningLabels.streak(week.streak)))
+        add(WeekStat("$playsCount $plays", playsCount, "${CompactCount.full(week.plays.toLong(), words)} $plays"))
+        add(WeekStat("$songsCount $songs", songsCount, "${CompactCount.full(week.songs.toLong(), words)} $songs"))
+        if (week.streak >= 2) add(WeekStat(streak, streakCount, ListeningLabels.streak(week.streak, words)))
     }
 }
 
@@ -261,14 +261,14 @@ private fun weekStats(week: WeekSummary): List<WeekStat> {
 @Composable
 private fun WeekCard(week: WeekSummary, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = StashTheme.extendedColors
-    val time = ListeningLabels.listenTime(week.listenedMs)
+    val words = listeningWords()
+    val time = ListeningLabels.listenTime(week.listenedMs, words)
     val about = week.estimated && week.listenedMs > 0
     val stats = weekStats(week)
-    val aboutWord = stringResource(R.string.listening_about)
     val nothing = stringResource(R.string.listening_week_nothing)
     val spoken = stringResource(
         R.string.listening_week_spoken,
-        if (about) "$aboutWord $time" else time,
+        ListeningLabels.aboutTime(time, about, words),
         if (week.plays == 0) nothing else stats.joinToString(", ") { it.spoken },
     )
     Surface(
@@ -399,7 +399,7 @@ private const val WeekStatSeparator = "\u00A0·\u00A0"
  */
 @Composable
 private fun WeekChart(week: WeekSummary, barsHeight: Dp, modifier: Modifier = Modifier) {
-    val locale = LocalConfiguration.current.locales[0]
+    val locale = listeningWords().locale
     val days = remember(week.bars, week.today, locale) { weekBarDays(week.bars, week.today, locale) }
     val chrome = LocalAlbumChrome.current
     val neutral = MaterialTheme.colorScheme.onSurface
@@ -443,15 +443,15 @@ internal sealed interface HistoryLine {
     /** [plays] listens today ("22 plays today"). */
     data class Today(val plays: Int) : HistoryLine
 
-    /** Nothing today: when the last song was heard ([ago]: "3 days ago", [ListeningLabels.ago]). */
-    data class LastPlayed(val ago: String) : HistoryLine
+    /** Nothing today: when the last song was heard ([at], read at [now]: "3 days ago", [ListeningLabels.ago]). */
+    data class LastPlayed(val at: Long, val now: Long) : HistoryLine
 }
 
 /** The History door's second line for [s]: paused, today's count, or when the last song was heard. */
 internal fun historyLine(s: YourListeningState): HistoryLine = when {
     s.paused -> HistoryLine.Paused
     s.todayPlays > 0 -> HistoryLine.Today(s.todayPlays)
-    else -> HistoryLine.LastPlayed(ListeningLabels.ago(s.lastPlayedAt, s.nowMs))
+    else -> HistoryLine.LastPlayed(s.lastPlayedAt, s.nowMs)
 }
 
 /** [line] in words, from the module's strings. */
@@ -459,7 +459,10 @@ internal fun historyLine(s: YourListeningState): HistoryLine = when {
 private fun historySubtitle(line: HistoryLine): String = when (line) {
     HistoryLine.Paused -> stringResource(R.string.listening_history_paused)
     is HistoryLine.Today -> pluralStringResource(R.plurals.listening_history_today, line.plays, line.plays)
-    is HistoryLine.LastPlayed -> stringResource(R.string.listening_history_last_played, line.ago)
+    is HistoryLine.LastPlayed -> stringResource(
+        R.string.listening_history_last_played,
+        ListeningLabels.ago(line.at, line.now, listeningWords()),
+    )
 }
 
 /** One door under the week card: a label ("Top songs"), its range ("30 days"), a line, a cover. */

@@ -9,6 +9,7 @@ import com.stash.core.data.db.entity.TrackEntity
 import com.stash.core.data.db.dao.TopArtistRow
 import com.stash.core.data.listening.DayRange
 import com.stash.core.data.listening.ListeningRange
+import com.stash.feature.listening.TestWords
 import org.junit.Test
 
 class ListeningInsightsTest {
@@ -55,10 +56,10 @@ class ListeningInsightsTest {
     }
 
     @Test fun `previous period phrases`() {
-        assertThat(ListeningInsights.previousPhrase(ListeningRange.Days7)).isEqualTo("vs the week before")
-        assertThat(ListeningInsights.previousPhrase(ListeningRange.Days30)).isEqualTo("vs the 30 days before")
-        assertThat(ListeningInsights.previousPhrase(ListeningRange.Months3)).isEqualTo("vs the 3 months before")
-        assertThat(ListeningInsights.previousPhrase(ListeningRange.Months12)).isEqualTo("vs the year before")
+        assertThat(ListeningInsights.previousPhrase(ListeningRange.Days7, TestWords.english())).isEqualTo("vs the week before")
+        assertThat(ListeningInsights.previousPhrase(ListeningRange.Days30, TestWords.english())).isEqualTo("vs the 30 days before")
+        assertThat(ListeningInsights.previousPhrase(ListeningRange.Months3, TestWords.english())).isEqualTo("vs the 3 months before")
+        assertThat(ListeningInsights.previousPhrase(ListeningRange.Months12, TestWords.english())).isEqualTo("vs the year before")
     }
 
     @Test fun `the clock peak is the busiest hour, the earliest on a tie`() {
@@ -159,7 +160,7 @@ class ListeningInsightsTest {
     }
 
     @Test fun `the top songs label names the range`() {
-        assertThat(ListeningInsights.topSongsLabel(ListeningRange.Days30)).isEqualTo("Top songs · 30 days")
-        assertThat(ListeningInsights.topSongsLabel(ListeningRange.AllTime)).isEqualTo("Top songs · All time")
+        assertThat(ListeningInsights.topSongsLabel(ListeningRange.Days30, TestWords.english())).isEqualTo("Top songs · 30 days")
+        assertThat(ListeningInsights.topSongsLabel(ListeningRange.AllTime, TestWords.english())).isEqualTo("Top songs · All time")
     }
 }
