@@ -156,12 +156,18 @@ Resumen de dónde está el proyecto; el plan y el orden están en docs/ROADMAP.m
     - Un texto nuevo de ese módulo va en los dos `strings.xml`: `ListeningStringsTest` falla si falta en uno o si no tiene los mismos huecos. Fuera de los composables se usa `ListeningWords`, que da la pantalla.
     - `recap/lastfm/` queda como estaba: no tiene entrada en la app y se borra en la fase 5.
 - **Fase 3 de Smart Mix, peticiones a fuentes externas (25 de diciembre): en curso.** El propietario pidió empezarla mientras prueba `v0.1.5-debug`, que no la incluye. Va en cuatro PR (docs/ROADMAP.md › Fase 3).
-  - **3.1** (rama `feat/fuentes-externas`). Una base común para MusicBrainz, Cover Art Archive, Discogs y LRCLIB:
+  - **3.1** (PR #70, ejecución 90 en verde, fusionado en `8e63bbb`). Una base común para MusicBrainz, Cover Art Archive, Discogs y LRCLIB:
     - la app se presenta como `AincradMusic/<versión> (https://github.com/Luxew/Aincrad-music)` (`catalogueUserAgent`), también en la búsqueda de portadas de Tu registro;
     - `SourceGate` marca el ritmo de cada proveedor, uno para toda la app. MusicBrainz va a 1,1 s entre peticiones;
     - tras varios fallos seguidos, o un «demasiadas peticiones», no se le pregunta durante un minuto, que se dobla hasta media hora. Un teléfono sin red no cuenta como fallo del proveedor;
     - `SourceHttp` pone el tiempo de espera, reintenta y guarda las respuestas de MusicBrainz y Cover Art Archive 7 días, o 1 si no existe. De Discogs no se guarda nada en disco: sus condiciones no dejan mostrar datos de más de seis horas;
     - una fuente externa nueva usa estas dos clases, no un cliente HTTP suelto.
+  - **3.2** (rama `feat/identidad-canciones`). Qué grabación y qué artista de MusicBrainz es cada canción de la biblioteca:
+    - tabla `song_identities` (Room 85 → 86), con el origen, la seguridad y la fecha de cada respuesta. `tracks.mbid`, que venía de Last.fm, no se usa;
+    - decide `RecordingMatching`: el ISRC, o el título y el artista con la duración o el álbum. El nombre solo nunca basta. Una versión en directo no es la de estudio;
+    - si encajan dos artistas del mismo nombre, la canción queda en Ajustes › Salud de la biblioteca › Canciones por confirmar. Lo que elige el usuario no se vuelve a preguntar ni se pisa;
+    - `SongIdentityWorker` pregunta una vez al día, con Wi-Fi y batería: 25 canciones con ISRC por petición, o una sin él. Solo canciones de la biblioteca, sin decir qué se ha oído;
+    - géneros, portadas y biografías se piden con `SongIdentities`, nunca buscando un nombre.
 - **`v0.1.4-debug` publicada (23 de diciembre), autorizada por el propietario para probar los bloques C y D.**
   - El PR #56 (`chore/prerelease-0.1.4`, ejecución 81 en verde) subió la versión a 0.1.4 (código 165) y se fusionó en `feat/foundation` en `b9d545c`. El PR #57 lo llevó a `main` en `e163c7c` (ejecución 82 en verde).
   - La [ejecución 6](https://github.com/Luxew/Aincrad-music/actions/runs/51501130149) de «Debug pre-release» publicó la [pre-release](https://github.com/Luxew/Aincrad-music/releases/tag/v0.1.4-debug) con el APK de la [ejecución 82](https://github.com/Luxew/Aincrad-music/actions/runs/51497994081):

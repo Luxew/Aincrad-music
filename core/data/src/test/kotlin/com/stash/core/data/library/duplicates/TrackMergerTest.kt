@@ -3,6 +3,9 @@ package com.stash.core.data.library.duplicates
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.stash.core.data.db.StashDatabase
+import com.stash.core.data.db.entity.IdentityHow
+import com.stash.core.data.db.entity.IdentityState
+import com.stash.core.data.db.entity.SongIdentityEntity
 import com.stash.core.data.db.dao.findByYoutubeIdOrAlias
 import com.stash.core.data.db.dao.findBySpotifyUriOrAlias
 import com.stash.core.data.db.dao.getByIdOrMerged
@@ -222,6 +225,24 @@ class TrackMergerTest {
         assertNotNull(merger.merge(kept, other, TrackMergeLogEntity.REASON_USER_MERGE))
         assertEquals("content://gone", phone.get(kept)?.uri)
         assertEquals(1, f.count("SELECT COUNT(*) FROM phone_copies"))
+    }
+
+    @Test fun `the kept row keeps its own identity, unless the listener settled only the other's`() = runBlocking {
+        val kept = f.song(youtubeId = "keptVideo1", file = "/music/k.flac")
+        val gone = f.song(youtubeId = "otherVideo1")
+        val settled = f.song(youtubeId = "otherVideo2")
+        val dao = db.songIdentityDao()
+        fun row(id: Long, how: IdentityHow, recording: String) = SongIdentityEntity(
+            trackId = id, state = IdentityState.CERTAIN.name, how = how.name, recordingId = recording, artistKey = "a", askedAs = "", checkedAt = 1,
+        )
+        dao.save(listOf(row(gone, IdentityHow.ISRC, "gone"), row(settled, IdentityHow.LISTENER, "settled")))
+
+        assertNotNull(merger.merge(kept, gone, TrackMergeLogEntity.REASON_USER_MERGE))
+        assertEquals("gone", dao.of(kept)?.recordingId)
+
+        assertNotNull(merger.merge(kept, settled, TrackMergeLogEntity.REASON_USER_MERGE))
+        assertEquals("settled", dao.of(kept)?.recordingId)
+        assertEquals(1, f.count("SELECT COUNT(*) FROM song_identities"))
     }
 
     @Test fun `the kept row's own order, undo snapshot and resolution win, and the other's go`() = runBlocking {

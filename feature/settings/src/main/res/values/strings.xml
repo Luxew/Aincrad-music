@@ -1157,6 +1157,16 @@
         <item quantity="one">%d possible duplicate: two rows that may be one song.</item>
         <item quantity="other">%d possible duplicates: pairs of rows that may be one song.</item>
     </plurals>
+    <plurals name="settings_identity_count">
+        <item quantity="one">%d song fits more than one artist or recording. Say which one it is.</item>
+        <item quantity="other">%d songs fit more than one artist or recording. Say which one each is.</item>
+    </plurals>
+    <string name="settings_identity_title">Songs to confirm</string>
+    <string name="settings_identity_desc">MusicBrainz lists more than one artist or recording that fits these songs. What you choose is what their genres, covers and biographies are looked up with. Until then, nothing is looked up for them.</string>
+    <string name="settings_identity_none">No songs to confirm.</string>
+    <string name="settings_identity_this">This one</string>
+    <string name="settings_identity_this_spoken">This one: %1$s, %2$s</string>
+    <string name="settings_identity_none_of_these">None of these</string>
     <string name="settings_duplicates_none">No possible duplicates.</string>
     <string name="settings_duplicates_last_run">Tidied on %1$s: %2$d merged, %3$d unused mix songs removed.</string>
     <string name="settings_duplicates_review">Review</string>

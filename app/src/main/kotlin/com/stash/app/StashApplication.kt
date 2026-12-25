@@ -42,6 +42,7 @@ import com.stash.core.data.sync.workers.StashMixRefreshWorker
 import com.stash.core.data.sync.workers.StashMixRefreshStamp
 import com.stash.core.data.sync.workers.TagEnrichmentWorker
 import com.stash.core.data.sync.workers.ArtistGenreWorker
+import com.stash.core.data.sync.workers.SongIdentityWorker
 import com.stash.core.data.sync.workers.TrackInfoEnrichmentWorker
 import com.stash.core.data.sync.workers.UpdateCheckWorker
 import com.stash.data.download.lossless.LosslessRetryScheduler
@@ -711,6 +712,8 @@ class StashApplication : Application(), Configuration.Provider {
             // Genres of listened artists for Top genres in "Your listening". Not behind the Stash
             // Mixes switch like TagEnrichmentWorker: listening stats don't depend on mixes.
             ArtistGenreWorker.schedulePeriodic(this@StashApplication)
+            // Which MusicBrainz recording each library song is: genres, covers and biographies are asked for by it.
+            SongIdentityWorker.schedulePeriodic(this@StashApplication)
             // Your record's taste once a day (nothing without an import): the mixes follow the newest plays
             com.stash.feature.record.taste.RecordTasteWorker.schedule(this@StashApplication)
         }

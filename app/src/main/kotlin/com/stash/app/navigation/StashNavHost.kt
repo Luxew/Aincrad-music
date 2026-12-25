@@ -705,6 +705,15 @@ private fun StashNavGraph(
                 LibraryHealthScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onOpenPossibleDuplicates = { navController.navigate(PossibleDuplicatesRoute) },
+                    onOpenSongsToConfirm = { navController.navigate(SongsToConfirmRoute) },
+                )
+            }
+        }
+
+        composable<SongsToConfirmRoute> {
+            AboveChrome {
+                com.stash.feature.settings.libraryhealth.SongsToConfirmScreen(
+                    onNavigateBack = { navController.popBackStack() },
                 )
             }
         }

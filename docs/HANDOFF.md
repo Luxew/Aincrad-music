@@ -1,5 +1,37 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · `feat/identidad-canciones`: qué canción es cada una en MusicBrainz, fase 3.2 (Claude Code)
+
+### Punto de partida
+
+- Géneros, portadas y biografías necesitan saber de quién es cada canción. Last.fm lo decía por el nombre, y con el nombre solo se confunden artistas que se llaman igual.
+
+### Cambios
+
+- **`song_identities`** (Room 85 → 86): una fila por canción preguntada, con la grabación, el artista, el lanzamiento, cómo se supo, la seguridad (0 a 100) y la fecha. Empieza vacía. `tracks.mbid` no se toca ni se copia: no consta con qué seguridad lo dio Last.fm.
+- **`RecordingMatching`** decide, sin red:
+  - por ISRC, si además coinciden el título o el artista, porque hay códigos mal puestos;
+  - sin ISRC, título y artista iguales y, además, la duración (5 s) o el álbum;
+  - si aún encajan dos artistas, o la duración se aleja hasta 20 s, es dudoso. Más allá, no es la canción;
+  - «en directo», «remix» y similares cuentan como otra grabación, también cuando MusicBrainz lo dice en la nota y no en el título.
+- **`IdentityResolver`** pregunta: 25 ISRC por petición; las demás, de una en una, empezando por artistas de los que aún no se sabe nada. Guarda cada respuesta al llegar. Sin respuesta, no guarda nada.
+- **`SongIdentityWorker`**: una vez al día, con red sin límite de datos y batería, ocho minutos como mucho. Solo canciones de la biblioteca. No se envía qué se ha oído, cuándo ni cuántas veces.
+- **Canciones por confirmar**, en Ajustes › Salud de la biblioteca: cada canción dudosa con hasta tres opciones, o «Ninguna de estas». La tarjeta solo sale si hay alguna. Lo elegido no se vuelve a preguntar.
+- Al combinar dos duplicados, la fila que queda conserva su identidad, salvo que el usuario solo hubiera decidido la de la otra.
+- Lo que no se encontró se vuelve a preguntar a los 90 días, o antes si cambian el título, el artista, el álbum o el ISRC.
+
+### Pruebas
+
+- En local, solo las clases afectadas: 75 pruebas sin fallos (`core:data` 59, `feature:settings` 16). El resto queda para la CI, que además compila `app`.
+- `MigrationV85V86Test`: de 85 a 86 y de 84 a 86, contra el esquema exportado, sin tocar la biblioteca.
+- `RecordingMatchingTest`: homónimos, directos, remezclas, duraciones, álbumes e ISRC mal puestos.
+- `IdentityResolverTest`: qué se pregunta y en qué orden, qué se guarda, y que sin respuesta no se guarda nada.
+
+### Pendiente
+
+- Comprobar con MusicBrainz real la búsqueda por varios ISRC y la de título y artista. Su documentación describe los campos, pero el servidor no contestó desde este equipo. Si la respuesta no dijera de quién es cada ISRC, se pregunta canción a canción.
+- Ver la pantalla en el teléfono.
+
 ## 25 de diciembre de 2026 · `feat/fuentes-externas`: una base común para las peticiones, fase 3.1 (Claude Code)
 
 ### Punto de partida
@@ -25,6 +57,7 @@
 
 ### Pendiente
 
+- ~~La CI de este PR y fusionarlo.~~ PR #70, con la [ejecución 90](https://github.com/Luxew/Aincrad-music/actions/runs/51833797973) en verde (`unit`, `debug` y `native`), fusionado en `feat/foundation` en `8e63bbb`.
 - Una petición real a MusicBrainz y Cover Art Archive con este código. Desde este equipo ninguna dirección de MetaBrainz contestó el 25 de diciembre (la conexión se cortaba); las demás fuentes sí. Sus normas se leyeron en copias de Internet Archive de ese mes.
 
 ## 25 de diciembre de 2026 · `feat/escucha-en-espanol`: Tu escucha y el recap en español (Claude Code)

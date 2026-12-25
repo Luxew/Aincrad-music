@@ -131,8 +131,9 @@ import kotlinx.serialization.json.Json
         com.stash.core.data.db.entity.ArtistFamilyEntity::class,
         com.stash.core.data.db.entity.PhoneCopyEntity::class,
         com.stash.core.data.db.entity.PhonePlaylistEntity::class,
+        com.stash.core.data.db.entity.SongIdentityEntity::class,
     ],
-    version = 85,
+    version = 86,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -219,6 +220,8 @@ abstract class StashDatabase : RoomDatabase() {
     abstract fun recsHistoryDao(): com.stash.core.data.db.dao.RecsHistoryDao
 
     abstract fun phoneCopyDao(): com.stash.core.data.db.dao.PhoneCopyDao
+
+    abstract fun songIdentityDao(): com.stash.core.data.db.dao.SongIdentityDao
 
     companion object {
         const val DATABASE_NAME = "stash.db"
@@ -2173,6 +2176,24 @@ abstract class StashDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v85 -> v86 (phase 3.2, 2026-12-25): which MusicBrainz recording each song is. The table starts empty; the ids
+         * Last.fm once gave stay where they are (`tracks.mbid`) and are not copied, as nothing says how sure they were.
+         */
+        val MIGRATION_85_86 = object : Migration(85, 86) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `song_identities` (`track_id` INTEGER NOT NULL, `state` TEXT NOT NULL, " +
+                        "`how` TEXT NOT NULL, `confidence` INTEGER NOT NULL, `source` TEXT NOT NULL, `recording_id` TEXT, " +
+                        "`artist_id` TEXT, `release_id` TEXT, `release_group_id` TEXT, `artist_key` TEXT NOT NULL, " +
+                        "`doubts` TEXT, `asked_as` TEXT NOT NULL, `checked_at` INTEGER NOT NULL, PRIMARY KEY(`track_id`), " +
+                        "FOREIGN KEY(`track_id`) REFERENCES `tracks`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_song_identities_artist_key` ON `song_identities` (`artist_key`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_song_identities_state` ON `song_identities` (`state`)")
+            }
+        }
+
         /** Edit order tables start empty, so existing playlists retain their native order. */
         val MIGRATION_73_74 = object : Migration(73, 74) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -2348,6 +2369,7 @@ abstract class StashDatabase : RoomDatabase() {
                 MIGRATION_82_83,
                 MIGRATION_83_84,
                 MIGRATION_84_85,
+                MIGRATION_85_86,
             )
         }
     }
