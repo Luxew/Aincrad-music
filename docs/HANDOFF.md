@@ -1,5 +1,40 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · `feat/biografias`: biografías de Wikipedia, fase 3.4 (Claude Code)
+
+### Punto de partida
+
+- La biografía venía de Last.fm, apagada desde la fase 1. Los enlaces del artista salían de MusicBrainz buscando su nombre, y con el nombre se confunden dos artistas.
+- YouTube ya dice quién es cada uno: bajo la descripción de su página enlaza el artículo de Wikipedia del que la toma. La app lo ignoraba.
+
+### Cambios
+
+- **`parseWikipediaUrl`** lee ese enlace, y `ArtistProfile.wikipediaUrl` lo guarda. Una descripción escrita por el artista no lo lleva.
+- **`ArtistBioProvider`**, y `WikimediaBios` para Wikimedia. Cuatro preguntas seguidas como mucho: la entrada en Wikidata, sus datos, el comienzo del artículo y la foto. El idioma es el del teléfono (el de la app, desde Android 13); si no hay artículo, en inglés y después en español.
+- **De quién es la página**, en este orden:
+  - el id de MusicBrainz del artista, si la página enseña una canción o un álbum suyo que está en la biblioteca (`SongIdentities.artistOnPage`);
+  - el artículo que enlaza YouTube. Si Wikidata le da otro id de MusicBrainz que la biblioteca, son dos artistas y no se toma ninguno.
+- **Enlaces**: los de Wikidata, sin los que ya no están en vigor. MusicBrainz solo se pregunta, por id, si Wikidata no tiene ninguno. Se borra `searchByName`.
+- **`SourceCredit`**: fuente, dirección, licencia, autor, idioma, id, seguridad y fecha, guardados con cada texto y cada foto. En pantalla: «Extracto de Wikipedia, en español · CC BY-SA 4.0» y «Foto: autor, Wikimedia Commons · licencia». Cada parte abre su enlace.
+- **Al actualizar una página**, lo que no llega (texto, enlaces, foto) se queda como estaba. Antes, una respuesta vacía lo borraba. No se conserva si la página resulta ser de otro artista.
+- Una biografía guardada antes de este cambio sigue diciendo «via Last.fm».
+
+### Límites
+
+- Un artista sin artículo enlazado y sin canciones en la biblioteca no tiene biografía.
+- Por debajo de Android 13, si la app está en otro idioma que el teléfono, manda el del teléfono.
+
+### Pruebas
+
+- En local, solo las clases afectadas: 569 pruebas sin fallos (`feature:search` 317, `core:data` 210, `data:ytmusic` 42). El resto queda para la CI, que además compila `app`.
+- `WikimediaBiosTest`: quién es el artista por id y por artículo, dos que no coinciden, idiomas, enlaces que ya no valen, licencias y fotos sin autor.
+- `ArtistAboutEnricherTest` y `ArtistCacheAboutTest`: una fuente lenta no cuesta las demás, y una actualización vacía no borra nada.
+- Con las webs reales, el 25 de diciembre: Rick Astley por el enlace de YouTube, y los dos Nirvana, el estadounidense y el británico, cada uno por su id y con su artículo. Entre 0,6 y 1,5 segundos en total. También un artículo que cambió de nombre. Las hizo un guion con las mismas direcciones que usa el código, no la app.
+
+### Pendiente
+
+- Ver en el teléfono el texto, la línea de créditos y sus enlaces.
+
 ## 25 de diciembre de 2026 · `feat/generos-y-portadas`: géneros y portadas sin Last.fm, fase 3.3 (Claude Code)
 
 ### Punto de partida
@@ -28,6 +63,7 @@
 ### Pruebas
 
 - En local, solo las clases afectadas: 654 pruebas sin fallos (`core:data` 306, `feature:listening` 271, `core:common` 43, `feature:settings` 23, `feature:library` 11). El resto queda para la CI, que además compila `app`.
+- CI del PR #72 en verde a la primera (`unit`, `debug` y `native`), en la ejecución n.º 92, id `51845119531`. Fusionado en `4f411c7`.
 - `MigrationV86V87Test`: de 86 a 87 y de 85 a 87, contra el esquema exportado. Géneros, etiquetas e identidades siguen y dicen de quién son.
 - `MusicBrainzTagsTest`, `LibraryTagsTest` y `LibraryCoversTest`: pesos, votos en contra, décadas, nombres repetidos, respuestas vacías o ausentes y portadas que no se pisan.
 

@@ -71,7 +71,6 @@ class AlbumBackCoverRepositoryTest {
         private fun json(s: String): JsonObject = Json.parseToJsonElement(s).jsonObject
 
         override suspend fun lookupUrlRels(mbid: String): JsonObject? = null
-        override suspend fun searchByName(name: String): JsonObject? = null
 
         override suspend fun searchRecordingsByIsrc(isrc: String): JsonObject? {
             calls++

@@ -62,6 +62,9 @@ private const val WANTS_COVER =
     "(t.album_art_url IS NULL OR t.album_art_url = '' OR t.album_art_url LIKE '%i.ytimg.com/%') " +
         "AND (t.album_art_path IS NULL OR t.album_art_path = '')"
 
+/** A placed song: who it is by, and what it is called. */
+data class PlacedSong(val artistId: String, val title: String, val album: String)
+
 /** What a song is asked with: change any of it and it is another question. The length is left out: it is often filled in later. */
 internal const val ASKED_AS = "(t.title || char(10) || t.artist || char(10) || t.album || char(10) || COALESCE(t.isrc, ''))"
 
@@ -123,16 +126,17 @@ interface SongIdentityDao {
     }
 
     /**
-     * The MusicBrainz artists that songs filed under [artistKey] turned out to be by. One is that artist; two are two
-     * artists of one name in this library, and the name alone says nothing.
+     * The songs filed under [artistKey] whose artist is known. By one, it is that artist; by two, they are two artists of
+     * one name in this library, and the name alone says nothing.
      */
     @Query(
         """
-        SELECT DISTINCT artist_id FROM song_identities
-        WHERE artist_key = :artistKey AND state = 'CERTAIN' AND artist_id IS NOT NULL
+        SELECT s.artist_id AS artistId, t.title AS title, t.album AS album
+        FROM song_identities s JOIN tracks t ON t.id = s.track_id
+        WHERE s.artist_key = :artistKey AND s.state = 'CERTAIN' AND s.artist_id IS NOT NULL
         """,
     )
-    suspend fun artistIds(artistKey: String): List<String>
+    suspend fun placedSongs(artistKey: String): List<PlacedSong>
 
     /** Artist keys with at least one song placed: their artist is known, so other artists' songs go first. */
     @Query("SELECT DISTINCT artist_key FROM song_identities WHERE state = 'CERTAIN' AND artist_id IS NOT NULL")

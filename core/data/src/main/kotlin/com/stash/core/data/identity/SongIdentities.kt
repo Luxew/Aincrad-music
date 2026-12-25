@@ -1,5 +1,6 @@
 package com.stash.core.data.identity
 
+import com.stash.core.common.TrackCanonical
 import com.stash.core.data.db.dao.DoubtfulSong
 import com.stash.core.data.db.dao.SongIdentityDao
 import com.stash.core.data.db.dao.SongToIdentify
@@ -44,11 +45,19 @@ class SongIdentities @Inject constructor(private val dao: SongIdentityDao) {
     private val json = Json { ignoreUnknownKeys = true }
 
     /**
-     * The MusicBrainz id of the artist called [name] in this library, or null when no song of theirs has been placed, or
-     * when songs under that name are by two artists. Never guessed from the name.
+     * The MusicBrainz id of the artist called [name] that a page showing [titles] is about: the one whose song or album in
+     * this library is on the page too. Null when the library and the page share nothing, since each can have a different
+     * artist of that name, and null when they share something with two of them.
      */
-    suspend fun artistId(name: String): String? =
-        dao.artistIds(identityKey(name)).singleOrNull()
+    suspend fun artistOnPage(name: String, titles: Collection<String>): String? {
+        val shown = titles.mapNotNullTo(HashSet(), ::wordsOf)
+        return dao.placedSongs(identityKey(name))
+            .filter { wordsOf(it.title) in shown || wordsOf(it.album) in shown }
+            .map { it.artistId }.distinct().singleOrNull()
+    }
+
+    /** A title as YouTube and the library can agree on it; null when it is blank or only brackets. */
+    private fun wordsOf(title: String): String? = TrackCanonical.title(title).takeIf { it.isNotEmpty() }
 
     /** The row of a song that is settled, or null. */
     suspend fun certain(trackId: Long): SongIdentityEntity? =

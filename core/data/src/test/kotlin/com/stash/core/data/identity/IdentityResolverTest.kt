@@ -94,7 +94,7 @@ class IdentityResolverTest {
         assertThat(row(a)?.how).isEqualTo(IdentityHow.ISRC.name)
         assertThat(row(a)?.confidence).isEqualTo(RecordingMatching.SURE)
         assertThat(row(c)?.how).isEqualTo(IdentityHow.WORDS.name)
-        assertThat(identities.artistId("Alpha")).isEqualTo("a1")
+        assertThat(identities.artistOnPage("Alpha", listOf("ONE (Remastered)"))).isEqualTo("a1")
     }
 
     @Test fun `a song whose ISRC MusicBrainz lacks is asked by name`() = runTest {
@@ -145,16 +145,19 @@ class IdentityResolverTest {
         assertThat(asked).hasSize(4)
     }
 
-    @Test fun `two artists of one name in a library leave the name unanswered`() = runTest {
+    @Test fun `of two artists of one name, a page is about the one it shows a song or an album of`() = runTest {
         song("One", "Nirvana", ms = 100_000)
-        song("Two", "Nirvana", ms = 200_000)
+        song("Two", "Nirvana", album = "Local Anaesthetic", ms = 200_000)
         answering { q ->
             if ("one" in q.lowercase()) answer(recording("r1", "One", "Nirvana", "us", 100_000)) else answer(recording("r2", "Two", "Nirvana", "uk", 200_000))
         }
 
         run()
 
-        assertThat(identities.artistId("Nirvana")).isNull()
+        assertThat(identities.artistOnPage("Nirvana", listOf("One"))).isEqualTo("us")
+        assertThat(identities.artistOnPage("Nirvana", listOf("Something", "Local Anaesthetic"))).isEqualTo("uk")
+        assertThat(identities.artistOnPage("Nirvana", listOf("One", "Two"))).isNull()
+        assertThat(identities.artistOnPage("Nirvana", listOf("Something", ""))).isNull()
     }
 
     @Test fun `a doubt waits for the listener, and what they choose is never asked again`() = runTest {
@@ -166,14 +169,14 @@ class IdentityResolverTest {
         }
         run()
         assertThat(identities.certain(a)).isNull()
-        assertThat(identities.artistId("Nirvana")).isNull()
+        assertThat(identities.artistOnPage("Nirvana", listOf("One"))).isNull()
         assertThat(identities.toConfirm.first().map { it.song.title }).containsExactly("One", "Two").inOrder()
 
         assertThat(identities.confirm(a, "uk-One")).isTrue()
         identities.noneOfThese(b)
 
         assertThat(identities.toConfirm.first()).isEmpty()
-        assertThat(identities.artistId("Nirvana")).isEqualTo("uk")
+        assertThat(identities.artistOnPage("Nirvana", listOf("One"))).isEqualTo("uk")
         assertThat(row(a)?.how).isEqualTo(IdentityHow.LISTENER.name)
         val before = asked.size
         now += IdentityResolver.ASK_AGAIN_MS * 2

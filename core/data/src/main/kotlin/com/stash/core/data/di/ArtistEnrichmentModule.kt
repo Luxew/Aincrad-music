@@ -1,5 +1,7 @@
 package com.stash.core.data.di
 
+import com.stash.core.data.bio.ArtistBioProvider
+import com.stash.core.data.bio.WikimediaBios
 import com.stash.core.data.cache.ArtistAboutEnricher
 import com.stash.core.data.cache.RealArtistAboutEnricher
 import com.stash.core.data.musicbrainz.MusicBrainzClient
@@ -13,5 +15,6 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 abstract class ArtistEnrichmentModule {
     @Binds abstract fun bindMusicBrainzClient(impl: MusicBrainzClientImpl): MusicBrainzClient
+    @Binds abstract fun bindArtistBioProvider(impl: WikimediaBios): ArtistBioProvider
     @Binds abstract fun bindArtistAboutEnricher(impl: RealArtistAboutEnricher): ArtistAboutEnricher
 }

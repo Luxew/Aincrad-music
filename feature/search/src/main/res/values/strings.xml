@@ -24,6 +24,10 @@
     <string name="artist_release_mixtape">Mixtape</string>
     <!-- The kind of release, after its year on a card ("2021 • Compilation"): a collection of earlier songs. -->
     <string name="artist_release_compilation">Compilation</string>
+    <!-- Artist page, About: under the biography. %1$s is where it is from ("Wikipedia"), %2$s the language it is in ("Spanish"). The licence follows. -->
+    <string name="artist_bio_credit">Excerpt from %1$s, in %2$s</string>
+    <!-- Artist page, About: under the photo. %1$s is who took it and where it is from ("Jane Doe, Wikimedia Commons"). The licence follows. -->
+    <string name="artist_photo_credit">Photo: %1$s</string>
     <!-- Search tab, before anything is typed: YouTube Music's two grids of tiles, each tile opening a page of music for it. -->
     <!-- The heading of the grid of moods and occasions (Chill, Commute, Workout...). -->
     <string name="search_moods">Moods &amp; moments</string>

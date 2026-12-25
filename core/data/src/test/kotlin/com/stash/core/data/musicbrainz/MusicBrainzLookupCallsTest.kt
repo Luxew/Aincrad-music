@@ -85,18 +85,6 @@ class MusicBrainzLookupCallsTest {
         assertThat(server.requestCount).isEqualTo(2)
     }
 
-    @Test fun `an artist found by name is one MusicBrainz is sure of`() = runTest {
-        fun hit(score: Int, type: String) = MockResponse().setBody("""{"artists":[{"id":"a1","score":$score,"type":"$type"}]}""")
-        server.enqueue(hit(90, "Person"))
-        assertThat(client.searchByName("Nirvana")).isNull()
-        server.enqueue(hit(100, "Character"))
-        assertThat(client.searchByName("Nirvana")).isNull()
-        server.enqueue(hit(100, "Group"))
-        server.enqueue(MockResponse().setBody("""{"id":"a1","relations":[]}"""))
-        assertThat(client.searchByName("Nirvana").toString()).contains("relations")
-        assertThat(server.requestCount).isEqualTo(4)
-    }
-
     @Test fun `the search asks for the album and the artist by phrase`() = runTest {
         server.enqueue(MockResponse().setBody(groups))
         client.searchReleaseGroups("The Beatles", "Sgt. Pepper's Lonely Hearts Club Band")

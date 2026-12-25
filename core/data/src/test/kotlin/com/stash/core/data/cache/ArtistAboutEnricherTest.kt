@@ -1,60 +1,95 @@
 package com.stash.core.data.cache
 
 import com.google.common.truth.Truth.assertThat
-import com.stash.core.data.lastfm.LastFmApiClient
-import com.stash.core.data.lastfm.LastFmArtistInfo
+import com.stash.core.data.bio.ArtistBioProvider
+import com.stash.core.data.bio.ArtistEntry
+import com.stash.core.data.bio.Credited
+import com.stash.core.data.identity.SongIdentities
 import com.stash.core.data.musicbrainz.MusicBrainzClient
 import com.stash.data.spotify.SpotifyApiClient
 import com.stash.data.spotify.SpotifyArtistVisuals
+import com.stash.data.ytmusic.model.ArtistProfile
 import com.stash.data.ytmusic.model.SocialLink
+import com.stash.data.ytmusic.model.SourceCredit
+import com.stash.data.ytmusic.model.TrackSummary
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.doSuspendableAnswer
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 
+/** What an artist's About is made of, where each part is from, and what a slow source costs. */
 class ArtistAboutEnricherTest {
-    private fun relsPayload(vararg typeToUrl: Pair<String, String>): JsonObject {
-        val rels = typeToUrl.joinToString(",") { (type, url) ->
-            """{"type":"$type","url":{"resource":"$url"}}"""
+
+    private val credit = SourceCredit(source = "Wikipedia", url = "https://es.wikipedia.org/wiki/A", entityId = "Q1")
+    private val instagram = SocialLink("instagram", "https://www.instagram.com/a/")
+    private val entry = ArtistEntry("Q1", mbids = listOf("m1"), links = listOf(instagram), photoFile = "A.jpg", confidence = 100)
+
+    /** The encyclopedia: what it has, what it was asked, and how long each answer takes. */
+    private class FakeBios(
+        val artist: ArtistEntry?,
+        val bio: Credited? = null,
+        val photo: Credited? = null,
+        val delayMs: Long = 0L,
+        /** A call that can't be given up. */
+        val blocks: Boolean = false,
+    ) : ArtistBioProvider {
+        val asked = ArrayList<String>()
+
+        private suspend fun <T> answer(what: String, value: T): T {
+            asked += what
+            if (blocks) withContext(NonCancellable) { delay(delayMs) } else delay(delayMs)
+            return value
         }
-        return Json.parseToJsonElement("""{"relations":[$rels]}""") as JsonObject
+
+        override suspend fun artist(articleUrl: String?, mbid: String?) = answer("artist $articleUrl $mbid", artist)
+        override suspend fun biography(artist: ArtistEntry) = answer("biography", bio)
+        override suspend fun photo(artist: ArtistEntry) = answer("photo", photo)
     }
 
+    private val found = FakeBios(entry, bio = Credited("b", credit), photo = Credited("https://photo", credit.copy(source = "Wikimedia Commons")))
+
+    /** MusicBrainz' links for each id, and the ids it was asked about. */
+    private class FakeMusicBrainz(val links: Map<String, String>) : MusicBrainzClient {
+        val asked = ArrayList<String>()
+
+        override suspend fun lookupUrlRels(mbid: String): JsonObject? {
+            asked += mbid
+            return links[mbid]?.let { Json.parseToJsonElement("""{"relations":[{"type":"official homepage","url":{"resource":"$it"}}]}""") as JsonObject }
+        }
+
+        override suspend fun searchRecordingsByIsrc(isrc: String): JsonObject? = null
+        override suspend fun searchReleaseGroups(artist: String, album: String): JsonObject? = null
+        override suspend fun browseReleases(releaseGroupId: String): JsonObject? = null
+        override suspend fun releaseGroupUrlRels(releaseGroupId: String): JsonObject? = null
+        override suspend fun releaseUrlRels(releaseId: String): JsonObject? = null
+    }
+
+    private fun page(wikipediaUrl: String? = "https://en.wikipedia.org/wiki/A") = ArtistProfile(
+        id = "UC1", name = "A", avatarUrl = null, subscribersText = null,
+        popular = listOf(TrackSummary("v", "Song", "A", null, 1.0, null)),
+        albums = emptyList(), singles = emptyList(), related = emptyList(), wikipediaUrl = wikipediaUrl,
+    )
+
     private fun enricher(
-        info: LastFmArtistInfo?,
-        mbLookup: JsonObject? = null,
-        mbSearch: JsonObject? = null,
+        bios: ArtistBioProvider,
+        /** The library's artist, when the page shows a song of theirs. */
+        mbid: String? = null,
+        mb: MusicBrainzClient = FakeMusicBrainz(emptyMap()),
         visuals: SpotifyArtistVisuals? = null,
         visualsStall: Boolean = false,
-        /** How long MusicBrainz takes to answer (it can take 1–7 s). */
-        mbDelayMs: Long = 0L,
-        /** MusicBrainz's call blocks: it can't be cancelled, as OkHttp's execute() can't. */
-        mbBlocks: Boolean = false,
     ): RealArtistAboutEnricher {
-        val lastFm = mock<LastFmApiClient> {
-            onBlocking { getArtistInfo(any()) } doReturn Result.success(info)
-        }
-        suspend fun slowMb() {
-            if (mbDelayMs <= 0L) return
-            if (mbBlocks) withContext(NonCancellable) { delay(mbDelayMs) } else delay(mbDelayMs)
-        }
-        val mb = object : MusicBrainzClient {
-            override suspend fun lookupUrlRels(mbid: String) = mbLookup.also { slowMb() }
-            override suspend fun searchByName(name: String) = mbSearch.also { slowMb() }
-            override suspend fun searchRecordingsByIsrc(isrc: String): JsonObject? = null
-            override suspend fun searchReleaseGroups(artist: String, album: String): JsonObject? = null
-            override suspend fun browseReleases(releaseGroupId: String): JsonObject? = null
-            override suspend fun releaseGroupUrlRels(releaseGroupId: String): JsonObject? = null
-            override suspend fun releaseUrlRels(releaseId: String): JsonObject? = null
+        val identities = mock<SongIdentities> {
+            onBlocking { artistOnPage(eq("A"), eq(listOf("Song"))) } doReturn mbid
         }
         val spotify = mock<SpotifyApiClient> {
             if (visualsStall) {
@@ -63,120 +98,80 @@ class ArtistAboutEnricherTest {
                 onBlocking { getArtistVisuals(any()) } doReturn visuals
             }
         }
-        return RealArtistAboutEnricher(lastFm, mb, spotify)
+        return RealArtistAboutEnricher(bios, identities, mb, spotify)
     }
 
-    @Test fun `bio and socials both present`() = runTest {
-        val about = enricher(
-            info = LastFmArtistInfo(bio = "b", mbid = "m1"),
-            mbLookup = relsPayload("social network" to "https://instagram.com/a"),
-        ).enrich("A")
-        assertThat(about!!.bio).isEqualTo("b")
-        assertThat(about.socials).containsExactly(SocialLink("instagram", "https://instagram.com/a"))
+    @Test fun `the bio, the links and the photo arrive with their credits`() = runTest {
+        val about = enricher(found, mbid = "m1").enrich(page())!!
+        assertThat(about.bio).isEqualTo("b")
+        assertThat(about.bioCredit).isEqualTo(credit)
+        assertThat(about.photoUrl).isEqualTo("https://photo")
+        assertThat(about.photoCredit?.source).isEqualTo("Wikimedia Commons")
+        assertThat(about.socials).containsExactly(instagram)
+        // Who it is: the article the page links and the library's id, never the name.
+        assertThat(found.asked.first()).isEqualTo("artist https://en.wikipedia.org/wiki/A m1")
     }
 
-    @Test fun `bio null but socials present is partial`() = runTest {
-        val about = enricher(
-            info = LastFmArtistInfo(bio = null, mbid = "m1"),
-            mbLookup = relsPayload("official homepage" to "https://a.com"),
-        ).enrich("A")
-        assertThat(about!!.bio).isNull()
-        assertThat(about.socials).isNotEmpty()
+    @Test fun `MusicBrainz gives the links the encyclopedia doesn't have, by id`() = runTest {
+        val mb = FakeMusicBrainz(mapOf("m1" to "https://a.com"))
+        val without = FakeBios(entry.copy(links = emptyList()))
+        assertThat(enricher(without, mb = mb).enrich(page())!!.socials).containsExactly(SocialLink("website", "https://a.com"))
+        assertThat(enricher(FakeBios(artist = null), mbid = "m1", mb = mb).enrich(page())!!.socials).hasSize(1)
+        // An artist nobody has placed isn't looked up by name, and one with links isn't asked about.
+        assertThat(enricher(FakeBios(artist = null), mb = mb).enrich(page())).isNull()
+        enricher(found, mbid = "m1", mb = mb).enrich(page())
+        assertThat(mb.asked).containsExactly("m1", "m1")
+    }
+
+    @Test fun `with Spotify's photos no other photo is asked for`() = runTest {
+        val about = enricher(found, visuals = SpotifyArtistVisuals(gallery = listOf("https://i/1", "https://i/2"), headerUrl = "https://i/h")).enrich(page())!!
+        assertThat(about.gallery).containsExactly("https://i/1", "https://i/2").inOrder()
+        assertThat(about.headerUrl).isEqualTo("https://i/h")
+        assertThat(about.photoUrl).isNull()
+        assertThat(found.asked).doesNotContain("photo")
     }
 
     @Test fun `Spotify's monthly listeners reach About, even when nothing else was found`() = runTest {
-        val about = enricher(
-            info = LastFmArtistInfo(bio = null, mbid = null),
-            visuals = SpotifyArtistVisuals(gallery = emptyList(), headerUrl = null, monthlyListeners = 1_734_567L),
-        ).enrich("Sonic Youth")
-        assertThat(about!!.monthlyListeners).isEqualTo(1_734_567L)
+        val visuals = SpotifyArtistVisuals(gallery = emptyList(), headerUrl = null, monthlyListeners = 1_734_567L)
+        val about = enricher(FakeBios(artist = null), visuals = visuals).enrich(page())!!
+        assertThat(about.monthlyListeners).isEqualTo(1_734_567L)
         // The hero shows the count; About itself has nothing, so the section stays hidden.
         assertThat(about.hasSection).isFalse()
     }
 
     @Test fun `nothing found returns null`() = runTest {
-        val about = enricher(info = LastFmArtistInfo(bio = null, mbid = null)).enrich("A")
-        assertThat(about).isNull()
-    }
-
-    @Test fun `stale mbid lookup null falls back to name search`() = runTest {
-        val about = enricher(
-            info = LastFmArtistInfo(bio = "b", mbid = "stale"),
-            mbLookup = null,
-            mbSearch = relsPayload("youtube" to "https://youtube.com/@a"),
-        ).enrich("A")
-        assertThat(about!!.socials).containsExactly(SocialLink("youtube", "https://youtube.com/@a"))
-    }
-
-    @Test fun `Spotify photos fill the gallery and the header`() = runTest {
-        val about = enricher(
-            info = LastFmArtistInfo(bio = "b", mbid = null),
-            visuals = SpotifyArtistVisuals(gallery = listOf("https://i/1", "https://i/2"), headerUrl = "https://i/h"),
-        ).enrich("A")
-        assertThat(about!!.gallery).containsExactly("https://i/1", "https://i/2").inOrder()
-        assertThat(about.headerUrl).isEqualTo("https://i/h")
-    }
-
-    @Test fun `photos alone still make an About`() = runTest {
-        val about = enricher(
-            info = null,
-            visuals = SpotifyArtistVisuals(gallery = listOf("https://i/1"), headerUrl = null),
-        ).enrich("A")
-        assertThat(about!!.gallery).hasSize(1)
-        assertThat(about.bio).isNull()
+        assertThat(enricher(FakeBios(artist = null)).enrich(page(wikipediaUrl = null))).isNull()
     }
 
     @Test fun `Spotify photos that never answer cost the photos, not the bio`() = runTest {
-        val about = enricher(info = LastFmArtistInfo(bio = "b", mbid = null), visualsStall = true).enrich("A")
-        assertThat(about!!.bio).isEqualTo("b")
+        val about = enricher(found, visualsStall = true).enrich(page())!!
+        assertThat(about.bio).isEqualTo("b")
         assertThat(about.gallery).isEmpty()
         // Within the 4 s ArtistCache gives the whole enrich.
         assertThat(currentTime).isLessThan(4_000)
     }
 
-    // Review on #770: a slow MusicBrainz overran ArtistCache's 4 s and the whole About went,
+    // Review on #770: a slow source overran ArtistCache's 4 s and the whole About went,
     // Spotify's listener count with it.
 
     private val spotifyCount = SpotifyArtistVisuals(
         gallery = emptyList(), headerUrl = null, monthlyListeners = 1_734_567L, topTrackTitles = listOf("Teen Age Riot"),
     )
 
-    @Test fun `a slow MusicBrainz costs the links, never Spotify's count or the bio`() = runTest {
-        val about = enricher(
-            info = LastFmArtistInfo(bio = "b", mbid = "m1"),
-            mbLookup = relsPayload("social network" to "https://instagram.com/a"),
-            visuals = spotifyCount,
-            mbDelayMs = 7_000L,
-        ).enrich("Sonic Youth")
-        assertThat(about!!.monthlyListeners).isEqualTo(1_734_567L)
+    @Test fun `a slow source costs what it had left to say, never Spotify's count nor what is in`() = runTest {
+        // Who it is at 1.5 s, the bio at 3 s, the photo too late.
+        val slow = FakeBios(entry, bio = Credited("b", credit), photo = Credited("https://photo", credit), delayMs = 1_500L)
+        val about = enricher(slow, visuals = spotifyCount).enrich(page())!!
+        assertThat(about.monthlyListeners).isEqualTo(1_734_567L)
         assertThat(about.topTrackTitles).containsExactly("Teen Age Riot")
-        // Last.fm had answered before the bound: its bio is kept.
         assertThat(about.bio).isEqualTo("b")
-        assertThat(about.socials).isEmpty()
+        assertThat(about.photoUrl).isNull()
         assertThat(currentTime).isEqualTo(RealArtistAboutEnricher.TEXT_TIMEOUT_MS)
     }
 
-    @Test fun `a MusicBrainz call that can't be cancelled is not waited for`() = runTest {
-        // OkHttp's execute() ignores cancellation: a timeout around it would wait the 7 s out.
-        val about = enricher(
-            info = LastFmArtistInfo(bio = "b", mbid = "m1"),
-            mbLookup = relsPayload("social network" to "https://instagram.com/a"),
-            visuals = spotifyCount,
-            mbDelayMs = 7_000L,
-            mbBlocks = true,
-        ).enrich("Sonic Youth")
-        assertThat(about!!.monthlyListeners).isEqualTo(1_734_567L)
-        assertThat(currentTime).isLessThan(4_000)
-    }
-
-    @Test fun `a MusicBrainz that answers in time keeps its links`() = runTest {
-        val about = enricher(
-            info = LastFmArtistInfo(bio = "b", mbid = "m1"),
-            mbLookup = relsPayload("social network" to "https://instagram.com/a"),
-            visuals = spotifyCount,
-            mbDelayMs = 2_000L,
-        ).enrich("Sonic Youth")
-        assertThat(about!!.socials).containsExactly(SocialLink("instagram", "https://instagram.com/a"))
+    @Test fun `a call that can't be given up is not waited for`() = runTest {
+        val about = enricher(FakeBios(entry, delayMs = 7_000L, blocks = true), visuals = spotifyCount).enrich(page())!!
         assertThat(about.monthlyListeners).isEqualTo(1_734_567L)
+        assertThat(currentTime).isLessThan(4_000)
     }
 }
