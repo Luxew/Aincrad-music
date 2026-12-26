@@ -1,5 +1,6 @@
 package com.stash.feature.search
 
+import com.stash.core.data.smartmix.SimilarArtist
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,7 +28,6 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import com.stash.data.ytmusic.model.AlbumSource
 import com.stash.data.ytmusic.model.AlbumSummary
-import com.stash.data.ytmusic.model.ArtistSummary
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
@@ -198,19 +198,19 @@ class RailFirstCardTest {
         }
     }
 
-    @Test fun `Fans also like shows a new first artist from a refreshed profile`() {
+    @Test fun `Similar artists shows a new first artist from a refreshed profile`() {
         var artists by mutableStateOf(
             listOf(
-                ArtistSummary(id = "kim", name = "Kim Gordon", avatarUrl = null),
-                ArtistSummary(id = "thurston", name = "Thurston Moore", avatarUrl = null),
-                ArtistSummary(id = "lee", name = "Lee Ranaldo", avatarUrl = null),
-                ArtistSummary(id = "dinosaur", name = "Dinosaur Jr.", avatarUrl = null),
+                SimilarArtist("Kim Gordon", "kim", null),
+                SimilarArtist("Thurston Moore", "thurston", null),
+                SimilarArtist("Lee Ranaldo", "lee", null),
+                SimilarArtist("Dinosaur Jr.", "dinosaur", null),
             ),
         )
         rule.setContent { LazyColumn { item { RelatedArtistsRow(artists = artists, onClick = {}) } } }
         assertFirstCard("Kim Gordon")
 
-        artists = listOf(ArtistSummary(id = "pavement", name = "Pavement", avatarUrl = null)) + artists
+        artists = listOf(SimilarArtist("Pavement", "pavement", null)) + artists
 
         assertFirstCard("Pavement")
     }

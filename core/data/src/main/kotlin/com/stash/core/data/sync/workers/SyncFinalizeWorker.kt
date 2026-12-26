@@ -145,6 +145,9 @@ class SyncFinalizeWorker @AssistedInject constructor(
                 Log.w(TAG, "Checking for empty Stash mixes failed", e)
             }
 
+            // The mixes made on the phone that are still missing: a new install had no songs to make them from.
+            com.stash.core.data.smartmix.SmartMixWorker.renewDue(applicationContext)
+
             Log.i(
                 TAG,
                 "Sync $syncId complete: $playlistsChecked playlists, " +

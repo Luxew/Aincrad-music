@@ -4,10 +4,12 @@ import com.stash.core.common.AppVersionProvider
 import com.stash.core.common.catalogueUserAgent
 import com.stash.core.common.source.SourceGate
 import com.stash.core.data.identity.RecordingMatching
+import com.stash.core.data.source.OutsideSource
 import com.stash.core.data.source.SourceCache
 import com.stash.core.data.source.SourceFreshness
 import com.stash.core.data.source.SourceHttp
 import com.stash.core.data.source.SourceReply
+import com.stash.core.data.source.SourceSwitches
 import com.stash.data.ytmusic.model.SocialLink
 import com.stash.data.ytmusic.model.SourceCredit
 import kotlinx.serialization.json.Json
@@ -39,6 +41,7 @@ class WikimediaBios @Inject constructor(
     okHttpClient: OkHttpClient,
     appVersion: AppVersionProvider,
     cache: SourceCache,
+    private val switches: SourceSwitches = SourceSwitches.AllOn,
 ) : ArtistBioProvider {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -48,7 +51,9 @@ class WikimediaBios @Inject constructor(
     internal var languages: () -> List<String> = { languagesFor(Locale.getDefault()) }
     internal var clock: () -> Long = System::currentTimeMillis
 
-    private val http by lazy { SourceHttp(okHttpClient, appVersion.catalogueUserAgent(), gate, cache.cache, KEPT) }
+    private val http by lazy {
+        SourceHttp(okHttpClient, appVersion.catalogueUserAgent(), gate, cache.cache, KEPT) { switches.on(OutsideSource.WIKIPEDIA) }
+    }
 
     override suspend fun artist(articleUrl: String?, mbid: String?): ArtistEntry? {
         if (mbid != null) {

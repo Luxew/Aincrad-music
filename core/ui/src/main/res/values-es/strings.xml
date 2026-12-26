@@ -8,6 +8,7 @@
     <string name="link_start_session_local">Local, en este dispositivo</string>
     <string name="link_start_profile">Perfil</string>
     <string name="save_to_phone">Guardar en el teléfono</string>
+    <string name="mix_feedback">Menos de esto en las mezclas…</string>
     <string name="remove_from_phone">Quitar del teléfono</string>
     <string name="remove_from_phone_confirm">Toca otra vez para quitar sus canciones del teléfono</string>
 </resources>

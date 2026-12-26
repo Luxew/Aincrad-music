@@ -56,6 +56,20 @@ class RecsHistoryDaoTest {
         assertEquals(mapOf("mazzy star|fade into you" to 300L, "slowdive|alison" to 250L), heard)
     }
 
+    @Test fun `what was played between two moments counts a song's copies together, on this phone only`() = runTest {
+        play(1, at = 100)
+        play(2, at = 200)
+        play(3, at = 300) // another row of the same song
+        play(4, at = 99) // before
+        play(4, at = 301) // after
+        db.listeningEventDao().insert(ListeningEventEntity(trackId = 4, startedAt = 200, originDevice = "d_web00000000000"))
+
+        val plays = dao.playsBetween(100, 300)
+
+        assertEquals(listOf("Slowdive" to 2, "Mazzy Star" to 1), plays.map { it.artist to it.plays })
+        assertEquals(listOf(300L, 100L), plays.map { it.lastAt })
+    }
+
     @Test fun `early skips are the ones inside the position cutoff and the window`() = runTest {
         skip(1, at = 100, positionMs = 2_000)
         skip(2, at = 200, positionMs = 90_000) // played a while: not early

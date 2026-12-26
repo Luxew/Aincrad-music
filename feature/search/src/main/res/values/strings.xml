@@ -48,4 +48,7 @@
     <string name="search_section_songs">Songs</string>
     <string name="search_section_artists">Artists</string>
     <string name="search_section_albums">Albums</string>
+    <string name="search_section_similar_artists">Similar artists</string>
+    <string name="search_similar_in_library">In your library</string>
+    <string name="search_similar_no_page">Couldn\'t find this artist\'s page</string>
 </resources>

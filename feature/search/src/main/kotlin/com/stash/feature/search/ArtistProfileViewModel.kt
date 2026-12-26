@@ -11,6 +11,8 @@ import com.stash.core.data.cache.ArtistCache
 import com.stash.core.data.cache.CachedProfile
 import com.stash.core.data.prefs.DataSaver
 import com.stash.core.data.repository.MusicRepository
+import com.stash.core.data.smartmix.SimilarArtist
+import com.stash.core.data.smartmix.SimilarArtists
 import com.stash.core.media.PlayerRepository
 import com.stash.core.media.actions.TrackActionsDelegate
 import com.stash.core.media.preview.LosslessUrlPrefetcher
@@ -23,8 +25,10 @@ import com.stash.core.model.TrackItem
 import com.stash.data.ytmusic.model.AlbumSource
 import com.stash.data.ytmusic.model.ArtistAbout
 import com.stash.data.ytmusic.model.ArtistProfile
+import com.stash.data.ytmusic.model.ArtistSummary
 import com.stash.data.ytmusic.model.TrackSummary
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -78,6 +82,7 @@ class ArtistProfileViewModel @Inject constructor(
     val losslessPrefetcher: LosslessUrlPrefetcher,
     /** Whether Spotify is signed in: its monthly listeners count only then (see [monthlyListenersOf]). */
     private val spotifyAccounts: com.stash.core.auth.spotify.SpotifyAccounts,
+    private val similarArtists: SimilarArtists,
     /** Data saver: the photo gallery waits for Wi-Fi. Never applies in hand-built tests. */
     private val dataSaver: DataSaver = DataSaver.Off,
 ) : ViewModel() {
@@ -148,6 +153,38 @@ class ArtistProfileViewModel @Inject constructor(
     fun onCreatePlaylistAndAdd(name: String) {
         _playlistSheetItem.value?.let { delegate.createPlaylistAndAdd(it, name) }
         _playlistSheetItem.value = null
+    }
+
+    private val _openArtist = MutableSharedFlow<ArtistSummary?>(extraBufferCapacity = 1)
+
+    /** The page of the similar artist that was tapped, to open; null when it has none. */
+    val openArtist: SharedFlow<ArtistSummary?> = _openArtist.asSharedFlow()
+
+    private var openJob: Job? = null
+
+    fun onOpenSimilar(artist: SimilarArtist) {
+        openJob?.cancel()
+        openJob = viewModelScope.launch { _openArtist.emit(similarArtists.page(artist)) }
+    }
+
+    /** What the similar artists on screen were worked out from: the artist's name and the page's own list. */
+    private var similarFrom: Pair<String, List<ArtistSummary>>? = null
+    private var similarJob: Job? = null
+
+    private fun findSimilar(from: Pair<String, List<ArtistSummary>>) {
+        if (from == similarFrom) return
+        similarFrom = from
+        similarJob?.cancel()
+        similarJob = viewModelScope.launch {
+            try {
+                similarArtists.of(from.first, artistId, from.second).collect { found -> _uiState.update { it.copy(related = found) } }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The page's own list is on screen already.
+                Log.w(TAG, "similar artists of $artistId", e)
+            }
+        }
     }
 
     /**
@@ -411,6 +448,7 @@ class ArtistProfileViewModel @Inject constructor(
         val spotifyConnected =
             spotifyAccounts.spotifyAuthState.value is com.stash.core.auth.model.AuthState.Connected
         val listeners = if (enriched || !spotifyConnected) monthlyListenersOf(profile, spotifyConnected) else null
+        val similarFrom = profile.name.ifBlank { currentHero.name } to profile.related
         _uiState.value = _uiState.value.copy(
             hero = HeroState(
                 name = profile.name.ifBlank { currentHero.name },
@@ -423,10 +461,13 @@ class ArtistProfileViewModel @Inject constructor(
             latest = latestReleases(profile.albums, profile.singles, profile.releaseDates, LocalDate.now()),
             albums = profile.albums,
             singles = profile.singles,
-            related = profile.related,
+            // The page's list until the rest has been looked at; a refresh that brings the same one changes nothing.
+            related = if (similarFrom == this.similarFrom) _uiState.value.related
+            else profile.related.map { SimilarArtist(it.name, it.id, it.avatarUrl) }.distinctBy { it.key },
             status = status,
             about = profile.about?.let(::withoutGalleryUnderDataSaver),
         )
+        findSimilar(similarFrom)
         if (!prefetchKicked && profile.popular.isNotEmpty()) {
             prefetchKicked = true
             val videoIds = profile.popular.map { it.videoId }

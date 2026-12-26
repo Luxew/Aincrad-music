@@ -8,6 +8,8 @@ import androidx.work.WorkerParameters
 import androidx.work.testing.TestListenableWorkerBuilder
 import com.google.common.truth.Truth.assertThat
 import com.stash.core.data.identity.LibraryTags
+import com.stash.core.data.source.OutsideSource
+import com.stash.core.data.source.SourceSwitches
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
@@ -23,11 +25,12 @@ class ArtistGenreWorkerTest {
 
     private val tags = mockk<LibraryTags>()
     private var now = 0L
+    private var switches = SourceSwitches.AllOn
 
     private fun worker() = TestListenableWorkerBuilder<ArtistGenreWorker>(ApplicationProvider.getApplicationContext<Context>())
         .setWorkerFactory(object : WorkerFactory() {
             override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =
-                ArtistGenreWorker(appContext, workerParameters, tags).also { it.elapsed = { now } }
+                ArtistGenreWorker(appContext, workerParameters, tags, switches).also { it.elapsed = { now } }
         })
         .build()
 
@@ -36,6 +39,12 @@ class ArtistGenreWorkerTest {
         assertThat(worker().doWork()).isEqualTo(ListenableWorker.Result.success())
         coEvery { tags.artists(any()) } returns false
         assertThat(worker().doWork()).isEqualTo(ListenableWorker.Result.retry())
+    }
+
+    @Test fun `with MusicBrainz switched off it asks nothing, and doesn't try again`() = runTest {
+        switches = SourceSwitches { it != OutsideSource.MUSICBRAINZ }
+        assertThat(worker().doWork()).isEqualTo(ListenableWorker.Result.success())
+        io.mockk.coVerify(exactly = 0) { tags.artists(any()) }
     }
 
     @Test fun `it ends before WorkManager would end it`() = runTest {

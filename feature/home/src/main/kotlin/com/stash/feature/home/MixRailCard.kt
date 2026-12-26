@@ -59,6 +59,7 @@ import com.stash.core.ui.theme.StashTheme
  * @param buildState [MixBuildState.BUILDING]/[MixBuildState.EMPTY] show a status
  *                   line; [MixBuildState.READY] shows none. Streaming mixes are
  *                   always READY.
+ * @param note       A short line under the title when there's no status to show.
  * @param onClick    Invoked on tap — opens the mix.
  * @param onLongPress Optional long-press — drives the Stash-mix action sheet;
  *                    streaming-mix cards pass null.
@@ -74,6 +75,7 @@ fun MixRailCard(
     source: MusicSource,
     sourceId: String = "",
     buildState: MixBuildState = MixBuildState.READY,
+    note: String? = null,
     onClick: () -> Unit,
     onLongPress: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
@@ -144,7 +146,7 @@ fun MixRailCard(
         val statusLine = when (buildState) {
             MixBuildState.BUILDING -> stringResource(R.string.home_mix_card_building)
             MixBuildState.EMPTY -> stringResource(R.string.home_mix_no_tracks_yet)
-            MixBuildState.READY -> null
+            MixBuildState.READY -> note
         }
         if (statusLine != null) {
             Text(

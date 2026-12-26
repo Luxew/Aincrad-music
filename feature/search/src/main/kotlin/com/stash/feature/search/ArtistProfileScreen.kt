@@ -73,7 +73,7 @@ import com.stash.core.ui.components.bottomChromePadding
  *     together, when both shelves have dated ones.
  *  4. "Albums"    — [AlbumsRow] horizontal rail.
  *  5. "Singles & EPs" — [SinglesRow] horizontal rail.
- *  6. "Fans also like" — [RelatedArtistsRow].
+ *  6. "Similar artists" — [RelatedArtistsRow].
  *
  * While the first cache emission is in flight the sections render
  * shimmer skeletons rather than jumping layout when the data arrives.
@@ -111,6 +111,14 @@ fun ArtistProfileScreen(
             vm.userMessages,
             vm.delegate.userMessages,
         ).collect { message -> snackbar.showSnackbar(message) }
+    }
+    // A similar artist's page is looked up by name when no source said which one it is, so opening it can take a moment.
+    val noPage = stringResource(R.string.search_similar_no_page)
+    val openArtist by androidx.compose.runtime.rememberUpdatedState(onNavigateToArtist)
+    LaunchedEffect(vm) {
+        vm.openArtist.collect { page ->
+            if (page != null) openArtist(page.id, page.name, page.avatarUrl) else snackbar.showSnackbar(noPage)
+        }
     }
 
     // Tap-to-album focus: when the Now Playing screen navigated here with a
@@ -223,7 +231,7 @@ fun ArtistProfileScreen(
                         onStartRadio = vm::onStartRadio,
                         onRequestAddToPlaylist = vm::onRequestAddToPlaylist,
                         onNavigateToAlbum = onNavigateToAlbum,
-                        onNavigateToArtist = onNavigateToArtist,
+                        onOpenSimilar = vm::onOpenSimilar,
                         focus = focus,
                         focusShown = railFocusShown,
                         onFocusShown = { railFocusShown = true },
@@ -264,7 +272,7 @@ fun ArtistProfileScreen(
                         onStartRadio = vm::onStartRadio,
                         onRequestAddToPlaylist = vm::onRequestAddToPlaylist,
                         onNavigateToAlbum = onNavigateToAlbum,
-                        onNavigateToArtist = onNavigateToArtist,
+                        onOpenSimilar = vm::onOpenSimilar,
                         focus = focus,
                         focusShown = railFocusShown,
                         onFocusShown = { railFocusShown = true },
@@ -349,7 +357,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.contentSections(
     onStartRadio: (TrackItem) -> Unit,
     onRequestAddToPlaylist: (TrackItem) -> Unit,
     onNavigateToAlbum: (album: AlbumSummary) -> Unit,
-    onNavigateToArtist: (artistId: String, name: String, avatarUrl: String?) -> Unit,
+    onOpenSimilar: (com.stash.core.data.smartmix.SimilarArtist) -> Unit,
     focus: AlbumFocusTarget?,
     focusShown: Boolean,
     onFocusShown: () -> Unit,
@@ -409,11 +417,11 @@ private fun androidx.compose.foundation.lazy.LazyListScope.contentSections(
         }
     }
     if (state.related.isNotEmpty()) {
-        item(key = "related_header") { SectionHeader(title = "Fans also like") }
+        item(key = "related_header") { SectionHeader(title = stringResource(R.string.search_section_similar_artists)) }
         item(key = "related") {
             RelatedArtistsRow(
                 artists = state.related,
-                onClick = { onNavigateToArtist(it.id, it.name, it.avatarUrl) },
+                onClick = onOpenSimilar,
             )
         }
     }

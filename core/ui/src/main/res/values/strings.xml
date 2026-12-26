@@ -43,6 +43,8 @@
     <!-- A song's menu: copies it to the phone's Music folder, for any other player. The second one replaces it once the
          copy is there, and removes only the copy. -->
     <string name="save_to_phone">Save to phone</string>
+    <!-- Opens a sheet that asks: this song, its artist or its genre -->
+    <string name="mix_feedback">Less of this in mixes…</string>
     <string name="remove_from_phone">Remove from phone</string>
     <!-- Replaces the one above after a first tap on an album or a playlist: the second tap deletes the copies. -->
     <string name="remove_from_phone_confirm">Tap again to remove its songs from your phone</string>

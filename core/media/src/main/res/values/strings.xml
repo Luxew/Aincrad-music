@@ -20,7 +20,7 @@
     <!-- Why a radio didn't start: shared by Now Playing and the Library. -->
     <string name="radio_failed_player_not_ready">Player is still starting. Try again.</string>
     <string name="radio_failed_no_station">Couldn\'t find similar songs for this.</string>
-    <string name="radio_failed_download_mode">Radio streams. Switch to Online to start one.</string>
+    <string name="radio_failed_download_mode">Nothing like it is on your phone. Switch to Online for a full radio.</string>
 
     <!-- Listen Together (spec 2026-11-04, guests add songs): toasts after a Play next or Add to queue in a session. -->
     <string name="lt_added_next">Playing next in the session</string>

@@ -91,10 +91,38 @@ abstract class RepositoryModule {
     @Singleton
     abstract fun bindRadioDepthPreference(impl: RadioEnginePreferencesManager): com.stash.core.data.prefs.RadioDepthPreference
 
-    /** The Stash engine (v2) is always in the graph: it is what [RadioEngines.active] falls back to first. */
+    /** The app's own engine is always in the graph: it is what [RadioEngines.active] falls back to first. */
+    @Binds
+    @IntoSet
+    abstract fun bindSmartRadioEngine(impl: com.stash.core.data.smartmix.SmartRadioEngine): RadioEngine
+
+    /** The one before it, kept until the new one has proved itself. */
     @Binds
     @IntoSet
     abstract fun bindStashRadioEngine(impl: com.stash.core.data.radio.v2.StashRadioEngine): RadioEngine
+
+    @Binds
+    @IntoSet
+    abstract fun bindYouTubeMusicCandidates(impl: com.stash.core.data.smartmix.YouTubeMusicCandidates): com.stash.core.data.smartmix.CandidateProvider
+
+    @Binds
+    @IntoSet
+    abstract fun bindListenBrainzCandidates(impl: com.stash.core.data.smartmix.ListenBrainzCandidates): com.stash.core.data.smartmix.CandidateProvider
+
+    @Binds
+    @IntoSet
+    abstract fun bindListenBrainzTags(impl: com.stash.core.data.smartmix.ListenBrainzCandidates): com.stash.core.data.smartmix.TagSource
+
+    @Binds
+    @IntoSet
+    abstract fun bindMusicBrainzTags(impl: com.stash.core.data.smartmix.MusicBrainzTagged): com.stash.core.data.smartmix.TagSource
+
+    @Binds
+    abstract fun bindNewSongs(impl: com.stash.core.data.smartmix.SourceNewSongs): com.stash.core.data.smartmix.NewSongs
+
+    /** Settings › Sources: every client of an outside source asks it first. */
+    @Binds
+    abstract fun bindSourceSwitches(impl: com.stash.core.data.prefs.SourcesPreference): com.stash.core.data.source.SourceSwitches
 
     /** Stash Classic (v1), kept for anyone who prefers it, and the fallback when v2 finds nothing. */
     @Binds

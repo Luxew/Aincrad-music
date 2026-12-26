@@ -39,7 +39,10 @@ class ArtistFamily internal constructor(
     val fromMusicBrainz: Boolean,
 ) {
     /** Whether [name] is this artist, one of its family, or a credit that includes either ("X feat. Y"). */
-    operator fun contains(name: String): Boolean = ArtistKey.creditKeys(name).any { it in keys }
+    operator fun contains(name: String): Boolean = hasAny(ArtistKey.creditKeys(name))
+
+    /** [contains] for a credit whose names are already worked out ([ArtistKey.creditKeys]). */
+    fun hasAny(creditKeys: List<String>): Boolean = creditKeys.any { it in keys }
 
     companion object {
         /** The family the name rules alone can tell: the artist's own spellings and the names in its credit. */

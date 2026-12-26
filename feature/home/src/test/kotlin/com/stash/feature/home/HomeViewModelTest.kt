@@ -1,5 +1,6 @@
 package com.stash.feature.home
 
+import androidx.lifecycle.viewModelScope
 import com.stash.core.data.db.dao.StashMixRecipeDao
 import com.stash.core.data.db.entity.StashMixRecipeEntity
 import com.stash.core.data.discovery.HomeDiscoveryRepository
@@ -23,6 +24,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.job
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -56,7 +58,22 @@ class HomeViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
     @Before fun setUp() { Dispatchers.setMain(dispatcher) }
-    @After fun tearDown() { Dispatchers.resetMain() }
+    private val built = mutableListOf<HomeViewModel>()
+
+    /**
+     * Closes the ViewModels and waits for them while Main is still there. The liked count runs on Dispatchers.Default: left
+     * open, it could come back to a Main that was gone, and the test that came next failed for it.
+     */
+    @After fun tearDown() {
+        val jobs = built.map { it.viewModelScope.coroutineContext.job.apply { cancel() } }
+        val giveUp = System.nanoTime() + 5_000_000_000
+        while (jobs.any { !it.isCompleted } && System.nanoTime() < giveUp) {
+            dispatcher.scheduler.runCurrent()
+            Thread.sleep(1)
+        }
+        built.clear()
+        Dispatchers.resetMain()
+    }
 
     private val downloaded = Track(
         id = 1L, title = "Local", artist = "A",
@@ -542,7 +559,7 @@ class HomeViewModelTest {
             },
             shownSongs = shownSongs,
             context = mock(),
-        )
+        ).also { built += it }
     }
 
     /**

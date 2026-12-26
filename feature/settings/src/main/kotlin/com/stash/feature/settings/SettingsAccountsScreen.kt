@@ -58,6 +58,8 @@ fun SettingsAccountsScreen(
     /** Opened from Your Stash's Cloud rows: Cloud storage, last on the page, is scrolled into view once on arrival. */
     focusCloud: Boolean = false,
     viewModel: SettingsViewModel = hiltViewModel(),
+    /** Which sources the app asks about music ([SettingsSourcesScreen]). */
+    onNavigateToSources: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val extendedColors = com.stash.core.ui.theme.StashTheme.extendedColors
@@ -572,6 +574,17 @@ fun SettingsAccountsScreen(
             onNowPlayingToggle = viewModel::onListenBrainzNowPlayingToggle,
             onSyncNow = viewModel::onSyncListenBrainzNow,
             isDraining = listenBrainzDraining,
+        )
+
+        com.stash.feature.settings.components.SettingsGroupCard(
+            rows = listOf<@Composable () -> Unit>({
+                com.stash.feature.settings.components.SettingsNavRow(
+                    title = stringResource(R.string.settings_sources_title),
+                    subtitle = stringResource(R.string.settings_sources_subtitle),
+                    modifier = Modifier.settingsTarget(SettingsKey.OUTSIDE_SOURCES),
+                    onClick = onNavigateToSources,
+                )
+            }),
         )
 
         // Dropbox / OneDrive / Google Drive: the user's own music in their cloud

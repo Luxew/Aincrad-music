@@ -3,6 +3,8 @@ package com.stash.core.data.recs
 import com.stash.core.data.db.dao.HeardSong
 import com.stash.core.data.db.dao.RecsHistoryDao
 import com.stash.core.data.db.dao.SkipRow
+import io.mockk.coEvery
+import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -28,12 +30,11 @@ class FreshnessTest {
     }
 
     @Test fun `heard keeps each song's last time, from plays and skips alike`() = runTest {
-        val dao = object : RecsHistoryDao {
-            override suspend fun heardSince(sinceMs: Long) = listOf(
+        val dao = mockk<RecsHistoryDao> {
+            coEvery { heardSince(any()) } returns listOf(
                 HeardSong("mazzy star", "fade into you", 5),
                 HeardSong("slowdive", "alison", 9),
             )
-            override suspend fun earlySkipsSince(sinceMs: Long, maxPositionMs: Long) = emptyList<SkipRow>()
         }
         val heard = Freshness(dao).heard()
         assertEquals(5L, heard[SongKey.of("Mazzy Star", "Fade Into You")])
@@ -41,16 +42,11 @@ class FreshnessTest {
     }
 
     @Test fun `early skips count per artist, whatever the spelling`() = runTest {
-        var asked = -1L
-        val dao = object : RecsHistoryDao {
-            override suspend fun heardSince(sinceMs: Long) = emptyList<HeardSong>()
-            override suspend fun earlySkipsSince(sinceMs: Long, maxPositionMs: Long): List<SkipRow> {
-                asked = maxPositionMs
-                return listOf(SkipRow("bsd.u", "a", 1, 1000), SkipRow("[bsd.u]", "b", 2, 2000), SkipRow("Nujabes", "c", 3, 0))
-            }
+        val dao = mockk<RecsHistoryDao> {
+            coEvery { earlySkipsSince(0, Freshness.EARLY_SKIP_MS) } returns
+                listOf(SkipRow("bsd.u", "a", 1, 1000), SkipRow("[bsd.u]", "b", 2, 2000), SkipRow("Nujabes", "c", 3, 0))
         }
         val skipped = Freshness(dao).earlySkippedArtists(0)
-        assertEquals(Freshness.EARLY_SKIP_MS, asked)
         assertEquals(2, skipped[ArtistKey.of("bsd.u")])
         assertEquals(1, skipped[ArtistKey.of("Nujabes")])
     }

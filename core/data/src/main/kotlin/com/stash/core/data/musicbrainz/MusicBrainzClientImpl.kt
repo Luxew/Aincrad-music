@@ -3,10 +3,12 @@ package com.stash.core.data.musicbrainz
 import com.stash.core.common.AppVersionProvider
 import com.stash.core.common.catalogueUserAgent
 import com.stash.core.common.source.SourceGate
+import com.stash.core.data.source.OutsideSource
 import com.stash.core.data.source.SourceCache
 import com.stash.core.data.source.SourceFreshness
 import com.stash.core.data.source.SourceHttp
 import com.stash.core.data.source.SourceReply
+import com.stash.core.data.source.SourceSwitches
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -30,6 +32,7 @@ class MusicBrainzClientImpl @Inject constructor(
     okHttpClient: OkHttpClient,
     appVersion: AppVersionProvider,
     cache: SourceCache,
+    private val switches: SourceSwitches = SourceSwitches.AllOn,
 ) : MusicBrainzClient {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -38,7 +41,9 @@ class MusicBrainzClientImpl @Inject constructor(
     internal var gate = SourceGate("MusicBrainz", MIN_INTERVAL_MS)
     internal var busyRetryMs: Long = BUSY_RETRY_MS
 
-    private val http by lazy { SourceHttp(okHttpClient, appVersion.catalogueUserAgent(), gate, cache.cache, KEPT) }
+    private val http by lazy {
+        SourceHttp(okHttpClient, appVersion.catalogueUserAgent(), gate, cache.cache, KEPT) { switches.on(OutsideSource.MUSICBRAINZ) }
+    }
 
     override suspend fun lookupUrlRels(mbid: String): JsonObject? = getQuick("artist/$mbid?inc=url-rels&fmt=json")
 

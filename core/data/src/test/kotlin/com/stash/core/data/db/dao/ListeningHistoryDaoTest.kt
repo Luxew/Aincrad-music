@@ -506,12 +506,13 @@ class ListeningHistoryDaoTest {
         assertEquals(3, remade)
     }
 
-    @Test fun `mixes switched off stay as they are after a clear`() = runTest {
+    @Test fun `mixes switched off stay as they are after a clear, but for what was made from those listens`() = runTest {
         var asked = 0
-        MixesAfterClear(enabled = { false }, enqueue = { asked++ }).remake()
-        assertEquals(0, asked)
-        MixesAfterClear(enabled = { true }, enqueue = { asked++ }).remake()
-        assertEquals(1, asked)
+        var forgotten = 0
+        MixesAfterClear(enabled = { false }, enqueue = { asked++ }, forget = { forgotten++ }).remake()
+        assertEquals(0 to 1, asked to forgotten)
+        MixesAfterClear(enabled = { true }, enqueue = { asked++ }, forget = { forgotten++ }).remake()
+        assertEquals(1 to 2, asked to forgotten)
     }
 
     @Test fun `deleteFromOrigin removes only that origin's rows`() = runTest {

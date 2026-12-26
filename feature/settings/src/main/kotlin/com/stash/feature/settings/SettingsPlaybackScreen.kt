@@ -305,6 +305,7 @@ fun SettingsPlaybackScreen(
 @StringRes
 private fun RadioEngineId.labelRes(): Int = when (this) {
     RadioEngineId.STASH -> R.string.settings_radio_engine_stash
+    RadioEngineId.PREVIOUS -> R.string.settings_radio_engine_previous
     RadioEngineId.CLASSIC -> R.string.settings_radio_engine_classic
     RadioEngineId.YOUTUBE_MUSIC -> R.string.settings_radio_engine_youtube_music
 }
@@ -312,6 +313,7 @@ private fun RadioEngineId.labelRes(): Int = when (this) {
 @StringRes
 private fun RadioEngineId.descriptionRes(): Int = when (this) {
     RadioEngineId.STASH -> R.string.settings_radio_engine_stash_desc
+    RadioEngineId.PREVIOUS -> R.string.settings_radio_engine_previous_desc
     RadioEngineId.CLASSIC -> R.string.settings_radio_engine_classic_desc
     RadioEngineId.YOUTUBE_MUSIC -> R.string.settings_radio_engine_youtube_music_desc
 }

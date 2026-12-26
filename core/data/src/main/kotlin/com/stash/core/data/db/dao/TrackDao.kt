@@ -1253,6 +1253,10 @@ interface TrackDao {
         }
     }
 
+    /** The newest row's id: one with a higher id was written after this was read. */
+    @Query("SELECT COALESCE(MAX(id), 0) FROM tracks")
+    suspend fun lastId(): Long
+
     /** Find a track by primary key. */
     @Query("SELECT * FROM tracks WHERE id = :trackId LIMIT 1")
     suspend fun getById(trackId: Long): TrackEntity?

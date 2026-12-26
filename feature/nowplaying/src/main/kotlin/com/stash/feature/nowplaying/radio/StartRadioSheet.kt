@@ -477,6 +477,7 @@ private fun EngineRow(state: StartRadioState, onEngine: (RadioEngineId) -> Unit)
 
 private fun RadioEngineId.labelRes(): Int = when (this) {
     RadioEngineId.STASH -> R.string.radio_engine_stash
+    RadioEngineId.PREVIOUS -> R.string.radio_engine_previous
     RadioEngineId.CLASSIC -> R.string.radio_engine_classic
     RadioEngineId.YOUTUBE_MUSIC -> R.string.radio_engine_youtube_music
 }

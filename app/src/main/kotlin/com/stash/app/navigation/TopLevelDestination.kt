@@ -39,6 +39,8 @@ enum class TopLevelDestination(
 @Serializable data object HomeRoute
 @Serializable data object LibraryRoute
 @Serializable data object SearchRoute
+/** Search, opened with something to look for. Its ViewModel reads the words by this name. */
+@Serializable data class SearchForRoute(@kotlinx.serialization.SerialName("search_query") val query: String)
 @Serializable data object SyncRoute
 @Serializable data object SettingsRoute
 @Serializable data object NowPlayingRoute
@@ -54,6 +56,10 @@ enum class TopLevelDestination(
 @Serializable data object FailedDownloadsRoute
 @Serializable data object DownloadManagementRoute
 @Serializable data object BlockedSongsRoute
+/** "Why these songs?" of a mix made on the phone; [playlistId]: the playlist that holds it. The ViewModel reads it by this name. */
+@Serializable data class MixSongsRoute(val playlistId: Long)
+/** What the listener doesn't want in mixes and radios. */
+@Serializable data object MixTastesRoute
 @Serializable data object EqualizerRoute
 @Serializable data object LibraryHealthRoute
 @Serializable data object PossibleDuplicatesRoute
@@ -83,6 +89,8 @@ enum class TopLevelDestination(
  */
 @Serializable data class SettingsLibraryStorageRoute(val backup: String? = null)
 @Serializable data object SettingsAppearanceRoute
+/** Settings › Accounts & Sync › Music information: a switch for each source the app asks. */
+@Serializable data object SettingsSourcesRoute
 @Serializable data object SettingsHomeLayoutRoute
 @Serializable data object SettingsAboutRoute
 @Serializable data class MixBuilderRoute(val recipeId: Long? = null)

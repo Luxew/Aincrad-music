@@ -2040,10 +2040,10 @@ class PlayerRepositoryImpl @Inject constructor(
             else RadioStartResult.NoStation
         }
         val controller = ensureController() ?: return RadioStartResult.PlayerNotReady
-        // A station is songs found online: Download mode plays only what is on the phone.
-        if (!streamAllowed()) return RadioStartResult.DownloadMode
-        val (station, generated) = radioEngines.start(seed)
-        if (generated.isEmpty()) return RadioStartResult.NoStation
+        // Download mode plays only what is on the phone, and so does a station started there.
+        val streams = streamAllowed()
+        val (station, generated) = if (streams) radioEngines.start(seed) else radioEngines.startOnPhone(seed)
+        if (generated.isEmpty()) return if (streams) RadioStartResult.NoStation else RadioStartResult.DownloadMode
         // Library ids before queueing: the generator's ids are videoId hashes with no row, so a
         // saved radio queue resumed into nothing after the app was closed (withQueueIdentity).
         val firstBatch = generated.map { it.withQueueIdentity() }
@@ -2081,7 +2081,9 @@ class PlayerRepositoryImpl @Inject constructor(
             val seedKey = trackIdentity(songSeed.title, songSeed.artist)
             val seedTrack = firstBatch.firstOrNull { trackIdentity(it.title, it.artist) == seedKey }
             val discoveries = firstBatch.filter { it !== seedTrack }
-            currentQueueTracks = listOfNotNull(seedTrack) + discoveries
+            // The song playing stays the queue's first even when the station doesn't hold it: one from the phone's songs
+            // alone has no song that was streaming.
+            currentQueueTracks = listOfNotNull(seedTrack ?: _playerState.value.currentTrack) + discoveries
             val curIdx = controller.currentMediaItemIndex
             if (curIdx + 1 < controller.mediaItemCount) {
                 controller.removeMediaItems(curIdx + 1, controller.mediaItemCount)
@@ -2280,9 +2282,11 @@ class PlayerRepositoryImpl @Inject constructor(
             // An empty player has no station queue to extend: appending would make the batch a new queue.
             val controller = controllerDeferred?.takeIf { it.mediaItemCount > 0 } ?: return
             val station = radioStation ?: return
-            val batch = station.nextBatch()
-            if (batch.isEmpty()) return
-            if (!radioActive || !streamAllowed()) {
+            val found = station.nextBatch()
+            if (found.isEmpty()) return
+            // In Download mode it goes on with the songs that are on the phone, while the station has any.
+            val batch = if (streamAllowed()) found else found.filter { it.isDownloaded }
+            if (!radioActive || batch.isEmpty()) {
                 stopRadio()
                 return
             }

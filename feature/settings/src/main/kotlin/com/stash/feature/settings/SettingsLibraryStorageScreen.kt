@@ -204,6 +204,8 @@ fun SettingsLibraryStorageScreen(
     onBack: () -> Unit,
     onNavigateToLibraryHealth: () -> Unit,
     modifier: Modifier = Modifier,
+    /** What the listener doesn't want in mixes and radios (feature:home's page). */
+    onNavigateToMixTastes: () -> Unit = {},
     /**
      * Your Stash, the link's page (spec 2026-10-10 link-sync §2.1, where it was "Link Stash on the web"; owner decision D21);
      * null while the link is switched off in this build.
@@ -326,6 +328,14 @@ fun SettingsLibraryStorageScreen(
                         },
                         checked = uiState.stashMixesEnabled,
                         onCheckedChange = viewModel::onStashMixesEnabledChanged,
+                    )
+                },
+                {
+                    com.stash.feature.settings.components.SettingsNavRow(
+                        title = stringResource(R.string.settings_mix_tastes_title),
+                        subtitle = stringResource(R.string.settings_mix_tastes_subtitle),
+                        modifier = Modifier.settingsTarget(SettingsKey.MIX_TASTES),
+                        onClick = onNavigateToMixTastes,
                     )
                 },
                 {

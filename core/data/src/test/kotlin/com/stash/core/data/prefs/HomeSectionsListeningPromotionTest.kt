@@ -40,15 +40,15 @@ class HomeSectionsListeningPromotionTest {
         }
         val pref = HomeSectionsPreference(context)
         val order = pref.order.first()
-        // Discover stays on top; Your record, its mixes and Your listening go directly under it, Because you like,
-        // New from your artists above the catalogs.
+        // Discover stays on top; Your record, its mixes and Your listening go directly under it, the app's own mixes,
+        // Because you like and New from your artists above the catalogs.
         assertEquals(
             listOf(HomeSection.DISCOVER, HomeSection.YOUR_RECORD, HomeSection.RECORD_MIXES, HomeSection.YOUR_LISTENING),
             order.take(4),
         )
         assertEquals(
             listOf(
-                HomeSection.MADE_FOR_YOU, HomeSection.RADIOS, HomeSection.YOUR_PLAYLISTS,
+                HomeSection.MADE_FOR_YOU, HomeSection.RADIOS, HomeSection.YOUR_PLAYLISTS, HomeSection.SMART_MIX,
                 HomeSection.BECAUSE_YOU_LIKE, HomeSection.NEW_FROM_ARTISTS, HomeSection.NEW_RELEASES,
                 HomeSection.QOBUZ_PLAYLISTS, HomeSection.TOP_ALBUMS, HomeSection.MOOD_DECADES, HomeSection.COMMUNITY,
             ),
@@ -140,9 +140,9 @@ class HomeSectionsListeningPromotionTest {
         assertEquals(
             listOf(
                 HomeSection.DISCOVER, HomeSection.RECORD_MIXES, HomeSection.YOUR_LISTENING, HomeSection.YOUR_PLAYLISTS,
-                HomeSection.BECAUSE_YOU_LIKE, HomeSection.NEW_FROM_ARTISTS, HomeSection.NEW_RELEASES,
+                HomeSection.SMART_MIX, HomeSection.BECAUSE_YOU_LIKE, HomeSection.NEW_FROM_ARTISTS, HomeSection.NEW_RELEASES,
             ),
-            pref.visibleSections.first().take(7),
+            pref.visibleSections.first().take(8),
         )
         // Hidden stays hidden: nothing is rewritten on read
         assertEquals(setOf(HomeSection.YOUR_RECORD), pref.hidden.first())

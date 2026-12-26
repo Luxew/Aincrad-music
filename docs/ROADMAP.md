@@ -1,6 +1,6 @@
 # Plan de implementación compartido
 
-Estado a 25 de diciembre de 2026: Foundation v0.1 está hecha en CI, y el propietario la prueba en su móvil con `v0.1.5-debug`. v0.2 Smart Mix tiene hechas en código las fases 1, 2 y 3, que faltan por probar en el móvil; la 3 no está en esa versión. La siguiente es la 4.
+Estado a 25 de diciembre de 2026: Foundation v0.1 está hecha en CI, y el propietario la prueba en su móvil con `v0.1.5-debug`. v0.2 Smart Mix tiene hechas en código las fases 1 a 4, que faltan por probar en el móvil; la 3 y la 4 no están en esa versión. La siguiente es la 5.
 
 - La rama de trabajo es `feat/foundation`, que integra Stash. Lo que se fusiona en ella llega a `main` con un PR aparte.
 - El [registro de trabajo](HANDOFF.md) recoge compilaciones, pruebas y commits.
@@ -155,6 +155,15 @@ Va en cuatro PR, que siguen los commits 8 a 11 de la [auditoría](AUDITORIA_SMAR
   - «¿Por qué?».
 - **ListenBrainz.** Su endpoint de recomendaciones personales solo se usaría si el propietario decide vincular una cuenta. Enviarle escuchas sigue siendo opcional y viene apagado.
 
+Va en cuatro PR, que siguen los commits 12 y 13 de la [auditoría](AUDITORIA_SMART_MIX.md):
+
+| Parte | Trabajo | Estado |
+|---|---|---|
+| 4.1 | Radio de artista y de canción sin Last.fm: los candidatos salen de la biblioteca, YouTube Music y ListenBrainz, y un motor propio los puntúa y los ordena. La biblioteca va primero. Sin red, la radio sale de lo que hay en el teléfono. | Hecho (PR #76) |
+| 4.2 | My Taste, Weekly Mix, Genre Mix y Discover Mix, guardadas con su fecha, su semilla y la mezcla anterior. Se ven en Explore y en Status. | Hecho (PR #77) |
+| 4.3 | «¿Por qué?», los controles y «Descubrimiento». | Hecho (PR #78) |
+| 4.4 | Daily Discover y las mezclas del Mix Builder dejan de depender de Last.fm. Un interruptor por fuente, «Solo local» y Similar Artists. | Hecho (PR #79) |
+
 ### Dónde aparece en NerveGear
 
 Las secciones son las del menú del PR #16:
@@ -226,8 +235,8 @@ Reglas: una copia borrada desde otra app no se rehace sola, borrar una canción 
 | 5 | Restos de Stash, bloque C (hecho el 20 de diciembre) | Verlo en el móvil. |
 | 6 | Bloques C y D | Probar `v0.1.4-debug`, publicada el 23 de diciembre. |
 | 7 | Fase 2 (hecha en CI el 25 de diciembre) | Probar `v0.1.5-debug`, publicada el 25 de diciembre. |
-| 8 | Fase 3 | No. |
-| 9 | Fase 4 | Probar las mezclas. |
+| 8 | Fase 3 | Hecha en CI el 25 de diciembre (PR #75). Falta probarla en el móvil. |
+| 9 | Fase 4 | Hecha en CI el 25 de diciembre. Falta probar las mezclas en el móvil y opinar. |
 | 10 | Fases 5 y 6 | Aprobar el borrado. |
 
 ### Cómo se comprueba

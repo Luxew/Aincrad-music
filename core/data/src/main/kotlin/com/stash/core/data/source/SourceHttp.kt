@@ -31,7 +31,7 @@ sealed interface SourceReply {
     /** No answer: no network, a timeout, a connection cut short. */
     data class Unreachable(val error: Exception) : SourceReply
 
-    /** Not asked: the source keeps failing and is left alone for now ([SourceGate]). */
+    /** Not asked: the source keeps failing and is left alone for now ([SourceGate]), or the listener switched it off. */
     data object Paused : SourceReply
 }
 
@@ -45,6 +45,8 @@ data class SourceFreshness(val foundS: Long, val missingS: Long)
  * A kept answer costs the source nothing, so it is given even while the source is paused. What the source says about
  * keeping its answers (`Cache-Control`, `Expires`) goes before [kept]; server errors are never kept.
  *
+ * With the source switched off ([allowed]) nothing is asked, as when it is paused: what is kept is still given.
+ *
  * Nothing but the address asked for leaves the phone: no account, no listening history.
  */
 class SourceHttp(
@@ -53,6 +55,7 @@ class SourceHttp(
     private val gate: SourceGate,
     cache: Cache? = null,
     kept: SourceFreshness? = null,
+    private val allowed: suspend () -> Boolean = { true },
 ) {
     private val http: OkHttpClient = client.newBuilder()
         .cache(cache.takeIf { kept != null })
@@ -77,6 +80,7 @@ class SourceHttp(
         again: (SourceReply) -> Boolean = { false },
     ): SourceReply {
         fromKept(url)?.let { return it }
+        if (!allowed()) return SourceReply.Paused
         var tries = 0
         while (true) {
             if (!gate.turn()) return SourceReply.Paused

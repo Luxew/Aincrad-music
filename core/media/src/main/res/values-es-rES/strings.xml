@@ -15,7 +15,7 @@
     <string name="session_leave_first">Sal primero de esta sesión</string>
     <string name="session_your_station_off_air">Tu emisión está fuera de antena</string>
     <string name="session_live_blocked">No puedes emitir en directo en Comunidad</string>
-    <string name="radio_failed_download_mode">La radio se transmite. Cambia a En línea para iniciar una.</string>
+    <string name="radio_failed_download_mode">No hay nada parecido en tu teléfono. Cambia a En línea para una radio completa.</string>
     <plurals name="lt_guest_cap">
         <item quantity="one">Puedes tener %1$d canción en espera. Añade más mientras suenan.</item>
         <item quantity="many">Puedes tener %1$d canciones en espera. Añade más mientras suenan.</item>

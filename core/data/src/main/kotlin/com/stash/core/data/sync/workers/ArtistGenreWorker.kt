@@ -13,6 +13,8 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.stash.core.data.identity.LibraryTags
+import com.stash.core.data.source.OutsideSource
+import com.stash.core.data.source.SourceSwitches
 import com.stash.core.data.sync.enqueueUniquePeriodicWorkReviving
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -31,12 +33,15 @@ class ArtistGenreWorker @AssistedInject constructor(
     @Assisted appContext: Context,
     @Assisted params: WorkerParameters,
     private val tags: LibraryTags,
+    private val switches: SourceSwitches = SourceSwitches.AllOn,
 ) : CoroutineWorker(appContext, params) {
 
     /** Test seam: milliseconds since some fixed moment. */
     internal var elapsed: () -> Long = { System.nanoTime() / 1_000_000 }
 
     override suspend fun doWork(): Result {
+        // Switched off: there is no one to ask, and asking again later wouldn't change it.
+        if (!switches.on(OutsideSource.MUSICBRAINZ)) return Result.success()
         val start = elapsed()
         val answered = tags.artists { !isStopped && elapsed() - start < RUN_FOR_MS }
         return if (answered) Result.success() else Result.retry()
