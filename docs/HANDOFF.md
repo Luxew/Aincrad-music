@@ -1,5 +1,29 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 26 de diciembre de 2026 · `chore/prerelease-0.1.6`: versión 0.1.6 para probar las fases 3 y 4 (Claude Code)
+
+### Punto de partida
+
+- La fase 4 está en `main`: el PR #81 se fusionó en `06f1c0f` el 26 de diciembre, con la ejecución 102 (id `51888316893`) en verde. `main` y `feat/foundation` quedaron con el mismo árbol.
+- El propietario autorizó el 26 de diciembre publicar `v0.1.6-debug` para probar las fases 3 y 4 en su móvil.
+
+### Cambios
+
+- `app/build.gradle.kts`: `versionName` 0.1.6 y `versionCode` 167.
+- `debug-prerelease.yml`: la etiqueta propuesta pasa a `v0.1.6-debug`.
+- AGENTS.md › Progreso y docs/ROADMAP.md.
+
+### Publicación
+
+- Tras fusionar este PR y llevar `feat/foundation` a `main`, «Debug pre-release» se lanza con el APK de la CI de ese último PR, que construye el mismo árbol que `main`.
+
+### Pendiente
+
+- La prueba del propietario con `v0.1.6-debug`, que se instala encima de `v0.1.5-debug` (misma clave estable).
+  - Al abrirla por primera vez, la base de datos pasa de la versión 85 a la 89. Las cuatro migraciones no borran nada de la biblioteca: solo la 86→87 quita filas, las de artistas sin géneros encontrados, para volver a preguntar. Tienen sus pruebas JVM, pero nadie ha visto esa actualización en un teléfono.
+  - Qué probar está en «Cierre de la fase 3» y «Cierre de la fase 4», más abajo.
+  - Lo que quedaba de `v0.1.5-debug`: la fase 2, los bloques C y D y el scrobble de la fase 1.
+
 ## 25 de diciembre de 2026 · Cierre de la fase 4 de Smart Mix (Claude Code)
 
 - Las cuatro partes están en `feat/foundation`: PR #76, #77, #78 y #79. El PR de `feat/foundation` a `main` va a continuación.
