@@ -194,11 +194,16 @@ Resumen de dónde está el proyecto; el plan y el orden están en docs/ROADMAP.m
     - `SmartMixWorker` las revisa una vez al día: Discover Mix cambia cada día y las demás, cada lunes;
     - están en Explore, en el hueco de «Made for you», y My Taste también en Status;
     - el interruptor de mezclas de Ajustes las quita y las vuelve a hacer. Tus canciones y tus «me gusta» no se tocan.
-  - **4.3** (`feat/smart-mix-controles`). Los controles y el porqué:
+  - **4.3** (`feat/smart-mix-controles`, PR #78, ejecución 99 en verde, fusionada en `04ce925`). Los controles y el porqué:
     - en el menú de cualquier canción, «Menos de esto en las mezclas»: no me interesa, no recomendar este artista, menos de este artista o menos de su género;
     - Ajustes › «Lo que no quieres en las mezclas» tiene la lista completa, y cada cosa se deshace desde ahí. Solo cambia mezclas y radios: la biblioteca, las playlists y la búsqueda siguen igual (Room 88 → 89);
     - cada mezcla tiene una pantalla con sus canciones, por qué está cada una y «Descubrimiento», con lo que se quedó cerca y no suena;
     - «Familiar», «Equilibrada» o «Variada» decide cuánto sale de tu biblioteca.
+  - **4.4** (`feat/smart-mix-fuentes`). Fuentes y lo que quedaba sin Last.fm:
+    - Daily Discover y las mezclas del Mix Builder vuelven a traer canciones nuevas (`NewSongs`): las cercanas a tus artistas y canciones, y las que otras personas han etiquetado con ese género, ánimo o años en ListenBrainz y MusicBrainz;
+    - Ajustes › Cuentas y sincronización › «Información musical»: un interruptor para YouTube Music, ListenBrainz, MusicBrainz, Cover Art Archive (con Discogs, Deezer e iTunes, que solo dan portadas) y Wikipedia, y «Solo local», que los apaga todos. Una fuente apagada no recibe ninguna pregunta, y lo que ya dio se queda;
+    - la página de un artista tiene «Artistas parecidos», con lo que dicen YouTube Music, ListenBrainz y tus playlists. Los que ya están en tu biblioteca van señalados;
+    - el código de Last.fm sigue ahí, apagado, hasta la fase 5.
 - **`v0.1.4-debug` publicada (23 de diciembre), autorizada por el propietario para probar los bloques C y D.**
   - El PR #56 (`chore/prerelease-0.1.4`, ejecución 81 en verde) subió la versión a 0.1.4 (código 165) y se fusionó en `feat/foundation` en `b9d545c`. El PR #57 lo llevó a `main` en `e163c7c` (ejecución 82 en verde).
   - La [ejecución 6](https://github.com/Luxew/Aincrad-music/actions/runs/51501130149) de «Debug pre-release» publicó la [pre-release](https://github.com/Luxew/Aincrad-music/releases/tag/v0.1.4-debug) con el APK de la [ejecución 82](https://github.com/Luxew/Aincrad-music/actions/runs/51497994081):

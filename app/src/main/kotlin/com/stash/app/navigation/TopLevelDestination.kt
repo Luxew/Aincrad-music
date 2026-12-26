@@ -89,6 +89,8 @@ enum class TopLevelDestination(
  */
 @Serializable data class SettingsLibraryStorageRoute(val backup: String? = null)
 @Serializable data object SettingsAppearanceRoute
+/** Settings › Accounts & Sync › Music information: a switch for each source the app asks. */
+@Serializable data object SettingsSourcesRoute
 @Serializable data object SettingsHomeLayoutRoute
 @Serializable data object SettingsAboutRoute
 @Serializable data class MixBuilderRoute(val recipeId: Long? = null)

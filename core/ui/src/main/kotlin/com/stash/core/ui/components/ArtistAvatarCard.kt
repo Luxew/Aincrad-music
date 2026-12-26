@@ -35,6 +35,8 @@ fun ArtistAvatarCard(
     name: String,
     avatarUrl: String?,
     modifier: Modifier = Modifier,
+    /** A short line under the name. */
+    note: String? = null,
     onClick: () -> Unit,
 ) {
     Column(
@@ -57,5 +59,16 @@ fun ArtistAvatarCard(
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
+        if (note != null) {
+            Text(
+                text = note,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }

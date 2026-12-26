@@ -1,6 +1,8 @@
 package com.stash.core.data.radio
 
 import com.stash.core.data.prefs.RadioEnginePreference
+import com.stash.core.data.source.OutsideSource
+import com.stash.core.data.source.SourceSwitches
 import com.stash.core.model.Track
 import kotlinx.coroutines.CancellationException
 import javax.inject.Inject
@@ -20,6 +22,7 @@ import javax.inject.Singleton
 class RadioEngines @Inject constructor(
     engines: Set<@JvmSuppressWildcards RadioEngine>,
     private val preference: RadioEnginePreference,
+    private val switches: SourceSwitches = SourceSwitches.AllOn,
 ) {
 
     private val byId: Map<RadioEngineId, RadioEngine> = engines.associateBy { it.id }
@@ -54,7 +57,7 @@ class RadioEngines @Inject constructor(
 
         // The app's own engines next, the current one first: a miss there (a seed it can't place) is worth asking the
         // earlier ones about before telling the listener there is nothing similar.
-        for (id in BUILT_IN) {
+        for (id in if (asksYouTube()) BUILT_IN else emptyList()) {
             if (id == primary.id) continue
             val fallback = of(id) ?: continue
             val found = attempt { fallback.start(seed) }
@@ -82,8 +85,12 @@ class RadioEngines @Inject constructor(
     /** Whether the engine in use can preview a station and reach near or far (the sheet's tiles and First up). */
     suspend fun canPreview(): Boolean = engineToServe() is RadioPreviewer
 
+    private suspend fun asksYouTube() = switches.on(OutsideSource.YOUTUBE_MUSIC)
+
     /** The engine that should build a station now, or null when nothing is bound. */
     private suspend fun engineToServe(): RadioEngine? {
+        // Every other engine is built on YouTube Music's ideas.
+        if (!asksYouTube()) of(RadioEngineId.STASH)?.let { return it }
         val chosen = of(preference.current())
         if (chosen != null && attempt { chosen.available() } == true) return chosen
         return BUILT_IN.firstNotNullOfOrNull(::of) ?: chosen

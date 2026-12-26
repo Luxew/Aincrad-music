@@ -2094,4 +2094,15 @@
     </plurals>
     <string name="settings_lastfm_key_remove_title">Remove your Last.fm key?</string>
     <string name="settings_lastfm_key_remove_body">Last.fm disconnects until a key is added again. Listens stay queued.</string>
+    <string name="settings_sources_title">Music information</string>
+    <string name="settings_sources_subtitle">Where ideas, genres, covers and biographies come from</string>
+    <string name="settings_sources_about">Turn off a source and Aincrad Music stops asking it. What it already gave you stays.</string>
+    <string name="settings_sources_local_only">Local only</string>
+    <string name="settings_sources_local_only_about">Ask no one: mixes and radios come from your library alone</string>
+    <string name="settings_sources_youtube">Similar songs and artists for mixes and radios</string>
+    <string name="settings_sources_listenbrainz">Similar artists and songs by genre. It never gets your listening history</string>
+    <string name="settings_sources_musicbrainz">Which song is which, genres and years</string>
+    <string name="settings_sources_covers">Covers your music doesn\'t have. This also switches off Discogs (back covers) and Deezer and iTunes (covers in Your record)</string>
+    <string name="settings_sources_wikipedia">Artist biographies and photos</string>
+    <string name="settings_sources_not_here">Playing, downloading, syncing, lyrics and your Last.fm account don\'t change here.</string>
 </resources>

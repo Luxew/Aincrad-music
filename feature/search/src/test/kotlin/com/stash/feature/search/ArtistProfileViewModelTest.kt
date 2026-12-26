@@ -7,6 +7,8 @@ import com.stash.core.data.cache.ArtistCache
 import com.stash.core.data.cache.CachedProfile
 import com.stash.core.data.prefs.DataSaver
 import com.stash.core.data.repository.MusicRepository
+import com.stash.core.data.smartmix.SimilarArtist
+import com.stash.core.data.smartmix.SimilarArtists
 import com.stash.core.media.PlayerRepository
 import com.stash.core.media.actions.TrackActionsDelegate
 import com.stash.core.media.preview.PreviewState
@@ -15,6 +17,7 @@ import com.stash.data.ytmusic.model.AlbumDetail
 import com.stash.data.ytmusic.model.AlbumSummary
 import com.stash.data.ytmusic.model.ArtistAbout
 import com.stash.data.ytmusic.model.ArtistProfile
+import com.stash.data.ytmusic.model.ArtistSummary
 import com.stash.data.ytmusic.model.DatedRelease
 import com.stash.data.ytmusic.model.TrackSummary
 import kotlinx.coroutines.CompletableDeferred
@@ -24,6 +27,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -37,6 +41,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.doSuspendableAnswer
@@ -84,6 +89,7 @@ class ArtistProfileViewModelTest {
         musicRepository: MusicRepository = mock(),
         spotifyConnected: Boolean = true,
         dataSaver: DataSaver = DataSaver.Off,
+        similarArtists: SimilarArtists = mock { on { of(any(), anyOrNull(), any()) } doReturn emptyFlow() },
     ): ArtistProfileViewModel = ArtistProfileViewModel(
         savedStateHandle = SavedStateHandle(
             mapOf(
@@ -110,6 +116,7 @@ class ArtistProfileViewModelTest {
             ).asStateFlow()
         },
         dataSaver = dataSaver,
+        similarArtists = similarArtists,
     )
 
     /**
@@ -160,6 +167,59 @@ class ArtistProfileViewModelTest {
         vmWith(cache, pf)
         advanceUntilIdle()
         verify(pf).prefetch(eq(listOf("v1", "v2")))
+    }
+
+    private fun profileWith(vararg related: String) = ArtistProfile(
+        id = "UC1", name = "A", avatarUrl = null, subscribersText = null, popular = listOf(t("v1")),
+        albums = emptyList(), singles = emptyList(), related = related.map { ArtistSummary("UC$it", it, null) },
+    )
+
+    @Test
+    fun `similar artists are the page's own until the rest is known, and a refresh doesn't start over`() = runTest {
+        val cache = mock<ArtistCache>()
+        val refresh = CompletableDeferred<Unit>()
+        whenever(cache.get(eq("UC1"), eq(false))).thenReturn(
+            flow {
+                emit(CachedProfile.Stale(profileWith("Ride")))
+                refresh.await()
+                emit(CachedProfile.Fresh(profileWith("Ride")))
+            },
+        )
+        val more = CompletableDeferred<Unit>()
+        val similar = mock<SimilarArtists> {
+            on { of(eq("A"), eq("UC1"), any()) } doReturn flow {
+                more.await()
+                emit(listOf(SimilarArtist("Lush", null, null, inLibrary = true), SimilarArtist("Ride", "UCRide", null)))
+            }
+        }
+        val vm = vmWith(cache, similarArtists = similar)
+        advanceUntilIdle()
+        assertEquals(listOf("Ride"), vm.uiState.value.related.map { it.name })
+        more.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf("Lush", "Ride"), vm.uiState.value.related.map { it.name })
+        refresh.complete(Unit)
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.status is ArtistProfileStatus.Fresh)
+        assertEquals(listOf("Lush", "Ride"), vm.uiState.value.related.map { it.name })
+        verify(similar).of(any(), anyOrNull(), any())
+    }
+
+    @Test
+    fun `a similar artist opens its page, or says there is none`() = runTest {
+        val cache = mock<ArtistCache>()
+        whenever(cache.get(eq("UC1"), eq(false))).thenReturn(flowOf(CachedProfile.Fresh(profileWith())))
+        val similar = mock<SimilarArtists> { on { of(any(), anyOrNull(), any()) } doReturn emptyFlow() }
+        val lush = SimilarArtist("Lush", null, null)
+        val vm = vmWith(cache, similarArtists = similar)
+        vm.openArtist.test {
+            whenever(similar.page(lush)).thenReturn(ArtistSummary("UCLush", "Lush", null))
+            vm.onOpenSimilar(lush)
+            assertEquals("UCLush", awaitItem()?.id)
+            whenever(similar.page(lush)).thenReturn(null)
+            vm.onOpenSimilar(lush)
+            assertEquals(null, awaitItem())
+        }
     }
 
     /** Data saver on mobile data: About drops its photo row (the single photo stays); on Wi-Fi it shows. */

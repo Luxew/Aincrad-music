@@ -4,4 +4,7 @@
     <string name="artist_bio_credit">Extracto de %1$s, en %2$s</string>
     <!-- Bajo la foto. %1$s es quien la hizo y de dónde sale («Jane Doe, Wikimedia Commons»). Después va la licencia. -->
     <string name="artist_photo_credit">Foto: %1$s</string>
+    <string name="search_section_similar_artists">Artistas parecidos</string>
+    <string name="search_similar_in_library">En tu biblioteca</string>
+    <string name="search_similar_no_page">No se encontró la página de este artista</string>
 </resources>

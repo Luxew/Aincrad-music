@@ -3,6 +3,8 @@ package com.stash.core.data.smartmix
 import com.stash.core.common.primaryArtist
 import com.stash.core.data.radio.v2.RadioDepth
 import com.stash.core.data.recs.ArtistKey
+import com.stash.core.data.source.OutsideSource
+import com.stash.core.data.source.SourceSwitches
 import com.stash.core.model.YouTubeVideoId
 import com.stash.data.ytmusic.YTMusicApiClient
 import com.stash.data.ytmusic.model.ArtistProfile
@@ -17,10 +19,13 @@ import javax.inject.Singleton
  * what its radio plays after a song that has none.
  *
  * Answers are kept for the day. YouTube answers differently each time it is asked, and a station must open the same all
- * day.
+ * day. Switched off, it gives no ideas; [find] still works, as it only looks up a song that was asked for.
  */
 @Singleton
-class YouTubeMusicCandidates @Inject constructor(private val yt: YTMusicApiClient) : CandidateProvider {
+class YouTubeMusicCandidates @Inject constructor(
+    private val yt: YTMusicApiClient,
+    private val switches: SourceSwitches = SourceSwitches.AllOn,
+) : CandidateProvider {
 
     /** Test seam: the day. */
     internal var today: () -> LocalDate = { LocalDate.now() }
@@ -30,11 +35,14 @@ class YouTubeMusicCandidates @Inject constructor(private val yt: YTMusicApiClien
     private val pages = DayCache<ArtistProfile>()
     private val near = DayCache<List<FoundSong>>()
 
+    private suspend fun isOff() = !switches.on(OutsideSource.YOUTUBE_MUSIC)
+
     override suspend fun relatedArtists(seed: SeedArtist, depth: RadioDepth): List<RelatedArtist> =
         page(seed.name, seed.browseId)?.related.orEmpty()
             .mapIndexed { place, a -> RelatedArtist(a.name, (0.9 - place * 0.03).coerceAtLeast(0.3), a.id) }
 
     override suspend fun relatedSongs(seed: SeedSong): List<FoundSong> {
+        if (isOff()) return emptyList()
         val lead = seed.artist.primaryArtist()
         val video = seed.videoId?.takeIf(YouTubeVideoId::isValid) ?: yt.searchCanonicalMatch(lead, seed.title)?.videoId
             ?: return emptyList()
@@ -61,6 +69,7 @@ class YouTubeMusicCandidates @Inject constructor(private val yt: YTMusicApiClien
 
     /** An artist's page; null when there is none under exactly that name, or YouTube didn't answer. */
     private suspend fun page(name: String, browseId: String?): ArtistProfile? {
+        if (isOff()) return null
         val key = ArtistKey.of(name)
         return pages.get(key) {
             // The search also gives an artist whose name merely contains this one: not who was asked for.

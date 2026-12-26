@@ -1,5 +1,44 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · `feat/smart-mix-fuentes`: fuentes, Daily Discover y artistas parecidos, fase 4.4 (Claude Code)
+
+- La 4.3 se fusionó en `feat/foundation` en `04ce925` (PR #78), con la ejecución 99 en verde.
+
+### Punto de partida
+
+- Daily Discover y las mezclas del Mix Builder buscaban sus canciones nuevas en Last.fm, apagado desde la fase 1. Desde entonces solo salían de la biblioteca.
+
+### Cambios
+
+- **`NewSongs`** busca las canciones que no tienes, para `StashMixRefreshWorker`:
+  - cerca de tus artistas o canciones, con las mismas fuentes que las radios;
+  - por género, ánimo y años, con `TagSource`: ListenBrainz primero y MusicBrainz si hay pocas. Tienen que cumplir todo lo pedido; si no, la mezcla sale más corta;
+  - si ninguna de las dos contesta, un género solo se busca a través de tus artistas de ese género. Un ánimo o unos años no se adivinan.
+- **`OutsideSource`, `SourcesPreference`**: qué fuentes están encendidas. Lo comprueba quien pregunta (`SourceHttp` y cada proveedor), no cada pantalla. Si la preferencia no se puede leer, cuenta como «Solo local».
+  - Con YouTube Music apagado, una radio sale del motor propio y de la biblioteca. Buscar y reproducir siguen igual: el interruptor es solo para ideas.
+- **`SimilarArtists`**: los de la página salen al momento y los demás después. No salen las otras bandas del propio artista ni los que has pedido no recomendar.
+
+### Lo que no cambia
+
+- Ajustes › Last.fm (clave, conexión y scrobbling) y el código que leía de Last.fm, que se retira en la fase 5.
+
+### Comprobado
+
+- Aquí compilan todos los módulos que cambian menos `app`, y pasan 895 pruebas: 357 de `core:data`, 430 de Ajustes, 74 de Tu registro y 34 de Buscar. El resto lo pasa la CI del PR.
+- La ejecución 100 falló en `unit` por una sola prueba, `HomeViewModelTest`, que no depende de este cambio:
+  - `HomeViewModel` cuenta los «me gusta» en `Dispatchers.Default`. Si una prueba acababa con ese hilo ocupado, volvía a un `Main` que ya no existía y el error caía en la prueba siguiente.
+  - Ahora cada prueba cierra sus ViewModels y los espera. Con un hilo lento a propósito, fallaban 20 de 40 rondas; con el arreglo, ninguna.
+  - Las pruebas de `LibraryViewModel` también trabajan en `Dispatchers.Default` sin cerrarlo. No han fallado; si pasa, el arreglo es el mismo.
+
+### Sin comprobar
+
+- ListenBrainz y MusicBrainz reales: cortan la conexión con el equipo de desarrollo. Solo se han probado con respuestas simuladas, con la forma que da su documentación.
+- Nada de esta parte se ha visto en un teléfono.
+
+### Pendiente
+
+- La radio que sigue sola al acabarse la cola (`autoplayRadioAfter`) no empieza en modo descarga ni con datos móviles restringidos, aunque la radio que pides tú sí puede salir solo del teléfono (`startOnPhone`).
+
 ## 25 de diciembre de 2026 · `feat/smart-mix-controles`: controles y porqué, fase 4.3 (Claude Code)
 
 - La 4.2 se fusionó en `feat/foundation` en `81a69ef` (PR #77), con la ejecución 98 en verde.

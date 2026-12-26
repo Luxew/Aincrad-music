@@ -54,6 +54,21 @@ class RecordArtTest {
         ArtSong("Y", "Nobody", "Unknown"),
     )
 
+    @Test fun `with covers switched off no one is asked, what it knew stays, and nothing is kept as a miss`() = runTest {
+        val l = Lookups(mapOf("Blonde" to "$dz/blonde.jpg", "Other" to "$dz/other.jpg"))
+        val store = MemoryArtStore()
+        var on = true
+        val art = RecordArt(
+            lookUp = l::lookUp, store = store, now = { testScheduler.currentTime }, work = StandardTestDispatcher(testScheduler), allowed = { on },
+        )
+        art.covers(songs.take(2))
+        on = false
+        assertThat(art.covers(songs)).containsExactly("$dz/blonde.jpg", "$dz/blonde.jpg", null, null).inOrder()
+        assertThat(l.asked).containsExactly("Blonde")
+        on = true
+        assertThat(art.covers(songs)[2]).isEqualTo("$dz/other.jpg")
+    }
+
     @Test fun `asks once for every album not known, keeps hits and misses, and asks for a stale miss again`() = runTest {
         val l = Lookups(mapOf("Blonde" to "$dz/blonde.jpg", "Other" to "$dz/other.jpg"))
         val store = MemoryArtStore()
