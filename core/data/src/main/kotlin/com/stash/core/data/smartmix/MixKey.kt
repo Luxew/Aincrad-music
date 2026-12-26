@@ -57,6 +57,18 @@ data class MixKey(val kind: MixKind, val genre: String? = null) {
     }
 }
 
+/** How far from what the listener knows a mix goes, as they chose for its kind. */
+@Serializable
+enum class MixLeaning(val key: String) {
+    FAMILIAR("familiar"),
+    BALANCED("balanced"),
+    VARIED("varied");
+
+    companion object {
+        fun fromKey(key: String?): MixLeaning = entries.firstOrNull { it.key == key } ?: BALANCED
+    }
+}
+
 /** What a mix was made with: with its dice and its songs, enough to tell why it came out as it did. */
 @Serializable
 data class MixParams(
@@ -67,4 +79,5 @@ data class MixParams(
     val seeds: List<String> = emptyList(),
     /** Made only from what was on the phone. */
     val onPhone: Boolean = false,
+    val leaning: MixLeaning = MixLeaning.BALANCED,
 )

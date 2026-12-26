@@ -2,6 +2,7 @@ package com.stash.core.data.smartmix
 
 import android.util.Log
 import com.stash.core.data.db.dao.MixRunDao
+import com.stash.core.data.db.dao.MixTasteDao
 import com.stash.core.data.db.dao.PlaylistDao
 import com.stash.core.data.db.dao.TrackDao
 import com.stash.core.data.db.entity.MixRunEntity
@@ -9,13 +10,16 @@ import com.stash.core.data.db.entity.MixRunSongEntity
 import com.stash.core.data.db.entity.PlaylistEntity
 import com.stash.core.data.prefs.StashMixPreference
 import com.stash.core.data.recs.DailyShuffle
+import com.stash.core.data.recs.SongKey
 import com.stash.core.data.repository.MusicRepository
+import com.stash.core.data.smartmix.MixTaste.Companion.toRow
 import com.stash.core.model.MusicSource
 import com.stash.core.model.PlaylistType
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -43,17 +47,32 @@ data class SmartMix(
     val hiddenFromHome: Boolean,
 )
 
+/** A song a mix's sources named and that can't play here. */
+data class MixIdea(val title: String, val artist: String, val reason: MixReason?)
+
+/** What the page of a mix says of its songs. */
+data class MixSongs(
+    /** Why each song is in it, by its library id. */
+    val reasons: Map<Long, MixReason>,
+    val ideas: List<MixIdea>,
+)
+
 /**
  * The mixes kept on the phone: makes them ([SmartMixBuilder]), keeps what each making had ([MixRunDao]) and puts the one
  * shown in a playlist, so it plays, queues and opens like any other.
  *
  * A making that comes out with too little changes nothing: what was there stays. Making a mix again keeps the one before,
  * and the listener can go back to it.
+ *
+ * What the listener asks of the mixes ([MixTaste]) is kept here too: what they say no to leaves the mixes there are at
+ * once, and asking for less counts from the next making on.
  */
 @Singleton
 class MixRepository @Inject constructor(
     private val builder: SmartMixBuilder,
     private val runs: MixRunDao,
+    private val tasteRows: MixTasteDao,
+    private val limits: MixLimits,
     private val playlists: PlaylistDao,
     private val tracks: TrackDao,
     private val music: MusicRepository,
@@ -90,6 +109,39 @@ class MixRepository @Inject constructor(
         }.sortedWith(compareBy({ it.key.kind }, { it.key.genre }))
     }.distinctUntilChanged()
 
+    /** Why each song of the making shown is in it, and what couldn't be. */
+    fun observeSongs(key: MixKey): Flow<MixSongs> = combine(runs.observeShown(key.toString()), tasteRows.observe()) { songs, _ ->
+        val barred = limits.read()
+        MixSongs(
+            reasons = songs.filter { it.chosen }.mapNotNull { s -> s.trackId?.let { id -> reasonOf(s)?.let { id to it } } }.toMap(),
+            ideas = songs.filter { it.suggested && !it.isOut(barred) }.map { MixIdea(it.title, it.artist, reasonOf(it)) },
+        )
+    }.distinctUntilChanged()
+
+    /** What the listener has asked of the mixes, the last first. */
+    val tastes: Flow<List<MixTaste>> = tasteRows.observe().map { rows -> rows.mapNotNull { MixTaste.of(it) } }
+
+    /** Keeps what the listener asks, and takes out of the mixes there are what they no longer want. */
+    suspend fun say(taste: MixTaste) {
+        tasteRows.put(taste.toRow(now()))
+        if (taste is MixTaste.NotSong || taste is MixTaste.NotArtist) lock.withLock { takeOut() }
+    }
+
+    /** Forgets it: it counts again from the next making on. */
+    suspend fun unsay(taste: MixTaste) = taste.toRow(0L).let { tasteRows.delete(it.kind, it.about) }
+
+    private suspend fun takeOut() {
+        val barred = limits.read()
+        for (list in playlists.smartMixes()) {
+            val key = MixKey.ofPlaylist(list.sourceId)?.takeIf { list.isActive } ?: continue
+            val songs = runs.runsOf(key.toString()).firstOrNull { it.shown }?.let { runs.songsOf(it.id) }.orEmpty().filter { it.chosen && it.trackId != null }
+            val left = songs.filterNot { it.isOut(barred) }
+            if (left.size < songs.size) put(key, left.mapNotNull { it.trackId })
+        }
+    }
+
+    private fun MixRunSongEntity.isOut(barred: Barred): Boolean = barred.has(SongKey.of(artist, title), videoId) || barred.hasArtist(artist)
+
     /** Makes every mix whose time has come. The number made. */
     suspend fun renewDue(): Int = lock.withLock {
         if (!enabled.current()) return 0
@@ -115,7 +167,8 @@ class MixRepository @Inject constructor(
         val shown = kept.indexOfFirst { it.shown }
         if (shown < 0) return false
         val other = kept.getOrNull(if (later) shown - 1 else shown + 1) ?: return false
-        val ids = runs.songsOf(other.id).filter { it.chosen }.mapNotNull { it.trackId }
+        val barred = limits.read()
+        val ids = runs.songsOf(other.id).filter { it.chosen && !it.isOut(barred) }.mapNotNull { it.trackId }
         if (ids.isEmpty()) return false
         runs.show(other.mix, other.id)
         put(key, ids)
@@ -169,7 +222,8 @@ class MixRepository @Inject constructor(
         // Written for this making or for another one kept: the last of them to be forgotten takes it along.
         val brought = rows.filterTo(HashSet()) { it > lastRow } + runs.broughtAmong(rows)
         val songs = chosen.map { (c, id) -> c.row(trackId = id, chosen = true, brought = id in brought) } +
-            mix.spare.map { it.row(trackId = it.song.track?.id, chosen = false, brought = false) }
+            mix.spare.map { it.row(trackId = it.song.track?.id, chosen = false, brought = false) } +
+            mix.suggested.map { it.row(trackId = null, chosen = false, brought = false).copy(suggested = true) }
         val run = MixRunEntity(mix = key.toString(), madeAt = now(), dice = dice, params = Json.encodeToString(MixParams.serializer(), mix.params), shown = true)
         runs.keep(run, songs.mapIndexed { i, s -> s.copy(position = i) })
         put(key, chosen.map { it.second })
@@ -211,6 +265,9 @@ class MixRepository @Inject constructor(
         const val MAX_WAIT_DAYS = 9L
 
         val json = Json { ignoreUnknownKeys = true }
+
+        /** Null for a reason this version doesn't know. */
+        fun reasonOf(song: MixRunSongEntity): MixReason? = runCatching { json.decodeFromString(MixReason.serializer(), song.reason) }.getOrNull()
 
         fun paramsOf(run: MixRunEntity): MixParams = runCatching { json.decodeFromString(MixParams.serializer(), run.params) }.getOrDefault(MixParams())
     }

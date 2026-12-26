@@ -141,6 +141,10 @@ object DatabaseModule {
         db.mixRunDao()
 
     @Provides
+    fun provideMixTasteDao(db: StashDatabase): com.stash.core.data.db.dao.MixTasteDao =
+        db.mixTasteDao()
+
+    @Provides
     fun provideLastFmCacheDao(db: StashDatabase): com.stash.core.data.db.dao.LastFmCacheDao =
         db.lastFmCacheDao()
 

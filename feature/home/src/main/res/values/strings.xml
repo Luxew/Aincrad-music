@@ -67,6 +67,53 @@
     <string name="home_smart_renew">Make a new one</string>
     <string name="home_smart_earlier">Go back to the previous one</string>
     <string name="home_smart_later">Go to the newer one</string>
+    <string name="home_smart_why">Why these songs?</string>
+
+    <!-- The page of a mix. How far it goes from what the listener knows: -->
+    <string name="home_leaning_familiar">Familiar</string>
+    <string name="home_leaning_balanced">Balanced</string>
+    <string name="home_leaning_varied">Varied</string>
+    <!-- Why a song is in a mix. %1$s: an artist, a song, or a genre -->
+    <string name="home_why_by_seed">Because of %1$s, one of your artists</string>
+    <string name="home_why_near_artist">Similar to %1$s</string>
+    <string name="home_why_near_song">Goes with \"%1$s\"</string>
+    <string name="home_why_genre">Genre: %1$s</string>
+    <string name="home_why_liked">You liked it</string>
+    <plurals name="home_why_played">
+        <item quantity="one">You have played it %d time</item>
+        <item quantity="other">You have played it %d times</item>
+    </plurals>
+    <string name="home_why_favourite">By %1$s, who you play a lot</string>
+    <string name="home_why_away">Not heard in a while</string>
+    <string name="home_why_new">New to you</string>
+    <string name="home_song_like">Like %1$s</string>
+    <string name="home_song_unlike">Remove the like from %1$s</string>
+    <!-- Songs the sources of a mix named and that can't play here -->
+    <string name="home_ideas_title">Discovery</string>
+    <string name="home_ideas_about">Recommended, but not found on YouTube Music. Tap one to look for it.</string>
+    <string name="home_ideas_about_on_phone">Recommended, but not on your phone. Tap one to look for it.</string>
+    <string name="home_ideas_search">look for %1$s</string>
+
+    <!-- What the listener asks of the mixes and radios. %1$s: a song, an artist or a genre -->
+    <string name="home_taste_open">Less of %1$s in mixes</string>
+    <string name="home_taste_ask">What don\'t you want in mixes?</string>
+    <string name="home_taste_ask_about">It counts for mixes and radios. Your library stays the same.</string>
+    <string name="home_taste_not_song">Not \"%1$s\"</string>
+    <string name="home_taste_less">Less %1$s</string>
+    <string name="home_taste_not_artist">Don\'t recommend %1$s</string>
+    <string name="home_taste_kept_not_song">\"%1$s\" won\'t play in mixes again</string>
+    <string name="home_taste_kept_not_artist">Mixes won\'t recommend %1$s</string>
+    <string name="home_taste_kept_less">Less %1$s from the next mix on</string>
+    <string name="home_tastes_title">What you don\'t want in mixes</string>
+    <string name="home_tastes_about">Mixes and radios leave these out, or play less of them. A radio you start from an artist still plays that artist.</string>
+    <string name="home_tastes_none">Nothing yet. In a song\'s menu, tap \"Less of this in mixes\".</string>
+    <!-- %1$s is the song's artist -->
+    <string name="home_tastes_not_song">Song by %1$s: not at all</string>
+    <string name="home_tastes_not_artist">Artist: not recommended</string>
+    <string name="home_tastes_less_artist">Artist: less</string>
+    <string name="home_tastes_less_genre">Genre: less</string>
+    <string name="home_tastes_take_back">Undo</string>
+    <string name="home_tastes_take_back_spoken">Undo %1$s</string>
     <!-- Messages; %1$s is the mix's name -->
     <string name="home_smart_made">%1$s is ready</string>
     <string name="home_smart_not_made">Not enough music to make a new %1$s. The one you had stays.</string>

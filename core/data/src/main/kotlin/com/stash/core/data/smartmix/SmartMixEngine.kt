@@ -98,7 +98,7 @@ object SmartMixEngine {
 
     /**
      * [song] marked for a mix whose dice are [daySeed]: a radio's are the same all day and others tomorrow. [swing] is how
-     * far they move it.
+     * far they move it, and [lean] what the listener asking for less takes off ([Barred.lean]).
      */
     fun candidate(
         song: FoundSong,
@@ -107,9 +107,10 @@ object SmartMixEngine {
         daySeed: Long,
         weights: MixWeights = MixWeights(),
         swing: Double = DAILY_SWING,
+        lean: Double = 0.0,
     ): MixCandidate {
         val dice = Random(daySeed xor SongKey.of(song.artist, song.title).hashCode().toLong()).nextDouble(-1.0, 1.0)
-        return MixCandidate(song, facts, reason, score(facts, weights) + swing * dice)
+        return MixCandidate(song, facts, reason, score(facts, weights) + swing * dice + lean)
     }
 }
 

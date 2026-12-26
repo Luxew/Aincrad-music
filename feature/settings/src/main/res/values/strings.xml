@@ -749,6 +749,8 @@
     <string name="settings_download_mode_any_network_label">Any network</string>
     <string name="settings_download_mode_any_network_desc">Mobile data too.</string>
 
+    <string name="settings_mix_tastes_title">What you don\'t want in mixes</string>
+    <string name="settings_mix_tastes_subtitle">Songs, artists and genres that mixes and radios leave out or play less</string>
     <string name="settings_stash_mixes_title">Aincrad Mixes (beta)</string>
     <string name="settings_stash_mixes_subtitle_enabled">Daily Discover and the mixes in Explore renew on their own</string>
     <string name="settings_stash_mixes_subtitle_disabled">Mixes hidden; no background discovery</string>

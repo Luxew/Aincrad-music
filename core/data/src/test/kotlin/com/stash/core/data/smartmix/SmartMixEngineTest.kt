@@ -8,6 +8,13 @@ import org.junit.Test
 /** The marks and the order of docs/SMART_MIX.md, without a library or a network. */
 class SmartMixEngineTest {
 
+    @Test fun `asking for less takes its part off the score`() {
+        val song = FoundSong("Lush", "Ladykillers")
+        val as0 = SmartMixEngine.candidate(song, SongFacts(), MixReason.BySeed("Lush"), 1L)
+        val less = SmartMixEngine.candidate(song, SongFacts(), MixReason.BySeed("Lush"), 1L, lean = -Barred.LESS)
+        assertThat(as0.score - less.score).isWithin(1e-9).of(Barred.LESS)
+    }
+
     private fun candidate(artist: String, title: String = "Song", score: Double = 0.5, album: String = "") =
         MixCandidate(FoundSong(artist, title, videoId = "v-$artist-$title", album = album), SongFacts(), MixReason.BySeed(artist), score)
 

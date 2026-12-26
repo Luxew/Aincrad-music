@@ -234,6 +234,9 @@ fun TrackOptionsSheet(
         // -- Save to phone: a copy in the Music folder, for other players --
         SaveToPhoneOption(track, onDismiss)
 
+        // -- Less of this in mixes: the song, its artist or its genre --
+        MixFeedbackOption(track, onDismiss)
+
         // -- View Album option --
         if (onViewAlbum != null) {
             SheetOptionRow(

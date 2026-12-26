@@ -22,12 +22,61 @@
     <string name="home_smart_renew">Hacer otra</string>
     <string name="home_smart_earlier">Volver a la anterior</string>
     <string name="home_smart_later">Ir a la más nueva</string>
+    <string name="home_smart_why">¿Por qué estas canciones?</string>
+
+    <!-- La página de una mezcla. Cuánto se aleja de lo que ya conoces: -->
+    <string name="home_leaning_familiar">Familiar</string>
+    <string name="home_leaning_balanced">Equilibrada</string>
+    <string name="home_leaning_varied">Variada</string>
+    <!-- Por qué una canción está en la mezcla. %1$s: un artista, una canción o un género -->
+    <string name="home_why_by_seed">Por %1$s, uno de tus artistas</string>
+    <string name="home_why_near_artist">Parecido a %1$s</string>
+    <string name="home_why_near_song">Va con «%1$s»</string>
+    <string name="home_why_genre">Género: %1$s</string>
+    <string name="home_why_liked">Te gusta</string>
+    <plurals name="home_why_played">
+        <item quantity="one">La has escuchado %d vez</item>
+        <item quantity="many">La has escuchado %d veces</item>
+        <item quantity="other">La has escuchado %d veces</item>
+    </plurals>
+    <string name="home_why_favourite">De %1$s, que escuchas mucho</string>
+    <string name="home_why_away">Hace tiempo que no la oyes</string>
+    <string name="home_why_new">Nueva para ti</string>
+    <string name="home_song_like">Me gusta %1$s</string>
+    <string name="home_song_unlike">Quitar el me gusta de %1$s</string>
+    <!-- Canciones que nombran las fuentes de una mezcla y que aquí no pueden sonar -->
+    <string name="home_ideas_title">Descubrimiento</string>
+    <string name="home_ideas_about">Recomendadas, pero no están en YouTube Music. Toca una para buscarla.</string>
+    <string name="home_ideas_about_on_phone">Recomendadas, pero no están en tu teléfono. Toca una para buscarla.</string>
+    <string name="home_ideas_search">buscar %1$s</string>
+
+    <!-- Lo que se les pide a las mezclas y a las radios. %1$s: una canción, un artista o un género -->
+    <string name="home_taste_open">Menos de %1$s en las mezclas</string>
+    <string name="home_taste_ask">¿Qué no quieres en las mezclas?</string>
+    <string name="home_taste_ask_about">Vale para las mezclas y las radios. Tu biblioteca se queda igual.</string>
+    <string name="home_taste_not_song">«%1$s» no me interesa</string>
+    <string name="home_taste_less">Menos %1$s</string>
+    <string name="home_taste_not_artist">No recomendar a %1$s</string>
+    <string name="home_taste_kept_not_song">«%1$s» no volverá a sonar en las mezclas</string>
+    <string name="home_taste_kept_not_artist">Las mezclas no recomendarán a %1$s</string>
+    <string name="home_taste_kept_less">Menos %1$s a partir de la próxima mezcla</string>
+    <string name="home_tastes_title">Lo que no quieres en las mezclas</string>
+    <string name="home_tastes_about">Las mezclas y las radios lo dejan fuera o lo ponen menos. Si empiezas una radio por un artista, ese artista suena igual.</string>
+    <string name="home_tastes_none">Todavía nada. En el menú de una canción, toca «Menos de esto en las mezclas».</string>
+    <!-- %1$s es el artista de la canción -->
+    <string name="home_tastes_not_song">Canción de %1$s: no me interesa</string>
+    <string name="home_tastes_not_artist">Artista: no recomendar</string>
+    <string name="home_tastes_less_artist">Artista: menos</string>
+    <string name="home_tastes_less_genre">Género: menos</string>
+    <string name="home_tastes_take_back">Deshacer</string>
+    <string name="home_tastes_take_back_spoken">Deshacer %1$s</string>
     <!-- Avisos; %1$s es el nombre de la mezcla -->
     <string name="home_smart_made">%1$s: lista</string>
     <string name="home_smart_not_made">No hay música suficiente para otra %1$s. Se queda la que tenías.</string>
     <string name="home_smart_changed">%1$s ahora suena con la otra lista</string>
     <string name="home_smart_gone">Las canciones de esa %1$s ya no están</string>
     <string name="home_action_open">Abrir</string>
+    <string name="home_back">Atrás</string>
     <string name="home_action_hide_from_home">Ocultar de Inicio</string>
     <plurals name="home_tracks_count">
         <item quantity="one">%d canción</item>

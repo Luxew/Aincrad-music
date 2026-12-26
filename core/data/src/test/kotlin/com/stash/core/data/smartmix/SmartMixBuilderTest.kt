@@ -11,10 +11,12 @@ import com.stash.core.data.db.entity.PlaylistTrackCrossRef
 import com.stash.core.data.db.entity.TrackEntity
 import com.stash.core.data.genre.WeightedGenre
 import com.stash.core.data.genre.WeightedGenreCodec
+import com.stash.core.data.prefs.MixLeaningPreference
 import com.stash.core.data.prefs.RadioDepthPreference
 import com.stash.core.data.radio.v2.RadioDepth
 import com.stash.core.data.recs.ArtistFamilies
 import com.stash.core.data.recs.ArtistFamily
+import com.stash.core.data.recs.ArtistKey
 import com.stash.core.data.recs.Freshness
 import com.stash.core.data.recs.SongKey
 import com.stash.core.model.MusicSource
@@ -44,9 +46,11 @@ class SmartMixBuilderTest {
     private val families = mockk<ArtistFamilies>()
     private val freshness = mockk<Freshness>()
     private val limits = mockk<MixLimits>()
+    private val leanings = mockk<MixLeaningPreference>()
     private val playable = mockk<PlayableNow>()
     private var heard: Map<String, Long> = emptyMap()
     private var barred = Barred.NOTHING
+    private var leaning = MixLeaning.BALANCED
 
     private fun video(artist: String, title: String): String = "v" + Integer.toHexString("$artist|$title".hashCode()).padStart(10, '0')
 
@@ -78,6 +82,7 @@ class SmartMixBuilderTest {
         coEvery { freshness.heard(any()) } answers { heard }
         coEvery { freshness.earlySkippedArtists(any()) } returns emptyMap()
         coEvery { limits.read() } answers { barred }
+        coEvery { leanings.current(any()) } answers { leaning }
         coEvery { playable.onPhoneOnly() } returns false
         val bands = (1..12).map { "Gaze $it" to "shoegaze" } + (1..6).map { "Metal $it" to "thrash metal" } + (1..4).map { "Quiet $it" to null }
         bands.forEachIndexed { b, (name, genre) ->
@@ -127,7 +132,7 @@ class SmartMixBuilderTest {
         }
         val radio = SmartRadioEngine(library, providers.toSet(), families, freshness, limits, depth, playable)
             .also { it.now = { NOW }; it.today = { TODAY } }
-        return SmartMixBuilder(library, radio, db.recsHistoryDao(), freshness, limits, providers.toSet())
+        return SmartMixBuilder(library, radio, db.recsHistoryDao(), freshness, limits, leanings, providers.toSet())
             .also { it.now = { NOW }; it.zone = { ZoneOffset.UTC } }
     }
 
@@ -266,6 +271,47 @@ class SmartMixBuilderTest {
             val mix = builder().make(key, 1L, onPhone = false)!!
             assertThat(mix.words).doesNotContain(out)
             assertThat(mix.chosen.map { it.song.videoId }).doesNotContain(video("Gaze 2", "1"))
+        }
+    }
+
+    @Test fun `an artist not to recommend is in none, nor is a mix made from them`() = runTest {
+        week()
+        for (n in 1..12) play("Gaze $n", 1, 3, daysAgo = 2)
+        barred = Barred(emptySet(), emptySet(), artists = setOf(ArtistKey.of("Gaze 1")))
+        val keys = listOf(MixKey(MixKind.WEEKLY), MixKey(MixKind.DISCOVER), MixKey(MixKind.MY_TASTE), MixKey(MixKind.GENRE, "shoegaze"))
+        for (key in keys) {
+            val mix = builder().make(key, 1L, onPhone = false)!!
+            assertThat(mix.artists).doesNotContain("Gaze 1")
+            assertThat(mix.params.seeds).doesNotContain("Gaze 1")
+        }
+    }
+
+    @Test fun `a genre the listener wants less of loses its mix`() = runTest {
+        play("Gaze 1", 1, 5); play("Metal 1", 1, 2)
+        barred = Barred(emptySet(), emptySet(), lessGenres = setOf("shoegaze"))
+        assertThat(builder().genres(onPhone = false)).containsExactly("thrash metal")
+    }
+
+    @Test fun `familiar plays more of the listener's own than varied, and says which it was`() = runTest {
+        week()
+        for (n in 1..12) play("Gaze $n", 1, 3, daysAgo = 2)
+        for (key in listOf(MixKey(MixKind.WEEKLY), MixKey(MixKind.DISCOVER), MixKey(MixKind.GENRE, "shoegaze"))) {
+            leaning = MixLeaning.FAMILIAR
+            val near = builder().make(key, 1L, onPhone = false)!!
+            leaning = MixLeaning.VARIED
+            val far = builder().make(key, 1L, onPhone = false)!!
+            assertThat(near.chosen.count { it.inLibrary }).isGreaterThan(far.chosen.count { it.inLibrary })
+            assertThat(near.params.leaning to far.params.leaning).isEqualTo(MixLeaning.FAMILIAR to MixLeaning.VARIED)
+        }
+    }
+
+    @Test fun `on the phone only, what the sources have is shown apart`() = runTest {
+        week()
+        for (key in listOf(MixKey(MixKind.WEEKLY), MixKey(MixKind.GENRE, "shoegaze"))) {
+            val mix = builder().make(key, 1L, onPhone = true)!!
+            assertThat(mix.chosen.all { it.row.isDownloaded }).isTrue()
+            assertThat(mix.suggested).isNotEmpty()
+            assertThat(mix.suggested.none { it.inLibrary }).isTrue()
         }
     }
 

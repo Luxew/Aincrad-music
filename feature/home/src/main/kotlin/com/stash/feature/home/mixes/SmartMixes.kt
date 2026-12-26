@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.PlayArrow
@@ -58,23 +59,23 @@ import java.time.ZoneId
  * (docs/SMART_MIX.md). A tap opens one, a long press opens its sheet. Nothing until there is one.
  */
 @Composable
-fun SmartMixesSection(onOpen: (playlistId: Long) -> Unit, viewModel: SmartMixesViewModel = hiltViewModel()) {
+fun SmartMixesSection(onOpen: (playlistId: Long) -> Unit, onWhy: (playlistId: Long) -> Unit, viewModel: SmartMixesViewModel = hiltViewModel()) {
     val all by viewModel.mixes.collectAsStateWithLifecycle()
     val mixes = all.filter { !it.hiddenFromHome }
     if (mixes.isEmpty()) return
     CardRail(title = stringResource(R.string.home_section_smart_mixes)) {
-        items(mixes, key = { it.key.toString() }) { SmartMixCard(it, onOpen, viewModel, onHome = true) }
+        items(mixes, key = { it.key.toString() }) { SmartMixCard(it, onOpen, onWhy, viewModel, onHome = true) }
     }
     SmartMixToasts(viewModel)
 }
 
 /** Status' My Taste: the same mix as on Home, next to what the listener plays. Nothing until it is made. */
 @Composable
-fun MyTasteSection(onOpen: (playlistId: Long) -> Unit, viewModel: SmartMixesViewModel = hiltViewModel()) {
+fun MyTasteSection(onOpen: (playlistId: Long) -> Unit, onWhy: (playlistId: Long) -> Unit, viewModel: SmartMixesViewModel = hiltViewModel()) {
     val all by viewModel.mixes.collectAsStateWithLifecycle()
     val mix = all.firstOrNull { it.key.kind == MixKind.MY_TASTE } ?: return
     CardRail(title = stringResource(R.string.home_section_my_taste)) {
-        item(key = mix.key.toString()) { SmartMixCard(mix, onOpen, viewModel, onHome = false) }
+        item(key = mix.key.toString()) { SmartMixCard(mix, onOpen, onWhy, viewModel, onHome = false) }
     }
     SmartMixToasts(viewModel)
 }
@@ -88,7 +89,7 @@ private fun SmartMixToasts(viewModel: SmartMixesViewModel) {
 }
 
 @Composable
-private fun SmartMixCard(mix: SmartMix, onOpen: (Long) -> Unit, viewModel: SmartMixesViewModel, onHome: Boolean) {
+private fun SmartMixCard(mix: SmartMix, onOpen: (Long) -> Unit, onWhy: (Long) -> Unit, viewModel: SmartMixesViewModel, onHome: Boolean) {
     var sheet by remember { mutableStateOf(false) }
     val making by viewModel.making.collectAsStateWithLifecycle()
     MixRailCard(
@@ -99,7 +100,7 @@ private fun SmartMixCard(mix: SmartMix, onOpen: (Long) -> Unit, viewModel: Smart
         onClick = { onOpen(mix.playlistId) },
         onLongPress = { sheet = true },
     )
-    if (sheet) SmartMixSheet(mix, onOpen, viewModel, onHome) { sheet = false }
+    if (sheet) SmartMixSheet(mix, onOpen, onWhy, viewModel, onHome) { sheet = false }
 }
 
 /** The line under a mix's name. */
@@ -113,7 +114,7 @@ private fun shortNote(mix: SmartMix): String = when (mix.key.kind) {
 
 /** What it is made from, said plainly. */
 @Composable
-private fun about(mix: SmartMix): String = when (mix.key.kind) {
+internal fun about(mix: SmartMix): String = when (mix.key.kind) {
     MixKind.WEEKLY -> daysOf(LocalContext.current, mix)?.let { stringResource(R.string.home_smart_weekly_about, it) }.orEmpty()
     MixKind.DISCOVER -> stringResource(R.string.home_smart_discover_about)
     MixKind.MY_TASTE -> stringResource(R.string.home_smart_taste_about)
@@ -130,7 +131,14 @@ internal fun daysOf(context: Context, mix: SmartMix): String? {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SmartMixSheet(mix: SmartMix, onOpen: (Long) -> Unit, viewModel: SmartMixesViewModel, onHome: Boolean, onDismiss: () -> Unit) {
+private fun SmartMixSheet(
+    mix: SmartMix,
+    onOpen: (Long) -> Unit,
+    onWhy: (Long) -> Unit,
+    viewModel: SmartMixesViewModel,
+    onHome: Boolean,
+    onDismiss: () -> Unit,
+) {
     val made = DateUtils.formatDateTime(LocalContext.current, mix.madeAt, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -150,6 +158,7 @@ private fun SmartMixSheet(mix: SmartMix, onOpen: (Long) -> Unit, viewModel: Smar
         fun then(action: () -> Unit): () -> Unit = { action(); onDismiss() }
         SheetRow(Icons.Default.PlayArrow, stringResource(R.string.home_smart_play), then { viewModel.play(mix) })
         SheetRow(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.home_action_open), then { onOpen(mix.playlistId) })
+        SheetRow(Icons.AutoMirrored.Filled.HelpOutline, stringResource(R.string.home_smart_why), then { onWhy(mix.playlistId) })
         SheetRow(Icons.Default.Refresh, stringResource(R.string.home_smart_renew), then { viewModel.renew(mix) })
         if (mix.hasEarlier) SheetRow(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.home_smart_earlier), then { viewModel.showEarlier(mix) })
         if (mix.hasLater) SheetRow(Icons.AutoMirrored.Filled.Redo, stringResource(R.string.home_smart_later), then { viewModel.showLater(mix) })
@@ -159,7 +168,7 @@ private fun SmartMixSheet(mix: SmartMix, onOpen: (Long) -> Unit, viewModel: Smar
 }
 
 @Composable
-private fun SheetRow(icon: ImageVector, label: String, onClick: () -> Unit) {
+internal fun SheetRow(icon: ImageVector, label: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.stash.core.data.db.StashDatabase
+import com.stash.core.data.db.dao.MixTasteDao
 import com.stash.core.data.db.dao.TrackBlocklistDao
 import com.stash.core.data.db.dao.TrackSkipEventDao
 import com.stash.core.data.db.entity.ArtistGenreEntity
@@ -20,6 +21,7 @@ import com.stash.core.data.recs.ArtistFamily
 import com.stash.core.data.recs.ArtistKey
 import com.stash.core.data.recs.Freshness
 import com.stash.core.data.recs.SongKey
+import com.stash.core.data.smartmix.MixTaste.Companion.toRow
 import com.stash.core.model.MusicSource
 import com.stash.core.model.Track
 import io.mockk.coEvery
@@ -49,6 +51,8 @@ class SmartRadioEngineTest {
     private val freshness = mockk<Freshness>()
     private val skips = mockk<TrackSkipEventDao>()
     private val blocklist = mockk<TrackBlocklistDao>()
+    private val tasteRows = mockk<MixTasteDao>()
+    private var tastes: List<MixTaste> = emptyList()
     private val playable = mockk<PlayableNow>()
 
     private var depth = RadioDepth.MIXED
@@ -126,6 +130,7 @@ class SmartRadioEngineTest {
         coEvery { skips.getEarlySkipBannedCanonicalKeys(any(), any(), any()) } returns emptyList()
         coEvery { blocklist.getAllKeys() } returns emptyList()
         coEvery { blocklist.getAllYoutubeIds() } returns emptyList()
+        coEvery { tasteRows.all() } answers { tastes.map { it.toRow(1L) } }
         coEvery { playable.onPhoneOnly() } answers { onPhone }
     }
 
@@ -142,7 +147,7 @@ class SmartRadioEngineTest {
             override suspend fun depth() = depth
             override suspend fun setDepth(depth: RadioDepth) { this@SmartRadioEngineTest.depth = depth }
         }
-        return SmartRadioEngine(library, providers.toSet(), families, freshness, MixLimits(skips, blocklist), depthPreference, playable).also { it.today = { day } }
+        return SmartRadioEngine(library, providers.toSet(), families, freshness, MixLimits(skips, blocklist, tasteRows), depthPreference, playable).also { it.today = { day } }
     }
 
     private suspend fun SmartRadioEngine.first(count: Int, seed: RadioSeed): List<Track> {
@@ -258,6 +263,56 @@ class SmartRadioEngineTest {
         coEvery { skips.getEarlySkipBannedCanonicalKeys(any(), any(), any()) } returns listOf(banned.key)
         val after = engine().first(36, artist).map { it.key }
         assertThat(after).containsNoneOf(blocked.key, banned.key)
+    }
+
+    @Test fun `an artist not to recommend leaves the station at once, and still plays when it starts from them`() = runTest {
+        val (station, opening) = engine().start(artist)
+        val victim = opening.first { it.artist != "Slowdive" }.artist
+        tastes = listOf(MixTaste.NotArtist(victim))
+        val later = station.nextBatch() + station.nextBatch() + station.nextBatch()
+        assertThat(later.map { it.artist }).doesNotContain(victim)
+        assertThat(engine().first(24, artist).map { it.artist }).doesNotContain(victim)
+        tastes = listOf(MixTaste.NotArtist("Slowdive"))
+        assertThat(engine().first(24, artist).count { it.artist == "Slowdive" }).isAtLeast(2)
+    }
+
+    @Test fun `a song said no to doesn't play, whoever starts the station`() = runTest {
+        tastes = listOf(MixTaste.NotSong("Slowdive song 1", "Slowdive"))
+        assertThat(engine().first(48, artist).map { it.title }).doesNotContain("Slowdive song 1")
+    }
+
+    @Test fun `less of an artist is less of them`() = runTest {
+        suspend fun turns(): Map<String, Int> =
+            (1..12).flatMap { d -> engine(day = LocalDate.of(2026, 12, d)).first(24, artist) }.groupingBy { it.artist }.eachCount()
+        // Whoever plays most besides the seed. (Not the nearest one: a Mixed radio starts past the first three.)
+        val (most, times) = (turns() - "Slowdive").maxBy { it.value }.toPair()
+        assertThat(times).isAtLeast(4)
+        tastes = listOf(MixTaste.LessArtist(most))
+        assertThat(turns()[most] ?: 0).isLessThan(times)
+    }
+
+    @Test fun `a mix says what its sources named that can't play here`() = runTest {
+        // No one has songs by the bands it doesn't have, and ListenBrainz names some.
+        val without = object : CandidateProvider by youtube {
+            override suspend fun relatedArtists(seed: SeedArtist, depth: RadioDepth): List<RelatedArtist> =
+                youtube.relatedArtists(seed, depth).map { if (it.name.startsWith("New")) it.copy(mbid = "id of " + it.name) else it }
+            override suspend fun songsBy(artist: RelatedArtist): List<FoundSong> = if (artist.name.startsWith("New")) emptyList() else youtube.songsBy(artist)
+        }
+        val names = object : CandidateProvider by down {
+            override suspend fun namedSongsBy(artist: RelatedArtist): List<FoundSong> =
+                if (artist.mbid == null) emptyList() else (1..4).map { FoundSong(artist.name, "Named $it") }
+        }
+        val mix = engine(without, names).mix(artist, RadioDepth.MIXED, onPhone = false, size = 24, spare = 5, ideas = 6, rules = StationRules())
+        assertThat(mix.chosen).hasSize(24)
+        assertThat(mix.chosen.none { it.song.artist.startsWith("New") }).isTrue()
+        assertThat(mix.suggested).hasSize(6)
+        assertThat(mix.suggested.all { it.song.artist.startsWith("New") && it.song.title.startsWith("Named") }).isTrue()
+        assertThat(mix.suggested.map { it.artistKey }).containsNoDuplicates()
+        // With the phone's songs alone, what YouTube Music has is an idea too.
+        val phone = engine().mix(artist, RadioDepth.MIXED, onPhone = true, size = 24, spare = 5, ideas = 6, rules = StationRules())
+        assertThat(phone.chosen.all { it.song.track!!.isDownloaded }).isTrue()
+        assertThat(phone.suggested).hasSize(6)
+        assertThat(phone.suggested.none { it.inLibrary }).isTrue()
     }
 
     @Test fun `an artist skipped at once twice leaves the station`() = runTest {

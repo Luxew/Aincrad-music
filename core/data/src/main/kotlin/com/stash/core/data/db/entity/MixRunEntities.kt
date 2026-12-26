@@ -24,7 +24,7 @@ data class MixRunEntity(
     val shown: Boolean,
 )
 
-/** A song that was in the running for a mix: one it plays, or one of the best it left out. */
+/** A song that was in the running for a mix: one it plays, one of the best it left out, or one it can't play. */
 @Entity(
     tableName = "mix_run_songs",
     primaryKeys = ["run_id", "position"],
@@ -50,4 +50,6 @@ data class MixRunSongEntity(
     val reason: String,
     /** Whether its row was written for this mix: it goes with it, unless the listener did something with the song. */
     val brought: Boolean,
+    /** Whether a source named it and it can't play here: shown apart, as an idea. */
+    @ColumnInfo(defaultValue = "0") val suggested: Boolean = false,
 )
