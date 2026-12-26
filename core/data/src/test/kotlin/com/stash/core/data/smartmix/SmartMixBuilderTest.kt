@@ -6,6 +6,8 @@ import com.google.common.truth.Truth.assertThat
 import com.stash.core.data.db.StashDatabase
 import com.stash.core.data.db.entity.ArtistGenreEntity
 import com.stash.core.data.db.entity.ListeningEventEntity
+import com.stash.core.data.db.entity.PlaylistEntity
+import com.stash.core.data.db.entity.PlaylistTrackCrossRef
 import com.stash.core.data.db.entity.TrackEntity
 import com.stash.core.data.genre.WeightedGenre
 import com.stash.core.data.genre.WeightedGenreCodec
@@ -15,6 +17,7 @@ import com.stash.core.data.recs.ArtistFamilies
 import com.stash.core.data.recs.ArtistFamily
 import com.stash.core.data.recs.Freshness
 import com.stash.core.data.recs.SongKey
+import com.stash.core.model.MusicSource
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
@@ -30,7 +33,8 @@ import java.time.ZoneOffset
 
 /**
  * The kept mixes over a real library and a made-up source. The library: twelve shoegaze bands, six metal ones and four
- * nobody knows the genre of, six songs each, half of them on the phone.
+ * nobody knows the genre of, six songs each, half of them on the phone. Each band has its own playlist, which keeps its songs
+ * in the library and says nothing of who is near whom.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, sdk = [33])
@@ -77,6 +81,7 @@ class SmartMixBuilderTest {
         coEvery { playable.onPhoneOnly() } returns false
         val bands = (1..12).map { "Gaze $it" to "shoegaze" } + (1..6).map { "Metal $it" to "thrash metal" } + (1..4).map { "Quiet $it" to null }
         bands.forEachIndexed { b, (name, genre) ->
+            val playlist = db.playlistDao().insert(PlaylistEntity(name = name, source = MusicSource.LOCAL, sourceId = name))
             (1..6).forEach { n ->
                 db.trackDao().insert(
                     TrackEntity(
@@ -85,6 +90,7 @@ class SmartMixBuilderTest {
                         youtubeId = video(name, "$n"), isDownloaded = n <= 3, isStreamable = true,
                     ),
                 )
+                db.playlistDao().insertCrossRef(PlaylistTrackCrossRef(playlist, b * 6L + n))
             }
             if (genre != null) {
                 val row = ArtistGenreEntity(name, WeightedGenreCodec.encode(listOf(WeightedGenre(genre, 1f))), ArtistGenreEntity.STATUS_TAGGED, 1L)
@@ -148,7 +154,8 @@ class SmartMixBuilderTest {
         assertThat(mix.artists).containsNoneIn((9..11).map { "Gaze $it" }) // never played, never liked
         assertThat(mix.chosen.first { it.row.id == id("Metal 1", 5) }.reason).isEqualTo(MixReason.Liked)
         assertThat(mix.chosen.first { it.row.id == id("Gaze 8", 1) }.reason).isEqualTo(MixReason.PlayedOften(11))
-        assertThat(mix.chosen.first { it.row.id == id("Gaze 8", 2) }.reason).isEqualTo(MixReason.Favourite("Gaze 8"))
+        // Which of their other songs come in is up to the dice.
+        assertThat(mix.chosen.first { it.song.artist == "Gaze 8" && it.row.id != id("Gaze 8", 1) }.reason).isEqualTo(MixReason.Favourite("Gaze 8"))
     }
 
     @Test fun `the same dice make the same mix, others another`() = runTest {
