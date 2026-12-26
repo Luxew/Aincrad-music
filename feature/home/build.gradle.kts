@@ -47,6 +47,7 @@ dependencies {
     // Matches the test harness in :feature:library — see MixOfflineTapGuardTest.
     testImplementation("org.mockito:mockito-core:5.14.2")
     testImplementation("org.mockito.kotlin:mockito-kotlin:5.4.0")
+    testImplementation(libs.mockk)
     // HomeAlbumRowsSizeTest composes Home's album rows on Robolectric, as :feature:search's RailFirstCardTest
     // does the artist page's. The Compose BOM is only on the main classpath, so it is applied again here.
     testImplementation(libs.robolectric)

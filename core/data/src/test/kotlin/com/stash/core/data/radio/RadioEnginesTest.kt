@@ -172,6 +172,39 @@ class RadioEnginesTest {
         assertEquals(listOf(RadioEngineId.STASH, RadioEngineId.CLASSIC), engines.all().map { it.id })
     }
 
+    /** The app's own radio is the current one, then the ones before it, the newest first. */
+    @Test
+    fun `the previous radio is asked before Classic`() = runTest {
+        val stash = engine(RadioEngineId.STASH)
+        val previous = engine(RadioEngineId.PREVIOUS, tracks = listOf(track("previous1")))
+        val classic = engine(RadioEngineId.CLASSIC, tracks = listOf(track("classic1")))
+        val engines = RadioEngines(setOf(classic, previous, stash), preference(RadioEngineId.STASH))
+
+        assertEquals(listOf("previous1"), engines.start(RadioSeed.Artist("A")).second.map { it.youtubeId })
+        assertEquals(listOf(RadioEngineId.STASH, RadioEngineId.PREVIOUS, RadioEngineId.CLASSIC), engines.all().map { it.id })
+    }
+
+    private class PhoneEngine(private val engine: RadioEngine, private val found: List<Track>?) : RadioEngine by engine, OnPhoneRadio {
+        override suspend fun startOnPhone(seed: RadioSeed): Pair<RadioStation, List<Track>> =
+            object : RadioStation {
+                override suspend fun nextBatch(): List<Track> = emptyList()
+            } to (found ?: throw IllegalStateException("no library"))
+    }
+
+    /** Download mode: whichever engine was chosen, the station comes from the one that can do without a connection. */
+    @Test
+    fun `a station from the phone's songs comes from the engine that has one`() = runTest {
+        val yt = engine(RadioEngineId.YOUTUBE_MUSIC, tracks = listOf(track("yt1")))
+        val chosen = preference(RadioEngineId.YOUTUBE_MUSIC)
+        val phone = PhoneEngine(engine(RadioEngineId.STASH), listOf(track("phone1")))
+        val seed = RadioSeed.Artist("A")
+
+        assertEquals(listOf("phone1"), RadioEngines(setOf(yt, phone), chosen).startOnPhone(seed).second.map { it.youtubeId })
+        assertTrue(RadioEngines(setOf(yt), chosen).startOnPhone(seed).second.isEmpty())
+        val broken = PhoneEngine(engine(RadioEngineId.STASH), null)
+        assertTrue(RadioEngines(setOf(yt, broken), chosen).startOnPhone(seed).second.isEmpty())
+    }
+
     /** `single` is how hand-built players and station tests get an engine with no store. */
     @Test
     fun `single serves the one engine it was given`() = runTest {

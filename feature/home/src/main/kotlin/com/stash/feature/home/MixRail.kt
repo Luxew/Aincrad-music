@@ -1,11 +1,12 @@
 package com.stash.feature.home
 
+import com.stash.core.data.smartmix.MixKey
 import com.stash.core.model.Playlist
 import com.stash.core.model.PlaylistType
 import com.stash.core.model.MusicSource
 
-/** The four Home mix rails, in display order. */
-enum class MixRail { MADE_FOR_YOU, RADIOS, MOOD_DECADES, YOUR_MIXES }
+/** The Home mix rails, in display order. SMART_MIXES has its own section ([com.stash.feature.home.mixes.SmartMixesSection]). */
+enum class MixRail { MADE_FOR_YOU, RADIOS, MOOD_DECADES, YOUR_MIXES, SMART_MIXES }
 
 private val MADE_FOR_YOU_NAMES = setOf(
     "discover weekly", "release radar", "on repeat", "repeat rewind", "daylist", "time capsule",
@@ -19,7 +20,9 @@ private val DAILY_OR_MYMIX = Regex("""^(daily mix|my mix)\s*\d+$""", RegexOption
  * made-for-you set, which beats the mood/decade fallback.
  */
 fun mixRail(playlist: Playlist): MixRail? {
-    if (playlist.type == PlaylistType.STASH_MIX) return MixRail.YOUR_MIXES
+    if (playlist.type == PlaylistType.STASH_MIX) {
+        return if (MixKey.ofPlaylist(playlist.sourceId) != null) MixRail.SMART_MIXES else MixRail.YOUR_MIXES
+    }
     if (playlist.type != PlaylistType.DAILY_MIX) return null
     if (playlist.source == MusicSource.SOUNDCLOUD && playlist.sourceId.startsWith("soundcloud_mix_")) {
         return MixRail.MADE_FOR_YOU

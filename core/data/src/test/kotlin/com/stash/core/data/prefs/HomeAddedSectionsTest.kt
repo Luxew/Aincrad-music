@@ -33,14 +33,14 @@ class HomeAddedSectionsTest {
         val savedSections = savedBy0_9_122.mapNotNull(HomeSection::fromKey)
         val at = savedSections.indexOf(HomeSection.NEW_RELEASES)
         assertEquals(
-            savedSections.take(at) + HomeSection.BECAUSE_YOU_LIKE + HomeSection.NEW_FROM_ARTISTS + savedSections.drop(at),
+            savedSections.take(at) + HomeSection.SMART_MIX + HomeSection.BECAUSE_YOU_LIKE + HomeSection.NEW_FROM_ARTISTS + savedSections.drop(at),
             resolved,
         )
         // Home shows the same, with the record's mixes under the card (they follow it wherever it is), on a reordered Home and
         // before the reorder (Your listening was already placed)
         val home = listOf(
             HomeSection.DISCOVER, HomeSection.YOUR_RECORD, HomeSection.RECORD_MIXES, HomeSection.YOUR_LISTENING,
-            HomeSection.YOUR_PLAYLISTS, HomeSection.BECAUSE_YOU_LIKE, HomeSection.NEW_FROM_ARTISTS,
+            HomeSection.YOUR_PLAYLISTS, HomeSection.SMART_MIX, HomeSection.BECAUSE_YOU_LIKE, HomeSection.NEW_FROM_ARTISTS,
         ) + savedSections.drop(at)
         assertEquals(home, effectiveHomeSectionOrder(savedBy0_9_122, promoted = true))
         assertEquals(home, effectiveHomeSectionOrder(savedBy0_9_122, promoted = false))
@@ -58,11 +58,11 @@ class HomeAddedSectionsTest {
         val saved = savedBy0_9_122 + "new_from_artists"
         assertEquals(HomeSection.NEW_FROM_ARTISTS, resolveHomeSectionOrder(saved).last())
         val first = listOf("new_from_artists") + savedBy0_9_122
-        // New from your artists keeps the place the user gave it; Because you like, new to this order, would go
-        // above it, but never above Discover: it lands directly under Discover instead
+        // New from your artists keeps the place the user gave it; the mixes and Because you like, new to this order,
+        // would go above it, but never above Discover: they land directly under Discover instead
         assertEquals(
-            listOf(HomeSection.NEW_FROM_ARTISTS, HomeSection.DISCOVER, HomeSection.BECAUSE_YOU_LIKE),
-            resolveHomeSectionOrder(first).take(3),
+            listOf(HomeSection.NEW_FROM_ARTISTS, HomeSection.DISCOVER, HomeSection.SMART_MIX, HomeSection.BECAUSE_YOU_LIKE),
+            resolveHomeSectionOrder(first).take(4),
         )
         assertEquals(HomeSection.NEW_FROM_ARTISTS, resolveHomeSectionOrder(listOf("because_you_like") + first).take(2).last())
     }
@@ -89,7 +89,7 @@ class HomeAddedSectionsTest {
     fun `moods and moments, a Home section only unreleased builds had, drops out of a saved order and a hidden set`() {
         // It moved to the Search tab before it shipped: an order or a hidden set a test build saved still names it
         assertNull(HomeSection.fromKey("moods"))
-        val saved = listOf("discover", "moods", "your_record") + savedBy0_9_122.drop(2) + listOf("new_from_artists", "because_you_like")
+        val saved = listOf("discover", "moods", "your_record") + savedBy0_9_122.drop(2) + listOf("new_from_artists", "because_you_like", "smart_mix")
         val resolved = resolveHomeSectionOrder(saved)
         assertEquals(saved.filter { it != "moods" }.mapNotNull(HomeSection::fromKey), resolved)
         assertEquals(HomeSection.entries.toSet(), resolved.toSet())
@@ -104,7 +104,8 @@ class HomeAddedSectionsTest {
         assertEquals(order.indexOf(HomeSection.NEW_FROM_ARTISTS) - 1, order.indexOf(HomeSection.BECAUSE_YOU_LIKE))
         // The record's mixes sit directly under the card (owner 2026-11-01), so Your playlists is the section above the new ones
         assertEquals(order.indexOf(HomeSection.YOUR_RECORD) + 1, order.indexOf(HomeSection.RECORD_MIXES))
-        assertEquals(order.indexOf(HomeSection.YOUR_PLAYLISTS) + 1, order.indexOf(HomeSection.BECAUSE_YOU_LIKE))
+        assertEquals(order.indexOf(HomeSection.YOUR_PLAYLISTS) + 1, order.indexOf(HomeSection.SMART_MIX))
+        assertEquals(order.indexOf(HomeSection.SMART_MIX) + 1, order.indexOf(HomeSection.BECAUSE_YOU_LIKE))
         assertTrue(HomeSection.BECAUSE_YOU_LIKE in DEFAULT_HOME_SECTIONS)
         assertEquals(HomeSection.BECAUSE_YOU_LIKE, HomeSection.fromKey("because_you_like"))
     }
@@ -115,8 +116,8 @@ class HomeAddedSectionsTest {
         val saved = listOf("discover", "new_from_artists", "your_record", "your_listening", "your_playlists", "record_mixes") +
             savedBy0_9_122.drop(5)
         val resolved = resolveHomeSectionOrder(saved)
-        assertEquals(listOf(HomeSection.DISCOVER, HomeSection.BECAUSE_YOU_LIKE, HomeSection.NEW_FROM_ARTISTS), resolved.take(3))
-        assertEquals(saved.mapNotNull(HomeSection::fromKey), resolved - HomeSection.BECAUSE_YOU_LIKE)
+        assertEquals(listOf(HomeSection.DISCOVER, HomeSection.SMART_MIX, HomeSection.BECAUSE_YOU_LIKE, HomeSection.NEW_FROM_ARTISTS), resolved.take(4))
+        assertEquals(saved.mapNotNull(HomeSection::fromKey), resolved - HomeSection.SMART_MIX - HomeSection.BECAUSE_YOU_LIKE)
         // with it where it was put by default: right above New releases
         val asDefault = savedBy0_9_122.take(5) + listOf("new_from_artists") + savedBy0_9_122.drop(5)
         val placed = resolveHomeSectionOrder(asDefault)
@@ -132,13 +133,13 @@ class HomeAddedSectionsTest {
         val resolved = resolveHomeSectionOrder(catalogsFirst)
         val discover = resolved.indexOf(HomeSection.DISCOVER)
         assertEquals(3, discover)
-        for (added in listOf(HomeSection.BECAUSE_YOU_LIKE, HomeSection.NEW_FROM_ARTISTS)) {
+        for (added in listOf(HomeSection.SMART_MIX, HomeSection.BECAUSE_YOU_LIKE, HomeSection.NEW_FROM_ARTISTS)) {
             assertTrue("$added above Discover in $resolved", resolved.indexOf(added) > discover)
         }
-        // Because you like above the shelf it's anchored to
+        // Each above the shelves it's anchored to
         assertEquals(
-            listOf(HomeSection.BECAUSE_YOU_LIKE, HomeSection.NEW_FROM_ARTISTS),
-            resolved.subList(discover + 1, discover + 3),
+            listOf(HomeSection.SMART_MIX, HomeSection.BECAUSE_YOU_LIKE, HomeSection.NEW_FROM_ARTISTS),
+            resolved.subList(discover + 1, discover + 4),
         )
         // Discover first (every default order): it stays first
         assertEquals(HomeSection.DISCOVER, resolveHomeSectionOrder(emptyList()).first())
@@ -147,7 +148,7 @@ class HomeAddedSectionsTest {
 
     @Test
     fun `on Home the record's mixes stay under the card and a new section stays under discover, both at once`() {
-        val added = listOf(HomeSection.BECAUSE_YOU_LIKE, HomeSection.NEW_FROM_ARTISTS)
+        val added = listOf(HomeSection.SMART_MIX, HomeSection.BECAUSE_YOU_LIKE, HomeSection.NEW_FROM_ARTISTS)
         val catalogsFirst = listOf("new_releases", "qobuz_playlists", "top_albums", "discover") +
             savedBy0_9_122.filter { it !in setOf("new_releases", "qobuz_playlists", "top_albums", "discover") }
         val saves = listOf(
@@ -170,6 +171,17 @@ class HomeAddedSectionsTest {
                 assertEquals("$saved, promoted $promoted", HomeSection.entries.size, home.toSet().size)
             }
         }
+    }
+
+    @Test
+    fun `an order saved with every shelf but the mixes gets them above because you like, and they can be hidden`() {
+        val saved = savedBy0_9_122.take(5) + listOf("because_you_like", "new_from_artists") + savedBy0_9_122.drop(5)
+        val resolved = resolveHomeSectionOrder(saved)
+        assertEquals(resolved.indexOf(HomeSection.BECAUSE_YOU_LIKE) - 1, resolved.indexOf(HomeSection.SMART_MIX))
+        assertEquals(saved.mapNotNull(HomeSection::fromKey), resolved - HomeSection.SMART_MIX)
+        assertTrue(HomeSection.SMART_MIX in DEFAULT_HOME_SECTIONS)
+        assertFalse(HomeSection.SMART_MIX in visibleHomeSections(resolved, setOf(HomeSection.SMART_MIX), communityOn = false))
+        assertEquals(HomeSection.SMART_MIX, HomeSection.fromKey("smart_mix"))
     }
 
     @Test

@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import com.stash.core.common.AppVersionProvider
 import com.stash.core.common.catalogueUserAgent
+import com.stash.core.data.source.OutsideSource
+import com.stash.core.data.source.SourceSwitches
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -44,12 +46,20 @@ class RecordArt internal constructor(
     private val now: () -> Long,
     /** Where the work runs: off the main thread. */
     private val work: CoroutineContext = Dispatchers.Default,
+    /** Whether anyone may be asked: Settings' switch for covers. */
+    private val allowed: suspend () -> Boolean = { true },
 ) {
     @Inject
-    constructor(client: OkHttpClient, appVersion: AppVersionProvider, @ApplicationContext context: Context) : this(
+    constructor(
+        client: OkHttpClient,
+        appVersion: AppVersionProvider,
+        @ApplicationContext context: Context,
+        switches: SourceSwitches,
+    ) : this(
         lookUp = ArtLookup(OkHttpArtHttp(client, appVersion.catalogueUserAgent()))::lookUp,
         store = FileArtStore(File(context.noBackupFilesDir, STORE_FILE)),
         now = System::currentTimeMillis,
+        allowed = { switches.on(OutsideSource.COVER_ART_ARCHIVE) },
     )
 
     /** What this process knows: a cover, or null for none. Guarded by itself. */
@@ -132,9 +142,9 @@ class RecordArt internal constructor(
         return again
     }
 
-    /** One batch, a few at a time (Deezer's own searches stay one at a time: [Pace]); null when paused. */
+    /** One batch, a few at a time (Deezer's own searches stay one at a time: [Pace]); null when paused or switched off. */
     private suspend fun ask(part: List<ArtSong>): List<Found?>? {
-        if (now() < pausedUntil) return null
+        if (now() < pausedUntil || !allowed()) return null
         val gate = Semaphore(CONCURRENCY)
         return coroutineScope {
             part.map { s ->

@@ -15,6 +15,6 @@ sealed interface RadioStartResult {
     /** Generator produced an empty first batch — no similar tracks found. */
     data object NoStation : RadioStartResult
 
-    /** Download mode: a station streams, and Download mode plays only what is on the phone. */
+    /** Download mode plays only what is on the phone, and nothing there is near what the station starts from. */
     data object DownloadMode : RadioStartResult
 }

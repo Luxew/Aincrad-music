@@ -168,6 +168,8 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     onNavigateToSettings: () -> Unit = {},
     onNavigateToPlaylist: (Long) -> Unit = {},
+    /** "Why these songs?" of one of the phone's own mixes. */
+    onWhyMix: (playlistId: Long) -> Unit = {},
     onNavigateToLibrary: () -> Unit = {},
     onNavigateToAlbum: (AlbumSummary) -> Unit = {},
     /** An artist's page, by its YouTube Music channel id and name: a New from your artists album's View Artist. */
@@ -672,6 +674,9 @@ fun HomeScreen(
                             },
                         )
                     }
+                }
+                HomeSection.SMART_MIX -> item(key = "section_smart_mixes") {
+                    com.stash.feature.home.mixes.SmartMixesSection(onOpen = onNavigateToPlaylist, onWhy = onWhyMix)
                 }
                 HomeSection.BECAUSE_YOU_LIKE -> if (shelves.becauseYouLike.isNotEmpty()) {
                     item(key = "section_because_you_like") {

@@ -45,6 +45,7 @@ import com.stash.core.data.sync.workers.ArtistGenreWorker
 import com.stash.core.data.sync.workers.SongIdentityWorker
 import com.stash.core.data.sync.workers.TrackInfoEnrichmentWorker
 import com.stash.core.data.sync.workers.UpdateCheckWorker
+import com.stash.core.data.smartmix.SmartMixWorker
 import com.stash.data.download.lossless.LosslessRetryScheduler
 import com.stash.data.download.lossless.relay.LosslessConfigFetcher
 import com.stash.data.download.ytdlp.YtDlpUpdateWorker
@@ -788,6 +789,9 @@ class StashApplication : Application(), Configuration.Provider {
                 Log.i("StashStartup", "Stash Mix cold-start refresh skipped: a full refresh ran within the last 20 h")
             }
             StashMixRefreshWorker.schedulePeriodic(this@StashApplication)
+            // The mixes made on the phone: once a day, and now the ones that are due or were never made.
+            SmartMixWorker.schedulePeriodic(this@StashApplication)
+            SmartMixWorker.renewDue(this@StashApplication)
             val mode = downloadNetworkPreference.current()
             TagEnrichmentWorker.schedulePeriodic(this@StashApplication, mode)
             StashDiscoveryWorker.schedulePeriodic(this@StashApplication, mode)

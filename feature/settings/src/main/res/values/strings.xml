@@ -509,6 +509,8 @@
     <string name="settings_home_section_new_from_artists_desc">The newest albums and singles from the artists you play most.</string>
     <string name="settings_home_section_because_you_like">Because you like…</string>
     <string name="settings_home_section_because_you_like_desc">Songs like the ones you play most lately. Appears once you’ve listened a while.</string>
+    <string name="settings_home_section_smart_mix">Mixes</string>
+    <string name="settings_home_section_smart_mix_desc">Weekly Mix, Discover Mix, My Taste and one for each of your genres. Made on the phone from what you play.</string>
     <string name="settings_home_section_move_up">Move %1$s up</string>
     <string name="settings_home_section_move_down">Move %1$s down</string>
     <string name="settings_home_section_show_desc">Show %1$s on Home</string>
@@ -679,7 +681,9 @@
     <string name="settings_radio_engine_connect_first">Connect YouTube Music in Accounts to use this</string>
     <string name="settings_radio_engine_youtube_music_desc">YouTube Music\'s own station algorithm. Learns from your account\'s listening.</string>
     <string name="settings_radio_engine_stash">Aincrad</string>
-    <string name="settings_radio_engine_stash_desc">Artists near what you started from, past the obvious ones, and nothing you heard lately. Works without a YouTube Music account.</string>
+    <string name="settings_radio_engine_stash_desc">Your own songs and new ones by artists near what you started from, and nothing you heard lately. In Download mode it plays what is on your phone.</string>
+    <string name="settings_radio_engine_previous">Aincrad (previous)</string>
+    <string name="settings_radio_engine_previous_desc">The Aincrad radio before this one: artists near what you started from, past the obvious ones, found through Last.fm.</string>
     <string name="settings_radio_engine_classic">Aincrad Classic</string>
     <string name="settings_radio_engine_classic_desc">The first Aincrad radio: the closest artists\' best-known songs, with the one you started from every other song.</string>
     <string name="settings_crossfade_title">Crossfade</string>
@@ -745,8 +749,10 @@
     <string name="settings_download_mode_any_network_label">Any network</string>
     <string name="settings_download_mode_any_network_desc">Mobile data too.</string>
 
+    <string name="settings_mix_tastes_title">What you don\'t want in mixes</string>
+    <string name="settings_mix_tastes_subtitle">Songs, artists and genres that mixes and radios leave out or play less</string>
     <string name="settings_stash_mixes_title">Aincrad Mixes (beta)</string>
-    <string name="settings_stash_mixes_subtitle_enabled">Daily Discover, Deep Cuts and First Listen refresh on their own</string>
+    <string name="settings_stash_mixes_subtitle_enabled">Daily Discover and the mixes in Explore renew on their own</string>
     <string name="settings_stash_mixes_subtitle_disabled">Mixes hidden; no background discovery</string>
     <string name="settings_qobuz_discovery_title">Qobuz discovery on Home</string>
     <string name="settings_qobuz_discovery_subtitle_enabled">New Releases, Qobuz Playlists and Top Albums on Home</string>
@@ -2088,4 +2094,15 @@
     </plurals>
     <string name="settings_lastfm_key_remove_title">Remove your Last.fm key?</string>
     <string name="settings_lastfm_key_remove_body">Last.fm disconnects until a key is added again. Listens stay queued.</string>
+    <string name="settings_sources_title">Music information</string>
+    <string name="settings_sources_subtitle">Where ideas, genres, covers and biographies come from</string>
+    <string name="settings_sources_about">Turn off a source and Aincrad Music stops asking it. What it already gave you stays.</string>
+    <string name="settings_sources_local_only">Local only</string>
+    <string name="settings_sources_local_only_about">Ask no one: mixes and radios come from your library alone</string>
+    <string name="settings_sources_youtube">Similar songs and artists for mixes and radios</string>
+    <string name="settings_sources_listenbrainz">Similar artists and songs by genre. It never gets your listening history</string>
+    <string name="settings_sources_musicbrainz">Which song is which, genres and years</string>
+    <string name="settings_sources_covers">Covers your music doesn\'t have. This also switches off Discogs (back covers) and Deezer and iTunes (covers in Your record)</string>
+    <string name="settings_sources_wikipedia">Artist biographies and photos</string>
+    <string name="settings_sources_not_here">Playing, downloading, syncing, lyrics and your Last.fm account don\'t change here.</string>
 </resources>

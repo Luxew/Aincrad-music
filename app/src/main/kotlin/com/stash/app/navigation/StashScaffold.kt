@@ -390,6 +390,8 @@ fun StashScaffold(
     CloudSaveHost {
     // "Save to phone" in every song menu: a copy in the Music folder, for other players.
     com.stash.feature.settings.phone.SaveToPhoneHost {
+    // "Less of this in mixes" in every song menu.
+    com.stash.feature.home.mixes.MixFeedbackHost {
     // Sessions: one Go live for the Sessions screen, Your station and Now Playing, with its first-time sheet over
     // them all. On the air, the player opens on the session.
     com.stash.feature.nowplaying.session.GoLiveHost(onOpened = { playerSheet.expand() }) {
@@ -659,6 +661,7 @@ fun StashScaffold(
     }
     }
     } // GoLiveHost
+    } // MixFeedbackHost
     } // SaveToPhoneHost
     }
     }

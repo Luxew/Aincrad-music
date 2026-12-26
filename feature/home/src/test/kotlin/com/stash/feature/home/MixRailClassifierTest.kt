@@ -13,6 +13,12 @@ class MixRailClassifierTest {
     @Test fun `stash mix goes to Your mixes`() {
         assertThat(mixRail(pl("My Guitar Mix", PlaylistType.STASH_MIX))).isEqualTo(MixRail.YOUR_MIXES)
     }
+    @Test fun `the mixes made on the phone have their own section`() {
+        for (id in listOf("smart_mix_weekly", "smart_mix_genre:shoegaze")) {
+            assertThat(mixRail(pl("Weekly Mix", PlaylistType.STASH_MIX, MusicSource.BOTH).copy(sourceId = id))).isEqualTo(MixRail.SMART_MIXES)
+        }
+        assertThat(mixRail(pl("Daily Discover", PlaylistType.STASH_MIX, MusicSource.BOTH).copy(sourceId = "stash_mix_1"))).isEqualTo(MixRail.YOUR_MIXES)
+    }
     @Test fun `radio names go to Radios`() {
         assertThat(mixRail(pl("David Bowie Radio", PlaylistType.DAILY_MIX))).isEqualTo(MixRail.RADIOS)
     }

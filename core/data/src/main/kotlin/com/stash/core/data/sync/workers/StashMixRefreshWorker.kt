@@ -109,6 +109,8 @@ class StashMixRefreshWorker @AssistedInject constructor(
      * your record in mixes" off) and every mix is made exactly as before.
      */
     private val recordMixTaste: RecordMixTaste = RecordMixTaste.NONE,
+    /** Where new songs come from in Aincrad, which never looks anything up on Last.fm. */
+    private val newSongs: com.stash.core.data.smartmix.NewSongs = com.stash.core.data.smartmix.NewSongs.NONE,
 ) : CoroutineWorker(appContext, params) {
 
     /**
@@ -150,6 +152,9 @@ class StashMixRefreshWorker @AssistedInject constructor(
             if (materializeOnly) MATERIALIZE_WORK_NAME else ONE_SHOT_WORK_NAME
 
         private const val TOP_ARTISTS_LIMIT = 8
+
+        /** The genres a mix without its own is made of. */
+        private const val TOP_GENRES = 3
         private const val SIMILAR_REQUEST_INTERVAL_MS = 220L
         private const val AFFINITY_LOOKBACK_DAYS = 180L
 
@@ -417,6 +422,8 @@ class StashMixRefreshWorker @AssistedInject constructor(
 
         val now = System.currentTimeMillis()
         val lastFmConfigured = lastFmCredentials.canRead
+        // Whether this run looks for new songs at all: on Last.fm, or in the places [newSongs] asks.
+        val looks = lastFmConfigured || newSongs.canLook()
         val taste = readTaste()
 
         // A mix the person just made or refreshed: its engine starts now, beside the Last.fm profile reads and the
@@ -424,12 +431,12 @@ class StashMixRefreshWorker @AssistedInject constructor(
         // exists ([linked]).
         val linked = CompletableDeferred<Unit>()
         val early = active.singleOrNull()?.takeIf {
-            targetId > 0L && !materializeOnly && lastFmConfigured && it.discoveryRatio > 0f && it.algo >= 2 &&
+            targetId > 0L && !materializeOnly && looks && it.discoveryRatio > 0f && it.algo >= 2 &&
                 MixSeedStrategy.fromStored(it.seedStrategy) == MixSeedStrategy.TAG_GRAPH
         }?.let { r -> CoroutineScope(currentCoroutineContext()).async { runCatching { queueFittingDiscovery(r, taste, linked) } } }
 
-        // Last.fm set up means this run has a network part (personas, discovery seeds): it must start online to count.
-        networkPartWorked = !lastFmConfigured || networkAvailable()
+        // Looking for new songs means this run has a network part (personas, discovery seeds): it must start online to count.
+        networkPartWorked = !looks || networkAvailable()
 
         val username = sessionPreference.session.first()?.username
         // The Last.fm profile reads (ten requests, seconds) only feed the queueing of new songs. A re-link queues
@@ -526,14 +533,14 @@ class StashMixRefreshWorker @AssistedInject constructor(
             // Discovery — opportunistic. Don't block refresh success on it.
             // Skipped in materialize-only mode: the post-drain re-link must not
             // queue MORE candidates (that's the loop's fuel).
-            if (recipe.discoveryRatio > 0f && lastFmConfigured && !materializeOnly) {
+            if (recipe.discoveryRatio > 0f && looks && !materializeOnly) {
                 runCatching { if (early != null) early.await().getOrThrow() else queueDiscoveryForRecipe(recipe, personas, taste) }
                     .onFailure {
                         networkPartWorked = false
                         Log.w(TAG, "discovery queueing failed for '${recipe.name}'", it)
                     }
-            } else if (recipe.discoveryRatio > 0f && !lastFmConfigured && !materializeOnly) {
-                Log.i(TAG, "'${recipe.name}': no discovery this run, Last.fm isn't configured")
+            } else if (recipe.discoveryRatio > 0f && !looks && !materializeOnly) {
+                Log.i(TAG, "'${recipe.name}': no discovery this run, there is nowhere to look")
             }
         }
 
@@ -553,7 +560,7 @@ class StashMixRefreshWorker @AssistedInject constructor(
         // does one whose network part didn't work (networkPartWorked): offline, the next online cold start runs it again.
         // Never fails the refresh, which already worked.
         if (targetId <= 0L && !materializeOnly) {
-            if (networkPartWorked && (!lastFmConfigured || networkAvailable())) {
+            if (networkPartWorked && (!looks || networkAvailable())) {
                 runCatching { StashMixRefreshStamp(applicationContext).markFullRefresh() }
                     .onFailure { Log.w(TAG, "couldn't stamp the full refresh; the next cold start runs one again", it) }
             } else {
@@ -916,7 +923,8 @@ class StashMixRefreshWorker @AssistedInject constructor(
         // not the user's global top tags — the custom-mix + retuned-Deep-Cuts path.
         // Other strategies keep the persona-seeded path below, unchanged.
         if (strategy == MixSeedStrategy.TAG_GRAPH) {
-            if (recipe.algo >= 2) queueFittingDiscovery(recipe, taste) else queueTagSeededDiscovery(recipe, taste)
+            // Without Last.fm both kinds of mix ask the same places, and keep only songs that are what was picked.
+            if (recipe.algo >= 2 || !lastFmCredentials.canRead) queueFittingDiscovery(recipe, taste) else queueTagSeededDiscovery(recipe, taste)
             return
         }
 
@@ -966,13 +974,22 @@ class StashMixRefreshWorker @AssistedInject constructor(
 
         val topTags = mixGenerator.computeUserTopTags(limit = 10)
 
-        val candidates = seedGenerator.generate(
-            strategy = strategy,
-            seedArtists = seedArtists,
-            topTags = topTags,
-            seedTracks = seedTracks,
-            personas = personas,
-        )
+        val candidates = if (lastFmCredentials.canRead) {
+            seedGenerator.generate(
+                strategy = strategy,
+                seedArtists = seedArtists,
+                topTags = topTags,
+                seedTracks = seedTracks,
+                personas = personas,
+            )
+        } else {
+            when (strategy) {
+                MixSeedStrategy.ARTIST_SIMILAR -> newSongs.nearArtists(seedArtists)
+                MixSeedStrategy.TRACK_SIMILAR -> newSongs.nearSongs(seedTracks)
+                MixSeedStrategy.TAG_GRAPH -> ofGenres(topTags)
+                MixSeedStrategy.NONE -> emptyList()
+            }
+        }
         if (candidates.isEmpty()) {
             // An empty Daily Discover hides its Home slot, so say why the run found nothing. Counts only:
             // artist names say what someone listens to.
@@ -1009,13 +1026,17 @@ class StashMixRefreshWorker @AssistedInject constructor(
             // budget — mirrors the existing 30s persona-fetch timeout.
             val tagFallback = runCatching {
                 withTimeout(SEED_FALLBACK_TIMEOUT_MS) {
-                    seedGenerator.generate(
-                        strategy = MixSeedStrategy.TAG_GRAPH,
-                        seedArtists = emptyList(),
-                        topTags = topTags,
-                        seedTracks = emptyList(),
-                        personas = personas,
-                    )
+                    if (lastFmCredentials.canRead) {
+                        seedGenerator.generate(
+                            strategy = MixSeedStrategy.TAG_GRAPH,
+                            seedArtists = emptyList(),
+                            topTags = topTags,
+                            seedTracks = emptyList(),
+                            personas = personas,
+                        )
+                    } else {
+                        ofGenres(topTags)
+                    }
                 }
             }.getOrElse {
                 Log.w(TAG, "'${recipe.name}': TAG_GRAPH fallback timed out / failed", it)
@@ -1043,6 +1064,14 @@ class StashMixRefreshWorker @AssistedInject constructor(
                 "(${candidates.size - filtered.size} filtered as library/banned)",
         )
         mixGenerator.queueDiscoveryCandidates(recipe, final, taste)
+    }
+
+    /** New songs of the listener's main genres, one genre after the other. */
+    private suspend fun ofGenres(tags: List<String>): List<MixGenerator.DiscoveryCandidate> {
+        val genres = tags.take(TOP_GENRES)
+        if (genres.isEmpty()) return emptyList()
+        return newSongs.fitting(com.stash.core.data.mix.v2.MixPicks(genres = genres, blend = true)).songs
+            .map { MixGenerator.DiscoveryCandidate(it.artist, it.title, "tag") }
     }
 
     /**
@@ -1082,7 +1111,10 @@ class StashMixRefreshWorker @AssistedInject constructor(
      * with songs that don't fit.
      */
     private suspend fun queueFittingDiscovery(recipe: StashMixRecipeEntity, taste: MixTaste? = null, after: Deferred<Unit>? = null) {
-        val picks = com.stash.core.data.mix.v2.MixPicks.of(recipe)
+        val asked = com.stash.core.data.mix.v2.MixPicks.of(recipe)
+        // A mix that names nothing (the old Deep Cuts) is of the listener's own genres.
+        val picks = if (asked.words.isNotEmpty() || asked.seeds.isNotEmpty() || asked.years != null) asked
+        else asked.copy(genres = mixGenerator.computeUserTopTags(limit = TOP_GENRES), blend = true)
         val libraryKeys = trackDao.getLibraryCanonicalKeys().toHashSet()
         val skipBannedKeys = trackSkipEventDao.getEarlySkipBannedCanonicalKeys(
             minSkips = DISCOVERY_SKIP_BAN_MIN_COUNT,
@@ -1097,6 +1129,14 @@ class StashMixRefreshWorker @AssistedInject constructor(
                 .map { MixGenerator.DiscoveryCandidate(it.artist, it.title, "mix:v2") }
             Log.i(TAG, "'${recipe.name}' $pass: ${built.fitting} songs fit of ${built.looked} read, ${built.withMood} with the mood; queueing ${pool.size}")
             mixGenerator.queueDiscoveryCandidates(recipe, pool, taste)
+        }
+        if (!lastFmCredentials.canRead) {
+            queue(newSongs.fitting(picks), "new songs")
+            if (after != null) {
+                after.await()
+                runCatching { StashDiscoveryWorker.enqueueOneTime(applicationContext, downloadNetworkPreference.current(), expedited = true) }
+            }
+            return
         }
         // The first songs in seconds, and found at once (nobody watches a mix build for minutes); then the full
         // build, whose songs the drain at the end of the refresh picks up.

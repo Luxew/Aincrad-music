@@ -1,8 +1,8 @@
 package com.stash.feature.search
 
+import com.stash.core.data.smartmix.SimilarArtist
 import com.stash.data.ytmusic.model.AlbumSummary
 import com.stash.data.ytmusic.model.ArtistAbout
-import com.stash.data.ytmusic.model.ArtistSummary
 import com.stash.data.ytmusic.model.TrackSummary
 
 /**
@@ -53,7 +53,8 @@ data class ArtistProfileUiState(
     val latest: List<LatestRelease> = emptyList(),
     val albums: List<AlbumSummary> = emptyList(),
     val singles: List<AlbumSummary> = emptyList(),
-    val related: List<ArtistSummary> = emptyList(),
+    /** Similar artists: YouTube Music's list at first, then with what the other sources and the library say. */
+    val related: List<SimilarArtist> = emptyList(),
     val status: ArtistProfileStatus = ArtistProfileStatus.Loading,
     val focusAlbum: String? = null,
     val about: ArtistAbout? = null,

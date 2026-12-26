@@ -1,8 +1,178 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · Cierre de la fase 4 de Smart Mix (Claude Code)
+
+- Las cuatro partes están en `feat/foundation`: PR #76, #77, #78 y #79. El PR de `feat/foundation` a `main` va a continuación.
+- La base de datos pasa de la versión 87 a la 89. Las dos migraciones añaden y no borran nada.
+- `v0.1.5-debug` no incluye esta fase ni la 3.
+
+### Criterios de SMART_MIX.md
+
+| Criterio | Prueba |
+|---|---|
+| Artist Radio y Track Radio dan listas válidas | `SmartRadioEngineTest` |
+| Genre Mix va por etiquetas, no por nombres parecidos | `SmartMixBuilderTest`, `MixLibraryTest` |
+| Discover Mix no pone lo que ya conoces bien | `SmartMixBuilderTest` |
+| Weekly Mix sale de los últimos siete días y lo dice | `SmartMixBuilderTest` |
+| My Taste sale de lo que te gusta y de lo que más oyes | `SmartMixBuilderTest` |
+| Con todas las fuentes caídas siguen saliendo mezclas | `SmartMixBuilderTest`, `SmartRadioEngineTest` |
+| Lo que no se puede reproducir va aparte | `SmartMixBuilderTest`, `MixRepositoryTest` |
+
+### Sin comprobar
+
+- **ListenBrainz y MusicBrainz reales.** Cortan la conexión con el equipo de desarrollo, así que ese código solo se ha probado con respuestas simuladas.
+- Nada de la fase 4 se ha visto ni oído en un teléfono. Si las mezclas suenan bien es algo que solo puede decir el propietario.
+
+### Pendiente
+
+- El estado de ánimo en «Cómo cambian tus gustos» (fase 2.3): las etiquetas de la fase 3 dan géneros, no ánimos.
+- Tras probar: retocar los pesos de la puntuación (`SmartMixEngine`) y los porcentajes de «Familiar», «Equilibrada» y «Variada».
+
+### Qué probar en el móvil
+
+Hace falta un APK nuevo. Las mezclas salen del historial: con pocas escuchas puede faltar alguna.
+
+1. Explore enseña Weekly Mix, Discover Mix, My Taste y hasta tres mezclas de género. Cada una suena.
+2. Al abrir una mezcla, cada canción dice por qué está, y debajo sale «Descubrimiento» si algo se quedó fuera.
+3. «Familiar», «Equilibrada» y «Variada» cambian la mezcla. Al regenerarla se puede volver a la anterior.
+4. En el menú de una canción, «Menos de esto en las mezclas» › no me interesa: desaparece de la mezcla y sigue en la biblioteca. Se deshace desde Ajustes › «Lo que no quieres en las mezclas».
+5. Radio de un artista y de una canción: empiezan por lo que tienes y siguen con lo parecido.
+6. En modo avión, las mezclas y las radios suenan con lo descargado.
+7. La página de un artista tiene «Artistas parecidos».
+8. Ajustes › Cuentas y sincronización › «Información musical» › «Solo local»: las mezclas siguen saliendo, solo con tu biblioteca.
+
+- CI del PR #79: `unit`, `debug` y `native` en verde, en la ejecución n.º 101, id `51885582027`. Fusionado en `ea36274`.
+
+## 25 de diciembre de 2026 · `feat/smart-mix-fuentes`: fuentes, Daily Discover y artistas parecidos, fase 4.4 (Claude Code)
+
+- La 4.3 se fusionó en `feat/foundation` en `04ce925` (PR #78), con la ejecución 99 en verde.
+
+### Punto de partida
+
+- Daily Discover y las mezclas del Mix Builder buscaban sus canciones nuevas en Last.fm, apagado desde la fase 1. Desde entonces solo salían de la biblioteca.
+
+### Cambios
+
+- **`NewSongs`** busca las canciones que no tienes, para `StashMixRefreshWorker`:
+  - cerca de tus artistas o canciones, con las mismas fuentes que las radios;
+  - por género, ánimo y años, con `TagSource`: ListenBrainz primero y MusicBrainz si hay pocas. Tienen que cumplir todo lo pedido; si no, la mezcla sale más corta;
+  - si ninguna de las dos contesta, un género solo se busca a través de tus artistas de ese género. Un ánimo o unos años no se adivinan.
+- **`OutsideSource`, `SourcesPreference`**: qué fuentes están encendidas. Lo comprueba quien pregunta (`SourceHttp` y cada proveedor), no cada pantalla. Si la preferencia no se puede leer, cuenta como «Solo local».
+  - Con YouTube Music apagado, una radio sale del motor propio y de la biblioteca. Buscar y reproducir siguen igual: el interruptor es solo para ideas.
+- **`SimilarArtists`**: los de la página salen al momento y los demás después. No salen las otras bandas del propio artista ni los que has pedido no recomendar.
+
+### Lo que no cambia
+
+- Ajustes › Last.fm (clave, conexión y scrobbling) y el código que leía de Last.fm, que se retira en la fase 5.
+
+### Comprobado
+
+- Aquí compilan todos los módulos que cambian menos `app`, y pasan 895 pruebas: 357 de `core:data`, 430 de Ajustes, 74 de Tu registro y 34 de Buscar. El resto lo pasa la CI del PR.
+- La ejecución 100 falló en `unit` por una sola prueba, `HomeViewModelTest`, que no depende de este cambio:
+  - `HomeViewModel` cuenta los «me gusta» en `Dispatchers.Default`. Si una prueba acababa con ese hilo ocupado, volvía a un `Main` que ya no existía y el error caía en la prueba siguiente.
+  - Ahora cada prueba cierra sus ViewModels y los espera. Con un hilo lento a propósito, fallaban 20 de 40 rondas; con el arreglo, ninguna.
+  - Las pruebas de `LibraryViewModel` también trabajan en `Dispatchers.Default` sin cerrarlo. No han fallado; si pasa, el arreglo es el mismo.
+
+### Sin comprobar
+
+- ListenBrainz y MusicBrainz reales: cortan la conexión con el equipo de desarrollo. Solo se han probado con respuestas simuladas, con la forma que da su documentación.
+- Nada de esta parte se ha visto en un teléfono.
+
+### Pendiente
+
+- La radio que sigue sola al acabarse la cola (`autoplayRadioAfter`) no empieza en modo descarga ni con datos móviles restringidos, aunque la radio que pides tú sí puede salir solo del teléfono (`startOnPhone`).
+
+## 25 de diciembre de 2026 · `feat/smart-mix-controles`: controles y porqué, fase 4.3 (Claude Code)
+
+- La 4.2 se fusionó en `feat/foundation` en `81a69ef` (PR #77), con la ejecución 98 en verde.
+
+### Cambios
+
+- **Room 88 → 89**: la tabla `mix_tastes`, con lo que el usuario ha pedido de una canción, un artista o un género, y una columna en `mix_run_songs` para las canciones de «Descubrimiento».
+- **`MixTaste`** y **`MixLimits`**: lo que no debe salir y lo que debe salir menos. Lo leen las radios y las mezclas.
+- **Controles**, en el menú de cualquier canción: no me interesa, no recomendar este artista, menos de este artista y menos de este género.
+  - «No» quita la canción de las mezclas que se ven en el momento. «Menos» se nota desde la siguiente vez que se hacen.
+  - Un artista que no quieres que se recomiende sigue sonando si empiezas una radio de él.
+  - La lista está en Ajustes › «Lo que no quieres en las mezclas».
+- **Pantalla de una mezcla**: cada canción con su motivo y, debajo, «Descubrimiento». Si de una canción no se sabe por qué está, no se dice nada.
+- **Familiar, equilibrada o variada** (`MixLeaning`): cuántas canciones de la mezcla son tuyas. En Weekly Mix, el 85, 60 o 35 %; en Discover Mix, el 50, 30 o 10 %; en Genre Mix, el 95, 75 o 50 %.
+
+### Comprobado
+
+- Aquí compilan todos los módulos que cambian menos `app`, y pasan las 118 pruebas de Explore y las 40 de Ajustes que toca. Las de `core:data` y las del resto de módulos las pasa la CI del PR.
+
+### Sin comprobar
+
+- Las pantallas nuevas no se han visto en un teléfono.
+
+## 25 de diciembre de 2026 · `feat/smart-mix-mezclas`: mezclas guardadas, fase 4.2 (Claude Code)
+
+- La 4.1 se fusionó en `feat/foundation` en `d065f07` (PR #76), con la ejecución 95 en verde.
+
+### Cambios
+
+- **Room 87 → 88**, con dos tablas: `mix_runs` (cada vez que se hizo una mezcla: fecha, semilla, de qué se hizo y si es la que se ve) y `mix_run_songs` (sus canciones y las que se quedaron cerca). La migración añade y no cambia nada de lo que había.
+- **`SmartMixBuilder`** hace las mezclas:
+  - **My Taste**: lo que te gusta y lo que más has oído, con todo tu historial. Nada nuevo.
+  - **Weekly Mix**: los artistas y canciones de los últimos siete días y lo que está cerca. Si has oído poco esa semana, mira más atrás y lo dice.
+  - **Discover Mix**: canciones que apenas has oído, o nunca, de tus artistas o cercanas a ellos.
+  - **Genre Mix**: solo canciones que se sabe que son de ese género, por sus etiquetas o las de su artista.
+- **`MixRepository`**: guarda, regenera, vuelve a la anterior y pone la mezcla en una playlist. Si una mezcla sale con menos de diez canciones, se queda la que había.
+- **`SmartMixWorker`**: una vez al día, sin exigir conexión. Si no la hay, espera unos días y después hace la mezcla con lo que hay en el teléfono.
+- **Explore**: la sección «Mezclas», que se puede mover u ocultar como las demás. Una pulsación abre la mezcla; mantener pulsado, su menú.
+- **Status**: My Taste, junto a lo que escuchas.
+
+### Lo que no cambia
+
+- Daily Discover y las mezclas del Mix Builder siguen igual hasta la 4.4.
+- Las mezclas no añaden canciones a la biblioteca ni descargan nada. Una canción que no tenías solo se guarda para poder sonar dentro de la mezcla.
+
+### Comprobado
+
+- En este equipo compilan `core:data` y sus pruebas, y queda exportado el esquema 88. La CI del PR ejecuta todas las pruebas y construye el APK: sin ella en verde no se fusiona.
+
+### Sin comprobar
+
+- Ninguna mezcla se ha visto ni oído en un teléfono.
+
+## 25 de diciembre de 2026 · `feat/smart-mix-radios`: radios sin Last.fm, fase 4.1 (Claude Code)
+
+### Punto de partida
+
+- La radio de la app (v2) y la clásica preguntaban a Last.fm quién se parece a quién. Desde la fase 1 no contesta, así que la v2 tiraba solo de YouTube y la clásica no arrancaba.
+- En modo Descarga no había radio.
+
+### Cambios
+
+- **`smartmix/`**, en `core/data`:
+  - `CandidateProvider`: lo que sabe una fuente. `YouTubeMusicCandidates` da artistas, canciones cercanas y las canciones de un artista. `ListenBrainzCandidates` da solo artistas, por el id de MusicBrainz que la fase 3 ya encontró.
+  - `MixLibrary`: la biblioteca con lo que dice de los gustos. Escuchas, «me gusta», saltos, géneros y qué artistas comparten playlist.
+  - `SmartMixEngine` y `MixOrder`: la puntuación y el reparto, sin red ni base de datos.
+  - `PlayableNow`: si puede sonar todo o solo lo que hay en el teléfono (modo Descarga, sin conexión, o datos móviles sin permiso para reproducir).
+  - `SmartRadioEngine`: las dos radios.
+- **«Hasta dónde ir»** decide también cuántas canciones son tuyas: cerca, 6 de cada 10; en medio, 4; lejos, 2.
+- **Selector de Ajustes**: «Aincrad» es la nueva, «Aincrad (anterior)» la v2. Si la elegida no encuentra nada, se prueba la siguiente.
+- **Modo Descarga**: `startRadio` pide la radio del teléfono, y la cola solo crece con canciones descargadas. Si no hay nada parecido, lo dice.
+- La vista previa de «Iniciar una radio» es la misma emisora que suena después: no se construye dos veces.
+
+### Cómo decide
+
+- Sale primero la canción o el artista elegido; vuelve 1 de cada 6 puestos al principio y 1 de cada 10 después.
+- No repite lo oído en 14 días mientras haya otra cosa. Tampoco pone lo bloqueado ni lo saltado al empezar tres veces, y dos saltos así a un mismo artista lo sacan de la emisora.
+- Es la misma todo el día y otra al siguiente.
+
+### Comprobado
+
+- En este equipo, 511 pruebas en verde: las 39 de `smartmix`, todas las de `core:media` y las de radio y ajustes que toca el cambio. El resto de `core:data` y el APK los comprueba la CI.
+
+### Sin comprobar
+
+- ListenBrainz real: corta la conexión con el equipo de desarrollo.
+- Cómo suena. Los pesos son los del documento, sin ajustar.
+
 ## 25 de diciembre de 2026 · Cierre de la fase 3 de Smart Mix (Claude Code)
 
-- Las cuatro partes están en `feat/foundation`: PR #70, #71, #72 y #73. El PR de `feat/foundation` a `main` va a continuación y lleva también la traducción al español de Tu escucha y el recap (PR #67).
+- Las cuatro partes están en `feat/foundation`: PR #70, #71, #72 y #73. El PR #75 las llevó a `main` en `021fd4f`, con la ejecución 94 en verde y la traducción al español de Tu escucha y el recap (PR #67).
 - La base de datos pasa de la versión 85 a la 87. Las dos migraciones añaden y no borran nada de la biblioteca.
 - `v0.1.5-debug` no incluye esta fase.
 

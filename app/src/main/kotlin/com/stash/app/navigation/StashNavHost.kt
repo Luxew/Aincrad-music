@@ -246,6 +246,7 @@ private fun StashNavGraph(
                 onSeeAllMixes = { rail ->
                     navController.navigate(MixBrowseRoute(rail.name))
                 },
+                onWhyMix = { id -> navController.navigate(MixSongsRoute(id)) { launchSingleTop = true } },
                 // Report an issue = diagnostics preview first, GitHub from there.
                 onReportIssue = { navController.navigate(DiagnosticsPreviewRoute) },
                 // Community needs Stash's servers, turned off (PR #8): Home shows no Community section.
@@ -271,6 +272,12 @@ private fun StashNavGraph(
                         },
                         // The card that plays now: a tap opens Now Playing rather than starting it over.
                         onOpenNowPlaying = { playerSheet?.expand() },
+                    )
+                },
+                myTasteSection = {
+                    com.stash.feature.home.mixes.MyTasteSection(
+                        onOpen = { id -> navController.navigate(PlaylistDetailRoute(id)) { launchSingleTop = true } },
+                        onWhy = { id -> navController.navigate(MixSongsRoute(id)) { launchSingleTop = true } },
                     )
                 },
                 recordMixesSection = {
@@ -396,7 +403,8 @@ private fun StashNavGraph(
                 },
             )
         }
-        composable<SearchRoute> { searchEntry ->
+        // Search as its tab opens it, and opened with something to look for (a mix's Discovery).
+        val search: @Composable (androidx.navigation.NavBackStackEntry) -> Unit = { searchEntry ->
             SearchScreen(
                 onOpenLink = { navController.openMusicLink(it) },
                 // Only from Search itself: two quick taps on two tiles open one page
@@ -422,6 +430,8 @@ private fun StashNavGraph(
                 },
             )
         }
+        composable<SearchRoute> { search(it) }
+        composable<SearchForRoute> { search(it) }
         composable<SyncRoute> {
             SyncScreen(
                 onNavigateToFailedMatches = {
@@ -608,8 +618,12 @@ private fun StashNavGraph(
                     onBack = { navController.popBackStack() },
                     focusCloud = backStackEntry.toRoute<SettingsAccountsRoute>().cloud,
                     viewModel = viewModel,
+                    onNavigateToSources = { navController.navigate(SettingsSourcesRoute) { launchSingleTop = true } },
                 )
             }
+        }
+        composable<SettingsSourcesRoute> {
+            com.stash.feature.settings.SettingsSourcesScreen(onBack = { navController.popBackStack() })
         }
         composable<SettingsLibraryStorageRoute> { backStackEntry ->
             val settingsEntry = remember(backStackEntry) { navController.settingsOwner(backStackEntry) }
@@ -618,6 +632,7 @@ private fun StashNavGraph(
             com.stash.feature.settings.SettingsLibraryStorageScreen(
                 onBack = { navController.popBackStack() },
                 onNavigateToLibraryHealth = { navController.navigate(LibraryHealthRoute) },
+                onNavigateToMixTastes = { navController.navigate(MixTastesRoute) { launchSingleTop = true } },
                 viewModel = viewModel,
                 onNavigateToYourStash = if (com.stash.app.BuildConfig.WEB_LINK_ENABLED) {
                     { navController.navigate(WebLinkRoute()) }
@@ -734,6 +749,18 @@ private fun StashNavGraph(
             }
         }
 
+        composable<MixSongsRoute> {
+            com.stash.feature.home.mixes.MixSongsScreen(
+                onBack = { navController.popBackStack() },
+                onSearch = { words -> navController.navigate(SearchForRoute(words)) { launchSingleTop = true } },
+                onOpenTastes = { navController.navigate(MixTastesRoute) { launchSingleTop = true } },
+            )
+        }
+
+        composable<MixTastesRoute> {
+            com.stash.feature.home.mixes.MixTastesScreen(onBack = { navController.popBackStack() })
+        }
+
         composable<BlockedSongsRoute> {
             AboveChrome {
                 BlockedSongsScreen(
@@ -747,7 +774,15 @@ private fun StashNavGraph(
                 onBack = { navController.popBackStack() },
                 onSelectionModeChanged = onSelectionModeChanged,
                 // Daily Discover's "Use your record in mixes" (owner 2026-11-04; Settings keeps its row too)
-                stashMixRow = { id, modifier -> com.stash.feature.record.taste.DailyDiscoverRecordRow(playlistId = id, modifier = modifier) },
+                // "Why these songs?" on the mixes made on the phone
+                stashMixRow = { id, modifier ->
+                    com.stash.feature.record.taste.DailyDiscoverRecordRow(playlistId = id, modifier = modifier)
+                    com.stash.feature.home.mixes.WhyTheseSongsRow(
+                        playlistId = id,
+                        onOpen = { navController.navigate(MixSongsRoute(id)) { launchSingleTop = true } },
+                        modifier = modifier,
+                    )
+                },
             )
         }
 
