@@ -1,5 +1,48 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · Cierre de la fase 4 de Smart Mix (Claude Code)
+
+- Las cuatro partes están en `feat/foundation`: PR #76, #77, #78 y #79. El PR de `feat/foundation` a `main` va a continuación.
+- La base de datos pasa de la versión 87 a la 89. Las dos migraciones añaden y no borran nada.
+- `v0.1.5-debug` no incluye esta fase ni la 3.
+
+### Criterios de SMART_MIX.md
+
+| Criterio | Prueba |
+|---|---|
+| Artist Radio y Track Radio dan listas válidas | `SmartRadioEngineTest` |
+| Genre Mix va por etiquetas, no por nombres parecidos | `SmartMixBuilderTest`, `MixLibraryTest` |
+| Discover Mix no pone lo que ya conoces bien | `SmartMixBuilderTest` |
+| Weekly Mix sale de los últimos siete días y lo dice | `SmartMixBuilderTest` |
+| My Taste sale de lo que te gusta y de lo que más oyes | `SmartMixBuilderTest` |
+| Con todas las fuentes caídas siguen saliendo mezclas | `SmartMixBuilderTest`, `SmartRadioEngineTest` |
+| Lo que no se puede reproducir va aparte | `SmartMixBuilderTest`, `MixRepositoryTest` |
+
+### Sin comprobar
+
+- **ListenBrainz y MusicBrainz reales.** Cortan la conexión con el equipo de desarrollo, así que ese código solo se ha probado con respuestas simuladas.
+- Nada de la fase 4 se ha visto ni oído en un teléfono. Si las mezclas suenan bien es algo que solo puede decir el propietario.
+
+### Pendiente
+
+- El estado de ánimo en «Cómo cambian tus gustos» (fase 2.3): las etiquetas de la fase 3 dan géneros, no ánimos.
+- Tras probar: retocar los pesos de la puntuación (`SmartMixEngine`) y los porcentajes de «Familiar», «Equilibrada» y «Variada».
+
+### Qué probar en el móvil
+
+Hace falta un APK nuevo. Las mezclas salen del historial: con pocas escuchas puede faltar alguna.
+
+1. Explore enseña Weekly Mix, Discover Mix, My Taste y hasta tres mezclas de género. Cada una suena.
+2. Al abrir una mezcla, cada canción dice por qué está, y debajo sale «Descubrimiento» si algo se quedó fuera.
+3. «Familiar», «Equilibrada» y «Variada» cambian la mezcla. Al regenerarla se puede volver a la anterior.
+4. En el menú de una canción, «Menos de esto en las mezclas» › no me interesa: desaparece de la mezcla y sigue en la biblioteca. Se deshace desde Ajustes › «Lo que no quieres en las mezclas».
+5. Radio de un artista y de una canción: empiezan por lo que tienes y siguen con lo parecido.
+6. En modo avión, las mezclas y las radios suenan con lo descargado.
+7. La página de un artista tiene «Artistas parecidos».
+8. Ajustes › Cuentas y sincronización › «Información musical» › «Solo local»: las mezclas siguen saliendo, solo con tu biblioteca.
+
+- CI del PR #79: `unit`, `debug` y `native` en verde, en la ejecución n.º 101, id `51885582027`. Fusionado en `ea36274`.
+
 ## 25 de diciembre de 2026 · `feat/smart-mix-fuentes`: fuentes, Daily Discover y artistas parecidos, fase 4.4 (Claude Code)
 
 - La 4.3 se fusionó en `feat/foundation` en `04ce925` (PR #78), con la ejecución 99 en verde.
