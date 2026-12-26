@@ -7,6 +7,8 @@ import com.stash.core.data.db.dao.ListeningEventDao
 import com.stash.core.data.db.dao.TrackBlocklistDao
 import com.stash.core.data.db.dao.TrackDao
 import com.stash.core.data.db.dao.TrackSkipEventDao
+import com.stash.core.data.source.OutsideSource
+import com.stash.core.data.source.SourceSwitches
 import com.stash.core.data.sync.TrackMatcher
 import com.stash.data.ytmusic.YTMusicApiClient
 import com.stash.data.ytmusic.model.TrackSummary
@@ -95,12 +97,13 @@ class BecauseYouLikeRepository internal constructor(
 ) {
 
     @Inject
-    constructor(store: HomeShelfStore, history: RoomBecauseHistory, api: YTMusicApiClient) : this(
+    constructor(store: HomeShelfStore, history: RoomBecauseHistory, api: YTMusicApiClient, switches: SourceSwitches) : this(
         store = store,
         history = history,
         today = { LocalDate.now().toEpochDay() },
         nowMs = System::currentTimeMillis,
-        related = api::getRelatedSongs,
+        // Switched off is no answer: the rows there are stay.
+        related = { id -> if (switches.on(OutsideSource.YOUTUBE_MUSIC)) api.getRelatedSongs(id) else null },
         random = { Random.Default },
     )
 

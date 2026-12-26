@@ -131,6 +131,7 @@ internal fun settingsSearchIndex(s: (Int) -> String): List<SettingsSearchEntry> 
         SettingsSearchEntry("Discord", SettingsPage.ACCOUNTS, listOf("rich presence", "status"), key = SettingsKey.DISCORD),
         SettingsSearchEntry("Last.fm", SettingsPage.ACCOUNTS, listOf("scrobble", "love"), key = SettingsKey.LASTFM),
         SettingsSearchEntry("ListenBrainz", SettingsPage.ACCOUNTS, listOf("scrobble", "musicbrainz"), key = SettingsKey.LISTENBRAINZ),
+        SettingsSearchEntry(s(R.string.settings_sources_title), SettingsPage.ACCOUNTS, listOf("local only", "sources", "privacy", "musicbrainz", "listenbrainz", "wikipedia", "cover art archive", "youtube music", "solo local", "fuentes"), key = SettingsKey.OUTSIDE_SOURCES),
         SettingsSearchEntry(s(R.string.settings_search_sync_your_likes), SettingsPage.ACCOUNTS, listOf("heart", "liked songs", "mirror"), key = SettingsKey.SYNC_LIKES),
         SettingsSearchEntry(s(R.string.settings_yt_sync_title), SettingsPage.ACCOUNTS, listOf("watch history", "recommendations"), key = SettingsKey.YT_SYNC),
         SettingsSearchEntry(s(R.string.settings_cloud_section_title), SettingsPage.ACCOUNTS, listOf("dropbox", "onedrive", "google drive", "folder"), key = SettingsKey.CLOUD_STORAGE),

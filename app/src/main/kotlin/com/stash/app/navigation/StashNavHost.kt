@@ -618,8 +618,12 @@ private fun StashNavGraph(
                     onBack = { navController.popBackStack() },
                     focusCloud = backStackEntry.toRoute<SettingsAccountsRoute>().cloud,
                     viewModel = viewModel,
+                    onNavigateToSources = { navController.navigate(SettingsSourcesRoute) { launchSingleTop = true } },
                 )
             }
+        }
+        composable<SettingsSourcesRoute> {
+            com.stash.feature.settings.SettingsSourcesScreen(onBack = { navController.popBackStack() })
         }
         composable<SettingsLibraryStorageRoute> { backStackEntry ->
             val settingsEntry = remember(backStackEntry) { navController.settingsOwner(backStackEntry) }

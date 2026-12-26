@@ -1611,4 +1611,15 @@
     </plurals>
     <string name="settings_lastfm_key_remove_title">¿Quitar tu clave de Last.fm?</string>
     <string name="settings_lastfm_key_remove_body">Last.fm se desconecta hasta que vuelvas a añadir una clave. Las escuchas siguen en cola.</string>
+    <string name="settings_sources_title">Información musical</string>
+    <string name="settings_sources_subtitle">De dónde salen las ideas, los géneros, las portadas y las biografías</string>
+    <string name="settings_sources_about">Si apagas una fuente, Aincrad Music deja de preguntarle. Lo que ya te dio se queda.</string>
+    <string name="settings_sources_local_only">Solo local</string>
+    <string name="settings_sources_local_only_about">No preguntar a nadie: las mezclas y radios salen solo de tu biblioteca</string>
+    <string name="settings_sources_youtube">Canciones y artistas parecidos para mezclas y radios</string>
+    <string name="settings_sources_listenbrainz">Artistas parecidos y canciones por género. Nunca recibe tu historial</string>
+    <string name="settings_sources_musicbrainz">Qué canción es cada una, géneros y años</string>
+    <string name="settings_sources_covers">Portadas que le faltan a tu música. También apaga Discogs (contraportadas) y Deezer e iTunes (portadas de Tu registro)</string>
+    <string name="settings_sources_wikipedia">Biografías y fotos de artistas</string>
+    <string name="settings_sources_not_here">Reproducir, descargar, sincronizar, las letras y tu cuenta de Last.fm no cambian aquí.</string>
 </resources>

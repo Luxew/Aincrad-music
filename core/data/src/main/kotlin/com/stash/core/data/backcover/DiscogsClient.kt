@@ -4,8 +4,10 @@ import android.graphics.BitmapFactory
 import com.stash.core.common.AppVersionProvider
 import com.stash.core.common.catalogueUserAgent
 import com.stash.core.common.source.SourceGate
+import com.stash.core.data.source.OutsideSource
 import com.stash.core.data.source.SourceHttp
 import com.stash.core.data.source.SourceReply
+import com.stash.core.data.source.SourceSwitches
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -78,6 +80,7 @@ interface DiscogsClient {
 class DiscogsClientImpl @Inject constructor(
     okHttpClient: OkHttpClient,
     appVersion: AppVersionProvider,
+    private val switches: SourceSwitches = SourceSwitches.AllOn,
 ) : DiscogsClient {
     private val userAgent = appVersion.catalogueUserAgent()
 
@@ -93,7 +96,10 @@ class DiscogsClientImpl @Inject constructor(
     internal var gate = SourceGate("Discogs", MIN_INTERVAL_MS)
 
     // No answer is kept here: Discogs' terms allow nothing older than six hours, which the back cover's row keeps to.
-    private val http by lazy { SourceHttp(okHttpClient, userAgent, gate) }
+    private val http by lazy { SourceHttp(okHttpClient, userAgent, gate) { allowed() } }
+
+    /** Only ever asked for covers: it goes by their switch. */
+    private suspend fun allowed() = switches.on(OutsideSource.COVER_ART_ARCHIVE)
 
     override suspend fun versions(masterId: Long, format: String): List<DiscogsVersion>? =
         api("masters/$masterId/versions?format=$format&per_page=100") { body ->
@@ -124,7 +130,7 @@ class DiscogsClientImpl @Inject constructor(
     /** The image CDN isn't the API: its calls aren't counted against the rate limit, nor gated. */
     override suspend fun pixels(url: String): Pixels? = try {
         val req = Request.Builder().url(url).header("User-Agent", userAgent).build()
-        val bytes = images.newCall(req).awaitBytes()
+        val bytes = if (allowed()) images.newCall(req).awaitBytes() else null
         bytes?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }?.let { bitmap ->
             val argb = IntArray(bitmap.width * bitmap.height)
             bitmap.getPixels(argb, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)

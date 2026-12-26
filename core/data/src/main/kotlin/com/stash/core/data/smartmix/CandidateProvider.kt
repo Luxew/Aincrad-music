@@ -10,7 +10,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Where a mix can get its ideas from. */
-enum class MixSource { LIBRARY, YOUTUBE_MUSIC, LISTENBRAINZ }
+enum class MixSource { LIBRARY, YOUTUBE_MUSIC, LISTENBRAINZ, MUSICBRAINZ }
 
 /** An artist a mix starts from, and how much it counts next to the others. [browseId]: its YouTube Music page, when known. */
 data class SeedArtist(val name: String, val weight: Double = 1.0, val browseId: String? = null)
