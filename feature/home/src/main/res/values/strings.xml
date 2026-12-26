@@ -47,6 +47,31 @@
     <string name="home_section_mood_decades">Mood &amp; decades</string>
     <string name="home_section_your_mixes">Your mixes</string>
     <string name="home_see_all">See all</string>
+
+    <!-- The mixes made on the phone: a row on Home, and My Taste on Status -->
+    <string name="home_section_smart_mixes">Mixes</string>
+    <string name="home_section_my_taste">What you like most</string>
+    <string name="home_smart_making">Making it…</string>
+    <string name="home_smart_discover_note">Songs you hardly know</string>
+    <string name="home_smart_taste_note">Your all-time songs</string>
+    <!-- %1$s is a range of days: "19 – 25 Dec" -->
+    <string name="home_smart_weekly_about">From what you played on %1$s, and what is near it.</string>
+    <string name="home_smart_discover_about">Songs you have hardly played, or never, by and near the artists you play most.</string>
+    <string name="home_smart_taste_about">Your favorites and what you have played most, over all your history. Nothing new.</string>
+    <!-- %1$s is a genre: "Shoegaze" -->
+    <string name="home_smart_genre_about">Songs tagged %1$s, or by artists who are.</string>
+    <!-- %1$s is a date and time -->
+    <string name="home_smart_made_at">Made on %1$s</string>
+    <string name="home_smart_made_on_phone_at">Made on %1$s, only from what was on the phone</string>
+    <string name="home_smart_play">Play</string>
+    <string name="home_smart_renew">Make a new one</string>
+    <string name="home_smart_earlier">Go back to the previous one</string>
+    <string name="home_smart_later">Go to the newer one</string>
+    <!-- Messages; %1$s is the mix's name -->
+    <string name="home_smart_made">%1$s is ready</string>
+    <string name="home_smart_not_made">Not enough music to make a new %1$s. The one you had stays.</string>
+    <string name="home_smart_changed">%1$s now plays the other list</string>
+    <string name="home_smart_gone">The songs of that %1$s are no longer here</string>
     <string name="home_action_search">Search</string>
 
     <!-- Mix & Playlist Action Sheet -->

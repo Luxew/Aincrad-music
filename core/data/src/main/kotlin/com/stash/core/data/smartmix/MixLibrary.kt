@@ -115,6 +115,9 @@ class LibraryShelf(
         broader.getOrPut(genre) { genreNames.filter { GenreNormalizer.isCoveredBy(it, genre) } }
     }
 
+    /** Every song once: the copies of one count as the best of them. */
+    val all: Collection<LibrarySong> get() = byKey.values
+
     /** The listener's own copy of a song, whatever it was found by. */
     fun find(artist: String, title: String): LibrarySong? = byKey[SongKey.of(artist, title)]
 
@@ -162,6 +165,19 @@ class LibraryShelf(
         relative(sums)
     }
 
+    /** The artists played and liked most, with how much next to the first, 0..1. */
+    fun favourites(limit: Int): List<Pair<String, Double>> = artistTaste.entries
+        .sortedWith(compareByDescending<Map.Entry<String, Double>> { it.value }.thenBy { it.key })
+        .mapNotNull { (key, taste) -> artists[key]?.let { it to taste } }
+        .take(limit)
+
+    /** The genres played, the most played first. */
+    fun genresPlayed(): List<String> =
+        genreTaste.entries.sortedWith(compareByDescending<Map.Entry<String, Double>> { it.value }.thenBy { it.key }).map { it.key }
+
+    /** The artists here known to be of [genre] ([GENRE_FITS]). */
+    fun artistsOf(genre: String): List<String> = artists.values.filter { (genresOf(it)[genre] ?: 0.0) >= GENRE_FITS }
+
     private val mostPlayed: Double by lazy { plays.values.maxOrNull() ?: 0.0 }
 
     private fun relative(sums: Map<String, Double>): Map<String, Double> {
@@ -186,6 +202,9 @@ class LibraryShelf(
     companion object {
         /** Two artists less alike than this aren't near: they share a stray tag. */
         const val MIN_LIKENESS = 0.5
+
+        /** A song or an artist carries a genre from this weight on: it is one of its main ones, or broader than its main one. */
+        const val GENRE_FITS = 0.45
 
         /** A liked song counts for its artist as this many plays of today. */
         private const val LIKE_AS_PLAYS = 1.0

@@ -1076,6 +1076,18 @@ interface PlaylistDao {
     @Query("UPDATE playlists SET art_url = :artUrl WHERE id = :playlistId AND art_url IS NOT :artUrl")
     suspend fun updateArtUrlIfChanged(playlistId: Long, artUrl: String)
 
+    /** The playlists of the mixes the app makes itself ([com.stash.core.data.smartmix.MixKey]), shown or not. */
+    @Query("SELECT * FROM playlists WHERE type = 'STASH_MIX' AND substr(source_id, 1, 10) = 'smart_mix_'")
+    suspend fun smartMixes(): List<PlaylistEntity>
+
+    /** The ones shown. */
+    @Query("SELECT * FROM playlists WHERE type = 'STASH_MIX' AND substr(source_id, 1, 10) = 'smart_mix_' AND is_active = 1")
+    fun observeSmartMixes(): Flow<List<PlaylistEntity>>
+
+    /** Shows or hides them all with the mixes' switch in Settings; one without songs stays hidden. */
+    @Query("UPDATE playlists SET is_active = (:active AND track_count > 0) WHERE type = 'STASH_MIX' AND substr(source_id, 1, 10) = 'smart_mix_'")
+    suspend fun setActiveForSmartMixes(active: Boolean)
+
     /** Every Stash Mix playlist's id, for [refreshMixCover]. */
     @Query("SELECT id FROM playlists WHERE type = 'STASH_MIX'")
     suspend fun getStashMixPlaylistIds(): List<Long>

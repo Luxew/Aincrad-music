@@ -9,6 +9,9 @@ data class HeardSong(val artist: String, val title: String, val lastAt: Long)
 /** A skip, with how far into the song it came. */
 data class SkipRow(val artist: String, val title: String, val at: Long, val positionMs: Long)
 
+/** How many times a song was played between two moments. [videoId]: the video it plays from, when it has one. */
+data class SongPlays(val artist: String, val title: String, val videoId: String?, val plays: Int, val lastAt: Long)
+
 /** An artist the listener keeps in [playlists] of the same playlists as some other songs. */
 data class ArtistTogether(val artist: String, val playlists: Int)
 
@@ -31,6 +34,17 @@ interface RecsHistoryDao {
         """,
     )
     suspend fun heardSince(sinceMs: Long): List<HeardSong>
+
+    /** The songs played on this phone between two moments, both included, the most played first. */
+    @Query(
+        """
+        SELECT t.artist AS artist, t.title AS title, t.youtube_id AS videoId, COUNT(*) AS plays, MAX(e.started_at) AS lastAt
+        FROM listening_events e JOIN tracks t ON t.id = e.track_id
+        WHERE e.started_at BETWEEN :fromMs AND :toMs AND e.origin_device IS NULL
+        GROUP BY t.canonical_artist, t.canonical_title ORDER BY plays DESC, lastAt DESC
+        """,
+    )
+    suspend fun playsBetween(fromMs: Long, toMs: Long): List<SongPlays>
 
     @Query(
         """

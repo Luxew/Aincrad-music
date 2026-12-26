@@ -50,12 +50,14 @@ fun MixBrowseScreen(
         MixRail.RADIOS -> uiState.radios
         MixRail.MOOD_DECADES -> uiState.moodDecades
         MixRail.YOUR_MIXES -> uiState.yourMixes
+        MixRail.SMART_MIXES -> emptyList() // No "See all" leads here: Home's section shows them all
     }
     val title = when (rail) {
         MixRail.MADE_FOR_YOU -> stringResource(R.string.home_section_made_for_you)
         MixRail.RADIOS -> stringResource(R.string.home_section_radios)
         MixRail.MOOD_DECADES -> stringResource(R.string.home_section_mood_decades)
         MixRail.YOUR_MIXES -> stringResource(R.string.home_section_your_mixes)
+        MixRail.SMART_MIXES -> stringResource(R.string.home_section_smart_mixes)
     }
 
     Scaffold(

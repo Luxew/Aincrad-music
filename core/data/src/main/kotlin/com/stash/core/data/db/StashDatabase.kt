@@ -132,8 +132,10 @@ import kotlinx.serialization.json.Json
         com.stash.core.data.db.entity.PhoneCopyEntity::class,
         com.stash.core.data.db.entity.PhonePlaylistEntity::class,
         com.stash.core.data.db.entity.SongIdentityEntity::class,
+        com.stash.core.data.db.entity.MixRunEntity::class,
+        com.stash.core.data.db.entity.MixRunSongEntity::class,
     ],
-    version = 87,
+    version = 88,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -222,6 +224,8 @@ abstract class StashDatabase : RoomDatabase() {
     abstract fun phoneCopyDao(): com.stash.core.data.db.dao.PhoneCopyDao
 
     abstract fun songIdentityDao(): com.stash.core.data.db.dao.SongIdentityDao
+
+    abstract fun mixRunDao(): com.stash.core.data.db.dao.MixRunDao
 
     companion object {
         const val DATABASE_NAME = "stash.db"
@@ -2210,6 +2214,25 @@ abstract class StashDatabase : RoomDatabase() {
             }
         }
 
+        /** v87 -> v88 (phase 4.2, 2026-12-25): the mixes kept on the phone, each making with its songs. */
+        val MIGRATION_87_88 = object : Migration(87, 88) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `mix_runs` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `mix` TEXT NOT NULL, " +
+                        "`made_at` INTEGER NOT NULL, `dice` INTEGER NOT NULL, `params` TEXT NOT NULL, `shown` INTEGER NOT NULL)",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_mix_runs_mix` ON `mix_runs` (`mix`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `mix_run_songs` (`run_id` INTEGER NOT NULL, `position` INTEGER NOT NULL, " +
+                        "`chosen` INTEGER NOT NULL, `track_id` INTEGER, `artist` TEXT NOT NULL, `title` TEXT NOT NULL, `video_id` TEXT, " +
+                        "`score` REAL NOT NULL, `reason` TEXT NOT NULL, `brought` INTEGER NOT NULL, PRIMARY KEY(`run_id`, `position`), " +
+                        "FOREIGN KEY(`run_id`) REFERENCES `mix_runs`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+                        "FOREIGN KEY(`track_id`) REFERENCES `tracks`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_mix_run_songs_track_id` ON `mix_run_songs` (`track_id`)")
+            }
+        }
+
         /** Edit order tables start empty, so existing playlists retain their native order. */
         val MIGRATION_73_74 = object : Migration(73, 74) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -2387,6 +2410,7 @@ abstract class StashDatabase : RoomDatabase() {
                 MIGRATION_84_85,
                 MIGRATION_85_86,
                 MIGRATION_86_87,
+                MIGRATION_87_88,
             )
         }
     }

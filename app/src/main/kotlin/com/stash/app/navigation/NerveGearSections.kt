@@ -70,8 +70,8 @@ private fun SectionRows(rows: List<@Composable () -> Unit>) {
 }
 
 /**
- * Status: who you are as a listener. History and Your listening are always here; the record and Home's listening
- * cards follow, each showing nothing until it has something real to show.
+ * Status: who you are as a listener. History and Your listening are always here; My Taste, the record and Home's
+ * listening cards follow, each showing nothing until it has something real to show.
  */
 @Composable
 fun StatusSectionScreen(
@@ -79,6 +79,7 @@ fun StatusSectionScreen(
     onOpenStats: () -> Unit,
     yourRecordSection: @Composable () -> Unit,
     yourListeningSection: @Composable () -> Unit,
+    myTasteSection: @Composable () -> Unit,
     recordMixesSection: @Composable () -> Unit,
 ) {
     SectionPage(TopLevelDestination.STATUS) {
@@ -103,6 +104,7 @@ fun StatusSectionScreen(
             ),
         )
         yourListeningSection()
+        myTasteSection()
         yourRecordSection()
         recordMixesSection()
     }

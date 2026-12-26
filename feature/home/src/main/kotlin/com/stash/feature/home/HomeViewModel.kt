@@ -343,7 +343,8 @@ class HomeViewModel @Inject constructor(
                     }
                     yourMixes += p.toHomeMix(state)
                 }
-                null -> Unit
+                // Their own section reads them itself (SmartMixesSection)
+                MixRail.SMART_MIXES, null -> Unit
             }
         }
 

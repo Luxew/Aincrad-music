@@ -142,7 +142,7 @@ class SmartRadioEngineTest {
             override suspend fun depth() = depth
             override suspend fun setDepth(depth: RadioDepth) { this@SmartRadioEngineTest.depth = depth }
         }
-        return SmartRadioEngine(library, providers.toSet(), families, freshness, skips, blocklist, depthPreference, playable).also { it.today = { day } }
+        return SmartRadioEngine(library, providers.toSet(), families, freshness, MixLimits(skips, blocklist), depthPreference, playable).also { it.today = { day } }
     }
 
     private suspend fun SmartRadioEngine.first(count: Int, seed: RadioSeed): List<Track> {
