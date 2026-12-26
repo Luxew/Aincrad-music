@@ -134,8 +134,9 @@ import kotlinx.serialization.json.Json
         com.stash.core.data.db.entity.SongIdentityEntity::class,
         com.stash.core.data.db.entity.MixRunEntity::class,
         com.stash.core.data.db.entity.MixRunSongEntity::class,
+        com.stash.core.data.db.entity.MixTasteEntity::class,
     ],
-    version = 88,
+    version = 89,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -226,6 +227,8 @@ abstract class StashDatabase : RoomDatabase() {
     abstract fun songIdentityDao(): com.stash.core.data.db.dao.SongIdentityDao
 
     abstract fun mixRunDao(): com.stash.core.data.db.dao.MixRunDao
+
+    abstract fun mixTasteDao(): com.stash.core.data.db.dao.MixTasteDao
 
     companion object {
         const val DATABASE_NAME = "stash.db"
@@ -2233,6 +2236,17 @@ abstract class StashDatabase : RoomDatabase() {
             }
         }
 
+        /** v88 -> v89 (phase 4.3): what the listener asked of the mixes, and the songs of a making that can't play here. */
+        val MIGRATION_88_89 = object : Migration(88, 89) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `mix_run_songs` ADD COLUMN `suggested` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `mix_tastes` (`kind` TEXT NOT NULL, `about` TEXT NOT NULL, `name` TEXT NOT NULL, " +
+                        "`artist` TEXT, `never` INTEGER NOT NULL, `said_at` INTEGER NOT NULL, PRIMARY KEY(`kind`, `about`))",
+                )
+            }
+        }
+
         /** Edit order tables start empty, so existing playlists retain their native order. */
         val MIGRATION_73_74 = object : Migration(73, 74) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -2411,6 +2425,7 @@ abstract class StashDatabase : RoomDatabase() {
                 MIGRATION_85_86,
                 MIGRATION_86_87,
                 MIGRATION_87_88,
+                MIGRATION_88_89,
             )
         }
     }

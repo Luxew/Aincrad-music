@@ -6,6 +6,8 @@ import com.google.common.truth.Truth.assertThat
 import com.stash.core.data.db.StashDatabase
 import com.stash.core.data.db.entity.TrackEntity
 import com.stash.core.data.prefs.StashMixPreference
+import com.stash.core.data.recs.ArtistKey
+import com.stash.core.data.recs.SongKey
 import com.stash.core.data.repository.MusicRepository
 import com.stash.core.model.PlaylistType
 import com.stash.core.model.Track
@@ -33,6 +35,7 @@ class MixRepositoryTest {
     private val builder = mockk<SmartMixBuilder>()
     private val music = mockk<MusicRepository>()
     private val playable = mockk<PlayableNow>()
+    private val limits = mockk<MixLimits>()
     private val enabled = mockk<StashMixPreference>()
 
     private var today = LocalDate.of(2026, 12, 23) // a Wednesday
@@ -61,7 +64,7 @@ class MixRepositoryTest {
             .allowMainThreadQueries().build()
         (1L..6L).forEach { db.trackDao().insert(TrackEntity(id = it, title = "Song $it", artist = "Artist $it", isStreamable = true)) }
         coEvery { builder.make(any(), any(), any()) } answers {
-            next(firstArg())?.let { BuiltMix(MixParams(seeds = listOf("Artist 1"), onPhone = thirdArg()), it.map(::candidate), listOf(candidate("Spare"))) }
+            next(firstArg())?.let { BuiltMix(MixParams(seeds = listOf("Artist 1"), onPhone = thirdArg()), it.map(::candidate), listOf(candidate("Spare")), listOf(candidate("Idea"))) }
         }
         coEvery { builder.genres(any()) } answers { genres }
         coEvery { music.ensureTrackPersisted(any()) } coAnswers {
@@ -72,8 +75,17 @@ class MixRepositoryTest {
         coEvery { playable.onPhoneOnly() } answers { onPhone }
         coEvery { playable.streams() } answers { streams }
         coEvery { enabled.current() } answers { on }
+        // What the listener says, as MixLimits reads it, without the skips and the blocklist.
+        coEvery { limits.read() } coAnswers {
+            val said = db.mixTasteDao().all().mapNotNull(MixTaste::of)
+            Barred(
+                songKeys = said.filterIsInstance<MixTaste.NotSong>().map { SongKey.of(it.artist, it.title) }.toSet(),
+                videoIds = emptySet(),
+                artists = said.filterIsInstance<MixTaste.NotArtist>().map { ArtistKey.of(it.name) }.toSet(),
+            )
+        }
         var dice = 100L
-        repo = MixRepository(builder, db.mixRunDao(), db.playlistDao(), db.trackDao(), music, playable, enabled).also {
+        repo = MixRepository(builder, db.mixRunDao(), db.mixTasteDao(), limits, db.playlistDao(), db.trackDao(), music, playable, enabled).also {
             it.now = { today.atTime(12, 0).toInstant(ZoneOffset.UTC).toEpochMilli() }
             it.zone = { ZoneOffset.UTC }
             it.roll = { dice++ }
@@ -98,8 +110,9 @@ class MixRepositoryTest {
         // The making has its songs in order with their reasons, then what it left out.
         val songs = db.mixRunDao().songsOf(db.mixRunDao().runsOf("weekly").single().id)
         assertThat(songs.map { it.title to it.chosen })
-            .containsExactly("Song 1" to true, "Song 2" to true, "New WEEKLY" to true, "Spare" to false).inOrder()
-        assertThat(songs.map { it.brought }).containsExactly(false, false, true, false).inOrder()
+            .containsExactly("Song 1" to true, "Song 2" to true, "New WEEKLY" to true, "Spare" to false, "Idea" to false).inOrder()
+        assertThat(songs.map { it.brought }).containsExactly(false, false, true, false, false).inOrder()
+        assertThat(songs.filter { it.suggested }.map { it.title to it.trackId }).containsExactly("Idea" to null)
         assertThat(songs.first().reason).contains("near_artist")
     }
 
@@ -204,6 +217,44 @@ class MixRepositoryTest {
         repo.remakeAll()
         assertThat(names()).containsExactly("Weekly Mix", "Discover Mix", "My Taste", "Dub Mix").inOrder()
         assertThat(db.mixRunDao().runsOf("genre:shoegaze")).isEmpty()
+    }
+
+    @Test fun `the page of a mix says why each song is in it, and what couldn't be`() = runTest {
+        repo.renewDue()
+        val said = repo.observeSongs(weekly).first()
+        assertThat(said.reasons).hasSize(3)
+        assertThat(said.reasons[1L]).isEqualTo(MixReason.NearArtist(listOf("Artist 1")))
+        assertThat(said.ideas).containsExactly(MixIdea("Idea", "Someone", MixReason.NearArtist(listOf("Artist 1"))))
+        repo.say(MixTaste.NotSong("Idea", "Someone"))
+        assertThat(repo.observeSongs(weekly).first().ideas).isEmpty()
+    }
+
+    @Test fun `a song said no to leaves every mix at once, and the library keeps it`() = runTest {
+        repo.renewDue()
+        repo.say(MixTaste.NotSong("Song 1", "Artist 1"))
+        assertThat(titles(weekly)).containsExactly("Song 2", "New WEEKLY").inOrder()
+        assertThat(titles(discover)).containsExactly("Song 2", "New DISCOVER").inOrder()
+        assertThat(db.trackDao().getById(1)).isNotNull()
+        assertThat(repo.tastes.first()).containsExactly(MixTaste.NotSong("Song 1", "Artist 1"))
+    }
+
+    @Test fun `an artist not to recommend leaves them too, and doesn't come back with an earlier making`() = runTest {
+        repo.renewDue()
+        next = { listOf(3L, 4L) }
+        repo.renew(weekly)
+        repo.say(MixTaste.NotArtist("Artist 2"))
+        assertThat(titles(weekly)).containsExactly("Song 3", "Song 4").inOrder()
+        assertThat(titles(discover)).containsExactly("Song 1", "New DISCOVER").inOrder()
+        assertThat(repo.showOther(weekly)).isTrue()
+        assertThat(titles(weekly)).containsExactly("Song 1", "New WEEKLY").inOrder()
+    }
+
+    @Test fun `less changes nothing until the next making, and what was said can be taken back`() = runTest {
+        repo.renewDue()
+        repo.say(MixTaste.LessArtist("Artist 1"))
+        assertThat(titles(weekly)).hasSize(3)
+        repo.unsay(MixTaste.LessArtist("Artist 1"))
+        assertThat(repo.tastes.first()).isEmpty()
     }
 
     @Test fun `switched off, none is made, and clearing history leaves none`() = runTest {

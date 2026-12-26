@@ -145,6 +145,7 @@ internal fun settingsSearchIndex(s: (Int) -> String): List<SettingsSearchEntry> 
         SettingsSearchEntry(s(R.string.settings_phone_format_title), SettingsPage.LIBRARY, listOf("mp3", "320", "convert", "original", "opus", "flac", "car", "formato", "convertir", "coche"), key = SettingsKey.SAVE_TO_PHONE_FORMAT),
         SettingsSearchEntry(s(R.string.settings_send_computer_title), SettingsPage.LIBRARY, listOf("transfer", "usb", "pc", "desktop", "copy", "file transfer", "stash for desktop"), key = SettingsKey.SEND_TO_COMPUTER),
         SettingsSearchEntry(s(R.string.settings_download_recommendations_title), SettingsPage.LIBRARY, listOf("run recommendations when", "wifi", "charging", "any network", "downloads"), key = SettingsKey.DOWNLOAD_RECOMMENDATIONS),
+        SettingsSearchEntry(s(R.string.settings_mix_tastes_title), SettingsPage.LIBRARY, listOf("not interested", "artist", "genre", "radio"), key = SettingsKey.MIX_TASTES),
         SettingsSearchEntry(s(R.string.settings_stash_mixes_title), SettingsPage.LIBRARY, listOf("daily discover", "deep cuts", "first listen"), key = SettingsKey.STASH_MIXES),
         SettingsSearchEntry(s(R.string.settings_qobuz_discovery_title), SettingsPage.LIBRARY, listOf("new releases", "qobuz playlists", "top albums"), key = SettingsKey.QOBUZ_DISCOVERY),
         SettingsSearchEntry(s(R.string.settings_library_health_title), SettingsPage.LIBRARY, listOf("duplicates", "missing", "flac upgrade"), key = SettingsKey.LIBRARY_HEALTH),

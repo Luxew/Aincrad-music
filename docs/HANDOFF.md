@@ -1,5 +1,28 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 25 de diciembre de 2026 · `feat/smart-mix-controles`: controles y porqué, fase 4.3 (Claude Code)
+
+- La 4.2 se fusionó en `feat/foundation` en `81a69ef` (PR #77), con la ejecución 98 en verde.
+
+### Cambios
+
+- **Room 88 → 89**: la tabla `mix_tastes`, con lo que el usuario ha pedido de una canción, un artista o un género, y una columna en `mix_run_songs` para las canciones de «Descubrimiento».
+- **`MixTaste`** y **`MixLimits`**: lo que no debe salir y lo que debe salir menos. Lo leen las radios y las mezclas.
+- **Controles**, en el menú de cualquier canción: no me interesa, no recomendar este artista, menos de este artista y menos de este género.
+  - «No» quita la canción de las mezclas que se ven en el momento. «Menos» se nota desde la siguiente vez que se hacen.
+  - Un artista que no quieres que se recomiende sigue sonando si empiezas una radio de él.
+  - La lista está en Ajustes › «Lo que no quieres en las mezclas».
+- **Pantalla de una mezcla**: cada canción con su motivo y, debajo, «Descubrimiento». Si de una canción no se sabe por qué está, no se dice nada.
+- **Familiar, equilibrada o variada** (`MixLeaning`): cuántas canciones de la mezcla son tuyas. En Weekly Mix, el 85, 60 o 35 %; en Discover Mix, el 50, 30 o 10 %; en Genre Mix, el 95, 75 o 50 %.
+
+### Comprobado
+
+- Aquí compilan todos los módulos que cambian menos `app`, y pasan las 118 pruebas de Explore y las 40 de Ajustes que toca. Las de `core:data` y las del resto de módulos las pasa la CI del PR.
+
+### Sin comprobar
+
+- Las pantallas nuevas no se han visto en un teléfono.
+
 ## 25 de diciembre de 2026 · `feat/smart-mix-mezclas`: mezclas guardadas, fase 4.2 (Claude Code)
 
 - La 4.1 se fusionó en `feat/foundation` en `d065f07` (PR #76), con la ejecución 95 en verde.

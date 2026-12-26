@@ -28,7 +28,8 @@ import javax.inject.Singleton
  * says who it is. An artist is asked for by the MusicBrainz id the library's songs were placed with; without one, or with
  * two artists of one name, it isn't asked: a name alone could be anyone's. Nothing else is sent.
  *
- * It names recordings by id alone, so only its artists are used: their songs come from the library and YouTube Music.
+ * It can't play anything: the songs of its artists come from the library and YouTube Music. For an artist neither has, the
+ * songs its listeners play most are ideas to show ([namedSongsBy]).
  */
 @Singleton
 class ListenBrainzCandidates @Inject constructor(
@@ -65,7 +66,23 @@ class ListenBrainzCandidates @Inject constructor(
         return byArtist.entries.mapNotNull { (id, recordings) ->
             val first = (recordings as? JsonArray)?.firstOrNull() as? JsonObject ?: return@mapNotNull null
             if (id == seedId || first.text("similar_artist_mbid") == seedId) return@mapNotNull null
-            first.text("similar_artist_name")?.takeIf { it.isNotBlank() }?.let { RelatedArtist(it, CLOSENESS) }
+            first.text("similar_artist_name")?.takeIf { it.isNotBlank() }?.let { RelatedArtist(it, CLOSENESS, mbid = id) }
+        }
+    }
+
+    override suspend fun namedSongsBy(artist: RelatedArtist): List<FoundSong> {
+        val mbid = artist.mbid ?: return emptyList()
+        val url = root.newBuilder().addPathSegments("1/popularity/top-recordings-for-artist").addPathSegment(mbid).build()
+        val answer = http.get(url.toString(), TIMEOUT_MS) as? SourceReply.Answer ?: return emptyList()
+        val list = if (answer.ok) runCatching { Json.parseToJsonElement(answer.body) }.getOrNull() as? JsonArray else null
+        return list.orEmpty().take(MAX_SONGS).mapNotNull { it as? JsonObject }.mapNotNull { song ->
+            val title = song.text("recording_name")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            FoundSong(
+                artist = song.text("artist_name")?.takeIf { it.isNotBlank() } ?: artist.name,
+                title = title,
+                album = song.text("release_name").orEmpty(),
+                durationMs = song.text("length")?.toLongOrNull() ?: 0L,
+            )
         }
     }
 
@@ -83,6 +100,7 @@ class ListenBrainzCandidates @Inject constructor(
         const val MIN_INTERVAL_MS = 1_100L
         const val TIMEOUT_MS = 5_000L
         const val MAX_ARTISTS = 30
+        const val MAX_SONGS = 5
         const val CLOSENESS = 0.6
         const val DAY_S = 24L * 60 * 60
         val KEPT = SourceFreshness(foundS = 7 * DAY_S, missingS = DAY_S)

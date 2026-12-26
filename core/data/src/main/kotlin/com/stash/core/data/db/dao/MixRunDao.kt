@@ -25,6 +25,10 @@ interface MixRunDao {
     @Query("SELECT * FROM mix_run_songs WHERE run_id = :runId ORDER BY position")
     suspend fun songsOf(runId: Long): List<MixRunSongEntity>
 
+    /** The songs of the making a mix shows, as [songsOf]. */
+    @Query("SELECT s.* FROM mix_run_songs s JOIN mix_runs r ON r.id = s.run_id WHERE r.mix = :mix AND r.shown = 1 ORDER BY s.position")
+    fun observeShown(mix: String): Flow<List<MixRunSongEntity>>
+
     /** Which of these rows were written for a making that is kept. */
     @Query("SELECT DISTINCT track_id FROM mix_run_songs WHERE brought = 1 AND track_id IN (:trackIds)")
     suspend fun broughtAmong(trackIds: List<Long>): List<Long>

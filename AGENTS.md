@@ -187,13 +187,18 @@ Resumen de dónde está el proyecto; el plan y el orden están en docs/ROADMAP.m
     - en modo Descarga, o sin red, la radio sale de las canciones que hay en el teléfono. Antes no arrancaba;
     - ListenBrainz recibe solo ids públicos de MusicBrainz, sin cuenta y nunca el historial. No contesta desde el equipo de desarrollo: solo se ha probado con respuestas simuladas;
     - la cola automática no usa todavía la radio del teléfono, y ListenBrainz no tiene interruptor propio hasta la 4.4.
-  - **4.2** (`feat/smart-mix-mezclas`). Weekly Mix, Discover Mix, My Taste y una mezcla por cada uno de tus tres géneros más oídos:
+  - **4.2** (`feat/smart-mix-mezclas`, PR #77, ejecución 98 en verde, fusionada en `81a69ef`). Weekly Mix, Discover Mix, My Taste y una mezcla por cada uno de tus tres géneros más oídos:
     - se hacen en el teléfono (`SmartMixBuilder`) y salen también con todas las fuentes caídas, solo con la biblioteca;
     - `MixRepository` guarda cada una con su fecha, su semilla, de qué se hizo y sus canciones (Room 87 → 88). La que se ve es una playlist, así que suena, se encola y se abre como cualquier otra;
     - al regenerar una mezcla se puede volver a la anterior. Se guardan las cinco últimas;
     - `SmartMixWorker` las revisa una vez al día: Discover Mix cambia cada día y las demás, cada lunes;
     - están en Explore, en el hueco de «Made for you», y My Taste también en Status;
     - el interruptor de mezclas de Ajustes las quita y las vuelve a hacer. Tus canciones y tus «me gusta» no se tocan.
+  - **4.3** (`feat/smart-mix-controles`). Los controles y el porqué:
+    - en el menú de cualquier canción, «Menos de esto en las mezclas»: no me interesa, no recomendar este artista, menos de este artista o menos de su género;
+    - Ajustes › «Lo que no quieres en las mezclas» tiene la lista completa, y cada cosa se deshace desde ahí. Solo cambia mezclas y radios: la biblioteca, las playlists y la búsqueda siguen igual (Room 88 → 89);
+    - cada mezcla tiene una pantalla con sus canciones, por qué está cada una y «Descubrimiento», con lo que se quedó cerca y no suena;
+    - «Familiar», «Equilibrada» o «Variada» decide cuánto sale de tu biblioteca.
 - **`v0.1.4-debug` publicada (23 de diciembre), autorizada por el propietario para probar los bloques C y D.**
   - El PR #56 (`chore/prerelease-0.1.4`, ejecución 81 en verde) subió la versión a 0.1.4 (código 165) y se fusionó en `feat/foundation` en `b9d545c`. El PR #57 lo llevó a `main` en `e163c7c` (ejecución 82 en verde).
   - La [ejecución 6](https://github.com/Luxew/Aincrad-music/actions/runs/51501130149) de «Debug pre-release» publicó la [pre-release](https://github.com/Luxew/Aincrad-music/releases/tag/v0.1.4-debug) con el APK de la [ejecución 82](https://github.com/Luxew/Aincrad-music/actions/runs/51497994081):

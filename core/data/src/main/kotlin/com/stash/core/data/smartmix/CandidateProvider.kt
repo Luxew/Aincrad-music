@@ -18,8 +18,11 @@ data class SeedArtist(val name: String, val weight: Double = 1.0, val browseId: 
 /** A song a mix starts from. */
 data class SeedSong(val title: String, val artist: String, val videoId: String? = null)
 
-/** An artist near a seed. [closeness] is 0..1; [browseId] saves looking its YouTube Music page up again. */
-data class RelatedArtist(val name: String, val closeness: Double, val browseId: String? = null)
+/**
+ * An artist near a seed. [closeness] is 0..1; [browseId] saves looking its YouTube Music page up again, and [mbid] is its
+ * id on MusicBrainz, when the source said.
+ */
+data class RelatedArtist(val name: String, val closeness: Double, val browseId: String? = null, val mbid: String? = null)
 
 /**
  * A song a source named. It can play when it is in the library ([track]) or has a video ([videoId]).
@@ -79,6 +82,9 @@ interface CandidateProvider {
 
     /** Songs by [artist], the best known first. */
     suspend fun songsBy(artist: RelatedArtist): List<FoundSong> = emptyList()
+
+    /** Songs by [artist] this source can only name, the best known first: ideas, when no one else has them. */
+    suspend fun namedSongsBy(artist: RelatedArtist): List<FoundSong> = emptyList()
 
     /** [song] itself as something that can play, or null. */
     suspend fun find(song: SeedSong): FoundSong? = null
