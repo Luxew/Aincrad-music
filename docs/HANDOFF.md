@@ -25,6 +25,10 @@
 ### Comprobado
 
 - Aquí compilan todos los módulos que cambian menos `app`, y pasan 895 pruebas: 357 de `core:data`, 430 de Ajustes, 74 de Tu registro y 34 de Buscar. El resto lo pasa la CI del PR.
+- La ejecución 100 falló en `unit` por una sola prueba, `HomeViewModelTest`, que no depende de este cambio:
+  - `HomeViewModel` cuenta los «me gusta» en `Dispatchers.Default`. Si una prueba acababa con ese hilo ocupado, volvía a un `Main` que ya no existía y el error caía en la prueba siguiente.
+  - Ahora cada prueba cierra sus ViewModels y los espera. Con un hilo lento a propósito, fallaban 20 de 40 rondas; con el arreglo, ninguna.
+  - Las pruebas de `LibraryViewModel` también trabajan en `Dispatchers.Default` sin cerrarlo. No han fallado; si pasa, el arreglo es el mismo.
 
 ### Sin comprobar
 
