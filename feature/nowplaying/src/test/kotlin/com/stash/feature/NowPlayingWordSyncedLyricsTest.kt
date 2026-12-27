@@ -11,6 +11,7 @@ import com.stash.core.data.social.LikeCoordinator
 import com.stash.core.media.PlayerRepository
 import com.stash.core.model.PlayerState
 import com.stash.core.model.Track
+import com.stash.core.ui.util.uiText
 import com.stash.data.lyrics.LyricsRepository
 import com.stash.data.lyrics.TtmlUpgradeResult
 import com.stash.data.lyrics.sidecar.LyricsSidecarWriter
@@ -81,8 +82,8 @@ class NowPlayingWordSyncedLyricsTest {
             coVerify(exactly = 1) { lyricsRepository.upgradeToTtml(42L, moveCursor = false, interactive = true, sources = com.stash.data.lyrics.TtmlUpgradeSources.APPLE_THEN_ON_DEMAND) }
 
             release.complete(TtmlUpgradeResult.UPGRADED)
-            assertEquals("Looking for word-synced lyrics\u2026", awaitItem())
-            assertEquals("Word-synced lyrics added.", awaitItem())
+            assertEquals(uiText(R.string.np_msg_words_looking), awaitItem())
+            assertEquals(uiText(R.string.np_msg_lyrics_sentence, uiText(R.string.np_msg_words_added)), awaitItem())
             assertEquals(null, viewModel.upgradingLyricsTrackId.first { it == null })
             cancelAndIgnoreRemainingEvents()
         }
@@ -110,27 +111,21 @@ class NowPlayingWordSyncedLyricsTest {
             coVerify(exactly = 0) { lyricsRepository.get(84L) }
 
             release.complete(TtmlUpgradeResult.UPGRADED)
-            assertEquals("Looking for word-synced lyrics\u2026", awaitItem())
-            assertEquals("Word-synced lyrics added for 'Song A'.", awaitItem())
+            assertEquals(uiText(R.string.np_msg_words_looking), awaitItem())
+            assertEquals(uiText(R.string.np_msg_lyrics_sentence_for, uiText(R.string.np_msg_words_added), "Song A"), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
     }
 
     @Test fun `each repository result maps to its message`() = runTest(dispatcher) {
-        expectResult(TtmlUpgradeResult.UPGRADED, "Word-synced lyrics added.")
-        expectResult(TtmlUpgradeResult.NO_TTML, "No word-synced lyrics available for this song.")
-        expectResult(TtmlUpgradeResult.NOT_READY, "Word-synced lyrics aren't ready yet. Try again in a minute.")
-        expectResult(
-            TtmlUpgradeResult.PAUSED,
-            "Word-synced lyrics are paused for a few minutes after repeated timeouts.",
-        )
-        expectResult(TtmlUpgradeResult.RATE_LIMITED, "Word-synced lyrics are rate-limiting, try again later.")
-        expectResult(TtmlUpgradeResult.FAILED, "Couldn't reach the word-synced lyrics services.")
-        expectResult(
-            TtmlUpgradeResult.UNCONFIRMED_MISS,
-            "A word-synced lyrics service didn't respond, and the others have none for this song.",
-        )
-        expectResult(TtmlUpgradeResult.SKIPPED, "Nothing to upgrade for this song.")
+        expectResult(TtmlUpgradeResult.UPGRADED, R.string.np_msg_words_added)
+        expectResult(TtmlUpgradeResult.NO_TTML, R.string.np_msg_words_none)
+        expectResult(TtmlUpgradeResult.NOT_READY, R.string.np_msg_words_not_ready)
+        expectResult(TtmlUpgradeResult.PAUSED, R.string.np_msg_words_paused)
+        expectResult(TtmlUpgradeResult.RATE_LIMITED, R.string.np_msg_words_rate_limited)
+        expectResult(TtmlUpgradeResult.FAILED, R.string.np_msg_words_unreachable)
+        expectResult(TtmlUpgradeResult.UNCONFIRMED_MISS, R.string.np_msg_words_unconfirmed)
+        expectResult(TtmlUpgradeResult.SKIPPED, R.string.np_msg_words_nothing_to_do)
     }
 
     @Test fun `no row and a stamped miss says no lyrics found`() = runTest(dispatcher) {
@@ -140,8 +135,8 @@ class NowPlayingWordSyncedLyricsTest {
 
         viewModel.userMessages.test {
             viewModel.getWordSyncedLyricsForCurrentTrack()
-            assertEquals("Looking for word-synced lyrics\u2026", awaitItem())
-            assertEquals("No lyrics found for this song.", awaitItem())
+            assertEquals(uiText(R.string.np_msg_words_looking), awaitItem())
+            assertEquals(uiText(R.string.np_msg_lyrics_sentence, uiText(R.string.np_msg_lyrics_none)), awaitItem())
             coVerify(exactly = 0) { lyricsRepository.upgradeToTtml(any(), any(), any(), any()) }
             cancelAndIgnoreRemainingEvents()
         }
@@ -154,8 +149,8 @@ class NowPlayingWordSyncedLyricsTest {
 
         viewModel.userMessages.test {
             viewModel.getWordSyncedLyricsForCurrentTrack()
-            assertEquals("Looking for word-synced lyrics\u2026", awaitItem())
-            assertEquals("Lyrics aren't loaded yet, try again from the lyrics view.", awaitItem())
+            assertEquals(uiText(R.string.np_msg_words_looking), awaitItem())
+            assertEquals(uiText(R.string.np_msg_lyrics_sentence, uiText(R.string.np_msg_lyrics_not_loaded)), awaitItem())
             coVerify(exactly = 0) { lyricsRepository.upgradeToTtml(any(), any(), any(), any()) }
             cancelAndIgnoreRemainingEvents()
         }
@@ -168,8 +163,8 @@ class NowPlayingWordSyncedLyricsTest {
 
         viewModel.userMessages.test {
             viewModel.getWordSyncedLyricsForCurrentTrack()
-            assertEquals("Looking for word-synced lyrics\u2026", awaitItem())
-            assertEquals("Couldn't get word-synced lyrics.", awaitItem())
+            assertEquals(uiText(R.string.np_msg_words_looking), awaitItem())
+            assertEquals(uiText(R.string.np_msg_words_error), awaitItem())
             assertEquals(null, viewModel.upgradingLyricsTrackId.first { it == null })
             cancelAndIgnoreRemainingEvents()
         }
@@ -188,7 +183,7 @@ class NowPlayingWordSyncedLyricsTest {
             viewModel.getWordSyncedLyricsForCurrentTrack()
             entered.await()
             assertEquals(null, viewModel.upgradingLyricsTrackId.first { it == null })
-            assertEquals("Looking for word-synced lyrics\u2026", awaitItem())
+            assertEquals(uiText(R.string.np_msg_words_looking), awaitItem())
             expectNoEvents()
             cancelAndIgnoreRemainingEvents()
         }
@@ -218,14 +213,14 @@ class NowPlayingWordSyncedLyricsTest {
     // -- helpers --
 
     /** Runs one tap with [result] from the repository and checks the final toast. */
-    private suspend fun TestScope.expectResult(result: TtmlUpgradeResult, message: String) {
+    private suspend fun TestScope.expectResult(result: TtmlUpgradeResult, message: Int) {
         coEvery { lyricsRepository.get(42L) } returns storedLyrics()
         coEvery { lyricsRepository.upgradeToTtml(42L, any(), any(), any()) } returns result
         val viewModel = viewModelWithStoredTrack()
         viewModel.userMessages.test {
             viewModel.getWordSyncedLyricsForCurrentTrack()
-            assertEquals("Looking for word-synced lyrics\u2026", awaitItem())
-            assertEquals(message, awaitItem())
+            assertEquals(uiText(R.string.np_msg_words_looking), awaitItem())
+            assertEquals(uiText(R.string.np_msg_lyrics_sentence, uiText(message)), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
     }

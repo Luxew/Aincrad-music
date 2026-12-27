@@ -52,8 +52,10 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import com.stash.core.ui.theme.SpaceGrotesk
 import com.stash.data.lyrics.parser.LrcLine
+import com.stash.feature.nowplaying.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.abs
@@ -209,6 +211,7 @@ internal fun InstrumentalBreakNotes(
     alignment: Alignment.Horizontal = Alignment.Start,
 ) {
     val still = rememberNpLoopsStill()
+    val description = stringResource(R.string.np_lyrics_break)
     // Only a live, moving row runs a transition: a song's other breaks cost nothing per frame.
     val breath: State<Float>? = if (live && !still) {
         rememberInfiniteTransition(label = "break-breath").animateFloat(
@@ -221,7 +224,7 @@ internal fun InstrumentalBreakNotes(
         null
     }
     Row(
-        modifier = modifier.clearAndSetSemantics { contentDescription = INSTRUMENTAL_BREAK_DESCRIPTION },
+        modifier = modifier.clearAndSetSemantics { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(spacing, alignment),
     ) {
         for (note in 0 until BREAK_NOTES) {

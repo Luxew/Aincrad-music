@@ -84,7 +84,7 @@ internal fun SleepTimerButton(
     val remaining = rememberSleepTimerRemainingMs(state)
     val caption = when (state) {
         is SleepTimerController.State.Countdown -> sleepTimerBadge(remaining ?: 0L)
-        SleepTimerController.State.EndOfTrack -> "End"
+        SleepTimerController.State.EndOfTrack -> stringResource(R.string.np_sleep_badge_end)
         SleepTimerController.State.Off -> null
     }
     val description = when (state) {

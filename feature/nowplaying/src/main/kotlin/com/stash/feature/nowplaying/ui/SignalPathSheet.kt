@@ -162,7 +162,7 @@ fun SignalPathSheet(
                 .padding(bottom = 36.dp),
         ) {
             Text(
-                text = "Signal path",
+                text = stringResource(R.string.np_signal_title),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
@@ -170,7 +170,7 @@ fun SignalPathSheet(
             val v = verdict?.withService(service)
             if (v == null) {
                 Text(
-                    text = "Start playing to see the path from file to DAC.",
+                    text = stringResource(R.string.np_signal_idle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -230,7 +230,7 @@ fun SignalPathSheet(
             if (onOpenSettings != null && v.quality == SignalQuality.RESAMPLED) {
                 Spacer(modifier = Modifier.height(8.dp))
                 TextButton(onClick = onOpenSettings, modifier = Modifier.align(Alignment.End)) {
-                    Text("Hi-Res output settings")
+                    Text(stringResource(R.string.np_signal_hires_settings))
                 }
             }
         }

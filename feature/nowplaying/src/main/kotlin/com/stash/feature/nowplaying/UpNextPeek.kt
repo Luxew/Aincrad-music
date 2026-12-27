@@ -49,9 +49,9 @@ internal fun roomUpNextPeek(roomQueue: List<SharedTrack>): UpNextPeek? =
     roomQueue.firstOrNull()?.let { UpNextPeek.Song(it.title, it.artist.primaryArtist()) }
 
 /** The line's text after "Up next · ": "Title — Artist", the title alone without an artist. */
-internal fun upNextDetail(peek: UpNextPeek): String = when (peek) {
+internal fun upNextDetail(res: Resources, peek: UpNextPeek): String = when (peek) {
     is UpNextPeek.Song -> if (peek.artist.isBlank()) peek.title else "${peek.title} — ${peek.artist}"
-    UpNextPeek.SameSongAgain -> "Repeating this song"
+    UpNextPeek.SameSongAgain -> res.getString(R.string.np_up_next_same)
 }
 
 /**
