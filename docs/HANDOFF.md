@@ -1,5 +1,33 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 26 de diciembre de 2026 · `docs/borrado-fase-5`: lista de borrado de la fase 5 (Claude Code)
+
+### Punto de partida
+
+- El propietario pidió preparar la lista de lo que borraría la fase 5, sin borrar nada. Se hizo sobre `feat/foundation` en `4e15cb8`.
+
+### Cambios
+
+- Nuevo [BORRADO_FASE_5.md](BORRADO_FASE_5.md): qué se borra, qué lo sustituye, qué se queda, cinco decisiones del propietario, el orden en cortes y cómo se comprueba.
+- AUDITORIA_SMART_MIX.md, ROADMAP.md y AGENTS.md apuntan a la lista. No cambia ningún archivo de código.
+
+### Hallazgos
+
+- Parte de `weblibrary/` y `weblink/`, marcados para borrar, hace funcionar las importaciones por enlace, por archivo y de Spotify.
+- `TagEnrichmentWorker` y `TrackInfoEnrichmentWorker` se siguen programando cada día y terminan sin hacer nada.
+- El Mix Builder todavía enseña «Ask Stash Bot», que abre «Made for you», un servicio de Stash apagado.
+- Los textos de Ajustes de «Aincrad (anterior)» todavía dicen que encuentra artistas con Last.fm. Ya no puede.
+- `web/` es el sitio de Stash (119 archivos). La auditoría no lo recogía.
+
+### Comprobado
+
+- Solo lectura del código: búsquedas de usos, entradas de navegación, manifest, ajustes de compilación, tablas y pruebas. Las cifras de líneas y archivos salen de contar los archivos de cada bloque.
+- Sin compilar ni ejecutar pruebas. El PR solo toca documentos, así que la CI no se ejecuta.
+
+### Pendiente
+
+- Que el propietario pruebe `v0.1.6-debug`, tome las cinco decisiones y apruebe la lista. Hasta entonces no se borra nada.
+
 ## 26 de diciembre de 2026 · `chore/prerelease-0.1.6`: versión 0.1.6 para probar las fases 3 y 4 (Claude Code)
 
 ### Punto de partida

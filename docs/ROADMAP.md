@@ -76,7 +76,7 @@ Se cumple la especificación de [SMART_MIX.md](SMART_MIX.md):
 | 2 · Historial local | El recap y Tu registro dejan de leer Last.fm: su fuente `LASTFM` se oculta ahora y se borra en la fase 5. Estadísticas e integridad de SMART_MIX.md. Se reutilizan `ListeningStatsCalculator`, el mapa de calor y `RecapDeck`. Se queda el importador de Spotify. | Pruebas de que las cifras cuadran con los eventos, sobreviven a migraciones y se recalculan al borrar. | No. |
 | 3 · Enriquecimiento | Identidad por MBID con nivel de confianza. Busca en este orden: el MBID que ya traiga la pista, el ISRC y, por último, título y artista normalizados. Proveedores con una interfaz común; MusicBrainz en una sola cola. Caché con procedencia (migración de Room). Portadas de Cover Art Archive; si no hay, la incrustada, la local o la manual. Biografías de Wikipedia, Wikidata y Commons, con licencia. `ArtistAboutEnricher` mantiene su contrato. Las etiquetas de MusicBrainz sustituyen a las de Last.fm. | Fichas de artista y álbum con su procedencia; si un proveedor falla, se usa lo que ya había. | No. |
 | 4 · Smart Mix | Candidatos (biblioteca, relaciones de MusicBrainz, radio de ListenBrainz por artista y etiquetas con GET públicos). Puntuación, filtros, los seis tipos, Similar Artists, «Descubrimiento», el porqué y los controles. Repositorio de mezclas con semilla. Sustituye a `LastFmRadioEngine`, `LastFmRecommendationSource` y la parte de Last.fm de `StashRadioEngine`. | Mezclas que suenan con todas las fuentes caídas y criterios de SMART_MIX.md en verde. | Probar las mezclas y opinar. |
-| 5 · Retirada | Se borra lo marcado REMOVE-LATER en la auditoría aprobada. La CI comprueba que no queda ninguna lectura de Last.fm ni ningún host de Stash. | Build limpio y regresión superada. | Aprobar el borrado. |
+| 5 · Retirada | Se borra lo marcado REMOVE-LATER en la auditoría aprobada. La lista concreta, con lo que se queda, el orden y las decisiones, está en [BORRADO_FASE_5.md](BORRADO_FASE_5.md) (propuesta, sin aprobar). La CI comprueba que no queda ninguna lectura de Last.fm ni ningún host de Stash. | Build limpio y regresión superada. | Aprobar el borrado. |
 | 6 · Afinado | Medir repetición, duplicados, tiempo de generación, modo avión y batería en el POCO X7 Pro. Ajustar pesos, caché y experiencia. | Recomendaciones más útiles con su escucha real. | Opinar. |
 
 ### Detalle de las fases
@@ -210,6 +210,7 @@ Queda:
 - la página de Tu registro, un paquete web ya compilado de Stash con su propio fondo `#06060c`: cambiarlo obliga a recompilar ese paquete;
 - el logotipo de Stash (`wordmark_stash`) en la pantalla de cuentas de Stash, que está oculta;
 - los User-Agent `Stash/…` de los complementos y del audio y las letras de otras fuentes. Los de los catálogos abiertos cambiaron en la fase 3.1;
+- el botón «Ask Stash Bot» del Mix Builder, que abre un servicio de Stash apagado. Está en [BORRADO_FASE_5.md](BORRADO_FASE_5.md) como corte 0;
 - el código sin entradas (`stashSongLink`, `LocalCreateTrackLink`, la hoja de compartir mezclas, las pantallas sociales), que se borra en la fase 5.
 
 ### Bloque D: la música en el teléfono, para cualquier reproductor
@@ -237,7 +238,7 @@ Reglas: una copia borrada desde otra app no se rehace sola, borrar una canción 
 | 7 | Fase 2 (hecha en CI el 25 de diciembre) | Probar `v0.1.5-debug`, publicada el 25 de diciembre. |
 | 8 | Fase 3 | Hecha en CI el 25 de diciembre (PR #75). Probar `v0.1.6-debug`, publicada el 26 de diciembre. |
 | 9 | Fase 4 | Hecha en CI el 25 de diciembre (PR #81). Probar las mezclas en `v0.1.6-debug` y opinar. |
-| 10 | Fases 5 y 6 | Aprobar el borrado. |
+| 10 | Fases 5 y 6 | Aprobar la [lista de borrado](BORRADO_FASE_5.md) y sus cinco decisiones, después de probar las mezclas. |
 
 ### Cómo se comprueba
 

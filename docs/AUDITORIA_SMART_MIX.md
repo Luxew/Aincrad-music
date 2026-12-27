@@ -7,6 +7,8 @@ Esta es la fase 0 de [v0.2 Smart Mix](ROADMAP.md#v02-smart-mix), con la especifi
 - **Método:** `git grep` y lectura de las clases. No se ejecutó la app ni se hizo ninguna petición de red.
 - **Valores:** no se muestra ningún secreto, clave, token ni sesión. Donde había uno, se anota solo que existe y dónde está.
 
+> **26 de diciembre de 2026.** La lista de borrado de la fase 5 está en [BORRADO_FASE_5.md](BORRADO_FASE_5.md). Corrige esta tabla en cuatro puntos: parte de `weblibrary/` y `weblink/`, tipos de `MixPool` y `StationPlan`, tres ayudantes con nombre de Last.fm y `ArtBackfillWorker` siguen en uso.
+
 ## Resumen
 
 1. **El volumen coincide con lo que comunicó el propietario.** 223 archivos de producción nombran Last.fm y otros 161 son pruebas.
