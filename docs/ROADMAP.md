@@ -266,8 +266,7 @@ Reconocimiento musical autorizado, letras con derechos adecuados, IA opcional, s
 
 **Pulido y accesibilidad.**
 
-- Bordes de botón a 3:1 en Black Swordsman: hecho (`feat/bordes-visibles`), también en chips, campos de texto e interruptores apagados. Sin ver en un móvil.
-- Los mismos bordes en Aincrad Original siguen por debajo de 3:1 (de 1,3:1 a 2,5:1). Lo decide el propietario, porque DESIGN.md fija ese color.
+- Bordes de botón a 3:1 en Black Swordsman: hecho (`feat/bordes-visibles`), también en chips, campos de texto e interruptores apagados. El propietario pidió lo mismo para Aincrad Original, y va en el mismo PR. Sin ver en un móvil.
 - TalkBack: unas cien descripciones siguen escritas en inglés en el código, así que se leen en inglés con el teléfono en español.
 - Texto grande y modo horizontal.
 - Tablet con `WindowSizeClass`.

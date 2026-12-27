@@ -30,6 +30,10 @@ import com.stash.core.ui.ambient.withAlbumAccent
 // Aincrad Music: the grounds are NerveGear's two themes (docs/DESIGN.md), Black Swordsman on dark
 // and Aincrad Original on light. The surface-container family (sheets, menus, dialogs) is set here
 // in the same hues; Material's baseline would leave it lavender.
+//
+// outline and outlineVariant are both the edge of a control: Material 1.4 draws text fields and switches with outline,
+// and outlined buttons and chips with outlineVariant. A divider falls back to outlineVariant too, so it names its own
+// faint colour (glassBorderBright or glassBorder).
 
 /** The dark theme's grounds (Black Swordsman), before the accent. */
 private val StashDarkGrounds = darkColorScheme(
@@ -41,9 +45,6 @@ private val StashDarkGrounds = darkColorScheme(
     onSurfaceVariant = StashTextSecondary,
     error = StashError,
     onError = Color.White,
-    // Both are the control's edge: Material 1.4 draws text fields and switches with outline, and outlined buttons and
-    // chips with outlineVariant. A divider falls back to outlineVariant too, so it names its own faint colour
-    // (glassBorderBright or glassBorder).
     outline = StashControlEdge,
     outlineVariant = StashControlEdge,
     surfaceDim = StashBackground,
@@ -67,8 +68,8 @@ private val StashLightGrounds = lightColorScheme(
     onSurfaceVariant = StashTextSecondaryLight,
     error = StashError,
     onError = Color.White,
-    outline = StashGlassBorderLight,
-    outlineVariant = StashGlassBorderBrightLight,
+    outline = StashControlEdgeLight,
+    outlineVariant = StashControlEdgeLight,
     surfaceDim = Color(0xFFDCE1E5),
     surfaceBright = StashSurfaceLight,
     surfaceContainerLowest = StashSurfaceLight,

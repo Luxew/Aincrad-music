@@ -229,10 +229,10 @@ class ColorSchemeTest {
         }
     }
 
-    @Test fun `a control edge holds 3 to 1 on every dark ground, under every album`() {
+    @Test fun `a control edge holds 3 to 1 on every ground, under every album`() {
         // WCAG 1.4.11. Material draws text fields and switches with outline, outlined buttons and chips
         // with outlineVariant; Stash's glass borders gave 1.1:1 and 1.4:1 at worst.
-        for ((ground, base, g) in bases.filter { it.third != Ground.LIGHT }) {
+        for ((ground, base, g) in bases) {
             val schemes = listOf("idle" to base) + albums.map { (album, palette) -> album to ThemeAccent(palette).scheme(base, g) }
             for ((album, scheme) in schemes) {
                 for ((name, edge) in listOf("outline" to scheme.outline, "outlineVariant" to scheme.outlineVariant)) {

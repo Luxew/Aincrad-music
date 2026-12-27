@@ -66,6 +66,12 @@ val StashGlassBackgroundHoverLight = Color(0x1A343D43)
 val StashGlassBorderLight = Color(0x2B343D43)      // 17%: #CDD5DB-like over the background
 val StashGlassBorderBrightLight = Color(0x40343D43)
 
+/**
+ * [StashControlEdge] for the light grounds (owner's decision, 26 December 2026): 4.2:1 on the white panel, 3.1:1 or more
+ * on every other ground. DESIGN.md's #CDD5DB stays the border of windows, cards and dividers.
+ */
+val StashControlEdgeLight = Color(0xFF727E86)
+
 @Immutable
 data class StashExtendedColors(
     val spotifyGreen: Color = StashSpotifyGreen,
