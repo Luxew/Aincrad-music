@@ -108,7 +108,7 @@ fun SharedMixScreen(
                     else "updated " + DateUtils.getRelativeTimeSpanString(it * 1000, now, DateUtils.MINUTE_IN_MILLIS)
                 }
                 Text(
-                    listOfNotNull(pluralize(s.doc.tracks.size, "track"), total.takeIf { it > 0 }?.let(::formatTotalDuration), updated)
+                    listOfNotNull(pluralize(s.doc.tracks.size, "track"), total.takeIf { it > 0 }?.let { formatTotalDuration(it) }, updated)
                         .joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

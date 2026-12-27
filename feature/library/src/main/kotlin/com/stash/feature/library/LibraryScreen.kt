@@ -1795,7 +1795,7 @@ private fun PlaylistsGrid(
             com.stash.core.ui.components.LocalSaveToCloud.current?.let { save ->
                 BottomSheetActionRow(
                     icon = Icons.Default.CloudUpload,
-                    label = com.stash.core.ui.components.SAVE_TO_CLOUD_LABEL,
+                    label = stringResource(UiR.string.save_to_cloud),
                     onClick = {
                         save(com.stash.core.ui.components.CloudSaveTarget.Playlist(playlist.id))
                         selectedPlaylist = null
@@ -2713,7 +2713,7 @@ private fun AlbumsGrid(
             com.stash.core.ui.components.LocalSaveToCloud.current?.let { save ->
                 BottomSheetActionRow(
                     icon = Icons.Default.CloudUpload,
-                    label = com.stash.core.ui.components.SAVE_TO_CLOUD_LABEL,
+                    label = stringResource(UiR.string.save_to_cloud),
                     onClick = {
                         save(com.stash.core.ui.components.CloudSaveTarget.Playlist(album.playlistId))
                         selectedAlbum = null

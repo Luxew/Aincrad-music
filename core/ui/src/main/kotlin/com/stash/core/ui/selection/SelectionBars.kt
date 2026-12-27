@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -91,7 +92,7 @@ fun SelectionTopBar(
                 )
             }
             Text(
-                text = "$count selected",
+                text = pluralStringResource(R.plurals.selection_count, count, count),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -108,7 +109,7 @@ fun SelectionTopBar(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "Select all",
+                    text = stringResource(R.string.selection_all),
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
@@ -163,7 +164,7 @@ fun SelectionBottomBar(
                 Box {
                     LabeledAction(
                         icon = Icons.Default.MoreVert,
-                        label = "More",
+                        label = stringResource(R.string.selection_more),
                         onClick = { overflowExpanded = true },
                     )
                     DropdownMenu(

@@ -1,5 +1,42 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 27 de diciembre de 2026 · `feat/hojas-comunes-espanol`: las hojas comunes, en español (Claude Code)
+
+### Punto de partida
+
+- Sale de `feat/biblioteca-espanol` (`7380bb76f`, [PR #89](https://github.com/Luxew/Aincrad-music/pull/89), sin fusionar), porque usa su `UiText` y su `SpanishTextTest`. Hasta que se fusionen el #87, el #88 y el #89, en ese orden, este PR enseña también sus commits.
+- Es lo que la entrada anterior dejó como lo más visible por traducir.
+
+### Qué fallaba
+
+Las hojas y los avisos de `core/ui` salían en inglés desde cualquier pantalla, también desde el reproductor y la Biblioteca, que ya están en español. Tenían 11 recursos sin traducir y los demás textos escritos en el código.
+
+### Cambios
+
+- 45 textos pasan a recursos, con el mismo inglés y su español. Están en el menú de una canción, guardar en playlist y crear una, compartir, quitar descargas, la barra de selección, el origen de una canción («Local», «En la nube»), «Guardar en Google Drive», la tarjeta de error, el aviso sin conexión, la insignia «Fragmento», el filtro de una lista y las duraciones («1 h 23 min»).
+- Tienen español los 11 recursos que no lo tenían: la hoja «En línea o sin conexión», los votos y lo que ve un invitado al pedir una canción. Los votos y las peticiones se irán con la fase 5, pero hasta entonces se ven.
+- `formatTotalDuration` es ahora `@Composable`. `removeDownloadsTitle`, `removeDownloadsBody` y `sourceIndicatorLabels` devuelven `UiText`. `SAVE_TO_CLOUD_LABEL` pasa a ser `R.string.save_to_cloud`.
+- En la hoja de compartir, cada fila recibe su icono. Antes lo elegía mirando si el texto empezaba por «Song», y en español habría salido el que no era.
+- Las palabras son las del reproductor y la Biblioteca: «Reproducir a continuación», «Añadir a la cola», «Quitar la descarga».
+
+### No se toca
+
+- «Post to Community», que está en la lista de la fase 5. No se borra nada.
+- Los nombres propios (FLAC, Spotify, YouTube, SoundCloud) y la secuencia de arranque («LINK START», «AINCRAD MUSIC»).
+
+### Comprobado
+
+- `SpanishTextTest` vigila ahora `core/ui`, y también los textos que una función lleva como valor por defecto (`title: String = "…"`).
+- Pruebas nuevas `TrackOptionsSheetTest` y `DurationFormatTest`, en inglés y en español. `RemoveDownloadsCopyTest` comprueba también el español.
+- En node se ejecutó la lógica de `SpanishTextTest` y la búsqueda de `TalkBackTextTest`, sin fallos. Otro script comprobó que cada identificador existe, que cada llamada pasa los datos que pide su texto y que ninguna clave choca con las de otro módulo.
+- En Windows no se compiló nada: lo hace la CI del PR.
+
+### Pendiente
+
+- Que la CI termine en verde, y verlo en un móvil: el español es más largo y puede cortarse en la barra de selección, en los botones y en las filas de las hojas.
+- `LikeDestinationSheet` está traducida, pero ahora mismo no la abre ninguna pantalla.
+- En toda la app quedan 782 recursos sin español, 189 de ellos del reproductor, que se van con la fase 5. El reparto por módulos está en docs/ROADMAP.md.
+
 ## 27 de diciembre de 2026 · `feat/reproductor-espanol` y `feat/biblioteca-espanol`: el reproductor y la Biblioteca, en español (Claude Code)
 
 ### Punto de partida
