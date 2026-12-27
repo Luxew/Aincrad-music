@@ -13,6 +13,7 @@ import com.stash.core.model.PlayerState
 import com.stash.core.model.RadioStartResult
 import com.stash.core.model.Track
 import com.stash.core.model.UpgradeResult
+import com.stash.core.ui.util.uiText
 import com.stash.data.lyrics.LyricsRepository
 import com.stash.data.ytmusic.YTMusicApiClient
 import com.stash.data.ytmusic.model.ArtistSummary
@@ -64,15 +65,15 @@ import org.junit.Test
 class NowPlayingViewModelSnackbarCopyTest {
 
     @Test fun `Upgraded maps to "Upgraded to FLAC"`() {
-        assertEquals("Upgraded to FLAC", snackbarCopyFor(UpgradeResult.Upgraded))
+        assertEquals(uiText(R.string.np_msg_flac_done), snackbarCopyFor(UpgradeResult.Upgraded))
     }
 
     @Test fun `NoMatch maps to "No lossless match found"`() {
-        assertEquals("No lossless match found", snackbarCopyFor(UpgradeResult.NoMatch))
+        assertEquals(uiText(R.string.np_msg_flac_none), snackbarCopyFor(UpgradeResult.NoMatch))
     }
 
     @Test fun `Error maps to "Couldn't check lossless sources"`() {
-        assertEquals("Couldn't check lossless sources", snackbarCopyFor(UpgradeResult.Error))
+        assertEquals(uiText(R.string.np_msg_flac_error), snackbarCopyFor(UpgradeResult.Error))
     }
 }
 
@@ -350,8 +351,8 @@ class NowPlayingViewModelFindInFlacTest {
 
         vm.userMessages.test {
             vm.findInFlacForCurrentTrack()
-            assertEquals("Looking for FLAC\u2026", awaitItem())
-            assertEquals("Upgraded to FLAC", awaitItem())
+            assertEquals(uiText(R.string.np_msg_flac_looking), awaitItem())
+            assertEquals(uiText(R.string.np_msg_flac_done), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -364,8 +365,8 @@ class NowPlayingViewModelFindInFlacTest {
 
         vm.userMessages.test {
             vm.findInFlacForCurrentTrack()
-            assertEquals("Looking for FLAC\u2026", awaitItem())
-            assertEquals("No lossless match found", awaitItem())
+            assertEquals(uiText(R.string.np_msg_flac_looking), awaitItem())
+            assertEquals(uiText(R.string.np_msg_flac_none), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -378,8 +379,8 @@ class NowPlayingViewModelFindInFlacTest {
 
         vm.userMessages.test {
             vm.findInFlacForCurrentTrack()
-            assertEquals("Looking for FLAC\u2026", awaitItem())
-            assertEquals("Couldn't check lossless sources", awaitItem())
+            assertEquals(uiText(R.string.np_msg_flac_looking), awaitItem())
+            assertEquals(uiText(R.string.np_msg_flac_error), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -632,7 +633,7 @@ class NowPlayingViewModelTrackTapTest {
                 val nav = vm.artistNavEvents.testIn(backgroundScope)
                 val msgs = vm.userMessages.testIn(backgroundScope)
                 vm.onTrackInfoTapped()
-                assertEquals("Couldn't find this artist", msgs.awaitItem())
+                assertEquals(uiText(R.string.np_msg_artist_not_found), msgs.awaitItem())
                 nav.expectNoEvents()
                 nav.cancel()
                 msgs.cancel()
@@ -682,13 +683,6 @@ class NowPlayingViewModelRadioTest {
         every { mirrorFailures } returns MutableSharedFlow()
     }
 
-    /** Resolves the shared radio failure lines (core:media's strings, the Library's too). */
-    private val appContext: Context = mockk(relaxed = true) {
-        every { getString(com.stash.core.media.R.string.radio_failed_player_not_ready) } returns "not ready"
-        every { getString(com.stash.core.media.R.string.radio_failed_no_station) } returns "no station"
-        every { getString(com.stash.core.media.R.string.radio_failed_download_mode) } returns "download mode"
-    }
-
     /** VM with a youtubeId-bearing track already playing. */
     private fun playingVm(): NowPlayingViewModel {
         playerStateFlow.value = playerStateFlow.value.copy(
@@ -703,7 +697,7 @@ class NowPlayingViewModelRadioTest {
             lyricsPreference = mockk(relaxed = true),
             nowPlayingPreference = mockk(relaxed = true),
             lyricsSidecarWriter = mockk(relaxed = true),
-            appContext = appContext,
+            appContext = mockk<Context>(relaxed = true),
             sleepTimerController = mockk(relaxed = true),
             ytMusicApiClient = mockk(relaxed = true),
         )
@@ -719,19 +713,19 @@ class NowPlayingViewModelRadioTest {
                     RadioStartResult.PlayerNotReady
                 vm.startRadioFromCurrent()
                 advanceUntilIdle()
-                assertEquals("not ready", awaitItem())
+                assertEquals(uiText(com.stash.core.media.R.string.radio_failed_player_not_ready), awaitItem())
 
                 coEvery { playerRepository.startRadio(any(), any()) } returns
                     RadioStartResult.NoStation
                 vm.startRadioFromCurrent()
                 advanceUntilIdle()
-                assertEquals("no station", awaitItem())
+                assertEquals(uiText(com.stash.core.media.R.string.radio_failed_no_station), awaitItem())
 
                 coEvery { playerRepository.startRadio(any(), any()) } returns
                     RadioStartResult.DownloadMode
                 vm.startRadioFromCurrent()
                 advanceUntilIdle()
-                assertEquals("download mode", awaitItem())
+                assertEquals(uiText(com.stash.core.media.R.string.radio_failed_download_mode), awaitItem())
 
                 coEvery { playerRepository.startRadio(any(), any()) } returns
                     RadioStartResult.Started
@@ -878,7 +872,7 @@ class NowPlayingViewModelTransientTrackTest {
         vm.userMessages.test {
             vm.saveTrackToPlaylist(stream, playlistId = 7L)
             advanceUntilIdle()
-            assertEquals("Saved to playlist.", awaitItem())
+            assertEquals(uiText(R.string.np_msg_saved), awaitItem())
         }
         coVerify { musicRepository.addTrackToPlaylist(900L, 7L) }
         coVerify(exactly = 0) { musicRepository.addTrackToPlaylist(stream.id, any()) }
@@ -902,7 +896,7 @@ class NowPlayingViewModelTransientTrackTest {
         vm.userMessages.test {
             vm.createPlaylistAndAddTrack("Road trip", stream)
             advanceUntilIdle()
-            assertEquals("Couldn't create the playlist.", awaitItem())
+            assertEquals(uiText(R.string.np_msg_playlist_create_failed), awaitItem())
         }
         coVerify(exactly = 0) { musicRepository.createPlaylist(any()) }
     }
@@ -947,7 +941,7 @@ class NowPlayingViewModelTransientTrackTest {
             vm.flagCurrentTrackAsWrongMatch()
             advanceUntilIdle()
 
-            assertEquals("Couldn't flag this song.", messages.awaitItem())
+            assertEquals(uiText(R.string.np_msg_flag_failed), messages.awaitItem())
             fixes.expectNoEvents()
             fixes.cancelAndIgnoreRemainingEvents()
             messages.cancelAndIgnoreRemainingEvents()
@@ -962,7 +956,7 @@ class NowPlayingViewModelTransientTrackTest {
         vm.userMessages.test {
             vm.deleteCurrentTrack(alsoBlock = false)
             advanceUntilIdle()
-            assertEquals("This song isn't in your library, so there's nothing to delete.", awaitItem())
+            assertEquals(uiText(R.string.np_msg_delete_not_in_library), awaitItem())
         }
         coVerify(exactly = 0) { playerRepository.skipNext() }
         coVerify(exactly = 0) { musicRepository.deleteTrack(any()) }
@@ -975,7 +969,7 @@ class NowPlayingViewModelTransientTrackTest {
         vm.userMessages.test {
             vm.deleteCurrentTrack(alsoBlock = true)
             advanceUntilIdle()
-            assertEquals("Blocked from future syncs.", awaitItem())
+            assertEquals(uiText(R.string.np_msg_blocked), awaitItem())
         }
         coVerify { musicRepository.blacklistTrack(900L) }
     }
@@ -1124,7 +1118,7 @@ class NowPlayingViewModelQueueUndoTest {
 
         vm.userMessages.test {
             vm.onRestoreToQueue(3, track(7))
-            assertEquals("Couldn't put that song back in the queue.", awaitItem())
+            assertEquals(uiText(R.string.np_msg_queue_restore_failed), awaitItem())
         }
     }
 }

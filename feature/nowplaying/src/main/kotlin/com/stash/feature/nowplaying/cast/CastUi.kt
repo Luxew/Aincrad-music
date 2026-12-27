@@ -248,9 +248,9 @@ internal fun CastSheet(
                         ) {
                             CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                             Spacer(Modifier.width(16.dp))
-                            Text("Connecting to ${state.deviceName}…", style = MaterialTheme.typography.bodyLarge)
+                            Text(stringResource(R.string.play_on_connecting_to, state.deviceName), style = MaterialTheme.typography.bodyLarge)
                         }
-                        SheetOptionRow(icon = Icons.Default.Close, label = "Cancel", onClick = viewModel::disconnect)
+                        SheetOptionRow(icon = Icons.Default.Close, label = stringResource(R.string.np_cancel), onClick = viewModel::disconnect)
                     }
                     else -> SpeakerList(
                         speakers = speakers,
@@ -260,8 +260,7 @@ internal fun CastSheet(
 
                 Spacer(Modifier.height(20.dp))
                 Text(
-                    text = "While casting, the speaker plays the music itself, so the equalizer, crossfade, " +
-                        "loudness levelling and playback speed don't apply.",
+                    text = stringResource(R.string.np_cast_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -379,10 +378,10 @@ private fun SpeakerList(speakers: List<CastDevice>, onPick: (CastDevice) -> Unit
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 12.dp)) {
             CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
             Spacer(Modifier.width(16.dp))
-            Text("Looking for speakers…", style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.np_cast_looking), style = MaterialTheme.typography.bodyLarge)
         }
         Text(
-            text = "Your phone and the speaker need to be on the same Wi-Fi.",
+            text = stringResource(R.string.np_cast_same_wifi),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -411,7 +410,7 @@ private fun ConnectedControls(
         )
         Spacer(Modifier.width(16.dp))
         Text(
-            "Playing on $deviceName",
+            stringResource(R.string.play_on_playing_on, deviceName),
             style = MaterialTheme.typography.bodyLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -419,7 +418,7 @@ private fun ConnectedControls(
     }
     if (volume != null) VolumeSlider(volume = volume, description = stringResource(R.string.np_cd_volume_speaker), onVolume = onVolume)
     Spacer(Modifier.height(8.dp))
-    SheetOptionRow(icon = Icons.Default.Close, label = "Stop casting", onClick = onStop)
+    SheetOptionRow(icon = Icons.Default.Close, label = stringResource(R.string.np_cast_stop), onClick = onStop)
 }
 
 /**

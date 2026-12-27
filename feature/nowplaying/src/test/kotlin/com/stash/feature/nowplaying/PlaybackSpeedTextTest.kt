@@ -15,8 +15,8 @@ class PlaybackSpeedTextTest {
     }
 
     @Test fun `normal speed is called Normal`() {
-        assertEquals("Normal", speedLabel(1f))
-        assertEquals("1.5x", speedLabel(1.5f))
+        assertEquals("Normal", speedLabel(1f, "Normal"))
+        assertEquals("1.5x", speedLabel(1.5f, "Normal"))
     }
 
     @Test fun `a decimal keypad's comma types a point`() {
@@ -54,10 +54,10 @@ class PlaybackSpeedTextTest {
     }
 
     @Test fun `the speed action names a non-standard tuning`() {
-        assertEquals("Playback speed", speedActionLabel(1f, null))
-        assertEquals("Playback speed · A432", speedActionLabel(1f, "A432"))
-        assertEquals("Playback speed · 1.25x", speedActionLabel(1.25f, null))
-        assertEquals("Playback speed · 1.25x · A431,5", speedActionLabel(1.25f, "A431,5"))
+        assertEquals("Playback speed", speedActionLabel("Playback speed", 1f, null))
+        assertEquals("Playback speed · A432", speedActionLabel("Playback speed", 1f, "A432"))
+        assertEquals("Playback speed · 1.25x", speedActionLabel("Playback speed", 1.25f, null))
+        assertEquals("Playback speed · 1.25x · A431,5", speedActionLabel("Playback speed", 1.25f, "A431,5"))
     }
 
     @Test fun `the speed action is on for a speed or a tuning`() {

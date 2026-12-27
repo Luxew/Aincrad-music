@@ -9,6 +9,7 @@ import com.stash.core.data.social.LikeCoordinator
 import com.stash.core.media.PlayerRepository
 import com.stash.core.model.PlayerState
 import com.stash.core.model.Track
+import com.stash.core.ui.util.uiText
 import com.stash.data.lyrics.LyricsRepository
 import com.stash.data.lyrics.sidecar.LyricsSidecarWriter
 import com.stash.data.ytmusic.YTMusicApiClient
@@ -77,7 +78,7 @@ class NowPlayingLyricsExportTest {
             coVerify(exactly = 1) { lyricsSidecarWriter.writeLrcSidecar(42L, any()) }
 
             release.complete(Unit)
-            assertEquals("Lyrics saved with the song file.", awaitItem())
+            assertEquals(uiText(R.string.np_msg_lyrics_sentence, uiText(R.string.np_msg_lyrics_saved)), awaitItem())
             assertEquals(null, viewModel.exportingLyricsTrackId.first { it == null })
             cancelAndIgnoreRemainingEvents()
         }
@@ -104,7 +105,7 @@ class NowPlayingLyricsExportTest {
             coVerify(exactly = 0) { lyricsRepository.get(84L) }
 
             release.complete(Unit)
-            assertEquals("Lyrics saved with the song file for 'Song A'.", awaitItem())
+            assertEquals(uiText(R.string.np_msg_lyrics_sentence_for, uiText(R.string.np_msg_lyrics_saved), "Song A"), awaitItem())
             assertEquals(null, viewModel.exportingLyricsTrackId.first { it == null })
             cancelAndIgnoreRemainingEvents()
         }
@@ -116,7 +117,7 @@ class NowPlayingLyricsExportTest {
 
         viewModel.userMessages.test {
             viewModel.exportLyricsForCurrentTrack()
-            assertEquals("Couldn't fetch lyrics yet — try again from the lyrics view.", awaitItem())
+            assertEquals(uiText(R.string.np_msg_lyrics_sentence, uiText(R.string.np_msg_lyrics_save_not_loaded)), awaitItem())
             coVerify(exactly = 0) { lyricsSidecarWriter.writeLrcSidecar(any(), any()) }
             cancelAndIgnoreRemainingEvents()
         }
@@ -129,7 +130,7 @@ class NowPlayingLyricsExportTest {
 
         viewModel.userMessages.test {
             viewModel.exportLyricsForCurrentTrack()
-            assertEquals("Couldn't save lyrics.", awaitItem())
+            assertEquals(uiText(R.string.np_msg_lyrics_sentence, uiText(R.string.np_msg_lyrics_save_failed)), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
     }
@@ -140,7 +141,7 @@ class NowPlayingLyricsExportTest {
 
         viewModel.userMessages.test {
             viewModel.exportLyricsForCurrentTrack()
-            assertEquals("Couldn't save lyrics.", awaitItem())
+            assertEquals(uiText(R.string.np_msg_lyrics_sentence, uiText(R.string.np_msg_lyrics_save_failed)), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
     }

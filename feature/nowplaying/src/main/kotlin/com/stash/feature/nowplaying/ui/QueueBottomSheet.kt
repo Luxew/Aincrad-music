@@ -1,5 +1,6 @@
 package com.stash.feature.nowplaying.ui
 
+import android.content.res.Resources
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -68,6 +69,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.stash.feature.nowplaying.R
 import androidx.compose.ui.draw.shadow
@@ -92,6 +94,7 @@ import com.stash.core.ui.components.autoScrollStep
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import java.text.NumberFormat
 import java.util.Collections
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -218,7 +221,7 @@ fun QueueBottomSheet(
 
             if (localQueue.isNotEmpty()) {
                 Text(
-                    text = "Up Next",
+                    text = stringResource(R.string.np_queue_up_next),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp),
@@ -255,8 +258,8 @@ fun QueueBottomSheet(
                     scope.launch {
                         snackbarHostState.currentSnackbarData?.dismiss()
                         val result = snackbarHostState.showSnackbar(
-                            message = "Removed ${track.title}",
-                            actionLabel = "Undo",
+                            message = resources.getString(R.string.np_queue_removed, track.title),
+                            actionLabel = resources.getString(R.string.np_queue_undo),
                             duration = SnackbarDuration.Long,
                         )
                         if (result == SnackbarResult.ActionPerformed) restore(index, track)
@@ -577,7 +580,7 @@ fun QueueBottomSheet(
                 if (songsAfter > 0) {
                     item(key = "more-after") {
                         Text(
-                            text = moreSongsLabel(songsAfter),
+                            text = moreSongsLabel(resources, songsAfter),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(start = 20.dp, top = 12.dp, bottom = 12.dp),
@@ -594,7 +597,7 @@ fun QueueBottomSheet(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = if (songsAfter > 0) moreSongsLabel(songsAfter) else "No upcoming tracks",
+                        text = if (songsAfter > 0) moreSongsLabel(resources, songsAfter) else stringResource(R.string.np_queue_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -673,10 +676,10 @@ private fun QueueHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Queue", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.np_action_queue), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             if (sourceLabel.isNotBlank()) {
                 Text(
-                    "Playing from $sourceLabel",
+                    stringResource(R.string.np_queue_playing_from, sourceLabel),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -694,7 +697,7 @@ private fun QueueHeader(
             }
             if (trackCount > 0) {
                 Text(
-                    "${currentIndex + 1} of $trackCount tracks",
+                    pluralStringResource(R.plurals.np_queue_position, trackCount, currentIndex + 1, trackCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -703,7 +706,7 @@ private fun QueueHeader(
         // Shuffle turns dragging off (the handle is hidden), so the hint goes too.
         if (showDragHint) {
             Text(
-                "Drag ≡ to reorder",
+                stringResource(R.string.np_queue_drag_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
             )
@@ -775,5 +778,5 @@ private fun QueueTrackArt(track: Track) {
 }
 
 /** "And 72,000 more songs": the rest of a big queue, after the rows the sheet lists. */
-internal fun moreSongsLabel(count: Int): String =
-    "And ${java.text.NumberFormat.getIntegerInstance().format(count)} more ${if (count == 1) "song" else "songs"}"
+internal fun moreSongsLabel(res: Resources, count: Int): String =
+    res.getQuantityString(R.plurals.np_queue_more, count, NumberFormat.getIntegerInstance(res.configuration.locales[0]).format(count))

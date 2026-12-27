@@ -198,7 +198,7 @@ fun LiveLyricsBar(
                     }
                 }
                 LiveBarMode.Static -> Text(
-                    text = "View lyrics ♪",
+                    text = stringResource(R.string.np_lyrics_view),
                     style = MaterialTheme.typography.titleSmall,
                     color = (if (darkTheme) Color.White else BarInkLight).copy(alpha = 0.45f),
                     maxLines = 1,

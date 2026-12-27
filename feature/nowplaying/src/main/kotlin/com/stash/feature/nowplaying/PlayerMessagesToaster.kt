@@ -17,7 +17,7 @@ fun PlayerMessagesToaster(viewModel: NowPlayingViewModel = hiltViewModel()) {
     val context = LocalContext.current
     LaunchedEffect(viewModel, context) {
         viewModel.userMessages.collect { msg ->
-            Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+            Toast.makeText(context, msg.resolve(context.resources), Toast.LENGTH_LONG).show()
         }
     }
 }

@@ -21,6 +21,8 @@ import com.stash.core.model.isFlac
 import com.stash.core.model.SCANNED_UNKNOWN_ARTIST
 import com.stash.core.model.isScannedSong
 import com.stash.core.ui.components.PlaylistInfo
+import com.stash.core.ui.util.UiText
+import com.stash.core.ui.util.uiText
 import com.stash.core.model.Track
 import coil3.SingletonImageLoader
 import com.stash.core.data.backcover.AlbumBackCovers
@@ -271,7 +273,7 @@ class NowPlayingViewModel @Inject constructor(
         viewModelScope.launch { nowPlayingPreference.resetPinnedActions() }
     }
 
-    private val _userMessages = MutableSharedFlow<String>(
+    private val _userMessages = MutableSharedFlow<UiText>(
         // v0.9.18: bumped from 1 → 8. The Find-in-FLAC action emits TWO
         // messages back-to-back ("Looking for FLAC…" → result), and a
         // capacity-of-1 + DROP_OLDEST race meant the first message could
@@ -284,7 +286,7 @@ class NowPlayingViewModel @Inject constructor(
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
     /** One-shot snackbar messages (e.g. "Track flagged as wrong match"). */
-    val userMessages: SharedFlow<String> = _userMessages.asSharedFlow()
+    val userMessages: SharedFlow<UiText> = _userMessages.asSharedFlow()
 
     /**
      * v0.9.27: holds optimistic heart-toggle states to prevent flickering.
@@ -326,7 +328,7 @@ class NowPlayingViewModel @Inject constructor(
         if (_resolvingAlbum.value) return
         val albumName = track.album
         if (albumName.isBlank()) {
-            _userMessages.tryEmit("This track has no album info")
+            _userMessages.tryEmit(uiText(R.string.np_msg_no_album))
             return
         }
         val artistName = track.albumArtist.ifBlank { track.artist }
@@ -344,12 +346,12 @@ class NowPlayingViewModel @Inject constructor(
                         ),
                     )
                 } else {
-                    _userMessages.emit("Couldn't find this album")
+                    _userMessages.emit(uiText(R.string.np_msg_album_not_found))
                 }
             } catch (t: CancellationException) {
                 throw t
             } catch (t: Throwable) {
-                _userMessages.emit("Couldn't find this album")
+                _userMessages.emit(uiText(R.string.np_msg_album_not_found))
             } finally {
                 _resolvingAlbum.value = false
             }
@@ -464,8 +466,8 @@ class NowPlayingViewModel @Inject constructor(
      * User-facing hint for a non-Started radio result; null for Started. The same lines the Library's
      * Start radio shows ([com.stash.core.media.RadioStarter.failureMessage]): one set of strings.
      */
-    private fun radioFailureMessage(result: RadioStartResult): String? =
-        com.stash.core.media.RadioStarter.failureMessage(result)?.let { appContext.getString(it) }
+    private fun radioFailureMessage(result: RadioStartResult): UiText? =
+        com.stash.core.media.RadioStarter.failureMessage(result)?.let { uiText(it) }
 
     /** Stop the active radio station. */
     fun stopRadio() = playerRepository.stopRadio()
@@ -502,12 +504,12 @@ class NowPlayingViewModel @Inject constructor(
         if (_resolvingArtist.value) return
         val name = songArtist(track.artist, track.albumArtist)
         if (name.isBlank()) {
-            _userMessages.tryEmit("Couldn't find this artist")
+            _userMessages.tryEmit(uiText(R.string.np_msg_artist_not_found))
             return
         }
         // The scanner's stand-in for a file with no artist tag isn't an artist to look up.
         if (track.isScannedSong && name == SCANNED_UNKNOWN_ARTIST) {
-            _userMessages.tryEmit("This file has no artist tag.")
+            _userMessages.tryEmit(uiText(R.string.np_msg_no_artist_tag))
             return
         }
         _resolvingArtist.value = true
@@ -536,12 +538,12 @@ class NowPlayingViewModel @Inject constructor(
                         ),
                     )
                 } else {
-                    _userMessages.emit("Couldn't find this artist")
+                    _userMessages.emit(uiText(R.string.np_msg_artist_not_found))
                 }
             } catch (t: CancellationException) {
                 throw t
             } catch (t: Throwable) {
-                _userMessages.emit("Couldn't find this artist")
+                _userMessages.emit(uiText(R.string.np_msg_artist_not_found))
             } finally {
                 _resolvingArtist.value = false
             }
@@ -1192,7 +1194,7 @@ class NowPlayingViewModel @Inject constructor(
             val state = _uiState.value
             val at = index.coerceAtLeast(state.currentIndex + 1).coerceAtMost(state.queue.size)
             if (!playerRepository.insertInQueue(at, row ?: track)) {
-                _userMessages.tryEmit("Couldn't put that song back in the queue.")
+                _userMessages.tryEmit(uiText(R.string.np_msg_queue_restore_failed))
             }
         }
     }
@@ -1226,12 +1228,12 @@ class NowPlayingViewModel @Inject constructor(
     fun saveTrackToPlaylist(track: Track, playlistId: Long) {
         launchUserAction {
             val trackId = persistOrNull(track) ?: run {
-                _userMessages.tryEmit("Couldn't save to playlist.")
+                _userMessages.tryEmit(uiText(R.string.np_msg_save_failed))
                 return@launchUserAction
             }
             musicRepository.addTrackToPlaylist(trackId, playlistId)
             val name = _uiState.value.userPlaylists.firstOrNull { it.id == playlistId }?.name
-            _userMessages.tryEmit(if (name != null) "Saved to $name." else "Saved to playlist.")
+            _userMessages.tryEmit(if (name != null) uiText(R.string.np_msg_saved_to, name) else uiText(R.string.np_msg_saved))
         }
     }
 
@@ -1246,12 +1248,12 @@ class NowPlayingViewModel @Inject constructor(
     fun createPlaylistAndAddTrack(name: String, track: Track) {
         launchUserAction {
             val trackId = persistOrNull(track) ?: run {
-                _userMessages.tryEmit("Couldn't create the playlist.")
+                _userMessages.tryEmit(uiText(R.string.np_msg_playlist_create_failed))
                 return@launchUserAction
             }
             val playlistId = musicRepository.createPlaylist(name)
             musicRepository.addTrackToPlaylist(trackId, playlistId)
-            _userMessages.tryEmit("Saved to $name.")
+            _userMessages.tryEmit(uiText(R.string.np_msg_saved_to, name))
         }
     }
 
@@ -1294,7 +1296,7 @@ class NowPlayingViewModel @Inject constructor(
         launchUserAction {
             // Persisted first: flagging a stream's transient id flagged no row, yet said "Flagged".
             val trackId = persistOrNull(track) ?: run {
-                _userMessages.tryEmit("Couldn't flag this song.")
+                _userMessages.tryEmit(uiText(R.string.np_msg_flag_failed))
                 return@launchUserAction
             }
             musicRepository.setMatchFlagged(trackId, true)
@@ -1333,7 +1335,7 @@ class NowPlayingViewModel @Inject constructor(
     fun queuePlayNext(track: Track) {
         viewModelScope.launch {
             playerRepository.addNext(track)
-            _userMessages.tryEmit("Playing next")
+            _userMessages.tryEmit(uiText(R.string.np_msg_playing_next))
         }
     }
 
@@ -1364,7 +1366,7 @@ class NowPlayingViewModel @Inject constructor(
         launchUserAction {
             if (track.isDownloaded) {
                 musicRepository.removeDownload(track.id)
-                _userMessages.tryEmit("Download removed.")
+                _userMessages.tryEmit(uiText(R.string.np_msg_download_removed))
             } else {
                 val key = downloadKeyFor(track)
                 _downloadingKeys.update { it + key }
@@ -1375,7 +1377,7 @@ class NowPlayingViewModel @Inject constructor(
                 // reported it as a failed download).
                 val realId = persistOrNull(track) ?: run {
                     _downloadingKeys.update { it - key }
-                    _userMessages.tryEmit("Couldn't queue download.")
+                    _userMessages.tryEmit(uiText(R.string.np_msg_download_not_queued))
                     return@launchUserAction
                 }
                 when (musicRepository.requestDownload(realId)) {
@@ -1383,16 +1385,16 @@ class NowPlayingViewModel @Inject constructor(
                     // Another row of this song already holds its audio: nothing downloads twice.
                     DownloadRequestResult.ALREADY_ON_PHONE -> {
                         _downloadingKeys.update { it - key }
-                        _userMessages.tryEmit("Already on your phone.")
+                        _userMessages.tryEmit(uiText(R.string.np_msg_download_already))
                         return@launchUserAction
                     }
                     DownloadRequestResult.NOT_QUEUED -> {
                         _downloadingKeys.update { it - key }
-                        _userMessages.tryEmit("Couldn't queue download.")
+                        _userMessages.tryEmit(uiText(R.string.np_msg_download_not_queued))
                         return@launchUserAction
                     }
                 }
-                _userMessages.tryEmit("Downloading…")
+                _userMessages.tryEmit(uiText(R.string.np_msg_downloading))
                 // Watchdog: drop the spinner once the song lands on disk, or as
                 // soon as its queue row says the download stopped without it
                 // (failed, cancelled, held for a lossless copy, or removed),
@@ -1433,7 +1435,7 @@ class NowPlayingViewModel @Inject constructor(
         // An All Songs file is the user's own file: never replaced by an online match.
         if (track.isScannedSong) return
         launchUserAction {
-            _userMessages.tryEmit("Looking for FLAC\u2026")
+            _userMessages.tryEmit(uiText(R.string.np_msg_flac_looking))
             val result = losslessUpgrader.upgradeToLossless(track)
             _userMessages.tryEmit(snackbarCopyFor(result))
         }
@@ -1455,7 +1457,7 @@ class NowPlayingViewModel @Inject constructor(
         // An All Songs file isn't in the library: there is no row to delete or block, and its
         // words must never pick a library song of the same name to delete instead.
         if (track.isScannedSong) {
-            _userMessages.tryEmit("Songs from your folders can't be deleted or blocked here.")
+            _userMessages.tryEmit(uiText(R.string.np_msg_delete_folder_song))
             return
         }
         // A stream with no library row (transient id): both deletes were no-ops that still
@@ -1463,24 +1465,24 @@ class NowPlayingViewModel @Inject constructor(
         // a plain delete has nothing to remove, so it says so and leaves playback alone.
         val notInLibrary = state.currentTrackStored == false
         if (!alsoBlock && notInLibrary) {
-            _userMessages.tryEmit("This song isn't in your library, so there's nothing to delete.")
+            _userMessages.tryEmit(uiText(R.string.np_msg_delete_not_in_library))
             return
         }
         launchUserAction {
             if (alsoBlock) {
                 val trackId = persistOrNull(track) ?: run {
-                    _userMessages.tryEmit("Couldn't block this song.")
+                    _userMessages.tryEmit(uiText(R.string.np_msg_block_failed))
                     return@launchUserAction
                 }
                 playerRepository.skipNext()
                 musicRepository.blacklistTrack(trackId)
                 _userMessages.tryEmit(
-                    if (notInLibrary) "Blocked from future syncs." else "Deleted and blocked from future syncs.",
+                    uiText(if (notInLibrary) R.string.np_msg_blocked else R.string.np_msg_deleted_blocked),
                 )
             } else {
                 playerRepository.skipNext()
                 val deleted = musicRepository.deleteTrack(track)
-                _userMessages.tryEmit(if (deleted) "Deleted from your device." else "Couldn't delete this song.")
+                _userMessages.tryEmit(uiText(if (deleted) R.string.np_msg_deleted else R.string.np_msg_delete_failed))
             }
         }
     }
@@ -1547,13 +1549,13 @@ class NowPlayingViewModel @Inject constructor(
         if (!_upgradingLyricsTrackId.compareAndSet(expect = null, update = track.id)) return
         launchUserAction {
             try {
-                _userMessages.tryEmit("Looking for word-synced lyrics\u2026")
+                _userMessages.tryEmit(uiText(R.string.np_msg_words_looking))
                 val message = if (lyricsRepository.get(track.id) == null) {
                     // No row: a miss stamps 0, anything else is "not fetched yet".
                     if (lyricsRepository.observeFetchedAt(track.id).first() == 0L) {
-                        "No lyrics found for this song"
+                        uiText(R.string.np_msg_lyrics_none)
                     } else {
-                        "Lyrics aren't loaded yet, try again from the lyrics view"
+                        uiText(R.string.np_msg_lyrics_not_loaded)
                     }
                 } else {
                     when (lyricsRepository.upgradeToTtml(
@@ -1562,27 +1564,34 @@ class NowPlayingViewModel @Inject constructor(
                         interactive = true,
                         sources = TtmlUpgradeSources.APPLE_THEN_ON_DEMAND,
                     )) {
-                        TtmlUpgradeResult.UPGRADED -> "Word-synced lyrics added"
-                        TtmlUpgradeResult.NO_TTML -> "No word-synced lyrics available for this song"
-                        TtmlUpgradeResult.NOT_READY -> "Word-synced lyrics aren't ready yet. Try again in a minute"
-                        TtmlUpgradeResult.PAUSED -> "Word-synced lyrics are paused for a few minutes after repeated timeouts"
-                        TtmlUpgradeResult.RATE_LIMITED -> "Word-synced lyrics are rate-limiting, try again later"
-                        TtmlUpgradeResult.UNCONFIRMED_MISS -> "A word-synced lyrics service didn't respond, and the others have none for this song"
-                        TtmlUpgradeResult.FAILED -> "Couldn't reach the word-synced lyrics services"
-                        TtmlUpgradeResult.SKIPPED -> "Nothing to upgrade for this song"
+                        TtmlUpgradeResult.UPGRADED -> uiText(R.string.np_msg_words_added)
+                        TtmlUpgradeResult.NO_TTML -> uiText(R.string.np_msg_words_none)
+                        TtmlUpgradeResult.NOT_READY -> uiText(R.string.np_msg_words_not_ready)
+                        TtmlUpgradeResult.PAUSED -> uiText(R.string.np_msg_words_paused)
+                        TtmlUpgradeResult.RATE_LIMITED -> uiText(R.string.np_msg_words_rate_limited)
+                        TtmlUpgradeResult.UNCONFIRMED_MISS -> uiText(R.string.np_msg_words_unconfirmed)
+                        TtmlUpgradeResult.FAILED -> uiText(R.string.np_msg_words_unreachable)
+                        TtmlUpgradeResult.SKIPPED -> uiText(R.string.np_msg_words_nothing_to_do)
                     }
                 }
-                val suffix = if (_uiState.value.currentTrack?.id != track.id) " for '${track.title}'" else ""
-                _userMessages.emit("$message$suffix.")
+                _userMessages.emit(lyricsSentence(message, track))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _userMessages.emit("Couldn't get word-synced lyrics.")
+                _userMessages.emit(uiText(R.string.np_msg_words_error))
             } finally {
                 _upgradingLyricsTrackId.compareAndSet(expect = track.id, update = null)
             }
         }
     }
+
+    /** [message] about [track]'s lyrics as a sentence, naming the song when another one has started playing meanwhile. */
+    private fun lyricsSentence(message: UiText, track: Track): UiText =
+        if (_uiState.value.currentTrack?.id != track.id) {
+            uiText(R.string.np_msg_lyrics_sentence_for, message, track.title)
+        } else {
+            uiText(R.string.np_msg_lyrics_sentence, message)
+        }
 
     fun exportLyricsForCurrentTrack() {
         val track = _uiState.value.currentTrack?.takeIf { it.id > 0L && it.isDownloaded } ?: return
@@ -1595,17 +1604,16 @@ class NowPlayingViewModel @Inject constructor(
                         lyrics != null && !(lyrics.syncedLrc.isNullOrBlank() && lyrics.plainText.isNullOrBlank()) -> {
                             // Explicit save always writes .lrc. The writer hops to Dispatchers.IO itself.
                             lyricsSidecarWriter.writeLrcSidecar(track.id, lyrics)
-                            "Lyrics saved with the song file"
+                            uiText(R.string.np_msg_lyrics_saved)
                         }
                         // 0L = every source definitively answered "no lyrics"; distinct from a fetch
                         // that simply hasn't succeeded yet (stamp stays null on a source failure).
-                        track.lyricsFetchedAt == 0L -> "No lyrics found for this track"
-                        else -> "Couldn't fetch lyrics yet — try again from the lyrics view"
+                        track.lyricsFetchedAt == 0L -> uiText(R.string.np_msg_lyrics_save_none)
+                        else -> uiText(R.string.np_msg_lyrics_save_not_loaded)
                     }
                 } catch (e: CancellationException) { throw e }
-                catch (e: Exception) { "Couldn't save lyrics" }
-                val suffix = if (_uiState.value.currentTrack?.id != track.id) " for '${track.title}'" else ""
-                _userMessages.emit("$message$suffix.")
+                catch (e: Exception) { uiText(R.string.np_msg_lyrics_save_failed) }
+                _userMessages.emit(lyricsSentence(message, track))
             } finally {
                 _exportingLyricsTrackId.compareAndSet(expect = track.id, update = null)
             }
@@ -1788,8 +1796,7 @@ class NowPlayingViewModel @Inject constructor(
             } catch (e: Exception) {
                 android.util.Log.w("NowPlayingViewModel", "stash like toggle failed", e)
                 _userMessages.tryEmit(
-                    if (wasLiked) "Couldn't remove from Liked Songs"
-                    else "Couldn't add to Liked Songs"
+                    uiText(if (wasLiked) R.string.np_msg_unlike_failed else R.string.np_msg_like_failed),
                 )
                 // Roll back: clear the optimistic flip so UI reflects truth.
                 optimisticLikeState.update { it - trackKey }
@@ -1799,16 +1806,16 @@ class NowPlayingViewModel @Inject constructor(
 }
 
 /**
- * Pure mapping from [UpgradeResult] to the snackbar string shown after
+ * Pure mapping from [UpgradeResult] to the message shown after
  * a Now Playing "Find in FLAC" attempt. Top-level + `internal` so the
  * test in this module can call it without instantiating the ViewModel.
  */
-internal fun snackbarCopyFor(result: UpgradeResult): String = when (result) {
-    UpgradeResult.Upgraded -> "Upgraded to FLAC"
-    UpgradeResult.NoMatch -> "No lossless match found"
-    UpgradeResult.Error -> "Couldn't check lossless sources"
+internal fun snackbarCopyFor(result: UpgradeResult): UiText = when (result) {
+    UpgradeResult.Upgraded -> uiText(R.string.np_msg_flac_done)
+    UpgradeResult.NoMatch -> uiText(R.string.np_msg_flac_none)
+    UpgradeResult.Error -> uiText(R.string.np_msg_flac_error)
     // Only a background sweep is paced; a tap never is. Worded for completeness.
-    UpgradeResult.Paced -> "Lossless is busy — try again later"
+    UpgradeResult.Paced -> uiText(R.string.np_msg_flac_busy)
 }
 
 /**

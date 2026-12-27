@@ -1,6 +1,5 @@
 package com.stash.app
 
-import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -13,10 +12,8 @@ import org.junit.Test
  */
 class TalkBackTextTest {
 
-    private val root = File("..")
-
     @Test fun `no spoken text is written in the code`() {
-        val sources = kotlinSources()
+        val sources = MODULE_ROOTS.flatMap(SourceTexts::kotlinSources)
         assertTrue("the sources were read", sources.size > 1_000)
         val written = sources
             .filter { file -> LEAVING.none { it in file.invariantSeparatorsPath } }
@@ -42,40 +39,19 @@ class TalkBackTextTest {
 
     @Test fun `every spoken text has its Spanish, with the same placeholders`() {
         for ((module, prefix) in SPOKEN) {
-            val english = texts(module) { it == "values" }.filterKeys { it.startsWith(prefix) }
-            val spanish = texts(module) { it.startsWith("values-es") }
+            val english = SourceTexts.texts(module) { it == "values" }.filterKeys { it.startsWith(prefix) }
+            val spanish = SourceTexts.texts(module) { it.startsWith("values-es") }
             assertTrue("$module has spoken texts", english.isNotEmpty())
             for ((name, text) in english) {
                 val translated = spanish[name]
                 assertTrue("$module: $name has no Spanish", !translated.isNullOrBlank())
-                assertEquals("$module: $name", placeholders(text), placeholders(translated!!))
+                assertEquals("$module: $name", SourceTexts.placeholders(text), SourceTexts.placeholders(translated!!))
             }
         }
     }
 
-    private fun kotlinSources(): List<File> = MODULE_ROOTS.flatMap { dir ->
-        File(root, dir).walkTopDown()
-            .onEnter { it.name != "build" && it.name != "test" && it.name != "androidTest" }
-            .filter { it.extension == "kt" && "/src/main/" in it.invariantSeparatorsPath }
-            .toList()
-    }
-
-    private fun spokenLiterals(code: String): List<String> = code.lineSequence()
-        .filterNot { line -> line.trimStart().let { it.startsWith("//") || it.startsWith("*") || it.startsWith("/*") } }
-        .flatMap { SPOKEN_LITERAL.findAll(it) }
-        .map { it.groupValues[1] }
-        .filter { WORD.containsMatchIn(it.replace(TEMPLATE, "")) }
-        .toList()
-
-    /** Name to text, plurals by all their forms, of the module's string files in the folders [folder] accepts. */
-    private fun texts(module: String, folder: (String) -> Boolean): Map<String, String> =
-        File(root, "$module/src/main/res").listFiles { f -> f.isDirectory && folder(f.name) }.orEmpty()
-            .map { File(it, "strings.xml") }
-            .filter { it.exists() }
-            .flatMap { file -> ENTRY.findAll(file.readText()).map { it.groupValues[2] to it.groupValues[3] } }
-            .toMap()
-
-    private fun placeholders(text: String): Set<String> = PLACEHOLDER.findAll(text).map { it.value }.toSet()
+    private fun spokenLiterals(code: String): List<String> =
+        SourceTexts.literals(code, SPOKEN_LITERAL).filter { WORD.containsMatchIn(SourceTexts.written(it)) }
 
     private companion object {
         val MODULE_ROOTS = listOf("app", "core", "data", "feature")
@@ -104,9 +80,6 @@ class TalkBackTextTest {
             """(?:\b(?:contentDescription|stateDescription|onClickLabel|onLongClickLabel|paneTitle)\s*=\s*(?:if\s*\(.*?\)\s*)?""" +
                 """|\bCustomAccessibilityAction\(\s*|\bonClick\(\s*label\s*=\s*)"((?:[^"\\]|\\.)*)"""",
         )
-        val TEMPLATE = Regex("""\$\{[^}]*\}?|\$\w+""")
         val WORD = Regex("""\p{L}{2,}""")
-        val ENTRY = Regex("""<(string|plurals) name="([^"]+)"[^>]*>(.*?)</\1>""", RegexOption.DOT_MATCHES_ALL)
-        val PLACEHOLDER = Regex("""%(?:\d+\$)?[sd]""")
     }
 }
