@@ -5,7 +5,7 @@
 ### Punto de partida
 
 - Los PR #86 a #90 están fusionados en `feat/foundation`, cada uno con su commit de fusión y su CI en verde. El último es el #90, en `19dee5b`, con el mismo árbol que probó la ejecución 111 (id `52113964975`): 12.740 pruebas, 0 fallos, 4 omitidas.
-- `main` sigue en `07b636d`, con la versión 0.1.6.
+- `main` estaba en `07b636d`, con la versión 0.1.6.
 - El propietario pidió preparar `v0.1.7-debug` el 27 de diciembre. No ha probado `v0.1.6-debug`, así que esta sirve para probarlo todo de una vez.
 
 ### Cambios
@@ -34,9 +34,13 @@ Con el teléfono en español:
 
 Es normal que siga en inglés buena parte de Ajustes, Inicio, Búsqueda, Sincronizar y Comunidad, y también los nombres de los géneros. No hace falta apuntarlo.
 
+### Publicación
+
+- Hecha el 27 de diciembre, con el sí del propietario a toda la cadena. PR #91 (ejecución 112 en verde) y PR #92 hacia `main` (`80cdecc`, ejecución 113 en verde). Los datos del APK están en AGENTS.md › Progreso.
+- «Debug pre-release» se lanzó dos veces a mano desde el navegador, igual que con la 0.1.6. La primera vez el formulario no llegó a enviarse: no hubo petición, ejecución ni etiqueta. La segunda es la ejecución 9. Antes de darla por lanzada, hay que ver el aviso «Workflow run was successfully requested».
+
 ### Pendiente
 
-- La CI de este PR, fusionarlo, el PR hacia `main` con su CI y publicar. Fusionar y publicar necesitan el sí del propietario.
 - La prueba del propietario. Se instala encima de cualquiera desde `v0.1.2-debug` (misma clave estable). Si viene de `v0.1.5-debug` o anterior, la base de datos se actualiza a la versión 89 al abrirla; nadie ha visto esa actualización en un teléfono.
 
 ## 27 de diciembre de 2026 · `feat/hojas-comunes-espanol`: las hojas comunes, en español (Claude Code)

@@ -1,6 +1,6 @@
 # Plan de implementación compartido
 
-Estado a 27 de diciembre de 2026: Foundation v0.1 está hecha en CI. v0.2 Smart Mix tiene hechas en código las fases 1 a 4, que faltan por probar en el móvil: van en `v0.1.6-debug`, publicada, y en `v0.1.7-debug`, en preparación, que añade los bordes visibles y el español del reproductor, la Biblioteca y las hojas comunes. La siguiente es la fase 5.
+Estado a 27 de diciembre de 2026: Foundation v0.1 está hecha en CI. v0.2 Smart Mix tiene hechas en código las fases 1 a 4, que faltan por probar en el móvil: van todas en `v0.1.7-debug`, publicada el 27 de diciembre, que añade los bordes visibles y el español del reproductor, la Biblioteca y las hojas comunes. La siguiente es la fase 5.
 
 - La rama de trabajo es `feat/foundation`, que integra Stash. Lo que se fusiona en ella llega a `main` con un PR aparte.
 - El [registro de trabajo](HANDOFF.md) recoge compilaciones, pruebas y commits.
