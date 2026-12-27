@@ -211,8 +211,8 @@ android {
         // must carry this versionName, or the update check would keep offering it to itself (Debug pre-release checks
         // the tag against it). versionCode keeps climbing from Stash's 162: the updater and Android install only a
         // higher one, so bump both for every new pre-release.
-        versionCode = 167
-        versionName = "0.1.6"
+        versionCode = 168
+        versionName = "0.1.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Cloud storage sign-in. OneDrive redirects to `${applicationId}://oauth/onedrive` (the
         // data:cloud manifest declares it, so debug and release each get their own); Dropbox to
