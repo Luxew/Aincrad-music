@@ -266,13 +266,13 @@ private fun PrimaryButton(icon: ImageVector, label: String, colours: SheetColour
     }
 }
 
-/** A second way out: outlined in the bright glass border. */
+/** A second way out: outlined in the control's edge. */
 @Composable
 private fun SecondaryButton(label: String, icon: ImageVector?, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        border = BorderStroke(1.dp, StashTheme.extendedColors.glassBorderBright),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
     ) {
         if (icon != null) {

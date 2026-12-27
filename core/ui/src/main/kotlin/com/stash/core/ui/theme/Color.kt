@@ -42,6 +42,13 @@ val StashGlassBackgroundHover = Color(0x14FFFFFF)
 val StashGlassBorder = Color(0x0FFFFFFF)
 val StashGlassBorderBright = Color(0x24FFFFFF)
 
+/**
+ * The edge of a control on the dark grounds: an outlined button, an unselected chip, a text field, an off switch.
+ * WCAG 1.4.11 asks 3:1 of it: 4.1:1 on the panel, and 3.1:1 or more on every other ground of both dark themes. The glass
+ * borders above give 1.6:1 and 1.2:1 there: enough for a card or a divider, not to tell where a button is.
+ */
+val StashControlEdge = Color(0xFF75838F)
+
 // ── Light theme palette: NerveGear "Aincrad Original" (docs/DESIGN.md) ─────
 //
 // Background, panel and text are DESIGN.md's. Its secondary #65727A holds only 4.45:1 on the

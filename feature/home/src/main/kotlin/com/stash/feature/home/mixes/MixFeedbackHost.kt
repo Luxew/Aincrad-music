@@ -39,6 +39,7 @@ import com.stash.core.data.smartmix.MixTaste
 import com.stash.core.model.Track
 import com.stash.core.ui.components.LocalMixFeedback
 import com.stash.core.ui.components.MixFeedback
+import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.home.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -127,7 +128,7 @@ private fun MixFeedbackSheet(question: MixFeedbackViewModel.Question, onKeep: (M
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
         SheetRow(Icons.Default.MusicOff, stringResource(R.string.home_taste_not_song, question.title)) {
             onKeep(MixTaste.NotSong(question.title, question.credit))
         }

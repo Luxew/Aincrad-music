@@ -229,6 +229,21 @@ class ColorSchemeTest {
         }
     }
 
+    @Test fun `a control edge holds 3 to 1 on every dark ground, under every album`() {
+        // WCAG 1.4.11. Material draws text fields and switches with outline, outlined buttons and chips
+        // with outlineVariant; Stash's glass borders gave 1.1:1 and 1.4:1 at worst.
+        for ((ground, base, g) in bases.filter { it.third != Ground.LIGHT }) {
+            val schemes = listOf("idle" to base) + albums.map { (album, palette) -> album to ThemeAccent(palette).scheme(base, g) }
+            for ((album, scheme) in schemes) {
+                for ((name, edge) in listOf("outline" to scheme.outline, "outlineVariant" to scheme.outlineVariant)) {
+                    assertEquals("$album on $ground: $name is solid", 1f, edge.alpha)
+                    val worst = scheme.surfaces().minOf { contrastRatio(edge, it) }
+                    assertTrue("$album on $ground: $name ${"%.2f".format(worst)} < 3", worst >= 3.0)
+                }
+            }
+        }
+    }
+
     @Test fun `pure black stays black under every album`() {
         for ((album, palette) in albums) {
             val s = ThemeAccent(palette).scheme(StashAmoledColorScheme, Ground.AMOLED)

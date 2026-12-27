@@ -210,7 +210,7 @@ Queda:
 - la página de Tu registro, un paquete web ya compilado de Stash con su propio fondo `#06060c`: cambiarlo obliga a recompilar ese paquete;
 - el logotipo de Stash (`wordmark_stash`) en la pantalla de cuentas de Stash, que está oculta;
 - los User-Agent `Stash/…` de los complementos y del audio y las letras de otras fuentes. Los de los catálogos abiertos cambiaron en la fase 3.1;
-- el botón «Ask Stash Bot» del Mix Builder, que abre un servicio de Stash apagado. Está en [BORRADO_FASE_5.md](BORRADO_FASE_5.md) como corte 0;
+- el botón «Ask Stash Bot» del Mix Builder, que abre un servicio de Stash apagado. El propietario decidió el 26 de diciembre que espera a la fase 5, como corte 0 de [BORRADO_FASE_5.md](BORRADO_FASE_5.md);
 - el código sin entradas (`stashSongLink`, `LocalCreateTrackLink`, la hoja de compartir mezclas, las pantallas sociales), que se borra en la fase 5.
 
 ### Bloque D: la música en el teléfono, para cualquier reproductor
@@ -266,8 +266,10 @@ Reconocimiento musical autorizado, letras con derechos adecuados, IA opcional, s
 
 **Pulido y accesibilidad.**
 
-- Bordes de botón a 3:1 en Black Swordsman.
-- TalkBack, texto grande y modo horizontal.
+- Bordes de botón a 3:1 en Black Swordsman: hecho (`feat/bordes-visibles`), también en chips, campos de texto e interruptores apagados. Sin ver en un móvil.
+- Los mismos bordes en Aincrad Original siguen por debajo de 3:1 (de 1,3:1 a 2,5:1). Lo decide el propietario, porque DESIGN.md fija ese color.
+- TalkBack: unas cien descripciones siguen escritas en inglés en el código, así que se leen en inglés con el teléfono en español.
+- Texto grande y modo horizontal.
 - Tablet con `WindowSizeClass`.
 - Una fuente de títulos con licencia SIL OFL, que elegirá el propietario entre tres propuestas.
 - Animaciones de panel de 160 a 240 ms.

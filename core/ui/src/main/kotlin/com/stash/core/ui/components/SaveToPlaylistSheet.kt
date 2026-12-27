@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.stash.core.common.extensions.pluralize
+import com.stash.core.ui.theme.StashTheme
 import java.text.Normalizer
 import java.util.Locale
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
@@ -102,7 +103,7 @@ fun SaveToPlaylistSheet(
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
         )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
 
         if (showSearch) {
             SearchFilterBar(
@@ -145,7 +146,7 @@ fun SaveToPlaylistSheet(
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
             }
 
             // Only a search can match nothing. With no playlists at all, Create New Playlist above is

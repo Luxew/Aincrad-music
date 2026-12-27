@@ -53,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stash.core.data.sync.QueueRunState
+import com.stash.core.ui.components.filterChipEdge
 import com.stash.core.ui.components.streaming.StreamingModeChip
 import com.stash.core.ui.components.streaming.StreamingModeSheet
 import com.stash.core.ui.theme.StashTheme
@@ -170,11 +171,13 @@ private fun DownloadsHeader(
                 selected = state.selectedTab == DownloadManagementTab.QUEUE,
                 onClick = { onSelectTab(DownloadManagementTab.QUEUE) },
                 label = { Text(stringResource(R.string.sync_downloads_tab_queue, state.active.size)) },
+                border = filterChipEdge(selected = state.selectedTab == DownloadManagementTab.QUEUE),
             )
             FilterChip(
                 selected = state.selectedTab == DownloadManagementTab.HISTORY,
                 onClick = { onSelectTab(DownloadManagementTab.HISTORY) },
                 label = { Text(stringResource(R.string.sync_downloads_tab_history, state.history.size)) },
+                border = filterChipEdge(selected = state.selectedTab == DownloadManagementTab.HISTORY),
             )
         }
     }

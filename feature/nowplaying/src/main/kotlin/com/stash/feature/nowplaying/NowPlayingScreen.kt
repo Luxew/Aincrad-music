@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import com.stash.core.data.backcover.BackCoverAlbum
 import com.stash.core.data.prefs.NowPlayingAction
+import com.stash.core.ui.components.filterChipEdge
 import com.stash.feature.nowplaying.ui.CompactCover
 import com.stash.feature.nowplaying.ui.LyricsMenuButton
 import com.stash.feature.nowplaying.ui.LyricsModeHeader
@@ -2614,6 +2615,7 @@ private fun SpeedSheet(
                                         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                         selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                     ),
+                                    border = filterChipEdge(selected = currentSpeed == s),
                                     modifier = Modifier.weight(1f),
                                 )
                             }
@@ -2704,8 +2706,9 @@ private fun TuningChips(tuningHz: Float, onSelect: (Float) -> Unit, onCustom: ()
                 ) {
                     row.forEach { i ->
                         val isCustom = i == labels.lastIndex
+                        val chosen = if (isCustom) custom else tuningHz == com.stash.core.model.TuningMath.QUICK_PRESETS[i]
                         FilterChip(
-                            selected = if (isCustom) custom else tuningHz == com.stash.core.model.TuningMath.QUICK_PRESETS[i],
+                            selected = chosen,
                             onClick = { if (isCustom) onCustom() else onSelect(com.stash.core.model.TuningMath.QUICK_PRESETS[i]) },
                             label = {
                                 Text(
@@ -2721,6 +2724,7 @@ private fun TuningChips(tuningHz: Float, onSelect: (Float) -> Unit, onCustom: ()
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                 selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             ),
+                            border = filterChipEdge(selected = chosen),
                             modifier = Modifier.weight(1f),
                         )
                     }

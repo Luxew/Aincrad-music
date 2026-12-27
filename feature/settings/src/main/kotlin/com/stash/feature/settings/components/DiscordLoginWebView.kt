@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
 import com.stash.core.ui.components.HoldChromeBlurOff
+import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.settings.R
 
 /**
@@ -300,7 +301,7 @@ fun DiscordLoginWebView(
             SignInLoadingBar(isLoading)
         }
 
-        HorizontalDivider()
+        HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
         Surface(color = MaterialTheme.colorScheme.surface) {
             Row(
                 modifier = Modifier

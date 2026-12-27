@@ -41,8 +41,11 @@ private val StashDarkGrounds = darkColorScheme(
     onSurfaceVariant = StashTextSecondary,
     error = StashError,
     onError = Color.White,
-    outline = StashGlassBorder,
-    outlineVariant = StashGlassBorderBright,
+    // Both are the control's edge: Material 1.4 draws text fields and switches with outline, and outlined buttons and
+    // chips with outlineVariant. A divider falls back to outlineVariant too, so it names its own faint colour
+    // (glassBorderBright or glassBorder).
+    outline = StashControlEdge,
+    outlineVariant = StashControlEdge,
     surfaceDim = StashBackground,
     surfaceBright = Color(0xFF2A3644),
     surfaceContainerLowest = Color(0xFF070C12),

@@ -336,7 +336,7 @@ internal fun ConnectButton(
             .height(64.dp)
             .clip(RoundedCornerShape(32.dp))
             .background(StashTheme.extendedColors.glassBackground)
-            .border(1.dp, StashTheme.extendedColors.glassBorder, RoundedCornerShape(32.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(32.dp))
             .clickable(onClick = onClick, role = Role.Button)
             .padding(start = 16.dp, end = 20.dp),
         verticalAlignment = Alignment.CenterVertically,

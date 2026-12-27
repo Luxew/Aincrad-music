@@ -680,7 +680,7 @@ private fun FailedMatchesHeader(
                     ),
                     border = androidx.compose.foundation.BorderStroke(
                         1.dp,
-                        MaterialTheme.colorScheme.error.copy(alpha = 0.5f),
+                        MaterialTheme.colorScheme.error,
                     ),
                 ) {
                     Icon(Icons.Default.Close, null, Modifier.size(20.dp))

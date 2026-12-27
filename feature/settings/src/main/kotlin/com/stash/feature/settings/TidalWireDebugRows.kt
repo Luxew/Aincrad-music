@@ -26,6 +26,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.stash.core.ui.components.filterChipEdge
 import com.stash.data.download.lossless.tidal.TidalDebugSettings
 import com.stash.data.download.lossless.tidal.TidalWires
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -100,6 +101,7 @@ internal fun TidalWireDebugRows(viewModel: TidalWireDebugViewModel = hiltViewMod
                 FilterChip(
                     selected = state.wire == w,
                     onClick = { viewModel.setWire(w) },
+                    border = filterChipEdge(selected = state.wire == w),
                     label = {
                         Text(
                             when (w) {

@@ -1,5 +1,6 @@
 package com.stash.core.ui.nervegear
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
 /**
@@ -39,7 +41,7 @@ fun NerveGearConfirmButton(
     destructive: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
-    NerveGearDialogButton(NerveGearPalette.ConfirmFill, onClick, modifier, enabled) {
+    NerveGearDialogButton(NerveGearPalette.ConfirmFill, NerveGearPalette.ConfirmEdge, onClick, modifier, enabled) {
         // The label says what happens; the marks are decoration, and TalkBack skips them.
         if (destructive) {
             Icon(Icons.Rounded.Warning, contentDescription = null, modifier = Modifier.size(MarkSize))
@@ -65,7 +67,7 @@ fun NerveGearCancelButton(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    NerveGearDialogButton(NerveGearPalette.Cancel, onClick, modifier, enabled) {
+    NerveGearDialogButton(NerveGearPalette.Cancel, NerveGearPalette.CancelEdge, onClick, modifier, enabled) {
         Mark { ink ->
             val stroke = 2.dp.toPx()
             val inset = size.minDimension * 0.18f
@@ -89,12 +91,14 @@ private fun Mark(draw: DrawScope.(ink: Color) -> Unit) {
 @Composable
 private fun NerveGearDialogButton(
     fill: Color,
+    edge: Color,
     onClick: () -> Unit,
     modifier: Modifier,
     enabled: Boolean,
     content: @Composable RowScope.() -> Unit,
 ) {
     val onSurface = MaterialTheme.colorScheme.onSurface
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     Button(
         onClick = onClick,
         modifier = modifier,
@@ -107,6 +111,8 @@ private fun NerveGearDialogButton(
             disabledContainerColor = onSurface.copy(alpha = 0.12f),
             disabledContentColor = onSurface.copy(alpha = 0.38f),
         ),
+        // The fills are too close to the dark panel to stand out by themselves.
+        border = if (dark && enabled) BorderStroke(1.dp, edge) else null,
         content = content,
     )
 }

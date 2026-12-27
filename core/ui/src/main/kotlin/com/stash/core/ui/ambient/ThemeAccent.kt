@@ -57,8 +57,8 @@ private val SchemeInks = listOf(Color.White, InkOnBright)
 
 /**
  * A container's least contrast with every page ground it can sit on (the page, a sheet, a dialog), so
- * a selected chip or segment reads as filled next to an unselected one's faint outline (review of #792:
- * the wash alone was ~1.2:1 there).
+ * a selected chip or segment reads as filled next to an unselected one's outline (review of #792: the wash
+ * alone was ~1.2:1 there). A selected chip also has an edge of its own, filterChipEdge.
  */
 internal const val CONTAINER_MIN_CONTRAST = 1.6
 
