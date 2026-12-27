@@ -59,6 +59,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -68,6 +69,7 @@ import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
 import com.stash.core.media.BulkPlayAction
 import com.stash.core.model.Track
+import com.stash.core.ui.R as UiR
 import com.stash.core.ui.components.DetailTrackRow
 import com.stash.core.ui.components.NowPlayingJumpChip
 import com.stash.core.ui.components.SearchFilterBar
@@ -432,7 +434,7 @@ private fun ArtistDetailHeader(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(UiR.string.cd_back),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
@@ -591,7 +593,7 @@ private fun ArtistDetailHeader(
             ) {
                 Icon(
                     imageVector = Icons.Default.Search,
-                    contentDescription = "Filter tracks",
+                    contentDescription = stringResource(R.string.library_cd_filter_tracks),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }

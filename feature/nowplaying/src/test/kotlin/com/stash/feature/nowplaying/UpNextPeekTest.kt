@@ -9,7 +9,8 @@ import org.junit.Test
 
 /**
  * The "Up next" peek under Now Playing's transport: which song it names for the queue's ends and
- * the repeat modes, a Listen Together room's own queue, and what it shows and reads.
+ * the repeat modes, a Listen Together room's own queue, and what it shows (what
+ * TalkBack reads is in [PlayerSpokenTextTest]).
  */
 class UpNextPeekTest {
 
@@ -50,14 +51,5 @@ class UpNextPeekTest {
         assertEquals("Two — Metro Boomin", upNextDetail(UpNextPeek.Song("Two", "Metro Boomin")))
         assertEquals("Two", upNextDetail(UpNextPeek.Song("Two", "")))
         assertEquals("Repeating this song", upNextDetail(UpNextPeek.SameSongAgain))
-    }
-
-    @Test fun `TalkBack hears the song and where a tap goes`() {
-        assertEquals(
-            "Up next: Two by Metro Boomin. Opens the queue.",
-            upNextDescription(UpNextPeek.Song("Two", "Metro Boomin"), inRoom = false),
-        )
-        assertEquals("Up next: Two. Opens the session.", upNextDescription(UpNextPeek.Song("Two", ""), inRoom = true))
-        assertEquals("Up next: repeating this song. Opens the queue.", upNextDescription(UpNextPeek.SameSongAgain, inRoom = false))
     }
 }

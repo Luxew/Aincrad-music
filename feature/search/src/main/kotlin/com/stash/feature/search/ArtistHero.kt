@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
@@ -52,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.stash.core.common.ArtUrlUpgrader
+import com.stash.core.ui.R as UiR
 import com.stash.data.ytmusic.model.SocialLink
 import java.util.Locale
 
@@ -269,7 +271,7 @@ fun ArtistHero(
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                         Icon(
                             imageVector = Icons.Default.PlayArrow,
-                            contentDescription = "Play ${hero.name}",
+                            contentDescription = stringResource(UiR.string.cd_play_named, hero.name),
                             tint = coinInk,
                             modifier = Modifier.size(30.dp),
                         )
@@ -287,7 +289,7 @@ fun ArtistHero(
                         // Stash's Signal glyph, still: this button starts this artist's station.
                         Icon(
                             imageVector = com.stash.core.ui.icons.RadioSignal.Icon,
-                            contentDescription = "Start ${hero.name} radio",
+                            contentDescription = stringResource(R.string.search_cd_radio_start, hero.name),
                             tint = ink,
                             modifier = Modifier.size(22.dp),
                         )

@@ -37,10 +37,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.stash.core.ui.R
 import com.stash.core.ui.ambient.LocalAlbumChrome
 import com.stash.core.ui.ambient.rememberReducedMotion
 import com.stash.core.ui.theme.StashMotion
@@ -152,6 +154,7 @@ fun BoxScope.NowPlayingJumpChip(
         val up = pointing == NowPlayingJumpDirection.UP
         val chrome = LocalAlbumChrome.current
         val shape = RoundedCornerShape(50)
+        val spoken = stringResource(if (up) R.string.cd_now_playing_above else R.string.cd_now_playing_below)
         // Small see-through capsule in the playing cover's colour: the playing row's own glyph + which way it is.
         Row(
             modifier = Modifier
@@ -159,9 +162,9 @@ fun BoxScope.NowPlayingJumpChip(
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.72f))
                 .background(chrome.accent.copy(alpha = 0.16f))
                 .border(1.dp, chrome.accent.copy(alpha = 0.45f), shape)
-                .clickable(onClickLabel = "Scroll to it", role = Role.Button, onClick = jump)
+                .clickable(onClickLabel = stringResource(R.string.cd_now_playing_go), role = Role.Button, onClick = jump)
                 .semantics(mergeDescendants = true) {
-                    contentDescription = if (up) "Now playing, above" else "Now playing, below"
+                    contentDescription = spoken
                 }
                 .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,

@@ -1,11 +1,14 @@
 package com.stash.core.ui.components
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
+import com.stash.core.ui.R
 
 /**
  * While multi-select is on, a track row reads to TalkBack as a checkbox with its checked state.
@@ -20,5 +23,6 @@ internal fun Modifier.selectionRowSemantics(selectionActive: Boolean, selected: 
     }
 
 /** The long-press action's TalkBack label on a track row: it enters multi-select. */
+@Composable
 internal fun selectLongClickLabel(selectionActive: Boolean, onLongPress: (() -> Unit)?): String? =
-    if (onLongPress != null && !selectionActive) "Select" else null
+    if (onLongPress != null && !selectionActive) stringResource(R.string.cd_select) else null

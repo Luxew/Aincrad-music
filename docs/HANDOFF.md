@@ -1,5 +1,44 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 26 de diciembre de 2026 · `feat/talkback-espanol`: lo que lee TalkBack, en español (Claude Code)
+
+### Punto de partida
+
+- Sale de `feat/bordes-visibles` (`3286d0ad2`, [PR #86](https://github.com/Luxew/Aincrad-music/pull/86), sin fusionar), para que los documentos no choquen. Hasta que se fusione el #86, este PR enseña también sus dos commits.
+- El propietario pidió empezar por aquí mientras corre la CI de ese PR. No se borra nada.
+
+### Qué fallaba
+
+Las descripciones de Biblioteca, el reproductor, Búsqueda y las piezas comunes estaban escritas en inglés dentro del código. Con el teléfono en español, TalkBack decía «Back», «More options» o «Move up». Otras ya eran recursos, pero sin traducción.
+
+### Cambios
+
+- 101 textos pasan del código a recursos, en inglés (sin cambiar una palabra) y en español:
+  - 25 comunes en `core/ui` (`cd_…`): volver, cerrar, buscar, reproducir, más opciones, subir, bajar, portada…
+  - 18 de Biblioteca (`library_cd_…`), 51 del reproductor (`np_cd_…`) y 7 de Búsqueda (`search_cd_…`).
+- Biblioteca y el reproductor estrenan `values-es`, que vale para todas las variantes de español. De momento solo lleva lo que lee TalkBack.
+- 33 textos que ya eran recursos tienen ahora español: 8 de Inicio, 9 de Extensiones en Ajustes, 10 del reproductor, 3 de `core/ui`, 2 de Búsqueda y 1 de Biblioteca. Los de Extensiones y algunos del reproductor también se ven en pantalla.
+- El temporizador de sueño y la línea «A continuación» montan su frase con recursos y plurales («1 hora 5 minutos»). `sleepTimerSpoken` y `upNextDescription` reciben `Resources`.
+- Corregido el botón Aleatorio de las mezclas de Tu registro: en español se leía «['Reproducir … en aleatorio']», con corchetes y comillas.
+
+### No se toca
+
+- Lo que está en la lista de la fase 5: Made for you, mezclas compartidas, Escuchar juntos, «Seguir aquí» y el mando a distancia, además de «Ask Stash Bot», «Stash Bot» y «React».
+- Los nombres que también se ven en pantalla, como los de los botones del reproductor en su editor. Van con la traducción de los textos visibles.
+
+### Comprobado
+
+- Prueba nueva `TalkBackTextTest` (`app`): falla si alguien vuelve a escribir en el código un texto para TalkBack, o si a uno de los 101 le falta el español o un marcador. Su lógica se ejecutó en node sobre los 1.756 archivos: no queda ninguno fuera de las excepciones, y en el reproductor de antes habría encontrado 29.
+- Prueba nueva `PlayerSpokenTextTest` (Robolectric): las frases del temporizador y de «A continuación», en inglés y en español. Sustituye a los dos casos que tenían `SleepTimerReadoutTest` y `UpNextPeekTest`.
+- Un script comparó los 2.527 textos en español con el inglés: ningún marcador distinto y ninguna clave suelta.
+- En Windows no se compiló nada: lo hace la CI del PR.
+
+### Pendiente
+
+- Oírlo con TalkBack en un móvil.
+- **Los textos visibles también están en inglés en buena parte.** Al mirar esto se contaron 988 recursos sin español (reproductor 358, Ajustes 318, Comunidad 147, Inicio 78 y el resto en otros módulos), y unos 270 textos más escritos en el código, sobre todo en Biblioteca y el reproductor. Parte de ellos se irá con la fase 5. Es una tarea aparte.
+- Texto grande y modo horizontal.
+
 ## 26 de diciembre de 2026 · `feat/bordes-visibles`: bordes de los controles en los dos temas (Claude Code)
 
 ### Punto de partida
@@ -47,7 +86,7 @@ En los dos temas cambian además el borde de «Descartar todo» en «Canciones s
 ### Pendiente
 
 - Verlo en un móvil: si los bordes nuevos pesan demasiado en pantallas con muchos chips o botones.
-- TalkBack: unas cien descripciones están escritas en inglés en el código («Back», «More options», «Play»). Con el teléfono en español se leen en inglés. Va en un PR aparte.
+- TalkBack: unas cien descripciones están escritas en inglés en el código («Back», «More options», «Play»). Con el teléfono en español se leen en inglés. Va en un PR aparte (`feat/talkback-espanol`).
 - Texto grande y modo horizontal.
 
 ## 26 de diciembre de 2026 · `docs/borrado-fase-5`: lista de borrado de la fase 5 (Claude Code)

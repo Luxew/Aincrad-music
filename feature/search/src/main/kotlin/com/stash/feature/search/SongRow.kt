@@ -42,12 +42,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.stash.core.ui.R as UiR
 import com.stash.core.ui.theme.StashTheme
 
 /** What a row says (and a screen reader announces) when it is the song a Tidal link named. */
@@ -204,7 +206,7 @@ fun SongRow(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Stop,
-                        contentDescription = "Stop preview",
+                        contentDescription = stringResource(R.string.search_cd_preview_stop),
                         tint = androidx.compose.ui.graphics.Color.White,
                     )
                 }
@@ -221,7 +223,7 @@ fun SongRow(
                 if (isPlaying) {
                     Icon(
                         imageVector = Icons.Default.GraphicEq,
-                        contentDescription = "Now playing",
+                        contentDescription = stringResource(UiR.string.cd_now_playing),
                         modifier = Modifier.size(16.dp),
                         tint = MaterialTheme.colorScheme.primary,
                     )
@@ -282,7 +284,7 @@ fun SongRow(
                 isDownloaded -> {
                     Icon(
                         imageVector = Icons.Default.CheckCircle,
-                        contentDescription = "Downloaded",
+                        contentDescription = stringResource(UiR.string.cd_downloaded),
                         modifier = Modifier.size(24.dp),
                         tint = extendedColors.success,
                     )
@@ -301,7 +303,7 @@ fun SongRow(
                     // it reads as informational rather than alerting.
                     Icon(
                         imageVector = Icons.Outlined.Schedule,
-                        contentDescription = "Waiting to download",
+                        contentDescription = stringResource(R.string.search_cd_waiting),
                         modifier = Modifier.size(24.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -310,7 +312,7 @@ fun SongRow(
                     IconButton(onClick = onDownload) {
                         Icon(
                             imageVector = Icons.Default.Download,
-                            contentDescription = "Download",
+                            contentDescription = stringResource(UiR.string.cd_download),
                             modifier = Modifier.size(24.dp),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
@@ -349,7 +351,7 @@ fun SearchTrackMenu(
         IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(40.dp)) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
-                contentDescription = "More actions",
+                contentDescription = stringResource(R.string.search_cd_more),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

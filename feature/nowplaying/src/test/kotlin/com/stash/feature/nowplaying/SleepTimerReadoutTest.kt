@@ -5,9 +5,9 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * The sleep timer's live readout: the caption under the moon, the sheet's clock, what TalkBack
- * says, and when each next changes (so the screen wakes once a minute, then once a second in the
- * final minute, and never between).
+ * The sleep timer's live readout: the caption under the moon, the sheet's clock, and when each
+ * next changes (so the screen wakes once a minute, then once a second in the final minute, and
+ * never between). What TalkBack says is in [PlayerSpokenTextTest].
  */
 class SleepTimerReadoutTest {
 
@@ -38,17 +38,6 @@ class SleepTimerReadoutTest {
         assertEquals("1:02:03", sleepTimerClock(min(62) + sec(3)))
         assertEquals("0:45", sleepTimerClock(sec(45)))
         assertEquals("0:01", sleepTimerClock(10))
-    }
-
-    @Test fun `TalkBack hears words, not a time of day`() {
-        assertEquals("23 minutes", sleepTimerSpoken(min(22) + sec(1)))
-        assertEquals("1 hour 5 minutes", sleepTimerSpoken(min(65)))
-        assertEquals("2 hours", sleepTimerSpoken(min(120)))
-        assertEquals("45 seconds", sleepTimerSpoken(sec(45)))
-        assertEquals("1 minute", sleepTimerSpoken(min(1), withSeconds = true))
-        assertEquals("22 minutes 41 seconds", sleepTimerSpoken(min(22) + sec(41), withSeconds = true))
-        assertEquals("1 hour 1 second", sleepTimerSpoken(min(60) + sec(1), withSeconds = true))
-        assertEquals("0 seconds", sleepTimerSpoken(0, withSeconds = true))
     }
 
     @Test fun `the caption wakes at the next minute boundary, then every second in the final minute`() {

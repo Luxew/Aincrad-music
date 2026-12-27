@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only what TalkBack reads: the player's visible texts have no Spanish yet. -->
+    <string name="np_cd_player">Reproductor</string>
+    <string name="np_cd_player_close">Cerrar el reproductor</string>
+    <string name="np_cd_song_previous">Canción anterior</string>
+    <string name="np_cd_song_next">Canción siguiente</string>
+    <string name="np_cd_back_10">Retroceder 10 segundos</string>
+    <string name="np_cd_forward_10">Avanzar 10 segundos</string>
+    <string name="np_cd_shuffle">Aleatorio</string>
+    <string name="np_cd_repeat">Repetir</string>
+    <string name="np_cd_state_loading">Cargando</string>
+    <string name="np_cd_state_playing">Sonando</string>
+    <string name="np_cd_state_paused">En pausa</string>
+    <string name="np_cd_position">Posición de reproducción</string>
+    <string name="np_cd_position_of">%1$s de %2$s</string>
+    <string name="np_cd_art">Portada del álbum</string>
+    <string name="np_cd_art_back">Contraportada</string>
+    <string name="np_cd_art_lyrics">Portada del álbum, volver a la portada</string>
+    <string name="np_cd_cover_front_show">Ver la portada</string>
+    <string name="np_cd_cover_back_show">Ver la contraportada</string>
+    <string name="np_cd_page">Página interior %1$d de %2$d</string>
+    <string name="np_cd_page_next">Página siguiente</string>
+    <string name="np_cd_page_previous">Página anterior</string>
+    <string name="np_cd_page_put_back">Devolver la página a su sitio</string>
+    <string name="np_cd_artist_open">Abrir el artista</string>
+    <string name="np_cd_streaming">Por streaming</string>
+    <string name="np_cd_signal_open">Ver el recorrido de la señal</string>
+    <string name="np_cd_signal_unaltered">sin alterar</string>
+    <string name="np_cd_signal_altered">altera la señal</string>
+    <string name="np_cd_pin_on">Fijado en la barra superior</string>
+    <string name="np_cd_pin_off">En el menú</string>
+    <string name="np_cd_pin_full">En el menú. La barra superior está llena</string>
+    <string name="np_cd_title_on">Junto al título</string>
+    <string name="np_cd_title_off">No está junto al título</string>
+    <string name="np_cd_lyrics_open">Abrir la letra</string>
+    <string name="np_cd_lyrics_options">Opciones de la letra</string>
+    <string name="np_cd_lyrics_play_line">Reproducir desde esta línea</string>
+    <string name="np_cd_volume_speaker">Volumen del altavoz</string>
+    <string name="np_cd_queue">A continuación</string>
+    <string name="np_cd_queue_song_options">Opciones de la canción</string>
+    <string name="np_cd_queue_drag">Arrastra para reordenar</string>
+    <string name="np_cd_queue_remove">Quitar de la cola</string>
+    <string name="np_cd_up_next_queue">A continuación: %1$s. Abre la cola.</string>
+    <string name="np_cd_up_next_session">A continuación: %1$s. Abre la sesión.</string>
+    <string name="np_cd_up_next_same">otra vez esta canción</string>
+    <string name="np_cd_song_by">%1$s, de %2$s</string>
+    <string name="np_cd_sleep_set">Poner el temporizador de sueño</string>
+    <string name="np_cd_sleep_left">Temporizador de sueño, tiempo restante: %1$s</string>
+    <string name="np_cd_sleep_end">Temporizador de sueño: pausa al terminar esta canción</string>
+    <string name="np_cd_sleep_pauses_in">La música se pausará en %1$s</string>
+    <plurals name="np_cd_hours">
+        <item quantity="one">%d hora</item>
+        <item quantity="many">%d horas</item>
+        <item quantity="other">%d horas</item>
+    </plurals>
+    <plurals name="np_cd_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="many">%d minutos</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <plurals name="np_cd_seconds">
+        <item quantity="one">%d segundo</item>
+        <item quantity="many">%d segundos</item>
+        <item quantity="other">%d segundos</item>
+    </plurals>
+    <string name="np_lyrics_select_action">Seleccionar líneas para copiar</string>
+    <string name="np_lyrics_select_extend">Ampliar la selección hasta esta línea</string>
+    <string name="np_lyrics_select_close">Dejar de seleccionar líneas</string>
+    <plurals name="np_lyrics_copy_selected_cd">
+        <item quantity="one">Copiar %1$d línea seleccionada</item>
+        <item quantity="many">Copiar %1$d líneas seleccionadas</item>
+        <item quantity="other">Copiar %1$d líneas seleccionadas</item>
+    </plurals>
+    <string name="play_on_title">Reproducir en</string>
+    <string name="play_on_button">Reproducir en otro dispositivo</string>
+    <string name="play_on_button_playing">Reproduciendo en %1$s</string>
+    <string name="better_match_preview">Escuchar un fragmento</string>
+    <string name="better_match_stop_preview">Parar el fragmento</string>
+    <string name="better_match_clear">Borrar la búsqueda</string>
+</resources>

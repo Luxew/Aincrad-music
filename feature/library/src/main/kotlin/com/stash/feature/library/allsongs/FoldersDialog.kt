@@ -16,11 +16,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.stash.core.data.db.entity.ScanFolderEntity
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
 import com.stash.core.ui.nervegear.NerveGearCancelButton
+import com.stash.feature.library.R
 
 /** The folders "On this device" scans: add, remove, rescan. */
 @Composable
@@ -50,7 +52,7 @@ internal fun FoldersDialog(
                             modifier = Modifier.weight(1f),
                         )
                         IconButton(onClick = { onRemoveFolder(folder) }) {
-                            Icon(Icons.Filled.Close, contentDescription = "Remove ${folder.displayName}")
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.library_cd_folder_remove, folder.displayName))
                         }
                     }
                 }

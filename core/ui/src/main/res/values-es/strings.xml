@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Link Start (docs/DESIGN.md) and "Save to phone". The rest of core:ui has no Spanish yet. -->
+    <!-- Link Start (docs/DESIGN.md), "Save to phone" and what TalkBack reads. The rest of core:ui has no Spanish yet. -->
     <string name="link_start_skip">Saltar</string>
     <string name="link_start_description">Introducción Link Start</string>
     <string name="link_start_language">Idioma</string>
@@ -11,4 +11,34 @@
     <string name="mix_feedback">Menos de esto en las mezclas…</string>
     <string name="remove_from_phone">Quitar del teléfono</string>
     <string name="remove_from_phone_confirm">Toca otra vez para quitar sus canciones del teléfono</string>
+
+    <!-- Only spoken: what TalkBack reads for buttons and covers. -->
+    <string name="cd_back">Volver</string>
+    <string name="cd_close">Cerrar</string>
+    <string name="cd_search">Buscar</string>
+    <string name="cd_search_clear">Borrar la búsqueda</string>
+    <string name="cd_play">Reproducir</string>
+    <string name="cd_play_named">Reproducir %1$s</string>
+    <string name="cd_pause">Pausar</string>
+    <string name="cd_next">Siguiente</string>
+    <string name="cd_previous">Anterior</string>
+    <string name="cd_more_options">Más opciones</string>
+    <string name="cd_move_up">Subir</string>
+    <string name="cd_move_down">Bajar</string>
+    <string name="cd_artwork">Portada de %1$s</string>
+    <string name="cd_song_art">Portada de %1$s</string>
+    <string name="cd_now_playing">Sonando</string>
+    <string name="cd_now_playing_above">Sonando, más arriba</string>
+    <string name="cd_now_playing_below">Sonando, más abajo</string>
+    <string name="cd_now_playing_go">Ir a la canción</string>
+    <string name="cd_download">Descargar</string>
+    <string name="cd_downloaded">Descargada</string>
+    <string name="cd_mix_create">Crear una mezcla</string>
+    <string name="cd_like">Me gusta</string>
+    <string name="cd_unlike">Quitar el me gusta</string>
+    <string name="cd_select">Seleccionar</string>
+    <string name="cd_selection_exit">Salir de la selección</string>
+    <string name="mode_cd_online">En línea. Las canciones sin descargar suenan por streaming</string>
+    <string name="mode_cd_offline">Sin conexión. Solo suenan las canciones descargadas</string>
+    <string name="mode_cd_change">Cambiar de modo</string>
 </resources>

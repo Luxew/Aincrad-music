@@ -1,6 +1,7 @@
 package com.stash.feature.library
 
 import android.net.Uri
+import com.stash.core.ui.R as UiR
 import kotlin.math.absoluteValue
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -761,7 +762,7 @@ private fun LibraryContent(
                 ) {
                     Icon(
                         Icons.Filled.Save,
-                        contentDescription = "On this device",
+                        contentDescription = stringResource(R.string.library_cd_device),
                         tint = if (deviceTabActive) {
                             chrome.accent
                         } else {
@@ -779,11 +780,13 @@ private fun LibraryContent(
             ) {
                 Icon(
                     Icons.Filled.Shuffle,
-                    contentDescription = when {
-                        likedTabActive -> "Shuffle liked songs"
-                        deviceTabActive -> "Shuffle songs on this device"
-                        else -> "Shuffle library"
-                    },
+                    contentDescription = stringResource(
+                        when {
+                            likedTabActive -> R.string.library_cd_shuffle_liked
+                            deviceTabActive -> R.string.library_cd_shuffle_device
+                            else -> R.string.library_cd_shuffle_all
+                        },
+                    ),
                     tint = chrome.accent,
                 )
             }
@@ -792,7 +795,7 @@ private fun LibraryContent(
                 var addMenu by remember { mutableStateOf(false) }
                 var pasteLink by remember { mutableStateOf(false) }
                 IconButton(onClick = { addMenu = true }) {
-                    Icon(Icons.Filled.Add, contentDescription = "Add music")
+                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.library_cd_add))
                 }
                 DropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
                     DropdownMenuItem(
@@ -824,10 +827,10 @@ private fun LibraryContent(
                 if (searchOpen) onSearchQueryChanged("")
                 searchOpen = !searchOpen
             }) {
-                Icon(Icons.Filled.Search, contentDescription = "Search library")
+                Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.library_cd_search))
             }
             IconButton(onClick = { sortFilterOpen = true }) {
-                Icon(Icons.Filled.Tune, contentDescription = "Sort and filter")
+                Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.library_cd_sort_filter))
             }
         }
 
@@ -1085,7 +1088,7 @@ private fun ActiveFilterChip(label: String, onClear: () -> Unit) {
         trailingIcon = {
             Icon(
                 imageVector = Icons.Default.Close,
-                contentDescription = "Clear filter",
+                contentDescription = stringResource(R.string.library_cd_filter_clear),
                 modifier = Modifier.size(18.dp),
             )
         },
@@ -1369,7 +1372,7 @@ private fun GlassSearchBar(
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Search,
-                    contentDescription = "Search",
+                    contentDescription = stringResource(UiR.string.cd_search),
                     tint = extendedColors.textTertiary,
                 )
             },
@@ -1378,7 +1381,7 @@ private fun GlassSearchBar(
                     IconButton(onClick = { onQueryChange("") }) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Clear search",
+                            contentDescription = stringResource(UiR.string.cd_search_clear),
                             tint = extendedColors.textTertiary,
                         )
                     }
@@ -1584,7 +1587,7 @@ private fun PlaylistsGrid(
                     ) {
                         AsyncImage(
                             model = playlist.artUrl,
-                            contentDescription = "${playlist.name} artwork",
+                            contentDescription = stringResource(UiR.string.cd_artwork, playlist.name),
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop,
                         )
@@ -1635,7 +1638,7 @@ private fun PlaylistsGrid(
                         if (playlist.pinned) {
                             Icon(
                                 imageVector = Icons.Default.PushPin,
-                                contentDescription = "Pinned",
+                                contentDescription = stringResource(R.string.library_cd_pinned),
                                 tint = Color.White,
                                 modifier = Modifier
                                     .align(Alignment.TopEnd)
@@ -1668,7 +1671,7 @@ private fun PlaylistsGrid(
                                 if (playlist.pinned) {
                                     Icon(
                                         imageVector = Icons.Default.PushPin,
-                                        contentDescription = "Pinned",
+                                        contentDescription = stringResource(R.string.library_cd_pinned),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier
                                             .padding(start = 4.dp)
@@ -2612,7 +2615,7 @@ private fun AlbumsGrid(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.PlayArrow,
-                                contentDescription = "Play ${album.name}",
+                                contentDescription = stringResource(UiR.string.cd_play_named, album.name),
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(4.dp),
                             )
@@ -3169,7 +3172,7 @@ private fun MadePlaylistCard(playlist: Playlist, onClick: () -> Unit, onLongClic
             }
         }
         if (playlist.pinned) {
-            Icon(imageVector = Icons.Default.PushPin, contentDescription = "Pinned", tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(16.dp))
+            Icon(imageVector = Icons.Default.PushPin, contentDescription = stringResource(R.string.library_cd_pinned), tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(16.dp))
         }
     }
 }

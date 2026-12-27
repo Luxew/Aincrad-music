@@ -59,6 +59,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -67,6 +68,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.stash.core.media.BulkPlayAction
 import com.stash.core.model.Track
+import com.stash.core.ui.R as UiR
 import com.stash.core.ui.components.DetailTrackRow
 import com.stash.core.ui.components.NowPlayingJumpChip
 import com.stash.core.ui.components.SearchFilterBar
@@ -438,7 +440,7 @@ private fun AlbumDetailHeader(
             if (albumArt != null) {
                 AsyncImage(
                     model = albumArt,
-                    contentDescription = "${state.albumName} artwork",
+                    contentDescription = stringResource(UiR.string.cd_artwork, state.albumName),
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
                 )
@@ -497,7 +499,7 @@ private fun AlbumDetailHeader(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(UiR.string.cd_back),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
@@ -613,7 +615,7 @@ private fun AlbumDetailHeader(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Search,
-                        contentDescription = "Filter tracks",
+                        contentDescription = stringResource(R.string.library_cd_filter_tracks),
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }

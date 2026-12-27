@@ -320,7 +320,7 @@
     <string name="record_mixes_show_all">Mostrar todo</string>
     <string name="record_mixes_open">Abrir %1$s</string>
     <string name="record_mix_play_label">Reproducir %1$s</string>
-    <string name="record_mix_shuffle_label">[\'Reproducir %1$s en aleatorio\']</string>
+    <string name="record_mix_shuffle_label">Reproducir %1$s en aleatorio</string>
     <string name="record_tab_record">El disco</string>
     <string name="record_tab_mixes">Mixes</string>
     <string name="record_mixes_from_years">Mixes de tus años</string>

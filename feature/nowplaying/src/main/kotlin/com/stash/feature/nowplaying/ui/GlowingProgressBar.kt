@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -49,6 +50,7 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.stash.feature.nowplaying.R
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
@@ -174,6 +176,10 @@ fun GlowingProgressBar(
         heldProgress != null -> seekTargetMs(heldProgress, totalMs)
         else -> elapsedNow
     }
+    val barLabel = stringResource(R.string.np_cd_position)
+    val positionLabel = stringResource(R.string.np_cd_position_of, formatTime(displayMs), formatTime(totalMs))
+    val back10 = stringResource(R.string.np_cd_back_10)
+    val forward10 = stringResource(R.string.np_cd_forward_10)
 
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(
@@ -183,16 +189,16 @@ fun GlowingProgressBar(
                 // A bare Canvas was invisible to TalkBack: name it, read the position, and let
                 // accessibility services seek (setProgress, plus ±10 s actions) when seekable.
                 .semantics {
-                    contentDescription = "Playback position"
-                    stateDescription = "${formatTime(displayMs)} of ${formatTime(totalMs)}"
+                    contentDescription = barLabel
+                    stateDescription = positionLabel
                     progressBarRangeInfo = ProgressBarRangeInfo(displayProgress.coerceIn(0f, 1f), 0f..1f)
                     if (seekable && totalMs > 0L) {
                         setProgress { target -> seekTo(target); true }
                         customActions = listOf(
-                            CustomAccessibilityAction("Back 10 seconds") {
+                            CustomAccessibilityAction(back10) {
                                 seekTo(seekStepMs(displayMs, totalMs, -SEEK_STEP_MS).toFloat() / totalMs); true
                             },
-                            CustomAccessibilityAction("Forward 10 seconds") {
+                            CustomAccessibilityAction(forward10) {
                                 seekTo(seekStepMs(displayMs, totalMs, SEEK_STEP_MS).toFloat() / totalMs); true
                             },
                         )

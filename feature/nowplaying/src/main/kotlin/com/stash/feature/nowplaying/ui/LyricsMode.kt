@@ -432,7 +432,7 @@ internal fun CompactCover(
     val request = rememberNpArtRequest(artModel)
     AsyncImage(
         model = request,
-        contentDescription = "Album art, back to the cover",
+        contentDescription = stringResource(R.string.np_cd_art_lyrics),
         contentScale = ContentScale.Crop,
         error = missingArt,
         fallback = missingArt,
@@ -484,7 +484,7 @@ internal fun LyricsMenuButton(
     Box {
         IconButton(onClick = { open = true }) {
             // Tune, not a second "more": this is the lyrics' own settings, beside the row's ⋮.
-            Icon(Icons.Default.Tune, contentDescription = "Lyrics options", tint = ink, modifier = Modifier.size(24.dp))
+            Icon(Icons.Default.Tune, contentDescription = stringResource(R.string.np_cd_lyrics_options), tint = ink, modifier = Modifier.size(24.dp))
         }
         DropdownMenu(
             expanded = open,

@@ -1622,4 +1622,15 @@
     <string name="settings_sources_covers">Portadas que le faltan a tu música. También apaga Discogs (contraportadas) y Deezer e iTunes (portadas de Tu registro)</string>
     <string name="settings_sources_wikipedia">Biografías y fotos de artistas</string>
     <string name="settings_sources_not_here">Reproducir, descargar, sincronizar, las letras y tu cuenta de Last.fm no cambian aquí.</string>
+
+    <!-- Extensions: what TalkBack reads, and the words of the same buttons. -->
+    <string name="settings_addons_verify_opening">Abriendo su página</string>
+    <string name="settings_addons_sign_in_action">Iniciar sesión</string>
+    <string name="settings_addons_verify_action">Verificar</string>
+    <string name="settings_mornye_verify_desc">Verificar %1$s</string>
+    <string name="settings_mornye_update_desc">Actualizar %1$s a %2$s</string>
+    <string name="settings_mornye_close">Cerrar</string>
+    <string name="settings_mornye_settings">Ajustes</string>
+    <string name="settings_mornye_settings_desc">Ajustes de %1$s</string>
+    <string name="settings_mornye_remove_desc">Eliminar %1$s</string>
 </resources>

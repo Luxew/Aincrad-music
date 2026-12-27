@@ -10,11 +10,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.stash.core.ui.R
 import com.stash.core.ui.components.motion.pressScale
 
 /**
@@ -50,7 +52,7 @@ fun LikeButton(
     identity: Any? = null,
     label: String? = null,
 ) {
-    val spoken = label ?: if (isLiked) "Unlike" else "Like"
+    val spoken = label ?: stringResource(if (isLiked) R.string.cd_unlike else R.string.cd_like)
     val source = remember { MutableInteractionSource() }
     Box(
         modifier = modifier

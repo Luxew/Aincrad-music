@@ -187,11 +187,12 @@ fun SignalPathSheet(
             }
             Spacer(modifier = Modifier.height(16.dp))
             v.stages.forEach { stage ->
+                val spokenState = stringResource(if (stage.ok) R.string.np_cd_signal_unaltered else R.string.np_cd_signal_altered)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 6.dp)
-                        .semantics { stateDescription = if (stage.ok) "unaltered" else "alters the signal" },
+                        .semantics { stateDescription = spokenState },
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Box(

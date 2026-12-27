@@ -7,4 +7,15 @@
     <string name="search_section_similar_artists">Artistas parecidos</string>
     <string name="search_similar_in_library">En tu biblioteca</string>
     <string name="search_similar_no_page">No se encontró la página de este artista</string>
+
+    <!-- Only spoken: what TalkBack reads. -->
+    <string name="search_cd_remove">Quitar</string>
+    <string name="search_cd_preview">Escuchar un fragmento</string>
+    <string name="search_cd_preview_stop">Parar el fragmento</string>
+    <string name="search_cd_waiting">En espera para descargar</string>
+    <string name="search_cd_more">Más acciones</string>
+    <string name="search_cd_radio_start">Iniciar la radio de %1$s</string>
+    <string name="search_cd_photo">%1$s, foto %2$d de %3$d</string>
+    <string name="mood_back">Volver</string>
+    <string name="mood_song_card">%1$s, de %2$s</string>
 </resources>

@@ -37,12 +37,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.stash.feature.nowplaying.R
 import kotlinx.coroutines.delay
 
 /** How long the "−10 s" / "+10 s" indicator stays after the last double-tap. */
@@ -132,6 +134,12 @@ internal fun SwipeableArt(
         backUpFor = if (backUpFor == currentFlipKey) null else currentFlipKey
     }
 
+    val previousSong = stringResource(R.string.np_cd_song_previous)
+    val nextSong = stringResource(R.string.np_cd_song_next)
+    val back10 = stringResource(R.string.np_cd_back_10)
+    val forward10 = stringResource(R.string.np_cd_forward_10)
+    val flipLabel = stringResource(if (showBack) R.string.np_cd_cover_front_show else R.string.np_cd_cover_back_show)
+
     // No skipping while the back is up: its own swipe turns its pages.
     val swipe = rememberSwipeToSkip(
         trackKey = trackKey,
@@ -215,23 +223,23 @@ internal fun SwipeableArt(
             .semantics(mergeDescendants = true) {
                 val actions = buildList {
                     if (gesturesEnabled) {
-                        if (canPrevious) add(CustomAccessibilityAction("Previous song") { onPrevious(); true })
-                        if (canNext) add(CustomAccessibilityAction("Next song") { onNext(); true })
+                        if (canPrevious) add(CustomAccessibilityAction(previousSong) { onPrevious(); true })
+                        if (canNext) add(CustomAccessibilityAction(nextSong) { onNext(); true })
                         if (canSeek) {
                             add(
-                                CustomAccessibilityAction("Back 10 seconds") {
+                                CustomAccessibilityAction(back10) {
                                     onSeekTo(seekStepMs(positionMs(), durationMs, -SEEK_STEP_MS)); true
                                 },
                             )
                             add(
-                                CustomAccessibilityAction("Forward 10 seconds") {
+                                CustomAccessibilityAction(forward10) {
                                     onSeekTo(seekStepMs(positionMs(), durationMs, SEEK_STEP_MS)); true
                                 },
                             )
                         }
                     }
                     if (back != null) {
-                        add(CustomAccessibilityAction(if (showBack) "Show front cover" else "Show back cover") { flip(); true })
+                        add(CustomAccessibilityAction(flipLabel) { flip(); true })
                     }
                 }
                 if (actions.isNotEmpty()) customActions = actions

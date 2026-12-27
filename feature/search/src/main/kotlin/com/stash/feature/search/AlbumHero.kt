@@ -43,10 +43,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.stash.core.ui.R as UiR
 import com.stash.core.ui.theme.StashTheme
 import com.stash.core.ui.util.formatTotalDuration
 
@@ -135,7 +137,7 @@ fun AlbumHero(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(UiR.string.cd_back),
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -180,7 +182,7 @@ fun AlbumHero(
             if (hero.thumbnailUrl != null) {
                 AsyncImage(
                     model = hero.thumbnailUrl,
-                    contentDescription = "${hero.title} artwork",
+                    contentDescription = stringResource(UiR.string.cd_artwork, hero.title),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -257,7 +259,7 @@ fun AlbumHero(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(UiR.string.cd_back),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }

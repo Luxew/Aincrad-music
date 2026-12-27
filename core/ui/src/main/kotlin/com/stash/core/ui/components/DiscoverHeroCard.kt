@@ -37,12 +37,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.stash.core.common.ArtUrlUpgrader
+import com.stash.core.ui.R
 import com.stash.core.ui.ambient.AccentRoles
 import com.stash.core.ui.ambient.Ground
 import com.stash.core.ui.ambient.rememberCoverRoles
@@ -143,7 +145,7 @@ fun DiscoverHeroCard(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.PlayArrow,
-                    contentDescription = "Play $title",
+                    contentDescription = stringResource(R.string.cd_play_named, title),
                     tint = roles.onAccent,
                     modifier = Modifier.size(26.dp),
                 )
@@ -170,7 +172,7 @@ fun DiscoverHeroCard(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Add,
-                            contentDescription = "Create a mix",
+                            contentDescription = stringResource(R.string.cd_mix_create),
                             tint = Color.White.copy(alpha = 0.85f),
                             modifier = Modifier.size(18.dp),
                         )
