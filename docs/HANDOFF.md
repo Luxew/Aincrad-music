@@ -15,7 +15,8 @@
 
 ### Publicación
 
-- Tras fusionar este PR y llevar `feat/foundation` a `main`, «Debug pre-release» se lanza con el APK de la CI de ese último PR, que construye el mismo árbol que `main`.
+- Hecha el 26 de diciembre. PR #82 (ejecución 103 en verde) y PR #83 hacia `main` (`07b636d`, ejecución 104 en verde). Los datos del APK están en AGENTS.md › Progreso.
+- «Debug pre-release» se lanzó dos veces a mano desde el navegador. La primera no llegó a crear ninguna ejecución ni etiqueta; la segunda es la ejecución 8.
 
 ### Pendiente
 
@@ -54,7 +55,7 @@
 
 ### Qué probar en el móvil
 
-Hace falta un APK nuevo. Las mezclas salen del historial: con pocas escuchas puede faltar alguna.
+Con `v0.1.6-debug` o posterior. Las mezclas salen del historial: con pocas escuchas puede faltar alguna.
 
 1. Explore enseña Weekly Mix, Discover Mix, My Taste y hasta tres mezclas de género. Cada una suena.
 2. Al abrir una mezcla, cada canción dice por qué está, y debajo sale «Descubrimiento» si algo se quedó fuera.
@@ -207,7 +208,7 @@ Hace falta un APK nuevo. Las mezclas salen del historial: con pocas escuchas pue
 
 ### Qué probar en el móvil
 
-Hace falta un APK nuevo. La primera pasada empieza al abrir la app con wifi y batería, y dura hasta ocho minutos. Después hay una al día: una biblioteca grande tarda varias en completarse.
+Con `v0.1.6-debug` o posterior. La primera pasada empieza al abrir la app con wifi y batería, y dura hasta ocho minutos. Después hay una al día: una biblioteca grande tarda varias en completarse.
 
 1. Tras la primera pasada, Tu escucha › Top géneros se va llenando y dice «Géneros de MusicBrainz».
 2. Ajustes › Salud de la biblioteca: si hay canciones dudosas, sale «Canciones por confirmar». Elegir una opción la quita de la lista y no vuelve.
