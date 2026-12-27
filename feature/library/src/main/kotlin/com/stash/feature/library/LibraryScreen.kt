@@ -1355,7 +1355,7 @@ private fun GlassSearchBar(
             .clip(RoundedCornerShape(16.dp)),
         color = extendedColors.glassBackground,
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, extendedColors.glassBorder),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         TextField(
             value = query,
@@ -1734,7 +1734,7 @@ private fun PlaylistsGrid(
                 )
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
 
             BottomSheetActionRow(
                 icon = if (playlist.pinned) Icons.Default.PushPin else Icons.Outlined.PushPin,
@@ -2465,7 +2465,7 @@ private fun ArtistsGrid(
                 )
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
 
             BottomSheetActionRow(
                 icon = Icons.Default.PlayArrow,
@@ -2688,7 +2688,7 @@ private fun AlbumsGrid(
                 )
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
 
             BottomSheetActionRow(
                 icon = Icons.Default.PlayArrow,

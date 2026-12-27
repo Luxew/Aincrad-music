@@ -99,7 +99,7 @@ fun ShareTrackSheet(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
 
         // No "Stash link": it made a stashfm.app link on Stash's share Worker, which Aincrad Music turned off (PR #7),
         // and the page offers Stash, not this app.

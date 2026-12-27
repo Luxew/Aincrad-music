@@ -455,7 +455,7 @@ private fun VersionLine(
                 onClick = onPreview,
                 modifier = Modifier
                     .size(40.dp)
-                    .border(1.dp, StashTheme.extendedColors.glassBorderBright, CircleShape),
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
             ) {
                 Icon(
                     imageVector = Icons.Default.PlayArrow,
@@ -536,7 +536,7 @@ private fun SearchField(resetKey: Long?, onSearch: (String) -> Unit, modifier: M
             .fillMaxWidth()
             .height(52.dp)
             .clip(RoundedCornerShape(12.dp))
-            .border(1.dp, StashTheme.extendedColors.glassBorderBright, RoundedCornerShape(12.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
             .padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),

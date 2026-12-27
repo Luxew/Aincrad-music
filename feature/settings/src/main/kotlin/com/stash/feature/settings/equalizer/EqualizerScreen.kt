@@ -1,5 +1,6 @@
 package com.stash.feature.settings.equalizer
 
+import com.stash.core.ui.components.filterChipEdge
 import com.stash.feature.settings.components.settingsTarget
 import com.stash.feature.settings.components.SettingsKey
 import androidx.compose.foundation.Canvas
@@ -261,7 +262,7 @@ fun EqualizerScreen(
                 )
                 if (loudnessState.backfillRemaining > 0) {
                     Spacer(Modifier.height(12.dp))
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                    HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
                     Spacer(Modifier.height(10.dp))
                     LoudnessBackfillBlock(
                         remaining = loudnessState.backfillRemaining,
@@ -544,6 +545,7 @@ private fun PresetChipRow(
                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ),
+                border = filterChipEdge(selected = selected),
             )
         }
         item {

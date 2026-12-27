@@ -49,6 +49,7 @@ import com.stash.core.data.smartmix.MixKind
 import com.stash.core.data.smartmix.SmartMix
 import com.stash.core.model.MusicSource
 import com.stash.core.ui.components.CardRail
+import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.home.MixRailCard
 import com.stash.feature.home.R
 import java.time.LocalDate
@@ -154,7 +155,7 @@ private fun SmartMixSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
         fun then(action: () -> Unit): () -> Unit = { action(); onDismiss() }
         SheetRow(Icons.Default.PlayArrow, stringResource(R.string.home_smart_play), then { viewModel.play(mix) })
         SheetRow(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.home_action_open), then { onOpen(mix.playlistId) })

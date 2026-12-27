@@ -1,5 +1,55 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 26 de diciembre de 2026 · `feat/bordes-visibles`: bordes de los controles en los dos temas (Claude Code)
+
+### Punto de partida
+
+- El [PR #85](https://github.com/Luxew/Aincrad-music/pull/85), con la lista de borrado, se fusionó en `feat/foundation` con «Create a merge commit»: `f51a2bf`. Esta rama sale de ahí.
+- El propietario todavía no ha probado `v0.1.6-debug`. Decidió avanzar mientras tanto con el pulido y la accesibilidad, en PR pequeños que no borran nada.
+- Con el PR #86 ya abierto para los temas oscuros, pidió reforzar también los bordes de Aincrad Original. Va en el mismo PR.
+- También decidió que el botón «Ask Stash Bot» espera a la fase 5. Queda anotado en BORRADO_FASE_5.md, ROADMAP.md y AGENTS.md.
+
+### Qué fallaba
+
+WCAG 1.4.11 pide 3:1 para el borde que dice dónde está un control. Sobre el panel de cada tema (`#19232E` y blanco):
+
+| Control | Black Swordsman, antes | Ahora | Aincrad Original, antes | Ahora |
+|---|---|---|---|---|
+| Botón con borde y chip sin elegir | 1,6:1 | 4,1:1 | 1,6:1 | 4,2:1 |
+| Campo de texto e interruptor de Material apagado | 1,2:1 | 4,1:1 | 1,3:1 | 4,2:1 |
+| Interruptor de la app apagado (`StashSwitch`) | 3,3:1 | 4,1:1 | 2,5:1 | 4,2:1 |
+| Confirmar de un diálogo (azul) | 3,0:1 | 4,9:1 | 5,3:1 | igual |
+| Cancelar de un diálogo (magenta) | 2,6:1 | 4,0:1 | 6,1:1 | igual |
+
+Material 1.4.0 dibuja los botones con borde y los chips con `outlineVariant`, y los campos y los interruptores con `outline`. Se leyó en su código, en el commit de esa versión. Los dos colores eran los bordes de cristal de Stash: blanco al 14 % y al 6 % en el oscuro, y el color del texto al 25 % y al 17 % en el claro.
+
+### Cambios
+
+- `StashControlEdge` (`#75838F`) es el `outline` y el `outlineVariant` de Black Swordsman y del negro puro. Da 3,1:1 o más sobre todos sus fondos.
+- `StashControlEdgeLight` (`#727E86`, el gris que ya usan los metadatos) hace lo mismo en Aincrad Original, también con 3,1:1 o más en todos. DESIGN.md recoge los dos colores; su `#CDD5DB` sigue en ventanas, tarjetas y divisores.
+- `StashSwitch` toma ese borde en lugar del 55 % del gris secundario.
+- El botón «Saltar» de Link Start, que siempre es claro, lleva el borde del tema claro.
+- `NerveGearPalette.ConfirmEdge` (`#5B96B3`) y `CancelEdge` (`#C95C83`): el borde de los dos botones de los diálogos, solo en los temas oscuros. En el claro el relleno ya destaca (5,3:1 y 6,1:1).
+- Los separadores y el borde del menú tomaban `outlineVariant`. Ahora piden `glassBorderBright`, que es el color que ya tenían, para no volverse líneas fuertes.
+- Pasan al color del control los botones y campos que pintaban su propio borde: buscar en Ajustes y en la Biblioteca, la hoja de «mejor versión», Aleatorio en los destacados, el botón secundario de la hoja de actualización, los de la tarjeta de apoyo y los de conectar Spotify y YouTube Music. Las tarjetas se quedan con su borde fino.
+- `filterChipEdge`: el chip elegido lleva un borde en el color de acento. Material no le pone ninguno, y su relleno puede quedarse en 1,6:1 con algunas portadas, menos que el nuevo borde de los demás.
+- TalkBack: la X que borra la búsqueda en «Gestionar playlists» no tenía nombre. Ahora dice «Borrar la búsqueda», con un texto que ya existía.
+
+En los dos temas cambian además el borde de «Descartar todo» en «Canciones sin coincidencia», rojo entero en vez de al 50 %, y un separador del ecualizador que antes no se veía.
+
+### Comprobado
+
+- Los contrastes salen de un script de node con la fórmula de WCAG.
+- Pruebas nuevas: `NerveGearDialogEdgeTest` (3) y una en `ColorSchemeTest`, que mide los dos bordes en todos los fondos de los tres esquemas (claro, oscuro y negro puro) con seis portadas.
+- En Windows no se compiló nada: lo hace la CI del PR.
+- Búsqueda de botones sin nombre para TalkBack en los 1.770 archivos de Kotlin: solo faltaba el de arriba.
+
+### Pendiente
+
+- Verlo en un móvil: si los bordes nuevos pesan demasiado en pantallas con muchos chips o botones.
+- TalkBack: unas cien descripciones están escritas en inglés en el código («Back», «More options», «Play»). Con el teléfono en español se leen en inglés. Va en un PR aparte.
+- Texto grande y modo horizontal.
+
 ## 26 de diciembre de 2026 · `docs/borrado-fase-5`: lista de borrado de la fase 5 (Claude Code)
 
 ### Punto de partida

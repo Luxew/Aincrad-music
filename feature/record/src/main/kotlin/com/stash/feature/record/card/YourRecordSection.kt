@@ -70,6 +70,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.record.R
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -188,7 +189,7 @@ private fun RecordCardMenu(mixesStay: Boolean, onOpen: () -> Unit, onHide: () ->
             maxLines = 1,
             modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp).semantics { heading() },
         )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
         MenuRow(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.record_open), onOpen)
         MenuRow(
             Icons.Filled.VisibilityOff,

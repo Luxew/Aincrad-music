@@ -10,14 +10,14 @@ Se hizo leyendo el código de `feat/foundation` en `4e15cb8`, sin compilar ni ej
 - Con ellas se van sus pruebas, unas 1.750. Las de lo que se queda no se tocan.
 - Tu biblioteca, tus playlists, tu historial y tus «me gusta» no cambian. No se borra ninguna tabla ni columna con datos tuyos.
 - Se queda lo que ya usas de Last.fm: conectar la cuenta, Now Playing y el scrobbling.
-- Hay cinco decisiones tuyas, abajo.
-- Dos restos de Stash siguen a la vista, y uno es un botón que no lleva a nada. Ese se puede quitar ya.
+- Hay cinco decisiones tuyas, abajo. La primera ya está tomada.
+- Dos restos de Stash siguen a la vista, y uno es un botón que no lleva a nada. Se queda hasta la fase 5 (decisión 1).
 
 ## Decisiones del propietario
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| 1 | Quitar ya el botón «Ask Stash Bot», sin esperar a la fase 5. | Sí. Abre un servicio de pago de Stash que está apagado. |
+| 1 | Cuándo quitar el botón «Ask Stash Bot», que abre un servicio de pago de Stash apagado. | **Decidido (26 de diciembre): espera a la fase 5**, como el resto. |
 | 2 | Retirar las radios «Aincrad (anterior)» y «Aincrad Clásica» de Ajustes. | Sí, cuando la nueva te convenza. Las dos se apoyaban en Last.fm y ahora solo tienen YouTube Music. La Clásica, a partir de un artista, ya solo pone canciones suyas. |
 | 3 | Importar tu historial de Last.fm en Tu registro (decisión 6.2 de la auditoría). | Retirarlo. Necesita leer Last.fm, así que está oculto. El importador de Spotify se queda. |
 | 4 | Escuchar juntos, Sesiones y Comunidad. | Borrarlos, y Escuchar juntos el último y en su propio PR. Necesitan el servidor de Stash. Party (v0.5) se puede diseñar aparte. |
@@ -110,8 +110,8 @@ Un PR por corte contra `feat/foundation`, cada uno con la CI en verde. Se puede 
 
 | Corte | Qué entra | Riesgo | Qué vigilar |
 |---|---|---|---|
-| 0 | «Ask Stash Bot» (decisión 1) | Bajo | Que el Mix Builder siga igual |
 | — | Etiqueta de Git `antes-fase-5`, para recuperar cualquier pieza | Ninguno | — |
+| 0 | «Ask Stash Bot» (decisión 1) | Bajo | Que el Mix Builder siga igual |
 | 1 | Mover los tipos compartidos y borrar la mezcla, los trabajos diarios, las portadas y los «me gusta» de Last.fm | Medio | Daily Discover y Mix Builder; cancelar los trabajos ya programados |
 | 2 | Radios antiguas (decisión 2) | Bajo | Quien tuviera elegida una vieja pasa a la nueva |
 | 3 | Recap de Last.fm e importador de Tu registro (decisión 3) | Bajo | Que lo ya importado se siga viendo |

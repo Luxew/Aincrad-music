@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.stash.core.ui.nervegear.NerveGearMenuButton
+import com.stash.core.ui.theme.StashTheme
 
 /**
  * The NerveGear menu as a bar along the bottom, under the mini player: Settings › Appearance › Menu position (owner,
@@ -33,7 +34,7 @@ fun NerveGearBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val panel = MaterialTheme.colorScheme.surface
-    val border = MaterialTheme.colorScheme.outlineVariant
+    val border = StashTheme.extendedColors.glassBorderBright
     val fantasy = LocalFantasyMenuNames.current
     Row(
         modifier

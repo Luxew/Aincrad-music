@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
 import com.stash.core.ui.components.HoldChromeBlurOff
+import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.settings.R
 
 /**
@@ -269,7 +270,7 @@ fun SpotifyLoginWebView(
         // Something went wrong" (issue #231). Keep the manual-cookie path
         // visible at all times — not buried in the top bar — so a user who
         // hits that wall has an obvious way through instead of a dead end.
-        HorizontalDivider()
+        HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
         Surface(color = MaterialTheme.colorScheme.surface) {
             Row(
                 modifier = Modifier

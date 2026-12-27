@@ -141,7 +141,7 @@ fun SupportBanner(
                 OutlinedButton(
                     onClick = { showDonateSheet = true },
                     modifier = Modifier.weight(1f).heightIn(min = buttonMinHeight),
-                    border = BorderStroke(1.dp, ext.glassBorderBright),
+                    border = BorderStroke(1.dp, scheme.outlineVariant),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.onSurface),
                 ) {
                     Icon(Icons.Rounded.Favorite, contentDescription = null, tint = ink, modifier = Modifier.size(16.dp))
@@ -165,7 +165,7 @@ fun SupportBanner(
 }
 
 /**
- * "★ Star": the "Donate again" outline (bright hairline, the theme's ink for the word) so the card keeps one filled
+ * "★ Star": the "Donate again" outline (the control's edge, the theme's ink for the word) so the card keeps one filled
  * button. Narrower padding than a default button: it sits beside Donate and should read as the smaller action. The
  * word on screen is "Star"; TalkBack reads "Star Stash on GitHub", the About row's title, since a bare "Star" could
  * mean favourite.
@@ -181,7 +181,7 @@ private fun StarButton(onClick: () -> Unit, iconTint: Color, minHeight: Dp) {
     OutlinedButton(
         onClick = onClick,
         modifier = Modifier.heightIn(min = minHeight).widthIn(max = 120.dp),
-        border = BorderStroke(1.dp, StashTheme.extendedColors.glassBorderBright),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
     ) {

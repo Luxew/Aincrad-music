@@ -274,7 +274,7 @@ private fun ActionButton(label: String, icon: ImageVector, filled: Boolean, onCl
         modifier = modifier.height(44.dp),
         shape = RoundedCornerShape(22.dp),
         color = if (filled) MaterialTheme.colorScheme.primary else colors.glassBackground,
-        border = if (filled) null else BorderStroke(1.dp, colors.glassBorderBright),
+        border = if (filled) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Row(verticalAlignment = Alignment.CenterVertically) {
