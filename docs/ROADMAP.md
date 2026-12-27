@@ -1,6 +1,6 @@
 # Plan de implementación compartido
 
-Estado a 26 de diciembre de 2026: Foundation v0.1 está hecha en CI, y el propietario la prueba en su móvil con `v0.1.6-debug`. v0.2 Smart Mix tiene hechas en código las fases 1 a 4, que faltan por probar en el móvil y van todas en esa versión. La siguiente es la 5.
+Estado a 27 de diciembre de 2026: Foundation v0.1 está hecha en CI. v0.2 Smart Mix tiene hechas en código las fases 1 a 4, que faltan por probar en el móvil: van en `v0.1.6-debug`, publicada, y en `v0.1.7-debug`, en preparación, que añade los bordes visibles y el español del reproductor, la Biblioteca y las hojas comunes. La siguiente es la fase 5.
 
 - La rama de trabajo es `feat/foundation`, que integra Stash. Lo que se fusiona en ella llega a `main` con un PR aparte.
 - El [registro de trabajo](HANDOFF.md) recoge compilaciones, pruebas y commits.
@@ -236,8 +236,8 @@ Reglas: una copia borrada desde otra app no se rehace sola, borrar una canción 
 | 5 | Restos de Stash, bloque C (hecho el 20 de diciembre) | Verlo en el móvil. |
 | 6 | Bloques C y D | Probar `v0.1.4-debug`, publicada el 23 de diciembre. |
 | 7 | Fase 2 (hecha en CI el 25 de diciembre) | Probar `v0.1.5-debug`, publicada el 25 de diciembre. |
-| 8 | Fase 3 | Hecha en CI el 25 de diciembre (PR #75). Probar `v0.1.6-debug`, publicada el 26 de diciembre. |
-| 9 | Fase 4 | Hecha en CI el 25 de diciembre (PR #81). Probar las mezclas en `v0.1.6-debug` y opinar. |
+| 8 | Fase 3 | Hecha en CI el 25 de diciembre (PR #75). Probarla en `v0.1.6-debug` o posterior. |
+| 9 | Fase 4 | Hecha en CI el 25 de diciembre (PR #81). Probar las mezclas en `v0.1.6-debug` o posterior y opinar. |
 | 10 | Fases 5 y 6 | Aprobar la [lista de borrado](BORRADO_FASE_5.md) y sus cinco decisiones, después de probar las mezclas. |
 
 ### Cómo se comprueba
@@ -266,9 +266,9 @@ Reconocimiento musical autorizado, letras con derechos adecuados, IA opcional, s
 
 **Pulido y accesibilidad.**
 
-- Bordes de botón a 3:1 en Black Swordsman: hecho (`feat/bordes-visibles`), también en chips, campos de texto e interruptores apagados. El propietario pidió lo mismo para Aincrad Original, y va en el mismo PR. Sin ver en un móvil.
-- TalkBack en español: hecho (`feat/talkback-espanol`) en Biblioteca, el reproductor, Búsqueda y las piezas comunes. Sin oír en un móvil. Queda fuera lo que se borra en la fase 5.
-- Español de los textos visibles: hecho en el reproductor y la Biblioteca (PR #88 y #89) y en las hojas comunes de `core/ui` (`feat/hojas-comunes-espanol`), menos lo que se borra en la fase 5. Sin ver en un móvil. Falta:
+- Bordes de botón a 3:1 en Black Swordsman: hecho (PR #86), también en chips, campos de texto e interruptores apagados. El propietario pidió lo mismo para Aincrad Original, y va en el mismo PR. Sin ver en un móvil.
+- TalkBack en español: hecho (PR #87) en Biblioteca, el reproductor, Búsqueda y las piezas comunes. Sin oír en un móvil. Queda fuera lo que se borra en la fase 5.
+- Español de los textos visibles: hecho en el reproductor y la Biblioteca (PR #88 y #89) y en las hojas comunes de `core/ui` (PR #90), menos lo que se borra en la fase 5. Sin ver en un móvil. Falta:
   - Los demás módulos. Recursos sin español: Ajustes 318, Comunidad 147, Inicio 78, `core/data` 20, Búsqueda 18, `core/media` 11 y `app` 1. Textos en el código, a ojo de un escaneo que también cuenta algunos nombres propios: Sincronizar 58, Búsqueda 49, Ajustes 45, Comunidad 13, Inicio 12, Tu registro 8 y Tu escucha 5.
   - Los 189 recursos del reproductor que quedan se van con la fase 5. Comunidad espera a la decisión 4 de docs/BORRADO_FASE_5.md: si se borra, no hay que traducirla.
 - Texto grande y modo horizontal.

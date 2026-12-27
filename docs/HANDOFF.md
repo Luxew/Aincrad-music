@@ -1,5 +1,44 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 27 de diciembre de 2026 · `chore/prerelease-0.1.7`: versión 0.1.7 para ver los bordes y el español (Claude Code)
+
+### Punto de partida
+
+- Los PR #86 a #90 están fusionados en `feat/foundation`, cada uno con su commit de fusión y su CI en verde. El último es el #90, en `19dee5b`, con el mismo árbol que probó la ejecución 111 (id `52113964975`): 12.740 pruebas, 0 fallos, 4 omitidas.
+- `main` sigue en `07b636d`, con la versión 0.1.6.
+- El propietario pidió preparar `v0.1.7-debug` el 27 de diciembre. No ha probado `v0.1.6-debug`, así que esta sirve para probarlo todo de una vez.
+
+### Cambios
+
+- `app/build.gradle.kts`: `versionName` 0.1.7 y `versionCode` 168.
+- `debug-prerelease.yml`: la etiqueta propuesta pasa a `v0.1.7-debug`.
+- AGENTS.md › Progreso y docs/ROADMAP.md.
+
+### Qué añade a `v0.1.6-debug`
+
+- Bordes visibles en los dos temas (PR #86).
+- Las descripciones de TalkBack en español (PR #87).
+- El reproductor (PR #88), la Biblioteca (PR #89) y las hojas comunes (PR #90) en español.
+- No cambia la base de datos, que sigue en la versión 89, ni los permisos ni las dependencias. No borra ningún archivo.
+
+### Qué probar en el móvil
+
+Con el teléfono en español:
+
+1. Bordes de botones, chips, campos de texto e interruptores apagados, en Black Swordsman y en Aincrad Original: si se ven bien y si pesan demasiado donde hay muchos juntos.
+2. El reproductor, la cola, el temporizador y las letras: que salgan en español y que ningún texto se corte.
+3. La Biblioteca: pestañas, filtros, orden, creador de mezclas e importaciones.
+4. El menú de una canción, guardar en playlist, compartir, quitar descargas y la barra de selección. En esta última es donde más fácil es que se corte algo.
+5. Con TalkBack: que los botones del reproductor y de la Biblioteca se lean en español.
+6. Lo que ya estaba en `v0.1.6-debug`: las listas de «Cierre de la fase 3» y «Cierre de la fase 4», más abajo.
+
+Es normal que siga en inglés buena parte de Ajustes, Inicio, Búsqueda, Sincronizar y Comunidad, y también los nombres de los géneros. No hace falta apuntarlo.
+
+### Pendiente
+
+- La CI de este PR, fusionarlo, el PR hacia `main` con su CI y publicar. Fusionar y publicar necesitan el sí del propietario.
+- La prueba del propietario. Se instala encima de cualquiera desde `v0.1.2-debug` (misma clave estable). Si viene de `v0.1.5-debug` o anterior, la base de datos se actualiza a la versión 89 al abrirla; nadie ha visto esa actualización en un teléfono.
+
 ## 27 de diciembre de 2026 · `feat/hojas-comunes-espanol`: las hojas comunes, en español (Claude Code)
 
 ### Punto de partida
