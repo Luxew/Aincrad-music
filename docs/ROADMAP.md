@@ -268,8 +268,7 @@ Reconocimiento musical autorizado, letras con derechos adecuados, IA opcional, s
 
 - Bordes de botón a 3:1 en Black Swordsman: hecho (`feat/bordes-visibles`), también en chips, campos de texto e interruptores apagados. El propietario pidió lo mismo para Aincrad Original, y va en el mismo PR. Sin ver en un móvil.
 - TalkBack en español: hecho (`feat/talkback-espanol`) en Biblioteca, el reproductor, Búsqueda y las piezas comunes. Sin oír en un móvil. Queda fuera lo que se borra en la fase 5.
-- Español de los textos visibles: hecho en el reproductor y la Biblioteca (PR #88 y #89), menos lo que se borra en la fase 5. Sin ver en un móvil. Falta, en este orden:
-  - Las hojas comunes de `core/ui` (opciones de una canción, guardar en playlist, compartir, quitar descargas): unos 45 textos en el código y 11 recursos. Se ven desde todas las pantallas.
+- Español de los textos visibles: hecho en el reproductor y la Biblioteca (PR #88 y #89) y en las hojas comunes de `core/ui` (`feat/hojas-comunes-espanol`), menos lo que se borra en la fase 5. Sin ver en un móvil. Falta:
   - Los demás módulos. Recursos sin español: Ajustes 318, Comunidad 147, Inicio 78, `core/data` 20, Búsqueda 18, `core/media` 11 y `app` 1. Textos en el código, a ojo de un escaneo que también cuenta algunos nombres propios: Sincronizar 58, Búsqueda 49, Ajustes 45, Comunidad 13, Inicio 12, Tu registro 8 y Tu escucha 5.
   - Los 189 recursos del reproductor que quedan se van con la fase 5. Comunidad espera a la decisión 4 de docs/BORRADO_FASE_5.md: si se borra, no hay que traducirla.
 - Texto grande y modo horizontal.
