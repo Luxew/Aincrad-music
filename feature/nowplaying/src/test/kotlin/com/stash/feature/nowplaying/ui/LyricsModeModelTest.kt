@@ -5,6 +5,7 @@ import com.stash.data.lyrics.parser.TtmlGroup
 import com.stash.data.lyrics.parser.TtmlLine
 import com.stash.data.lyrics.parser.TtmlLyrics
 import com.stash.data.lyrics.parser.TtmlSyllable
+import com.stash.feature.nowplaying.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -63,16 +64,16 @@ class LyricsModeModelTest {
     }
 
     @Test fun `no lyrics is a calm message with a quiet retry`() {
-        assertEquals(LyricsBody.Message(NO_LYRICS_MESSAGE, canRetry = true), lyricsBodyFor(LyricsViewState.None))
+        assertEquals(LyricsBody.Message(R.string.np_lyrics_none, canRetry = true), lyricsBodyFor(LyricsViewState.None))
     }
 
     @Test fun `instrumental is a message without a retry`() {
-        assertEquals(LyricsBody.Message(INSTRUMENTAL_MESSAGE, canRetry = false), lyricsBodyFor(LyricsViewState.Instrumental))
+        assertEquals(LyricsBody.Message(R.string.np_lyrics_instrumental, canRetry = false), lyricsBodyFor(LyricsViewState.Instrumental))
     }
 
     @Test fun `an error retries only when it is retryable`() {
-        assertEquals(LyricsBody.Message(LYRICS_ERROR_MESSAGE, true), lyricsBodyFor(LyricsViewState.Error(retryable = true)))
-        assertEquals(LyricsBody.Message(LYRICS_ERROR_MESSAGE, false), lyricsBodyFor(LyricsViewState.Error(retryable = false)))
+        assertEquals(LyricsBody.Message(R.string.np_lyrics_error, true), lyricsBodyFor(LyricsViewState.Error(retryable = true)))
+        assertEquals(LyricsBody.Message(R.string.np_lyrics_error, false), lyricsBodyFor(LyricsViewState.Error(retryable = false)))
     }
 
     // ── the menu ─────────────────────────────────────────────────────────────────────────────

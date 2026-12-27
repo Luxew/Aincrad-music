@@ -1,6 +1,6 @@
 # Plan de implementación compartido
 
-Estado a 26 de diciembre de 2026: Foundation v0.1 está hecha en CI, y el propietario la prueba en su móvil con `v0.1.5-debug`. v0.2 Smart Mix tiene hechas en código las fases 1 a 4, que faltan por probar en el móvil; la 3 y la 4 van en `v0.1.6-debug`, autorizada el 26 de diciembre. La siguiente es la 5.
+Estado a 27 de diciembre de 2026: Foundation v0.1 está hecha en CI. v0.2 Smart Mix tiene hechas en código las fases 1 a 4, que faltan por probar en el móvil: van en `v0.1.6-debug`, publicada, y en `v0.1.7-debug`, en preparación, que añade los bordes visibles y el español del reproductor, la Biblioteca y las hojas comunes. La siguiente es la fase 5.
 
 - La rama de trabajo es `feat/foundation`, que integra Stash. Lo que se fusiona en ella llega a `main` con un PR aparte.
 - El [registro de trabajo](HANDOFF.md) recoge compilaciones, pruebas y commits.
@@ -76,7 +76,7 @@ Se cumple la especificación de [SMART_MIX.md](SMART_MIX.md):
 | 2 · Historial local | El recap y Tu registro dejan de leer Last.fm: su fuente `LASTFM` se oculta ahora y se borra en la fase 5. Estadísticas e integridad de SMART_MIX.md. Se reutilizan `ListeningStatsCalculator`, el mapa de calor y `RecapDeck`. Se queda el importador de Spotify. | Pruebas de que las cifras cuadran con los eventos, sobreviven a migraciones y se recalculan al borrar. | No. |
 | 3 · Enriquecimiento | Identidad por MBID con nivel de confianza. Busca en este orden: el MBID que ya traiga la pista, el ISRC y, por último, título y artista normalizados. Proveedores con una interfaz común; MusicBrainz en una sola cola. Caché con procedencia (migración de Room). Portadas de Cover Art Archive; si no hay, la incrustada, la local o la manual. Biografías de Wikipedia, Wikidata y Commons, con licencia. `ArtistAboutEnricher` mantiene su contrato. Las etiquetas de MusicBrainz sustituyen a las de Last.fm. | Fichas de artista y álbum con su procedencia; si un proveedor falla, se usa lo que ya había. | No. |
 | 4 · Smart Mix | Candidatos (biblioteca, relaciones de MusicBrainz, radio de ListenBrainz por artista y etiquetas con GET públicos). Puntuación, filtros, los seis tipos, Similar Artists, «Descubrimiento», el porqué y los controles. Repositorio de mezclas con semilla. Sustituye a `LastFmRadioEngine`, `LastFmRecommendationSource` y la parte de Last.fm de `StashRadioEngine`. | Mezclas que suenan con todas las fuentes caídas y criterios de SMART_MIX.md en verde. | Probar las mezclas y opinar. |
-| 5 · Retirada | Se borra lo marcado REMOVE-LATER en la auditoría aprobada. La CI comprueba que no queda ninguna lectura de Last.fm ni ningún host de Stash. | Build limpio y regresión superada. | Aprobar el borrado. |
+| 5 · Retirada | Se borra lo marcado REMOVE-LATER en la auditoría aprobada. La lista concreta, con lo que se queda, el orden y las decisiones, está en [BORRADO_FASE_5.md](BORRADO_FASE_5.md) (propuesta, sin aprobar). La CI comprueba que no queda ninguna lectura de Last.fm ni ningún host de Stash. | Build limpio y regresión superada. | Aprobar el borrado. |
 | 6 · Afinado | Medir repetición, duplicados, tiempo de generación, modo avión y batería en el POCO X7 Pro. Ajustar pesos, caché y experiencia. | Recomendaciones más útiles con su escucha real. | Opinar. |
 
 ### Detalle de las fases
@@ -210,6 +210,7 @@ Queda:
 - la página de Tu registro, un paquete web ya compilado de Stash con su propio fondo `#06060c`: cambiarlo obliga a recompilar ese paquete;
 - el logotipo de Stash (`wordmark_stash`) en la pantalla de cuentas de Stash, que está oculta;
 - los User-Agent `Stash/…` de los complementos y del audio y las letras de otras fuentes. Los de los catálogos abiertos cambiaron en la fase 3.1;
+- el botón «Ask Stash Bot» del Mix Builder, que abre un servicio de Stash apagado. El propietario decidió el 26 de diciembre que espera a la fase 5, como corte 0 de [BORRADO_FASE_5.md](BORRADO_FASE_5.md);
 - el código sin entradas (`stashSongLink`, `LocalCreateTrackLink`, la hoja de compartir mezclas, las pantallas sociales), que se borra en la fase 5.
 
 ### Bloque D: la música en el teléfono, para cualquier reproductor
@@ -235,9 +236,9 @@ Reglas: una copia borrada desde otra app no se rehace sola, borrar una canción 
 | 5 | Restos de Stash, bloque C (hecho el 20 de diciembre) | Verlo en el móvil. |
 | 6 | Bloques C y D | Probar `v0.1.4-debug`, publicada el 23 de diciembre. |
 | 7 | Fase 2 (hecha en CI el 25 de diciembre) | Probar `v0.1.5-debug`, publicada el 25 de diciembre. |
-| 8 | Fase 3 | Hecha en CI el 25 de diciembre (PR #75). Probar `v0.1.6-debug`, autorizada el 26 de diciembre. |
-| 9 | Fase 4 | Hecha en CI el 25 de diciembre (PR #81). Probar las mezclas en `v0.1.6-debug` y opinar. |
-| 10 | Fases 5 y 6 | Aprobar el borrado. |
+| 8 | Fase 3 | Hecha en CI el 25 de diciembre (PR #75). Probarla en `v0.1.6-debug` o posterior. |
+| 9 | Fase 4 | Hecha en CI el 25 de diciembre (PR #81). Probar las mezclas en `v0.1.6-debug` o posterior y opinar. |
+| 10 | Fases 5 y 6 | Aprobar la [lista de borrado](BORRADO_FASE_5.md) y sus cinco decisiones, después de probar las mezclas. |
 
 ### Cómo se comprueba
 
@@ -265,8 +266,12 @@ Reconocimiento musical autorizado, letras con derechos adecuados, IA opcional, s
 
 **Pulido y accesibilidad.**
 
-- Bordes de botón a 3:1 en Black Swordsman.
-- TalkBack, texto grande y modo horizontal.
+- Bordes de botón a 3:1 en Black Swordsman: hecho (PR #86), también en chips, campos de texto e interruptores apagados. El propietario pidió lo mismo para Aincrad Original, y va en el mismo PR. Sin ver en un móvil.
+- TalkBack en español: hecho (PR #87) en Biblioteca, el reproductor, Búsqueda y las piezas comunes. Sin oír en un móvil. Queda fuera lo que se borra en la fase 5.
+- Español de los textos visibles: hecho en el reproductor y la Biblioteca (PR #88 y #89) y en las hojas comunes de `core/ui` (PR #90), menos lo que se borra en la fase 5. Sin ver en un móvil. Falta:
+  - Los demás módulos. Recursos sin español: Ajustes 318, Comunidad 147, Inicio 78, `core/data` 20, Búsqueda 18, `core/media` 11 y `app` 1. Textos en el código, a ojo de un escaneo que también cuenta algunos nombres propios: Sincronizar 58, Búsqueda 49, Ajustes 45, Comunidad 13, Inicio 12, Tu registro 8 y Tu escucha 5.
+  - Los 189 recursos del reproductor que quedan se van con la fase 5. Comunidad espera a la decisión 4 de docs/BORRADO_FASE_5.md: si se borra, no hay que traducirla.
+- Texto grande y modo horizontal.
 - Tablet con `WindowSizeClass`.
 - Una fuente de títulos con licencia SIL OFL, que elegirá el propietario entre tres propuestas.
 - Animaciones de panel de 160 a 240 ms.

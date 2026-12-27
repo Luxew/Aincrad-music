@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.stash.app.R
 import com.stash.core.ui.ambient.rememberReducedMotion
 import com.stash.core.ui.nervegear.NerveGearMenuButton
+import com.stash.core.ui.theme.StashTheme
 
 /** Settings › Appearance › Menu names, for the menu and the section pages: fantasy names unless turned off. */
 val LocalFantasyMenuNames = compositionLocalOf { true }
@@ -67,7 +68,7 @@ fun NerveGearRail(
         animationSpec = tween(if (reducedMotion) 0 else FOLD_MS),
         label = "nerveGearRail",
     )
-    val border = MaterialTheme.colorScheme.outlineVariant
+    val border = StashTheme.extendedColors.glassBorderBright
     // The theme's surface; a touch see-through when folded, so the strip reads as a handle over the page.
     val panel = MaterialTheme.colorScheme.surface.copy(alpha = if (expanded) 1f else 0.9f)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl

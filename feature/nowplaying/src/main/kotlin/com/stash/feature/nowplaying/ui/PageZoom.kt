@@ -41,6 +41,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.DpSize
@@ -49,6 +50,7 @@ import androidx.compose.ui.util.lerp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.stash.core.ui.ambient.rememberReducedMotion
+import com.stash.feature.nowplaying.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -253,6 +255,7 @@ internal fun PageZoomLayer(zoom: PageZoom, modifier: Modifier = Modifier) {
     val density = LocalDensity.current
     val corner = with(density) { 20.dp.toPx() }
     val layerOrigin = remember { arrayOf(Offset.Zero) }
+    val putBack = stringResource(R.string.np_cd_page_put_back)
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -260,7 +263,7 @@ internal fun PageZoomLayer(zoom: PageZoom, modifier: Modifier = Modifier) {
                 zoom.viewport = it.boundsInWindow()
                 layerOrigin[0] = it.positionInWindow()
             }
-            .then(if (page == null) Modifier else Modifier.zoomedPageGestures(zoom) { layerOrigin[0] }),
+            .then(if (page == null) Modifier else Modifier.zoomedPageGestures(zoom, putBack) { layerOrigin[0] }),
     ) {
         if (page == null) return@Box
         BackHandler { zoom.close() }
@@ -300,8 +303,8 @@ internal fun PageZoomLayer(zoom: PageZoom, modifier: Modifier = Modifier) {
 }
 
 /** The open page's touches: pinch and drag move it, a tap puts it back. All are kept from below. */
-private fun Modifier.zoomedPageGestures(zoom: PageZoom, layerOrigin: () -> Offset): Modifier =
-    semantics { onClick(label = "Put the page back") { zoom.close(); true } }
+private fun Modifier.zoomedPageGestures(zoom: PageZoom, putBack: String, layerOrigin: () -> Offset): Modifier =
+    semantics { onClick(label = putBack) { zoom.close(); true } }
         .pointerInput(zoom) {
             awaitEachGesture {
                 awaitFirstDown(requireUnconsumed = false)

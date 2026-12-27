@@ -51,4 +51,13 @@
     <string name="search_section_similar_artists">Similar artists</string>
     <string name="search_similar_in_library">In your library</string>
     <string name="search_similar_no_page">Couldn\'t find this artist\'s page</string>
+
+    <!-- Only spoken: what TalkBack reads. The words every screen shares are in core:ui (cd_…). -->
+    <string name="search_cd_remove">Remove</string>
+    <string name="search_cd_preview">Preview</string>
+    <string name="search_cd_preview_stop">Stop preview</string>
+    <string name="search_cd_waiting">Waiting to download</string>
+    <string name="search_cd_more">More actions</string>
+    <string name="search_cd_radio_start">Start %1$s radio</string>
+    <string name="search_cd_photo">%1$s, photo %2$d of %3$d</string>
 </resources>

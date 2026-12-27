@@ -1,6 +1,96 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Link Start (docs/DESIGN.md) and "Save to phone". The rest of core:ui has no Spanish yet. -->
+    <!-- Listen Together and Sessions: a guest's "Play next". -->
+    <string name="listen_suggest_to">Sugerir a %1$s</string>
+    <string name="listen_suggest_to_host">Sugerir al anfitrión</string>
+    <string name="listen_request">Pedir</string>
+
+    <!-- The vote pill. -->
+    <string name="vote_up">Votar a favor</string>
+    <string name="vote_down">Votar en contra</string>
+    <plurals name="votes">
+        <item quantity="one">%d voto</item>
+        <item quantity="many">%d votos</item>
+        <item quantity="other">%d votos</item>
+    </plurals>
+    <string name="vote_listen_first">Escucha primero</string>
+
+    <!-- The Online/Offline sheet. The two names are the ones Settings uses. -->
+    <string name="mode_sheet_title">En línea o sin conexión</string>
+    <string name="mode_online">En línea</string>
+    <string name="mode_offline">Sin conexión</string>
+    <string name="mode_online_caption">Streaming y descargas</string>
+    <string name="mode_offline_caption">Solo descargas</string>
+
+    <string name="ui_cancel">Cancelar</string>
+    <string name="ui_share">Compartir</string>
+
+    <!-- A song's menu, with the words the player and the library use. -->
+    <string name="song_menu_play_next">Reproducir a continuación</string>
+    <string name="song_menu_add_queue">Añadir a la cola</string>
+    <string name="song_menu_start_radio">Iniciar radio</string>
+    <string name="song_menu_remove_download">Quitar la descarga</string>
+    <string name="song_menu_view_album">Ver álbum</string>
+    <string name="song_menu_delete">Eliminar</string>
+    <string name="save_to_cloud">Guardar en Google Drive</string>
+
+    <string name="save_to_playlist">Guardar en playlist</string>
+    <string name="save_to_playlist_search">Buscar playlists</string>
+    <string name="save_to_playlist_new">Crear una playlist nueva</string>
+    <string name="save_to_playlist_none">No hay playlists que coincidan con «%1$s».</string>
+    <plurals name="save_to_playlist_tracks">
+        <item quantity="one">%1$d canción</item>
+        <item quantity="many">%1$d canciones</item>
+        <item quantity="other">%1$d canciones</item>
+    </plurals>
+    <string name="create_playlist_title">Crear playlist</string>
+    <string name="create_playlist_name">Nombre de la playlist</string>
+    <string name="create_playlist_confirm">Crear</string>
+
+    <string name="share_song_title">Compartir «%1$s»</string>
+    <string name="share_song_spotify">Enlace de Spotify</string>
+    <string name="share_song_youtube">Enlace de YouTube Music</string>
+    <string name="share_song_info">Solo los datos de la canción</string>
+
+    <!-- Spotify calls its list "Canciones que te gustan"; YouTube Music, "Música que te gusta". -->
+    <string name="like_to_title">Guardar en…</string>
+    <string name="like_to_aincrad">Canciones que te gustan de Aincrad Music</string>
+    <string name="like_to_spotify">Canciones que te gustan de Spotify</string>
+    <string name="like_to_youtube">Música que te gusta de YouTube Music</string>
+    <string name="like_to_already">✓ Ya guardada</string>
+    <string name="like_to_save">Guardar</string>
+
+    <!-- Songs, so it is feminine. -->
+    <plurals name="selection_count">
+        <item quantity="one">%1$d seleccionada</item>
+        <item quantity="many">%1$d seleccionadas</item>
+        <item quantity="other">%1$d seleccionadas</item>
+    </plurals>
+    <string name="selection_all">Seleccionar todo</string>
+    <string name="selection_more">Más</string>
+
+    <plurals name="remove_downloads_title">
+        <item quantity="one">¿Quitar %1$d descarga?</item>
+        <item quantity="many">¿Quitar %1$d descargas?</item>
+        <item quantity="other">¿Quitar %1$d descargas?</item>
+    </plurals>
+    <string name="remove_downloads_body">Sus archivos de audio se eliminarán de este dispositivo. Las canciones siguen en tus playlists y pueden sonar por streaming, pero no sonarán sin conexión hasta que las descargues otra vez.</string>
+    <string name="remove_downloads_body_size">Sus archivos de audio (%1$s) se eliminarán de este dispositivo. Las canciones siguen en tus playlists y pueden sonar por streaming, pero no sonarán sin conexión hasta que las descargues otra vez.</string>
+    <string name="remove_downloads_confirm">Quitar</string>
+
+    <string name="filter_hint">Filtrar canciones…</string>
+    <string name="error_card_title">Algo ha salido mal</string>
+    <string name="error_card_retry">Reintentar</string>
+    <string name="preview_badge">Fragmento</string>
+    <string name="discovery_offline">Sin conexión a internet: las filas de descubrimiento pueden estar desactualizadas</string>
+    <string name="source_local">Local</string>
+    <string name="source_cloud">En la nube</string>
+
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_hours">%1$d h</string>
+    <string name="duration_minutes">%1$d min</string>
+
+    <!-- Link Start (docs/DESIGN.md) and "Save to phone". -->
     <string name="link_start_skip">Saltar</string>
     <string name="link_start_description">Introducción Link Start</string>
     <string name="link_start_language">Idioma</string>
@@ -11,4 +101,34 @@
     <string name="mix_feedback">Menos de esto en las mezclas…</string>
     <string name="remove_from_phone">Quitar del teléfono</string>
     <string name="remove_from_phone_confirm">Toca otra vez para quitar sus canciones del teléfono</string>
+
+    <!-- Only spoken: what TalkBack reads for buttons and covers. -->
+    <string name="cd_back">Volver</string>
+    <string name="cd_close">Cerrar</string>
+    <string name="cd_search">Buscar</string>
+    <string name="cd_search_clear">Borrar la búsqueda</string>
+    <string name="cd_play">Reproducir</string>
+    <string name="cd_play_named">Reproducir %1$s</string>
+    <string name="cd_pause">Pausar</string>
+    <string name="cd_next">Siguiente</string>
+    <string name="cd_previous">Anterior</string>
+    <string name="cd_more_options">Más opciones</string>
+    <string name="cd_move_up">Subir</string>
+    <string name="cd_move_down">Bajar</string>
+    <string name="cd_artwork">Portada de %1$s</string>
+    <string name="cd_song_art">Portada de %1$s</string>
+    <string name="cd_now_playing">Sonando</string>
+    <string name="cd_now_playing_above">Sonando, más arriba</string>
+    <string name="cd_now_playing_below">Sonando, más abajo</string>
+    <string name="cd_now_playing_go">Ir a la canción</string>
+    <string name="cd_download">Descargar</string>
+    <string name="cd_downloaded">Descargada</string>
+    <string name="cd_mix_create">Crear una mezcla</string>
+    <string name="cd_like">Me gusta</string>
+    <string name="cd_unlike">Quitar el me gusta</string>
+    <string name="cd_select">Seleccionar</string>
+    <string name="cd_selection_exit">Salir de la selección</string>
+    <string name="mode_cd_online">En línea. Las canciones sin descargar suenan por streaming</string>
+    <string name="mode_cd_offline">Sin conexión. Solo suenan las canciones descargadas</string>
+    <string name="mode_cd_change">Cambiar de modo</string>
 </resources>

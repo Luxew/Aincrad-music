@@ -25,7 +25,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -33,6 +35,7 @@ import com.stash.core.model.Track
 import com.stash.core.model.share.ShareLinks
 import com.stash.core.model.share.SharedTrack
 import com.stash.core.model.share.toSharedTrackWithArt
+import com.stash.core.ui.R
 import com.stash.core.ui.theme.StashTheme
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
@@ -60,6 +63,7 @@ fun ShareTrackSheet(
     val sheetState = rememberModalBottomSheetState()
     val title = track.title
     val artist = track.artist
+    val sheetTitle = stringResource(R.string.share_song_title, title)
     val spotifyUrl = spotifyShareUrl(track.spotifyUri)
     val youtubeUrl = youtubeShareUrl(track.youtubeId)
 
@@ -68,7 +72,7 @@ fun ShareTrackSheet(
             type = "text/plain"
             putExtra(Intent.EXTRA_TEXT, text)
         }
-        context.startActivity(Intent.createChooser(intent, "Share \"$title\""))
+        context.startActivity(Intent.createChooser(intent, sheetTitle))
         onDismiss()
     }
 
@@ -84,7 +88,7 @@ fun ShareTrackSheet(
                 .padding(bottom = 8.dp),
         ) {
             Text(
-                text = "Share \"$title\"",
+                text = sheetTitle,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -99,26 +103,29 @@ fun ShareTrackSheet(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
 
         // No "Stash link": it made a stashfm.app link on Stash's share Worker, which Aincrad Music turned off (PR #7),
         // and the page offers Stash, not this app.
         if (spotifyUrl != null) {
             ShareRow(
-                label = "Spotify link",
+                icon = Icons.Default.MusicNote,
+                label = stringResource(R.string.share_song_spotify),
                 tint = StashTheme.extendedColors.spotifyGreen,
                 onClick = { send("$artist — $title\n$spotifyUrl") },
             )
         }
         if (youtubeUrl != null) {
             ShareRow(
-                label = "YouTube Music link",
+                icon = Icons.Default.MusicNote,
+                label = stringResource(R.string.share_song_youtube),
                 tint = StashTheme.extendedColors.youtubeRed,
                 onClick = { send("$artist — $title\n$youtubeUrl") },
             )
         }
         ShareRow(
-            label = "Song info only",
+            icon = Icons.Default.Share,
+            label = stringResource(R.string.share_song_info),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             onClick = { send("$artist — $title") },
         )
@@ -129,6 +136,7 @@ fun ShareTrackSheet(
 /** [busy]: the row is making its link; it shows a small spinner and ignores taps until it's done. */
 @Composable
 private fun ShareRow(
+    icon: ImageVector,
     label: String,
     tint: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit,
@@ -142,7 +150,7 @@ private fun ShareRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = if (label.startsWith("Song")) Icons.Default.Share else Icons.Default.MusicNote,
+            imageVector = icon,
             contentDescription = null,
             tint = tint,
             modifier = Modifier.size(22.dp),

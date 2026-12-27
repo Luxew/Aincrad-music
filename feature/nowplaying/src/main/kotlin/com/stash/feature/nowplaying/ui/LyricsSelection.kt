@@ -117,7 +117,7 @@ internal fun Modifier.lyricRowTouch(
 ): Modifier {
     val selecting = selection?.active == true
     val selected = selection?.isSelected(index) == true
-    val tapLabel = if (selecting) stringResource(R.string.np_lyrics_select_extend) else LYRIC_LINE_CLICK_LABEL
+    val tapLabel = stringResource(if (selecting) R.string.np_lyrics_select_extend else R.string.np_cd_lyrics_play_line)
     if (selection == null && onSeek == null) return this
     val pressLabel = stringResource(R.string.np_lyrics_select_action)
     val canStart = selection != null && rowText.isNotBlank()

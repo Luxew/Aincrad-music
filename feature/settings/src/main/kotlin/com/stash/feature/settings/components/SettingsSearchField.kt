@@ -48,7 +48,7 @@ fun SettingsSearchField(
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(extendedColors.glassBackground)
-            .border(BorderStroke(1.dp, extendedColors.glassBorder), RoundedCornerShape(14.dp))
+            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outline), RoundedCornerShape(14.dp))
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

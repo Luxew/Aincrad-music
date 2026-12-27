@@ -1,7 +1,9 @@
 package com.stash.feature.nowplaying.ui
 
+import androidx.annotation.StringRes
 import com.stash.data.lyrics.parser.LrcLine
 import com.stash.data.lyrics.parser.TtmlLyrics
+import com.stash.feature.nowplaying.R
 import kotlin.math.max
 import kotlin.math.min
 
@@ -25,12 +27,8 @@ internal sealed interface LyricsBody {
     data class Plain(val text: String) : LyricsBody
 
     /** Nothing to sing along to: a calm one-liner, with "Try again" where a retry can help. */
-    data class Message(val text: String, val canRetry: Boolean) : LyricsBody
+    data class Message(@StringRes val text: Int, val canRetry: Boolean) : LyricsBody
 }
-
-internal const val NO_LYRICS_MESSAGE = "No lyrics for this song"
-internal const val INSTRUMENTAL_MESSAGE = "♪ Instrumental"
-internal const val LYRICS_ERROR_MESSAGE = "Couldn't load lyrics"
 
 internal fun lyricsBodyFor(state: LyricsViewState): LyricsBody = when (state) {
     LyricsViewState.Loading -> LyricsBody.Loading
@@ -41,10 +39,10 @@ internal fun lyricsBodyFor(state: LyricsViewState): LyricsBody = when (state) {
         ?.let { LyricsBody.Words(it) }
         ?: LyricsBody.Lines(linesWithBreaks(state.lines))
     is LyricsViewState.Plain -> LyricsBody.Plain(state.text)
-    LyricsViewState.Instrumental -> LyricsBody.Message(INSTRUMENTAL_MESSAGE, canRetry = false)
+    LyricsViewState.Instrumental -> LyricsBody.Message(R.string.np_lyrics_instrumental, canRetry = false)
     // "None" can be a stale miss (a source was down when it last looked), so it keeps a quiet retry.
-    LyricsViewState.None -> LyricsBody.Message(NO_LYRICS_MESSAGE, canRetry = true)
-    is LyricsViewState.Error -> LyricsBody.Message(LYRICS_ERROR_MESSAGE, canRetry = state.retryable)
+    LyricsViewState.None -> LyricsBody.Message(R.string.np_lyrics_none, canRetry = true)
+    is LyricsViewState.Error -> LyricsBody.Message(R.string.np_lyrics_error, canRetry = state.retryable)
 }
 
 /** The footer credit for what the lyrics area is showing, if any. */

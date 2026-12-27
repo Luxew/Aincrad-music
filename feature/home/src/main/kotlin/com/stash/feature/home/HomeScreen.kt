@@ -769,7 +769,7 @@ fun HomeScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
 
                 // Favorite = the Home pin: leads its rail, never rotated out. Stash's
                 // own mixes live in the hero pager, which has no pin order.
@@ -860,7 +860,7 @@ fun HomeScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
                 MixActionRow(
                     icon = Icons.AutoMirrored.Filled.ArrowForward,
                     label = stringResource(R.string.home_action_open),
@@ -914,7 +914,7 @@ fun HomeScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
 
                 MixActionRow(
                     icon = Icons.Default.Refresh,

@@ -61,4 +61,531 @@
         <item quantity="one">%1$s, %2$d song</item>
         <item quantity="other">%1$s, %2$d songs</item>
     </plurals>
+
+    <!-- Words the buttons and dialogs of Library share. The ones every screen shares (Play, Download…) are in core:ui (cd_…). -->
+    <string name="library_cancel">Cancel</string>
+    <string name="library_done">Done</string>
+    <string name="library_save">Save</string>
+    <string name="library_undo">Undo</string>
+    <string name="library_open">Open</string>
+    <string name="library_share">Share</string>
+    <string name="library_dismiss">Dismiss</string>
+    <string name="library_replace">Replace</string>
+    <string name="library_remove">Remove</string>
+    <string name="library_delete">Delete</string>
+    <string name="library_delete_block">Delete &amp; Block</string>
+    <string name="library_play_all">Play All</string>
+    <string name="library_shuffle">Shuffle</string>
+    <string name="library_show_everything">Show everything</string>
+    <string name="library_album">Album</string>
+    <string name="library_liked_songs">Liked Songs</string>
+
+    <!-- %1$s = Spotify or YouTube. -->
+    <string name="library_liked_songs_from">Liked Songs • %1$s</string>
+
+    <!-- How many songs a list has. Two words in English, one in Spanish. -->
+    <plurals name="library_song_count">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <plurals name="library_track_count">
+        <item quantity="one">%1$d track</item>
+        <item quantity="other">%1$d tracks</item>
+    </plurals>
+
+    <!-- What a bar of selected songs, or a song's, playlist's, artist's or album's menu, can do. -->
+    <string name="library_action_play_next">Play next</string>
+    <string name="library_action_add_queue">Add to queue</string>
+    <string name="library_action_add_playlist">Add to playlist</string>
+    <string name="library_action_remove_download">Remove download</string>
+    <string name="library_action_upgrade_flac">Upgrade to FLAC</string>
+    <string name="library_menu_add_queue">Add to Queue</string>
+    <string name="library_playlist_pin">Pin Playlist</string>
+    <string name="library_playlist_unpin">Unpin Playlist</string>
+    <string name="library_home_show">Show on Home</string>
+    <string name="library_home_remove">Remove from Home</string>
+
+    <!-- On a mix, showing it on Home is making it a favorite. -->
+    <string name="library_mix_favorite">Favorite</string>
+    <string name="library_mix_unfavorite">Remove from favorites</string>
+    <string name="library_image_add">Add Image</string>
+    <string name="library_image_change">Change Image</string>
+    <string name="library_image_remove">Remove Image</string>
+    <string name="library_playlist_remove">Remove Playlist</string>
+    <string name="library_playlist_delete">Delete Playlist &amp; Songs</string>
+    <string name="library_unfollow">Unfollow</string>
+    <string name="library_unfollow_confirm">Tap again to unfollow</string>
+    <string name="library_artist_play">Play All by Artist</string>
+    <string name="library_artist_delete">Delete All by Artist</string>
+    <string name="library_album_play">Play Album</string>
+    <string name="library_album_remove">Remove from Library</string>
+
+    <!-- The "+" menu, and the import of audio files it starts. -->
+    <string name="library_add_link">Add from a link</string>
+    <string name="library_import_files">Import audio files</string>
+    <string name="library_import_progress">Importing %1$d of %2$d…</string>
+    <plurals name="library_import_done">
+        <item quantity="one">Imported %1$d track</item>
+        <item quantity="other">Imported %1$d tracks</item>
+    </plurals>
+
+    <!-- Beside the line above, after a dot, when some files could not be imported. -->
+    <plurals name="library_import_failed_count">
+        <item quantity="one">%1$d failed</item>
+        <item quantity="other">%1$d failed</item>
+    </plurals>
+    <string name="library_import_failed">Import failed</string>
+
+    <!-- Library's lists: the search field, the line over a list and what an empty one says. -->
+    <string name="library_search_hint">Search library...</string>
+    <string name="library_recently_downloaded">RECENTLY DOWNLOADED</string>
+    <string name="library_no_match">No matching songs</string>
+    <string name="library_liked_empty">No liked songs yet — tap the heart on a track to like it</string>
+    <string name="library_playlists_empty_sync">Sync your playlists to see them here</string>
+    <string name="library_playlists_empty_connect">Connect a service in Settings to see your playlists</string>
+    <string name="library_artists_empty_sync">Sync your library to see artists here</string>
+    <string name="library_artists_empty_connect">Connect a service in Settings to see your artists</string>
+    <string name="library_albums_empty">Albums you save show here, every song in order. Tap Save on any album, or sync your saved albums from YouTube Music.</string>
+
+    <!-- The same, offline: "Online" is the mode in the header. -->
+    <string name="library_albums_empty_offline">Albums show here once every song is on your phone. Save an album and download it, or switch to Online to see them all.</string>
+    <string name="library_artists_single_hide">Hide single-track artists</string>
+    <plurals name="library_artists_single">
+        <item quantity="one">%1$d artist with 1 track</item>
+        <item quantity="other">%1$d artists with 1 track</item>
+    </plurals>
+    <string name="library_album_songs_empty">No songs in your library yet</string>
+    <string name="library_liked_page_empty_title">No liked songs yet</string>
+    <string name="library_liked_page_empty_body">Sync your library to get started</string>
+
+    <!-- A search with no result on a tab. %1$s = what was searched. -->
+    <string name="library_none_songs">No songs match “%1$s”</string>
+    <string name="library_none_liked">No liked songs match “%1$s”</string>
+    <string name="library_none_playlists">No playlists match “%1$s”</string>
+    <string name="library_none_artists">No artists match “%1$s”</string>
+    <string name="library_none_albums">No albums match “%1$s”</string>
+
+    <!-- Songs emptied by a filter. %1$s = its name (YouTube, FLAC, Downloaded…), %2$s = what was searched too. -->
+    <string name="library_none_filter">No %1$s songs in your library</string>
+    <string name="library_none_filter_match">No %1$s songs match “%2$s”</string>
+
+    <!-- The same for the "Not downloaded" filter, which doesn't read as a name there. -->
+    <string name="library_none_not_downloaded">No songs in your library that aren\'t downloaded</string>
+    <string name="library_none_not_downloaded_match">No songs that aren\'t downloaded match “%1$s”</string>
+
+    <!-- Sort & filter sheet, and the chip over a list that a filter narrows. -->
+    <string name="library_sort_title">Sort &amp; filter</string>
+    <string name="library_sort_by">SORT BY</string>
+    <string name="library_show_only">SHOW ONLY</string>
+    <string name="library_show">SHOW</string>
+    <string name="library_sort_recent">Recently added</string>
+    <string name="library_sort_most_played">Most played</string>
+    <string name="library_sort_duration">Duration</string>
+    <string name="library_filter_all">All</string>
+    <string name="library_filter_non_flac">Non-FLAC</string>
+    <string name="library_filter_downloaded">Downloaded</string>
+    <string name="library_filter_not_downloaded">Not downloaded</string>
+    <string name="library_filter_cloud">Cloud</string>
+    <string name="library_show_all">Everything</string>
+    <string name="library_in_library">In your library</string>
+
+    <!-- %1$s = the filter's name. -->
+    <string name="library_showing_only">Showing %1$s only</string>
+    <string name="library_showing_not_downloaded">Showing songs that aren\'t downloaded</string>
+    <string name="library_showing_library">Showing your library only</string>
+
+    <!-- Dialogs that delete songs. %1$s = the song, playlist or album; %2$s = the artist. -->
+    <string name="library_delete_named_title">Delete \"%1$s\"?</string>
+    <string name="library_remove_named_title">Remove \"%1$s\"?</string>
+    <string name="library_delete_named_body">\"%1$s\" by %2$s will be removed from your library.</string>
+    <string name="library_delete_named_body_disk">\"%1$s\" by %2$s will be removed from your library and deleted from disk.</string>
+    <plurals name="library_delete_title">
+        <item quantity="one">Delete %1$d song?</item>
+        <item quantity="other">Delete %1$d songs?</item>
+    </plurals>
+    <plurals name="library_delete_body">
+        <item quantity="one">%1$d song will be removed from your library.</item>
+        <item quantity="other">%1$d songs will be removed from your library.</item>
+    </plurals>
+    <plurals name="library_delete_body_disk">
+        <item quantity="one">%1$d song will be removed from your library and deleted from disk.</item>
+        <item quantity="other">%1$d songs will be removed from your library and deleted from disk.</item>
+    </plurals>
+    <string name="library_block_one">Also block this song from future syncs</string>
+    <string name="library_block_many">Also block these songs from future syncs</string>
+    <string name="library_block_hint">Blocked songs never re-download. Unblock them in Settings later.</string>
+    <string name="library_block_hint_short">Blocked songs never re-download. Unblock in Settings later.</string>
+    <string name="library_playlist_remove_body">The playlist is removed from your library; its songs stay. If you shared it, its link stops working for everyone who follows it. This cannot be undone.</string>
+    <string name="library_playlist_delete_body">\"%1$s\" is removed, and its songs are deleted from your device, except songs that are also in Liked Songs or another playlist. This cannot be undone.</string>
+
+    <!-- Deleting a playlist that is mirrored between the listener's devices. -->
+    <string name="library_mirror_stops">It stops mirroring here; your other devices keep their copy.</string>
+    <string name="library_mirror_everywhere">Everywhere — on all your linked devices</string>
+    <string name="library_mirror_here">Only here — and stop mirroring it</string>
+
+    <!-- %1$s = the artist. -->
+    <string name="library_artist_delete_title">Delete all by %1$s?</string>
+    <plurals name="library_artist_delete_body">
+        <item quantity="one">This will delete the %1$d downloaded song by this artist from your device.</item>
+        <item quantity="other">This will delete all %1$d downloaded songs by this artist from your device.</item>
+    </plurals>
+    <string name="library_album_remove_body">The album leaves your library. Its songs stay, and downloaded ones stay on your phone.</string>
+    <plurals name="library_unlike_title">
+        <item quantity="one">Remove %1$d song from Liked Songs?</item>
+        <item quantity="other">Remove %1$d songs from Liked Songs?</item>
+    </plurals>
+    <plurals name="library_unlike_body">
+        <item quantity="one">Removes the song from Liked Songs.</item>
+        <item quantity="other">Removes the songs from Liked Songs.</item>
+    </plurals>
+
+    <!-- Dialogs before a big download and before replacing downloads with FLAC. %2$s = a size ("1.4 GB"). -->
+    <plurals name="library_download_many_title">
+        <item quantity="one">Download %1$d song?</item>
+        <item quantity="other">Download %1$d songs?</item>
+    </plurals>
+    <plurals name="library_download_many_body">
+        <item quantity="one">This queues %1$d download and can use a lot of data and storage.</item>
+        <item quantity="other">This queues %1$d downloads and can use a lot of data and storage.</item>
+    </plurals>
+    <string name="library_flac_title">Upgrade to FLAC?</string>
+    <string name="library_flac_confirm">Upgrade</string>
+    <plurals name="library_flac_body">
+        <item quantity="one">Upgrade %1$d track to FLAC? Roughly ~%2$s of downloads. Originals are replaced.</item>
+        <item quantity="other">Upgrade %1$d tracks to FLAC? Roughly ~%2$s of downloads. Originals are replaced.</item>
+    </plurals>
+    <plurals name="library_flac_skipped">
+        <item quantity="one">%1$d already-FLAC or not-downloaded track will be skipped.</item>
+        <item quantity="other">%1$d already-FLAC or not-downloaded tracks will be skipped.</item>
+    </plurals>
+    <string name="library_flac_space">Heads up: that\'s close to (or beyond) your free space (%1$s available).</string>
+
+    <!-- A playlist's page. %1$s = who shares the mix it follows; or, for an album, its artist. -->
+    <string name="library_following">Following · from %1$s</string>
+    <string name="library_following_someone">Following · from a friend</string>
+    <string name="library_album_by">Album • %1$s</string>
+    <string name="library_order_edit">Edit order</string>
+    <string name="library_order_hint">Drag ≡ to move a song</string>
+    <string name="library_order_original">Use original order</string>
+    <string name="library_order_mix">Use mix order</string>
+    <string name="library_order_album">Use album order</string>
+
+    <!-- %1$s = Spotify or YouTube. -->
+    <string name="library_order_service">Use %1$s order</string>
+
+    <!-- The dialog's title: one of the four lines above as a question. -->
+    <string name="library_order_reset_title">%1$s?</string>
+    <string name="library_order_reset_body">Your order for this playlist is replaced. Songs keep downloading and playing as before.</string>
+    <string name="library_mix_building">Building your mix…</string>
+    <string name="library_mix_building_body">Finding fresh tracks from your genres — this can take a moment.</string>
+    <string name="library_mix_empty">Couldn\'t find tracks</string>
+    <string name="library_mix_empty_body">Try editing this mix with different genres or moods.</string>
+
+    <!-- Its Download button, and the button beside it that stops the download. -->
+    <string name="library_download_more">Download %1$d more</string>
+    <string name="library_download_progress">Downloading %1$d of %2$d</string>
+    <string name="library_download_off">Turn off</string>
+
+    <!-- Taking songs out of it, or deleting them from Downloads. %1$s = the song. -->
+    <string name="library_delete_song_title">Delete %1$s?</string>
+    <string name="library_delete_library_title">Delete from library?</string>
+    <string name="library_delete_library_body">This track will be deleted from your library and the audio file removed from disk.</string>
+    <string name="library_playlist_take_out_body">Removes the song from this playlist. If it\'s also in Liked Songs or an in-app playlist, the file stays so those lists keep playing.</string>
+    <plurals name="library_delete_library_many_title">
+        <item quantity="one">Delete %1$d song from library?</item>
+        <item quantity="other">Delete %1$d songs from library?</item>
+    </plurals>
+    <string name="library_delete_library_many_body">These tracks will be deleted from your library and their audio files removed from disk.</string>
+    <plurals name="library_playlist_take_out_title">
+        <item quantity="one">Remove %1$d song from this playlist?</item>
+        <item quantity="other">Remove %1$d songs from this playlist?</item>
+    </plurals>
+    <string name="library_playlist_take_out_many_body">Removes the songs from this playlist. If any are also in Liked Songs or an in-app playlist, the file stays so those lists keep playing.</string>
+
+    <!-- Messages at the bottom of the screen after an action. -->
+    <string name="library_download_removed_undo">\"%1$s\" removed from downloads</string>
+    <string name="library_msg_song_needs_connection">No internet connection, and this song isn\'t downloaded.</string>
+    <string name="library_msg_artist_needs_connection">None of this artist\'s songs are downloaded. Connect to play them.</string>
+    <string name="library_msg_album_needs_connection">None of this album\'s songs are downloaded. Connect to play them.</string>
+    <string name="library_msg_queued">Queued for download.</string>
+    <string name="library_msg_on_phone">Already on your phone.</string>
+    <string name="library_msg_queue_failed">Couldn\'t queue download.</string>
+    <plurals name="library_msg_queued_many">
+        <item quantity="one">Queued %1$d song for download.</item>
+        <item quantity="other">Queued %1$d songs for download.</item>
+    </plurals>
+    <string name="library_msg_download_removed">Download removed.</string>
+    <string name="library_msg_download_remove_failed">Couldn\'t remove the download for \"%1$s\".</string>
+    <plurals name="library_msg_downloads_removed">
+        <item quantity="one">Removed downloads for %1$d song.</item>
+        <item quantity="other">Removed downloads for %1$d songs.</item>
+    </plurals>
+    <plurals name="library_msg_flac">
+        <item quantity="one">Upgrading %1$d song to FLAC — watch the notification.</item>
+        <item quantity="other">Upgrading %1$d songs to FLAC — watch the notification.</item>
+    </plurals>
+    <string name="library_msg_flac_failed">Couldn\'t start the FLAC upgrade.</string>
+    <string name="library_msg_nothing_to_shuffle">Nothing downloaded to shuffle yet — download some songs first.</string>
+    <string name="library_msg_no_album">This track has no album info</string>
+    <string name="library_msg_album_not_found">Couldn\'t find this album</string>
+    <string name="library_msg_unfollow_failed">Couldn\'t unfollow this mix. Try again.</string>
+    <string name="library_msg_order_failed">Couldn\'t change the order. Try again.</string>
+    <string name="library_msg_song_gone">That song is no longer in this playlist.</string>
+    <string name="library_msg_change_failed">Couldn\'t change that. Try again.</string>
+    <string name="library_msg_download_stopped">Stopped. Downloaded songs stay on your phone.</string>
+    <plurals name="library_msg_downloading">
+        <item quantity="one">Downloading %1$d song</item>
+        <item quantity="other">Downloading %1$d songs</item>
+    </plurals>
+    <string name="library_msg_all_on_phone">Every song is already on your phone.</string>
+    <string name="library_msg_nothing_to_download">Nothing more to download.</string>
+
+    <!-- After deleting songs or a playlist. "Kept" ones stay because another list has them. -->
+    <plurals name="library_msg_deleted">
+        <item quantity="one">Deleted %1$d song.</item>
+        <item quantity="other">Deleted %1$d songs.</item>
+    </plurals>
+    <plurals name="library_msg_kept">
+        <item quantity="one">Kept %1$d song that is in Liked Songs or other playlists.</item>
+        <item quantity="other">Kept %1$d songs that are in Liked Songs or other playlists.</item>
+    </plurals>
+
+    <!-- The two lines above, one after the other. -->
+    <string name="library_msg_deleted_and_kept">%1$s %2$s</string>
+    <string name="library_msg_playlist_deleted">Playlist deleted.</string>
+    <plurals name="library_msg_playlist_deleted_kept">
+        <item quantity="one">Playlist deleted. Its %1$d song stays: it\'s in Liked Songs or other playlists.</item>
+        <item quantity="other">Playlist deleted. Its %1$d songs stay: they\'re in Liked Songs or other playlists.</item>
+    </plurals>
+    <string name="library_msg_deleted_library">Deleted from your library.</string>
+    <string name="library_msg_deleted_device">Deleted from your device.</string>
+    <string name="library_msg_deleted_blocked">Deleted and blocked from future syncs.</string>
+    <string name="library_msg_removed">Removed.</string>
+    <string name="library_msg_removed_kept_liked">Removed from this playlist. Kept on disk (also in Liked Songs or a custom playlist).</string>
+    <string name="library_msg_removed_kept_lists">Removed from this playlist. Kept on disk (in other playlists).</string>
+    <plurals name="library_msg_deleted_library_many">
+        <item quantity="one">Deleted %1$d song from your library.</item>
+        <item quantity="other">Deleted %1$d songs from your library.</item>
+    </plurals>
+    <plurals name="library_msg_deleted_device_many">
+        <item quantity="one">Deleted %1$d song from your device.</item>
+        <item quantity="other">Deleted %1$d songs from your device.</item>
+    </plurals>
+    <plurals name="library_msg_removed_many">
+        <item quantity="one">Removed %1$d song.</item>
+        <item quantity="other">Removed %1$d songs.</item>
+    </plurals>
+    <plurals name="library_msg_removed_many_kept_liked">
+        <item quantity="one">Removed %1$d song. Kept on disk (also in Liked Songs or a custom playlist).</item>
+        <item quantity="other">Removed %1$d songs. Kept on disk (also in Liked Songs or a custom playlist).</item>
+    </plurals>
+    <plurals name="library_msg_removed_many_kept_lists">
+        <item quantity="one">Removed %1$d song. Kept on disk (in other playlists).</item>
+        <item quantity="other">Removed %1$d songs. Kept on disk (in other playlists).</item>
+    </plurals>
+    <plurals name="library_msg_removed_many_blocked">
+        <item quantity="one">Removed %1$d song. Blocked from future syncs.</item>
+        <item quantity="other">Removed %1$d songs. Blocked from future syncs.</item>
+    </plurals>
+    <plurals name="library_msg_unliked">
+        <item quantity="one">Removed %1$d song from Liked Songs.</item>
+        <item quantity="other">Removed %1$d songs from Liked Songs.</item>
+    </plurals>
+
+    <!-- "On this device": the songs in the folders the listener picks. -->
+    <string name="library_device_hint">Songs from folders you choose</string>
+    <string name="library_device_folders">Folders</string>
+    <string name="library_device_no_match">No songs match \"%1$s\"</string>
+    <string name="library_device_pick">Pick the folders to scan for music</string>
+    <string name="library_device_none">No songs found in your folders</string>
+    <string name="library_device_choose">Choose folders</string>
+    <string name="library_device_manage">Manage folders</string>
+    <string name="library_folders_title">Scan folders</string>
+    <string name="library_folders_empty">No folders yet. Songs in the folders you add (and their subfolders) show up here.</string>
+    <string name="library_folders_rescan">Rescan now</string>
+    <string name="library_folders_add">Add folder</string>
+
+    <!-- The name of a folder that has none. -->
+    <string name="library_folder_unnamed">Folder</string>
+    <string name="library_device_delete_body">The files are deleted from your phone. This can\'t be undone.</string>
+
+    <!-- Its status line: what the last action did. Numbers are songs. -->
+    <string name="library_device_no_access">Couldn\'t get access to that folder</string>
+    <string name="library_device_scan_again">Already added. Scanning it again.</string>
+    <string name="library_device_already">That folder is already added</string>
+    <string name="library_device_playing_next">Playing %1$d next</string>
+    <string name="library_device_queued">Added %1$d to the queue</string>
+    <string name="library_device_deleting">Deleting %1$d...</string>
+    <string name="library_device_deleted">Deleted %1$d</string>
+    <string name="library_device_deleted_some">Deleted %1$d. Couldn\'t delete %2$d (add the folder again to allow deleting).</string>
+    <plurals name="library_device_folders_failed">
+        <item quantity="one">%1$d folder(s) couldn\'t be read (moved, or access lost?). Add it again to restore access.</item>
+        <item quantity="other">%1$d folder(s) couldn\'t be read (moved, or access lost?). Add it again to restore access.</item>
+    </plurals>
+    <string name="library_device_partial">Some subfolders couldn\'t be read; their songs were kept.</string>
+    <string name="library_device_scanned">Added %1$d, updated %2$d, removed %3$d</string>
+    <string name="library_device_share_capped">Sharing the first %1$d of %2$d</string>
+    <string name="library_device_share_failed">Couldn\'t open the share sheet</string>
+
+    <!-- Why a folder can't be added. %1$s = the folder that is already there. -->
+    <string name="library_folder_downloads">That\'s where Aincrad Music saves its downloads. Those songs are already in your Library.</string>
+    <string name="library_folder_copies">That\'s where Aincrad Music saves the copies for other players. Those songs are already in your Library.</string>
+    <string name="library_folder_inside">That folder is inside “%1$s”, which is already added.</string>
+    <string name="library_folder_contains">“%1$s” is already added and is inside that folder. Remove it first to add this one.</string>
+
+    <!-- Add from a link: the dialog where it is pasted. -->
+    <string name="library_link_body">A Spotify, YouTube or SoundCloud link.</string>
+    <string name="library_link_paste">Paste a link</string>
+    <string name="library_link_unsupported">That isn\'t a supported music link</string>
+
+    <!-- What the link opens, over its name. %1$s = the service. -->
+    <string name="library_link_playlist">%1$s playlist</string>
+    <string name="library_link_album">%1$s album</string>
+    <string name="library_link_song">%1$s song</string>
+    <string name="library_link_previews">Previews are marked in your library and cannot be downloaded.</string>
+    <plurals name="library_link_partial">
+        <item quantity="one">Only the first %1$d songs could be read.</item>
+        <item quantity="other">Only the first %1$d songs could be read.</item>
+    </plurals>
+    <plurals name="library_link_partial_spotify">
+        <item quantity="one">Only the first %1$d songs could be read. Connect Spotify in Settings to add the whole playlist.</item>
+        <item quantity="other">Only the first %1$d songs could be read. Connect Spotify in Settings to add the whole playlist.</item>
+    </plurals>
+    <string name="library_link_whole">Add the whole playlist instead</string>
+
+    <!-- Under its Download switch. -->
+    <string name="library_link_keep">Keep these songs on this phone</string>
+    <string name="library_link_keep_links">Keep songs from links on this phone</string>
+    <plurals name="library_link_adding">
+        <item quantity="one">Adding… %1$d of %2$d song</item>
+        <item quantity="other">Adding… %1$d of %2$d songs</item>
+    </plurals>
+    <plurals name="library_link_added">
+        <item quantity="one">Added %1$d song to your library</item>
+        <item quantity="other">Added %1$d songs to your library</item>
+    </plurals>
+    <string name="library_link_saved">In your library already</string>
+    <string name="library_link_saved_downloading">In your library already. Downloading</string>
+    <string name="library_link_saved_all">Already all in your library</string>
+    <string name="library_link_open">Open in your library</string>
+    <string name="library_link_add">Add to library</string>
+    <string name="library_link_add_new">Add what\'s new</string>
+
+    <!-- Why a link could not be opened or added. -->
+    <string name="library_link_add_failed">Couldn\'t add this. Try again.</string>
+    <string name="library_link_not_music">That link isn\'t a Spotify or YouTube playlist, album or song.</string>
+    <string name="library_link_cant_open">Couldn\'t open this link. Check your connection and try again.</string>
+    <string name="library_link_cant_open_playlist">Couldn\'t open this playlist. It may be private.</string>
+    <string name="library_link_no_songs">There are no songs here to add.</string>
+    <string name="library_link_tidal_album">Open Tidal album links from Search, or share them to Aincrad Music.</string>
+    <string name="library_link_tidal_playlist">Tidal playlist links aren\'t supported yet.</string>
+    <string name="library_link_tidal_artist">Tidal artist links aren\'t supported yet.</string>
+    <string name="library_link_tidal_mix">Tidal mix links aren\'t supported yet.</string>
+    <string name="library_link_tidal_video">Tidal video links aren\'t supported yet.</string>
+    <string name="library_link_soundcloud_invalid">Invalid SoundCloud link</string>
+    <string name="library_link_soundcloud_gone">SoundCloud page is unavailable</string>
+    <string name="library_link_soundcloud_empty">This SoundCloud page has no songs</string>
+
+    <!-- The card a shared song's link opens. %1$s = who shares it. -->
+    <string name="library_shared_by">Shared by %1$s</string>
+    <string name="library_shared_song">Shared song</string>
+    <string name="library_shared_expired">This link has expired. Open it again.</string>
+    <string name="library_shared_missing">This song link doesn\'t exist.</string>
+    <string name="library_shared_load_failed">Couldn\'t load this song. Check your connection and try again.</string>
+    <string name="library_shared_play_failed">Couldn\'t play this song. Try again.</string>
+    <string name="library_shared_add_failed">Couldn\'t add this song. Try again.</string>
+
+    <!-- The mix builder: its four questions, their short names, and what each one offers. -->
+    <string name="library_mix_ask_genre">Which genre?</string>
+    <string name="library_mix_ask_feel">How should it feel?</string>
+    <string name="library_mix_ask_when">From when?</string>
+    <string name="library_mix_ask_songs">Start from songs?</string>
+    <string name="library_mix_step_feel">Feel</string>
+    <string name="library_mix_step_when">When</string>
+    <string name="library_mix_new">New mix</string>
+    <string name="library_mix_make_now">Make now</string>
+
+    <!-- The line that reads typed words. It only knows genres, moods, artists and years ("80s"), and little words in English, so the example uses what it understands. -->
+    <string name="library_mix_say">Say it: shoegaze from the 80s</string>
+    <string name="library_mix_unknown">Not understood: %1$s</string>
+    <string name="library_mix_all_genres">All genres</string>
+    <string name="library_mix_all_genres_hint">Pick one or two. A third takes the place of the first.</string>
+    <string name="library_mix_pick_genres">Pick one or two</string>
+    <string name="library_mix_leans">The mix leans this way</string>
+    <string name="library_mix_stretch">A second decade stretches to it</string>
+    <string name="library_mix_exact">Exact years</string>
+    <string name="library_mix_any_time">Any time</string>
+    <string name="library_mix_classic_songs">A classic mix doesn\'t start from songs. Switch Classic off to pick some.</string>
+    <string name="library_mix_tab_played">Most played</string>
+    <string name="library_mix_tab_recent">Recent</string>
+    <string name="library_mix_seeds">%1$d of %2$d</string>
+    <string name="library_mix_tab_empty">Nothing here yet.</string>
+    <string name="library_mix_share">Yours or new</string>
+    <string name="library_mix_share_yours">Mostly yours</string>
+    <string name="library_mix_share_half">Half and half</string>
+    <string name="library_mix_share_new">Mostly new</string>
+    <string name="library_mix_skip">Skip</string>
+    <string name="library_mix_pick_something">Pick anything on the way to make a mix</string>
+
+    <!-- Under the button that makes the mix: how many of the listener's songs fit it. -->
+    <string name="library_mix_fit_classic">Classic: new songs are found when you save</string>
+    <string name="library_mix_fit_counting">Counting your songs…</string>
+    <string name="library_mix_fit_later">Its songs are found when you make it</string>
+    <string name="library_mix_fit_none">None of yours fit yet, so it finds new ones</string>
+    <plurals name="library_mix_fit">
+        <item quantity="one">%1$d of your songs fits</item>
+        <item quantity="other">%1$d of your songs fit</item>
+    </plurals>
+
+    <!-- Two genres picked: songs that are both, or songs of each in turns. -->
+    <plurals name="library_mix_fit_both">
+        <item quantity="one">%1$d of your songs is both</item>
+        <item quantity="other">%1$d of your songs are both</item>
+    </plurals>
+    <plurals name="library_mix_fit_turns">
+        <item quantity="one">%1$d of yours fits, taking turns</item>
+        <item quantity="other">%1$d of yours fit, taking turns</item>
+    </plurals>
+
+    <!-- %1$s = the next question's short name. -->
+    <string name="library_mix_next">Next: %1$s</string>
+    <string name="library_mix_save">Save the mix</string>
+    <string name="library_mix_make">Make the mix</string>
+    <string name="library_mix_classic">Classic mix</string>
+    <string name="library_mix_classic_hint">Picks songs the way it always has</string>
+
+    <!-- On a genre's tile: how many of the listener's songs it has. -->
+    <string name="library_mix_yours_none">None of yours</string>
+    <plurals name="library_mix_yours">
+        <item quantity="one">%1$d of yours</item>
+        <item quantity="other">%1$d of yours</item>
+    </plurals>
+
+    <!-- The moods a mix can have. -->
+    <string name="library_mood_chill">Chill</string>
+    <string name="library_mood_energetic">Energetic</string>
+    <string name="library_mood_focus">Focus</string>
+    <string name="library_mood_party">Party</string>
+    <string name="library_mood_melancholy">Melancholy</string>
+    <string name="library_mood_romantic">Romantic</string>
+
+    <!-- Only spoken: what TalkBack reads. The words every screen shares are in core:ui (cd_…). -->
+    <string name="library_cd_device">On this device</string>
+    <string name="library_cd_shuffle_liked">Shuffle liked songs</string>
+    <string name="library_cd_shuffle_device">Shuffle songs on this device</string>
+    <string name="library_cd_shuffle_all">Shuffle library</string>
+    <string name="library_cd_add">Add music</string>
+    <string name="library_cd_search">Search library</string>
+    <string name="library_cd_sort_filter">Sort and filter</string>
+    <string name="library_cd_filter_clear">Clear filter</string>
+    <string name="library_cd_filter_tracks">Filter tracks</string>
+    <string name="library_cd_pinned">Pinned</string>
+    <string name="library_cd_move_song">Move %1$s</string>
+    <string name="library_cd_move_first">Move to beginning</string>
+    <string name="library_cd_move_last">Move to end</string>
+    <string name="library_cd_cover_set">Set cover image</string>
+    <string name="library_cd_state_on">On</string>
+    <string name="library_cd_state_off">Off</string>
+    <string name="library_cd_folder_remove">Remove %1$s</string>
+    <string name="library_cd_rename">Rename</string>
 </resources>

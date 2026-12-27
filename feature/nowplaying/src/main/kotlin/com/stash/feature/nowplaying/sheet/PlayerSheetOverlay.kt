@@ -43,6 +43,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
@@ -58,6 +59,7 @@ import coil3.compose.AsyncImage
 import com.stash.core.ui.ambient.rememberReducedMotion
 import com.stash.feature.nowplaying.NowPlayingScreen
 import com.stash.feature.nowplaying.NowPlayingViewModel
+import com.stash.feature.nowplaying.R
 import com.stash.feature.nowplaying.ui.LocalNowPlayingShown
 import com.stash.feature.nowplaying.ui.rememberNpArtRequest
 import kotlin.math.roundToInt
@@ -147,13 +149,15 @@ private fun SheetCard(state: PlayerSheetState, content: @Composable () -> Unit) 
     val ground = MaterialTheme.colorScheme.background
     // Recomposes only when the player leaves or reaches MINI.
     val parked by remember(state) { derivedStateOf { state.progress <= 0f } }
+    val title = stringResource(R.string.np_cd_player)
+    val collapse = stringResource(R.string.np_cd_player_close)
     val a11y = if (parked) {
         // Parked under the mini player: not there for TalkBack either.
         Modifier.clearAndSetSemantics { }
     } else {
         Modifier.semantics {
-            paneTitle = PANE_TITLE
-            customActions = listOf(CustomAccessibilityAction(COLLAPSE_ACTION) { state.collapse(); true })
+            paneTitle = title
+            customActions = listOf(CustomAccessibilityAction(collapse) { state.collapse(); true })
         }
     }
     Box(
@@ -220,10 +224,6 @@ private fun SheetCard(state: PlayerSheetState, content: @Composable () -> Unit) 
         }
     }
 }
-
-/** TalkBack's name for the open player, and its action to close it (the app's strings are in code). */
-private const val PANE_TITLE = "Now Playing"
-private const val COLLAPSE_ACTION = "Close the player"
 
 /**
  * The card's clip: [rect] (layer coordinates, which are the root's: the card fills the screen at

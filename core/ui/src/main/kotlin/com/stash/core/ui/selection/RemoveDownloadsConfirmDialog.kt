@@ -4,6 +4,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.stash.core.ui.R
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
 import com.stash.core.ui.nervegear.NerveGearCancelButton
 
@@ -22,17 +25,18 @@ fun RemoveDownloadsConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val resources = LocalContext.current.resources
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(removeDownloadsTitle(count)) },
-        text = { Text(removeDownloadsBody(totalBytes)) },
+        title = { Text(removeDownloadsTitle(count).resolve(resources)) },
+        text = { Text(removeDownloadsBody(totalBytes).resolve(resources)) },
         confirmButton = {
             NerveGearConfirmButton(onClick = onConfirm, destructive = true) {
-                Text("Remove")
+                Text(stringResource(R.string.remove_downloads_confirm))
             }
         },
         dismissButton = {
-            NerveGearCancelButton(onClick = onDismiss) { Text("Cancel") }
+            NerveGearCancelButton(onClick = onDismiss) { Text(stringResource(R.string.ui_cancel)) }
         },
     )
 }

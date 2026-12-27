@@ -2,6 +2,8 @@ package com.stash.feature.nowplaying
 
 import com.stash.core.model.DownloadStatus
 import com.stash.core.model.DownloadWaitReason
+import com.stash.core.ui.util.UiText
+import com.stash.core.ui.util.uiText
 
 /** Where a download started from Now Playing has got to, as far as its ring around ⋮ cares. */
 internal enum class DownloadWatch {
@@ -41,16 +43,16 @@ internal fun downloadWatchMessage(
     watch: DownloadWatch,
     title: String,
     reason: DownloadWaitReason? = null,
-): String? = when (watch) {
-    DownloadWatch.FAILED -> "Couldn't download '$title'."
+): UiText? = when (watch) {
+    DownloadWatch.FAILED -> uiText(R.string.np_msg_download_failed, title)
     // Why it waits, from its own queue row.
     DownloadWatch.WAITING_FOR_LOSSLESS -> when (reason) {
-        DownloadWaitReason.AAC -> "'$title' isn't available as AAC yet."
-        DownloadWaitReason.RESET -> "'$title' is waiting for the daily reset."
-        DownloadWaitReason.TIDAL_BUSY -> "Tidal is busy. Trying '$title' again shortly."
-        DownloadWaitReason.FALLBACK -> "'$title' waits for Lossy fallback to be on."
-        DownloadWaitReason.LOSSLESS, null -> "Waiting for a lossless copy of '$title'."
+        DownloadWaitReason.AAC -> uiText(R.string.np_msg_download_waits_aac, title)
+        DownloadWaitReason.RESET -> uiText(R.string.np_msg_download_waits_reset, title)
+        DownloadWaitReason.TIDAL_BUSY -> uiText(R.string.np_msg_download_waits_tidal, title)
+        DownloadWaitReason.FALLBACK -> uiText(R.string.np_msg_download_waits_fallback, title)
+        DownloadWaitReason.LOSSLESS, null -> uiText(R.string.np_msg_download_waits_lossless, title)
     }
-    DownloadWatch.CANCELLED -> "Download of '$title' cancelled."
+    DownloadWatch.CANCELLED -> uiText(R.string.np_msg_download_cancelled, title)
     DownloadWatch.RUNNING, DownloadWatch.DONE, DownloadWatch.GONE -> null
 }

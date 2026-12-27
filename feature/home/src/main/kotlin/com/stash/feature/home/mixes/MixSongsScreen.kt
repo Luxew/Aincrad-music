@@ -55,6 +55,7 @@ import com.stash.core.data.smartmix.MixLeaning
 import com.stash.core.data.smartmix.MixReason
 import com.stash.core.model.Track
 import com.stash.core.ui.components.LocalMixFeedback
+import com.stash.core.ui.components.filterChipEdge
 import com.stash.feature.home.R
 
 /**
@@ -128,7 +129,7 @@ internal fun PageHeader(title: String, onBack: () -> Unit) {
 private fun LeaningRow(chosen: MixLeaning, enabled: Boolean, onChoose: (MixLeaning) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (l in MixLeaning.entries) {
-            FilterChip(selected = l == chosen, enabled = enabled, onClick = { onChoose(l) }, label = { Text(stringResource(l.label())) })
+            FilterChip(selected = l == chosen, enabled = enabled, onClick = { onChoose(l) }, label = { Text(stringResource(l.label())) }, border = filterChipEdge(selected = l == chosen, enabled = enabled))
         }
     }
 }

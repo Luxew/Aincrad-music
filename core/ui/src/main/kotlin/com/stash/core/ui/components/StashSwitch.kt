@@ -33,7 +33,6 @@ fun StashSwitch(
     val thumbOn = scheme.onPrimary
     // The off state is the theme's secondary text grey: visible on black, never a colour.
     val thumbOff = scheme.onSurfaceVariant
-    val borderOff = scheme.onSurfaceVariant.copy(alpha = OFF_BORDER_ALPHA)
     Switch(
         checked = checked,
         onCheckedChange = onCheckedChange,
@@ -59,10 +58,8 @@ fun StashSwitch(
             checkedIconColor = trackOn,
             uncheckedThumbColor = thumbOff,
             uncheckedTrackColor = Color.Transparent,
-            uncheckedBorderColor = borderOff,
+            // A control's edge (3:1), fainter than the thumb, so the thumb still leads.
+            uncheckedBorderColor = scheme.outline,
         ),
     )
 }
-
-/** The off track's outline: the off thumb's grey, lighter, so the thumb still leads. */
-private const val OFF_BORDER_ALPHA = 0.55f

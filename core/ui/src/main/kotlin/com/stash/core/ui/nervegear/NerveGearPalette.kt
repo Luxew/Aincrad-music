@@ -35,6 +35,14 @@ object NerveGearPalette {
      */
     val ConfirmFill = Color(0xFF24739A)
 
+    /**
+     * The edge of the two dialog buttons on the dark themes, each a quarter of the way from its fill to white. On the
+     * Black Swordsman panel the fills alone are 3.0:1 (blue) and 2.6:1 (magenta); with the edge, 4.9:1 and 4.0:1, and 3:1
+     * or more on every dark ground. On the light theme the fills need none (5.3:1 and 6.1:1 on white).
+     */
+    val ConfirmEdge = Color(0xFF5B96B3)
+    val CancelEdge = Color(0xFFC95C83)
+
     // Start-up diagnostics. DESIGN.md gives "verde menta" no value: this mint is provisional.
     val DiagnosticCyan = Color(0xFF00A9D7)
     val DiagnosticIce = Color(0xFFA4E9F1)

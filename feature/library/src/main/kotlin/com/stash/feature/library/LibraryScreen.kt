@@ -1,6 +1,7 @@
 package com.stash.feature.library
 
 import android.net.Uri
+import com.stash.core.ui.R as UiR
 import kotlin.math.absoluteValue
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -149,9 +150,10 @@ import com.stash.core.ui.selection.removeDownloadsNeedsConfirm
 import com.stash.core.ui.selection.SelectionScaffoldOverlay
 import com.stash.core.ui.selection.SelectionState
 import com.stash.core.ui.theme.StashTheme
-import com.stash.core.common.extensions.pluralize
 import com.stash.core.ui.components.bottomChromePadding
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.stash.feature.library.allsongs.AllSongsViewModel
 import com.stash.feature.library.allsongs.OnThisDeviceSelectionBar
@@ -244,8 +246,9 @@ fun LibraryScreen(
 
     // Snackbar for the batch roll-up summaries.
     val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
+    val resources = LocalContext.current.resources
     androidx.compose.runtime.LaunchedEffect(Unit) {
-        viewModel.userMessages.collect { snackbarHostState.showSnackbar(it) }
+        viewModel.userMessages.collect { snackbarHostState.showSnackbar(it.resolve(resources)) }
     }
 
     // A row's "Remove download" is staged in the ViewModel and deleted only when this Undo
@@ -256,8 +259,8 @@ fun LibraryScreen(
     LaunchedEffect(pendingRemoval?.id) {
         val track = pendingRemoval ?: return@LaunchedEffect
         val result = snackbarHostState.showSnackbar(
-            message = "\"${track.title}\" removed from downloads",
-            actionLabel = "Undo",
+            message = resources.getString(R.string.library_download_removed_undo, track.title),
+            actionLabel = resources.getString(R.string.library_undo),
             duration = androidx.compose.material3.SnackbarDuration.Short,
         )
         if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) {
@@ -377,14 +380,14 @@ fun LibraryScreen(
         confirmDownloadIds?.let { ids ->
             AlertDialog(
                 onDismissRequest = { confirmDownloadIds = null },
-                title = { Text("Download ${ids.size} songs?") },
-                text = { Text("This queues ${ids.size} downloads and can use a lot of data and storage.") },
+                title = { Text(pluralStringResource(R.plurals.library_download_many_title, ids.size, ids.size)) },
+                text = { Text(pluralStringResource(R.plurals.library_download_many_body, ids.size, ids.size)) },
                 confirmButton = {
                     NerveGearConfirmButton(onClick = {
                         viewModel.downloadSelected(ids); selection.clear(); confirmDownloadIds = null
-                    }) { Text("Download") }
+                    }) { Text(stringResource(UiR.string.cd_download)) }
                 },
-                dismissButton = { NerveGearCancelButton(onClick = { confirmDownloadIds = null }) { Text("Cancel") } },
+                dismissButton = { NerveGearCancelButton(onClick = { confirmDownloadIds = null }) { Text(stringResource(R.string.library_cancel)) } },
             )
         }
         confirmRemoveDownloads?.let { tracks ->
@@ -400,14 +403,14 @@ fun LibraryScreen(
             )
         }
         val selectionActions = listOfNotNull(
-            SelectionAction("add_queue", "Add to queue", Icons.Default.PlaylistAdd) {
+            SelectionAction("add_queue", stringResource(R.string.library_action_add_queue), Icons.Default.PlaylistAdd) {
                 viewModel.addSelectedToQueue(selectedTracks); selection.clear()
             }.takeIf { listenRole.canQueue }, // a guest who suggests has no queue to add to
-            SelectionAction("add_playlist", "Add to playlist", Icons.Default.PlaylistAddCheck) {
+            SelectionAction("add_playlist", stringResource(R.string.library_action_add_playlist), Icons.Default.PlaylistAddCheck) {
                 showBatchSave = true
             },
             if (allDownloaded) {
-                SelectionAction("remove_download", "Remove download", Icons.Default.DownloadDone) {
+                SelectionAction("remove_download", stringResource(R.string.library_action_remove_download), Icons.Default.DownloadDone) {
                     if (removeDownloadsNeedsConfirm(selectedTracks.size)) {
                         confirmRemoveDownloads = selectedTracks
                     } else {
@@ -415,22 +418,22 @@ fun LibraryScreen(
                     }
                 }
             } else {
-                SelectionAction("download", "Download", Icons.Default.Download) {
+                SelectionAction("download", stringResource(UiR.string.cd_download), Icons.Default.Download) {
                     // Only the rows that still need downloading, and a confirm past 100.
                     val ids = selectedTracks.filter { !it.isDownloaded }.map { it.id }
                     if (ids.size > 100) confirmDownloadIds = ids
                     else { viewModel.downloadSelected(ids); selection.clear() }
                 }
             },
-            SelectionAction("delete", "Delete", Icons.Default.Delete) {
+            SelectionAction("delete", stringResource(R.string.library_delete), Icons.Default.Delete) {
                 showBatchDelete = true
             },
-            SelectionAction("play_next", com.stash.core.ui.components.playNextLabel(listenRole, "Play next"), Icons.Default.PlaylistPlay) {
+            SelectionAction("play_next", com.stash.core.ui.components.playNextLabel(listenRole, stringResource(R.string.library_action_play_next)), Icons.Default.PlaylistPlay) {
                 viewModel.playSelectedNext(selectedTracks); selection.clear()
             },
             com.stash.core.ui.components.saveToPhoneAction(selectedTracks) { selection.clear() },
             // Lands in the selection bar's More overflow (6 > 4) — by design.
-            SelectionAction("upgrade_flac", "Upgrade to FLAC", Icons.Default.HighQuality) {
+            SelectionAction("upgrade_flac", stringResource(R.string.library_action_upgrade_flac), Icons.Default.HighQuality) {
                 showFlacConfirm = true
             },
         )
@@ -490,13 +493,15 @@ fun LibraryScreen(
         var alsoBlacklist by remember(showBatchDelete) { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { showBatchDelete = false },
-            title = { Text("Delete $n song${if (n != 1) "s" else ""}?") },
+            title = { Text(pluralStringResource(R.plurals.library_delete_title, n, n)) },
             text = {
                 Column {
                     Text(
-                        "${n} song${if (n != 1) "s" else ""} will be removed from your " +
-                            "${n} song${if (n != 1) "s" else ""} will be removed from your library" +
-                            if (batchTracks.any { it.isDownloaded }) " and deleted from disk." else ".",
+                        pluralStringResource(
+                            if (batchTracks.any { it.isDownloaded }) R.plurals.library_delete_body_disk else R.plurals.library_delete_body,
+                            n,
+                            n,
+                        ),
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(
@@ -510,11 +515,11 @@ fun LibraryScreen(
                         Spacer(modifier = Modifier.width(4.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Also block these songs from future syncs",
+                                text = stringResource(R.string.library_block_many),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                             Text(
-                                text = "Blocked songs never re-download. Unblock them in Settings later.",
+                                text = stringResource(R.string.library_block_hint),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -530,12 +535,12 @@ fun LibraryScreen(
                         selection.clear()
                     }, destructive = true) {
                     Text(
-                        text = if (alsoBlacklist) "Delete & Block" else "Delete",
+                        text = stringResource(if (alsoBlacklist) R.string.library_delete_block else R.string.library_delete),
                     )
                 }
             },
             dismissButton = {
-                NerveGearCancelButton(onClick = { showBatchDelete = false }) { Text("Cancel") }
+                NerveGearCancelButton(onClick = { showBatchDelete = false }) { Text(stringResource(R.string.library_cancel)) }
             },
         )
     }
@@ -557,24 +562,19 @@ fun LibraryScreen(
         }
         AlertDialog(
             onDismissRequest = { showFlacConfirm = false },
-            title = { Text("Upgrade to FLAC?") },
+            title = { Text(stringResource(R.string.library_flac_title)) },
             text = {
                 Column {
                     Text(
-                        "Upgrade ${eligible.size} ${if (eligible.size == 1) "track" else "tracks"} to FLAC? " +
-                            "Roughly ~${formatGb(bytes)} of downloads. Originals are replaced." +
-                            if (skipped > 0) {
-                                "\n\n$skipped already-FLAC or not-downloaded " +
-                                    "${if (skipped == 1) "track" else "tracks"} will be skipped."
-                            } else {
-                                ""
-                            },
+                        listOfNotNull(
+                            pluralStringResource(R.plurals.library_flac_body, eligible.size, eligible.size, formatGb(bytes)),
+                            if (skipped > 0) pluralStringResource(R.plurals.library_flac_skipped, skipped, skipped) else null,
+                        ).joinToString("\n\n"),
                     )
                     if (bytes > freeBytes * 8 / 10) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            "Heads up: that's close to (or beyond) your free space " +
-                                "(${formatGb(freeBytes)} available).",
+                            stringResource(R.string.library_flac_space, formatGb(freeBytes)),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,
                         )
@@ -589,10 +589,10 @@ fun LibraryScreen(
                         showFlacConfirm = false
                         selection.clear()
                     },
-                ) { Text("Upgrade") }
+                ) { Text(stringResource(R.string.library_flac_confirm)) }
             },
             dismissButton = {
-                NerveGearCancelButton(onClick = { showFlacConfirm = false }) { Text("Cancel") }
+                NerveGearCancelButton(onClick = { showFlacConfirm = false }) { Text(stringResource(R.string.library_cancel)) }
             },
         )
     }
@@ -761,7 +761,7 @@ private fun LibraryContent(
                 ) {
                     Icon(
                         Icons.Filled.Save,
-                        contentDescription = "On this device",
+                        contentDescription = stringResource(R.string.library_cd_device),
                         tint = if (deviceTabActive) {
                             chrome.accent
                         } else {
@@ -779,11 +779,13 @@ private fun LibraryContent(
             ) {
                 Icon(
                     Icons.Filled.Shuffle,
-                    contentDescription = when {
-                        likedTabActive -> "Shuffle liked songs"
-                        deviceTabActive -> "Shuffle songs on this device"
-                        else -> "Shuffle library"
-                    },
+                    contentDescription = stringResource(
+                        when {
+                            likedTabActive -> R.string.library_cd_shuffle_liked
+                            deviceTabActive -> R.string.library_cd_shuffle_device
+                            else -> R.string.library_cd_shuffle_all
+                        },
+                    ),
                     tint = chrome.accent,
                 )
             }
@@ -792,16 +794,16 @@ private fun LibraryContent(
                 var addMenu by remember { mutableStateOf(false) }
                 var pasteLink by remember { mutableStateOf(false) }
                 IconButton(onClick = { addMenu = true }) {
-                    Icon(Icons.Filled.Add, contentDescription = "Add music")
+                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.library_cd_add))
                 }
                 DropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
                     DropdownMenuItem(
-                        text = { Text("Add from a link") },
+                        text = { Text(stringResource(R.string.library_add_link)) },
                         leadingIcon = { Icon(Icons.Filled.Link, contentDescription = null) },
                         onClick = { addMenu = false; pasteLink = true },
                     )
                     DropdownMenuItem(
-                        text = { Text("Import audio files") },
+                        text = { Text(stringResource(R.string.library_import_files)) },
                         leadingIcon = { Icon(Icons.Filled.AudioFile, contentDescription = null) },
                         onClick = { addMenu = false; importPicker.launch(arrayOf("audio/*")) },
                     )
@@ -824,10 +826,10 @@ private fun LibraryContent(
                 if (searchOpen) onSearchQueryChanged("")
                 searchOpen = !searchOpen
             }) {
-                Icon(Icons.Filled.Search, contentDescription = "Search library")
+                Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.library_cd_search))
             }
             IconButton(onClick = { sortFilterOpen = true }) {
-                Icon(Icons.Filled.Tune, contentDescription = "Sort and filter")
+                Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.library_cd_sort_filter))
             }
         }
 
@@ -868,7 +870,8 @@ private fun LibraryContent(
         // -- Active source filter, on the tab it narrows. It's persisted and re-applied every
         // launch, and since the chip rows moved into the sheet nothing on screen showed it: a
         // FLAC filter from days ago left Songs at 40 of 5,000 with no hint why. Tap to clear.
-        val activeFilterLabel = activeFilterChipLabel(state.sourceFilter)
+        val resources = LocalContext.current.resources
+        val activeFilterLabel = activeFilterChipLabel(state.sourceFilter)?.resolve(resources)
         if (activeFilterLabel != null && state.activeTab == LibraryTab.TRACKS) {
             ActiveFilterChip(
                 label = activeFilterLabel,
@@ -877,7 +880,7 @@ private fun LibraryContent(
         }
         // -- "In your library" on Artists, persisted the same way: shown while it narrows.
         if (state.libraryOnly && artistsTab) {
-            ActiveFilterChip(label = "Showing your library only", onClear = { onLibraryOnlyChanged(false) })
+            ActiveFilterChip(label = stringResource(R.string.library_showing_library), onClear = { onLibraryOnlyChanged(false) })
         }
 
         // -- Category chips (pinned): Songs / Playlists / Artists / Albums. None is lit while On
@@ -989,7 +992,7 @@ private fun LibraryContent(
                         onTogglePlaylistPinned = onTogglePlaylistPinned,
                         onTogglePlaylistOnHome = onTogglePlaylistOnHome,
                         header = {},
-                        noMatch = noMatchMessage("playlists", state.searchQuery),
+                        noMatch = noMatchMessage(R.string.library_none_playlists, state.searchQuery)?.resolve(resources),
                         onClearFilters = clearSearch,
                         alphabetical = alphabetical,
                     )
@@ -1012,7 +1015,7 @@ private fun LibraryContent(
                         onDownloadTrack = onDownloadTrack,
                         onRemoveDownloadTrack = onRemoveDownloadTrack,
                         header = libraryHeader,
-                        noMatch = noMatchMessage("songs", state.searchQuery, state.sourceFilter),
+                        noMatch = noMatchMessage(R.string.library_none_songs, state.searchQuery, state.sourceFilter)?.resolve(resources),
                         onClearFilters = clearSearchAndFilter,
                         alphabetical = alphabetical,
                         onImport = { importPicker.launch(arrayOf("audio/*")) },
@@ -1037,7 +1040,7 @@ private fun LibraryContent(
                         onCreatePlaylistWithTrack = onCreatePlaylistWithTrack,
                         onDownloadTrack = onDownloadTrack,
                         onRemoveDownloadTrack = onRemoveDownloadTrack,
-                        noMatch = noMatchMessage("liked songs", state.searchQuery),
+                        noMatch = noMatchMessage(R.string.library_none_liked, state.searchQuery)?.resolve(resources),
                         onClearFilters = clearSearch,
                         alphabetical = alphabetical,
                     )
@@ -1049,19 +1052,19 @@ private fun LibraryContent(
                         onAddArtistToQueue = onAddArtistToQueue,
                         onDeleteArtist = onDeleteArtist,
                         header = {},
-                        noMatch = noMatchMessage("artists", state.searchQuery),
+                        noMatch = noMatchMessage(R.string.library_none_artists, state.searchQuery)?.resolve(resources),
                         onClearFilters = clearSearchAndLibraryOnly,
                         alphabetical = alphabetical,
                     )
                     LibraryTab.ALBUMS -> AlbumsGrid(
                         albums = state.albums,
-                        emptyMessage = albumsEmptyMessage(downloadMode = !state.streamingMode),
+                        emptyMessage = stringResource(albumsEmptyMessage(downloadMode = !state.streamingMode)),
                         onPlayAlbum = onPlayAlbum,
                         onAddAlbumToQueue = onAddAlbumToQueue,
                         onRemoveAlbum = onRemoveAlbum,
                         onOpenAlbum = onOpenAlbum,
                         header = {},
-                        noMatch = noMatchMessage("albums", state.searchQuery),
+                        noMatch = noMatchMessage(R.string.library_none_albums, state.searchQuery)?.resolve(resources),
                         onClearFilters = clearSearch,
                         alphabetical = alphabetical,
                     )
@@ -1085,7 +1088,7 @@ private fun ActiveFilterChip(label: String, onClear: () -> Unit) {
         trailingIcon = {
             Icon(
                 imageVector = Icons.Default.Close,
-                contentDescription = "Clear filter",
+                contentDescription = stringResource(R.string.library_cd_filter_clear),
                 modifier = Modifier.size(18.dp),
             )
         },
@@ -1100,7 +1103,7 @@ private fun RecentlyDownloadedRail(
 ) {
     Column {
         Text(
-            text = "RECENTLY DOWNLOADED",
+            text = stringResource(R.string.library_recently_downloaded),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.padding(start = 20.dp, top = 12.dp, bottom = 8.dp),
@@ -1152,8 +1155,9 @@ private fun LikedTab(
     alphabetical: Boolean = false,
 ) {
     // Sift chips: "All" plus only the origins that actually have likes.
+    val all = stringResource(R.string.library_filter_all)
     val sift = buildList {
-        add("All" to LikedFilter.ALL)
+        add(all to LikedFilter.ALL)
         if (LikedFilter.STASH in sources) add("Aincrad Music" to LikedFilter.STASH)
         if (LikedFilter.SPOTIFY in sources) add("Spotify" to LikedFilter.SPOTIFY)
         if (LikedFilter.YOUTUBE in sources) add("YouTube" to LikedFilter.YOUTUBE)
@@ -1191,7 +1195,7 @@ private fun LikedTab(
                     item {
                         com.stash.core.ui.components.CrispChipRow(
                             chips = sift.map { it.first },
-                            selected = sift.firstOrNull { it.second == filter }?.first ?: "All",
+                            selected = sift.firstOrNull { it.second == filter }?.first ?: all,
                             onSelect = { label -> onSelectSource(sift.first { it.first == label }.second) },
                             modifier = Modifier.padding(vertical = 4.dp),
                         )
@@ -1201,7 +1205,7 @@ private fun LikedTab(
                     item {
                         EmptyTabMessage(
                             noMatch = noMatch,
-                            fallback = "No liked songs yet — tap the heart on a track to like it",
+                            fallback = stringResource(R.string.library_liked_empty),
                             onClear = onClearFilters,
                         )
                     }
@@ -1287,13 +1291,15 @@ private fun LikedTab(
         var alsoBlacklist by remember(track.id) { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { trackToDelete = null },
-            title = { Text("Delete \"${track.title}\"?") },
+            title = { Text(stringResource(R.string.library_delete_named_title, track.title)) },
             text = {
                 Column {
                     Text(
-                        "\"${track.title}\" by ${track.artist} will be removed from " +
-                            if (track.isDownloaded) "your library and deleted from disk."
-                            else "your library.",
+                        stringResource(
+                            if (track.isDownloaded) R.string.library_delete_named_body_disk else R.string.library_delete_named_body,
+                            track.title,
+                            track.artist,
+                        ),
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(
@@ -1307,11 +1313,11 @@ private fun LikedTab(
                         Spacer(modifier = Modifier.width(4.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Also block this song from future syncs",
+                                text = stringResource(R.string.library_block_one),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                             Text(
-                                text = "Blocked songs never re-download. Unblock them in Settings later.",
+                                text = stringResource(R.string.library_block_hint),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -1326,13 +1332,13 @@ private fun LikedTab(
                         trackToDelete = null
                     }, destructive = true) {
                     Text(
-                        text = if (alsoBlacklist) "Delete & Block" else "Delete",
+                        text = stringResource(if (alsoBlacklist) R.string.library_delete_block else R.string.library_delete),
                     )
                 }
             },
             dismissButton = {
                 NerveGearCancelButton(onClick = { trackToDelete = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.library_cancel))
                 }
             },
         )
@@ -1355,21 +1361,21 @@ private fun GlassSearchBar(
             .clip(RoundedCornerShape(16.dp)),
         color = extendedColors.glassBackground,
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, extendedColors.glassBorder),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         TextField(
             value = query,
             onValueChange = onQueryChange,
             placeholder = {
                 Text(
-                    "Search library...",
+                    stringResource(R.string.library_search_hint),
                     color = extendedColors.textTertiary,
                 )
             },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Search,
-                    contentDescription = "Search",
+                    contentDescription = stringResource(UiR.string.cd_search),
                     tint = extendedColors.textTertiary,
                 )
             },
@@ -1378,7 +1384,7 @@ private fun GlassSearchBar(
                     IconButton(onClick = { onQueryChange("") }) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Clear search",
+                            contentDescription = stringResource(UiR.string.cd_search_clear),
                             tint = extendedColors.textTertiary,
                         )
                     }
@@ -1428,12 +1434,12 @@ private fun LocalImportStrip(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = "Importing ${state.current} of ${state.total}\u2026",
+                        text = stringResource(R.string.library_import_progress, state.current, state.total),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     androidx.compose.material3.TextButton(onClick = onCancel) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.library_cancel))
                     }
                 }
                 androidx.compose.material3.LinearProgressIndicator(
@@ -1456,16 +1462,15 @@ private fun LocalImportStrip(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = buildString {
-                        append("Imported ${state.imported} track")
-                        if (state.imported != 1) append("s")
-                        if (state.failed > 0) append(" \u2022 ${state.failed} failed")
-                    },
+                    text = listOfNotNull(
+                        pluralStringResource(R.plurals.library_import_done, state.imported, state.imported),
+                        if (state.failed > 0) pluralStringResource(R.plurals.library_import_failed_count, state.failed, state.failed) else null,
+                    ).joinToString(" \u2022 "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 androidx.compose.material3.TextButton(onClick = onDismiss) {
-                    Text("Dismiss")
+                    Text(stringResource(R.string.library_dismiss))
                 }
             }
         }
@@ -1480,7 +1485,7 @@ private fun LocalImportStrip(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Import failed",
+                        text = stringResource(R.string.library_import_failed),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -1491,7 +1496,7 @@ private fun LocalImportStrip(
                     )
                 }
                 androidx.compose.material3.TextButton(onClick = onDismiss) {
-                    Text("Dismiss")
+                    Text(stringResource(R.string.library_dismiss))
                 }
             }
         }
@@ -1561,8 +1566,9 @@ private fun PlaylistsGrid(
                 item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
                     EmptyTabMessage(
                         noMatch = noMatch,
-                        fallback = if (anyServiceConnected) "Sync your playlists to see them here"
-                        else "Connect a service in Settings to see your playlists",
+                        fallback = stringResource(
+                            if (anyServiceConnected) R.string.library_playlists_empty_sync else R.string.library_playlists_empty_connect,
+                        ),
                         onClear = onClearFilters,
                     )
                 }
@@ -1584,7 +1590,7 @@ private fun PlaylistsGrid(
                     ) {
                         AsyncImage(
                             model = playlist.artUrl,
-                            contentDescription = "${playlist.name} artwork",
+                            contentDescription = stringResource(UiR.string.cd_artwork, playlist.name),
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop,
                         )
@@ -1623,7 +1629,7 @@ private fun PlaylistsGrid(
                                 // A list Stash makes (or a link import) names no service here.
                                 playlistSourceMark(playlist.source, playlist.sourceId)?.let { SourceIndicator(source = it) }
                                 Text(
-                                    text = pluralize(playlist.trackCount, "track"),
+                                    text = pluralStringResource(R.plurals.library_track_count, playlist.trackCount, playlist.trackCount),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = Color.White.copy(alpha = 0.8f),
                                 )
@@ -1635,7 +1641,7 @@ private fun PlaylistsGrid(
                         if (playlist.pinned) {
                             Icon(
                                 imageVector = Icons.Default.PushPin,
-                                contentDescription = "Pinned",
+                                contentDescription = stringResource(R.string.library_cd_pinned),
                                 tint = Color.White,
                                 modifier = Modifier
                                     .align(Alignment.TopEnd)
@@ -1668,7 +1674,7 @@ private fun PlaylistsGrid(
                                 if (playlist.pinned) {
                                     Icon(
                                         imageVector = Icons.Default.PushPin,
-                                        contentDescription = "Pinned",
+                                        contentDescription = stringResource(R.string.library_cd_pinned),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier
                                             .padding(start = 4.dp)
@@ -1683,7 +1689,7 @@ private fun PlaylistsGrid(
                                 // A list Stash makes (or a link import) names no service here.
                                 playlistSourceMark(playlist.source, playlist.sourceId)?.let { SourceIndicator(source = it) }
                                 Text(
-                                    text = pluralize(playlist.trackCount, "track"),
+                                    text = pluralStringResource(R.plurals.library_track_count, playlist.trackCount, playlist.trackCount),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -1728,17 +1734,17 @@ private fun PlaylistsGrid(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = pluralize(playlist.trackCount, "track"),
+                    text = pluralStringResource(R.plurals.library_track_count, playlist.trackCount, playlist.trackCount),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
 
             BottomSheetActionRow(
                 icon = if (playlist.pinned) Icons.Default.PushPin else Icons.Outlined.PushPin,
-                label = if (playlist.pinned) "Unpin Playlist" else "Pin Playlist",
+                label = stringResource(if (playlist.pinned) R.string.library_playlist_unpin else R.string.library_playlist_pin),
                 onClick = {
                     onTogglePlaylistPinned(playlist)
                     selectedPlaylist = null
@@ -1755,12 +1761,14 @@ private fun PlaylistsGrid(
                     onHome -> Icons.Filled.Home
                     else -> Icons.Outlined.Home
                 },
-                label = when {
-                    isMix && onHome -> "Remove from favorites"
-                    isMix -> "Favorite"
-                    onHome -> "Remove from Home"
-                    else -> "Show on Home"
-                },
+                label = stringResource(
+                    when {
+                        isMix && onHome -> R.string.library_mix_unfavorite
+                        isMix -> R.string.library_mix_favorite
+                        onHome -> R.string.library_home_remove
+                        else -> R.string.library_home_show
+                    },
+                ),
                 onClick = {
                     onTogglePlaylistOnHome(playlist)
                     selectedPlaylist = null
@@ -1769,7 +1777,7 @@ private fun PlaylistsGrid(
 
             BottomSheetActionRow(
                 icon = Icons.Default.PlayArrow,
-                label = "Play All",
+                label = stringResource(R.string.library_play_all),
                 onClick = {
                     onPlayPlaylist(playlist)
                     selectedPlaylist = null
@@ -1777,7 +1785,7 @@ private fun PlaylistsGrid(
             )
             BottomSheetActionRow(
                 icon = Icons.Default.PlaylistAdd,
-                label = com.stash.core.ui.components.playNextLabel(com.stash.core.ui.components.LocalListenTogetherRole.current, "Add to Queue"), // session: queue or suggest
+                label = com.stash.core.ui.components.playNextLabel(com.stash.core.ui.components.LocalListenTogetherRole.current, stringResource(R.string.library_menu_add_queue)), // session: queue or suggest
                 onClick = {
                     onAddPlaylistToQueue(playlist)
                     selectedPlaylist = null
@@ -1787,7 +1795,7 @@ private fun PlaylistsGrid(
             com.stash.core.ui.components.LocalSaveToCloud.current?.let { save ->
                 BottomSheetActionRow(
                     icon = Icons.Default.CloudUpload,
-                    label = com.stash.core.ui.components.SAVE_TO_CLOUD_LABEL,
+                    label = stringResource(UiR.string.save_to_cloud),
                     onClick = {
                         save(com.stash.core.ui.components.CloudSaveTarget.Playlist(playlist.id))
                         selectedPlaylist = null
@@ -1806,7 +1814,7 @@ private fun PlaylistsGrid(
             if (playlist.type == PlaylistType.CUSTOM && !followed) {
                 BottomSheetActionRow(
                     icon = Icons.Default.Image,
-                    label = if (playlist.artUrl != null) "Change Image" else "Add Image",
+                    label = stringResource(if (playlist.artUrl != null) R.string.library_image_change else R.string.library_image_add),
                     onClick = {
                         playlistForImagePick = playlist
                         selectedPlaylist = null
@@ -1820,7 +1828,7 @@ private fun PlaylistsGrid(
                 if (playlist.artUrl != null) {
                     BottomSheetActionRow(
                         icon = Icons.Default.ImageNotSupported,
-                        label = "Remove Image",
+                        label = stringResource(R.string.library_image_remove),
                         onClick = {
                             onRemovePlaylistImage(playlist.id)
                             selectedPlaylist = null
@@ -1834,7 +1842,7 @@ private fun PlaylistsGrid(
                 var confirmUnfollow by remember(playlist.id) { mutableStateOf(false) }
                 BottomSheetActionRow(
                     icon = Icons.Default.RemoveCircleOutline,
-                    label = if (confirmUnfollow) "Tap again to unfollow" else "Unfollow",
+                    label = stringResource(if (confirmUnfollow) R.string.library_unfollow_confirm else R.string.library_unfollow),
                     tint = MaterialTheme.colorScheme.error,
                     onClick = {
                         if (confirmUnfollow) {
@@ -1848,7 +1856,7 @@ private fun PlaylistsGrid(
             } else {
                 BottomSheetActionRow(
                     icon = Icons.Default.RemoveCircleOutline,
-                    label = "Remove Playlist",
+                    label = stringResource(R.string.library_playlist_remove),
                     // Confirmed like its neighbours (Delete's dialog, Unfollow's second tap): a
                     // removed custom playlist can't be brought back, and its shared link dies too.
                     onClick = {
@@ -1858,7 +1866,7 @@ private fun PlaylistsGrid(
                 )
                 BottomSheetActionRow(
                     icon = Icons.Default.Delete,
-                    label = "Delete Playlist & Songs",
+                    label = stringResource(R.string.library_playlist_delete),
                     tint = MaterialTheme.colorScheme.error,
                     onClick = {
                         playlistToDelete = playlist
@@ -1877,14 +1885,10 @@ private fun PlaylistsGrid(
         val allDevices = remember(playlist.id) { deleteGoesEverywhere(playlist.id) }
         AlertDialog(
             onDismissRequest = { playlistToRemove = null },
-            title = { Text("Remove \"${playlist.name}\"?") },
+            title = { Text(stringResource(R.string.library_remove_named_title, playlist.name)) },
             text = {
                 Column {
-                    Text(
-                        "The playlist is removed from your library; its songs stay. " +
-                            "If you shared it, its link stops working for everyone who follows it. " +
-                            "This cannot be undone.",
-                    )
+                    Text(stringResource(R.string.library_playlist_remove_body))
                     if (allDevices) {
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(stringResource(R.string.library_playlist_removed_on_all_devices), style = MaterialTheme.typography.bodySmall)
@@ -1897,12 +1901,12 @@ private fun PlaylistsGrid(
                         onRemovePlaylist(playlist)
                         playlistToRemove = null
                     }, destructive = true) {
-                    Text("Remove")
+                    Text(stringResource(R.string.library_remove))
                 }
             },
             dismissButton = {
                 NerveGearCancelButton(onClick = { playlistToRemove = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.library_cancel))
                 }
             },
         )
@@ -1920,14 +1924,10 @@ private fun PlaylistsGrid(
         var everywhere by remember(playlist.id) { mutableStateOf(allDevices) }
         AlertDialog(
             onDismissRequest = { playlistToDelete = null },
-            title = { Text("Delete \"${playlist.name}\"?") },
+            title = { Text(stringResource(R.string.library_delete_named_title, playlist.name)) },
             text = {
                 Column {
-                    Text(
-                        "\"${playlist.name}\" is removed, and its songs are deleted from your device, " +
-                            "except songs that are also in Liked Songs or another playlist. " +
-                            "This cannot be undone.",
-                    )
+                    Text(stringResource(R.string.library_playlist_delete_body, playlist.name))
                     if (allDevices) {
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(stringResource(R.string.library_playlist_deleted_on_all_devices), style = MaterialTheme.typography.bodySmall)
@@ -1935,13 +1935,16 @@ private fun PlaylistsGrid(
                     if (!allDevices && mirrored && !offerEverywhere) {
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            "It stops mirroring here; your other devices keep their copy.",
+                            stringResource(R.string.library_mirror_stops),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
                     if (!allDevices && mirrored && offerEverywhere) {
                         Spacer(modifier = Modifier.height(12.dp))
-                        listOf(true to "Everywhere — on all your linked devices", false to "Only here — and stop mirroring it").forEach { (all, label) ->
+                        listOf(
+                            true to stringResource(R.string.library_mirror_everywhere),
+                            false to stringResource(R.string.library_mirror_here),
+                        ).forEach { (all, label) ->
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.fillMaxWidth().clickable { everywhere = all },
@@ -1963,11 +1966,11 @@ private fun PlaylistsGrid(
                         Spacer(modifier = Modifier.width(4.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Also block these songs from future syncs",
+                                text = stringResource(R.string.library_block_many),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                             Text(
-                                text = "Blocked songs never re-download. Unblock them in Settings later.",
+                                text = stringResource(R.string.library_block_hint),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -1982,13 +1985,13 @@ private fun PlaylistsGrid(
                         playlistToDelete = null
                     }, destructive = true) {
                     Text(
-                        text = if (alsoBlacklist) "Delete & Block" else "Delete",
+                        text = stringResource(if (alsoBlacklist) R.string.library_delete_block else R.string.library_delete),
                     )
                 }
             },
             dismissButton = {
                 NerveGearCancelButton(onClick = { playlistToDelete = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.library_cancel))
                 }
             },
         )
@@ -2218,13 +2221,15 @@ private fun TracksTab(
         var alsoBlacklist by remember(track.id) { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { trackToDelete = null },
-            title = { Text("Delete \"${track.title}\"?") },
+            title = { Text(stringResource(R.string.library_delete_named_title, track.title)) },
             text = {
                 Column {
                     Text(
-                        "\"${track.title}\" by ${track.artist} will be removed from " +
-                            if (track.isDownloaded) "your library and deleted from disk."
-                            else "your library.",
+                        stringResource(
+                            if (track.isDownloaded) R.string.library_delete_named_body_disk else R.string.library_delete_named_body,
+                            track.title,
+                            track.artist,
+                        ),
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(
@@ -2238,11 +2243,11 @@ private fun TracksTab(
                         Spacer(modifier = Modifier.width(4.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Also block this song from future syncs",
+                                text = stringResource(R.string.library_block_one),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                             Text(
-                                text = "Blocked songs never re-download. Unblock them in Settings later.",
+                                text = stringResource(R.string.library_block_hint),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -2257,13 +2262,13 @@ private fun TracksTab(
                         trackToDelete = null
                     }, destructive = true) {
                     Text(
-                        text = if (alsoBlacklist) "Delete & Block" else "Delete",
+                        text = stringResource(if (alsoBlacklist) R.string.library_delete_block else R.string.library_delete),
                     )
                 }
             },
             dismissButton = {
                 NerveGearCancelButton(onClick = { trackToDelete = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.library_cancel))
                 }
             },
         )
@@ -2330,8 +2335,9 @@ private fun ArtistsGrid(
             header()
             EmptyTabMessage(
                 noMatch = noMatch,
-                fallback = if (anyServiceConnected) "Sync your library to see artists here"
-                else "Connect a service in Settings to see your artists",
+                fallback = stringResource(
+                    if (anyServiceConnected) R.string.library_artists_empty_sync else R.string.library_artists_empty_connect,
+                ),
                 onClear = onClearFilters,
             )
         }
@@ -2381,7 +2387,7 @@ private fun ArtistsGrid(
                         textAlign = TextAlign.Center,
                     )
                     Text(
-                        text = pluralize(artist.trackCount, "track"),
+                        text = pluralStringResource(R.plurals.library_track_count, artist.trackCount, artist.trackCount),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -2408,8 +2414,11 @@ private fun ArtistsGrid(
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Text(
-                                text = if (showSingleTrack) "Hide single-track artists"
-                                else "${singleTrackArtists.size} artists with 1 track",
+                                text = if (showSingleTrack) {
+                                    stringResource(R.string.library_artists_single_hide)
+                                } else {
+                                    pluralStringResource(R.plurals.library_artists_single, singleTrackArtists.size, singleTrackArtists.size)
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.weight(1f),
@@ -2459,17 +2468,17 @@ private fun ArtistsGrid(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = pluralize(artist.trackCount, "track"),
+                    text = pluralStringResource(R.plurals.library_track_count, artist.trackCount, artist.trackCount),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
 
             BottomSheetActionRow(
                 icon = Icons.Default.PlayArrow,
-                label = "Play All by Artist",
+                label = stringResource(R.string.library_artist_play),
                 onClick = {
                     onPlayArtist(artist.name)
                     selectedArtist = null
@@ -2477,7 +2486,7 @@ private fun ArtistsGrid(
             )
             BottomSheetActionRow(
                 icon = Icons.Default.PlaylistAdd,
-                label = com.stash.core.ui.components.playNextLabel(com.stash.core.ui.components.LocalListenTogetherRole.current, "Add to Queue"), // session: queue or suggest
+                label = com.stash.core.ui.components.playNextLabel(com.stash.core.ui.components.LocalListenTogetherRole.current, stringResource(R.string.library_menu_add_queue)), // session: queue or suggest
                 onClick = {
                     onAddArtistToQueue(artist.name)
                     selectedArtist = null
@@ -2488,7 +2497,7 @@ private fun ArtistsGrid(
             if (artist.downloadedCount > 0) {
                 BottomSheetActionRow(
                     icon = Icons.Default.Delete,
-                    label = "Delete All by Artist",
+                    label = stringResource(R.string.library_artist_delete),
                     tint = MaterialTheme.colorScheme.error,
                     onClick = {
                         artistToDelete = artist
@@ -2505,17 +2514,11 @@ private fun ArtistsGrid(
     artistToDelete?.let { artist ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { artistToDelete = null },
-            title = { Text("Delete all by ${artist.name}?") },
+            title = { Text(stringResource(R.string.library_artist_delete_title, artist.name)) },
             // downloadedCount, not trackCount: the card counts every song its page lists, but
             // this deletes only the downloaded ones it leads (LibraryViewModel.deleteArtist).
             text = {
-                Text(
-                    if (artist.downloadedCount == 1) {
-                        "This will delete the 1 downloaded song by this artist from your device."
-                    } else {
-                        "This will delete all ${artist.downloadedCount} downloaded songs by this artist from your device."
-                    },
-                )
+                Text(pluralStringResource(R.plurals.library_artist_delete_body, artist.downloadedCount, artist.downloadedCount))
             },
             confirmButton = {
                 NerveGearConfirmButton(
@@ -2523,12 +2526,12 @@ private fun ArtistsGrid(
                         onDeleteArtist(artist.name)
                         artistToDelete = null
                     }, destructive = true) {
-                    Text("Delete")
+                    Text(stringResource(R.string.library_delete))
                 }
             },
             dismissButton = {
                 NerveGearCancelButton(onClick = { artistToDelete = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.library_cancel))
                 }
             },
         )
@@ -2612,7 +2615,7 @@ private fun AlbumsGrid(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.PlayArrow,
-                                contentDescription = "Play ${album.name}",
+                                contentDescription = stringResource(UiR.string.cd_play_named, album.name),
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(4.dp),
                             )
@@ -2688,11 +2691,11 @@ private fun AlbumsGrid(
                 )
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
 
             BottomSheetActionRow(
                 icon = Icons.Default.PlayArrow,
-                label = "Play Album",
+                label = stringResource(R.string.library_album_play),
                 onClick = {
                     onPlayAlbum(album)
                     selectedAlbum = null
@@ -2700,7 +2703,7 @@ private fun AlbumsGrid(
             )
             BottomSheetActionRow(
                 icon = Icons.Default.PlaylistAdd,
-                label = com.stash.core.ui.components.playNextLabel(com.stash.core.ui.components.LocalListenTogetherRole.current, "Add to Queue"), // session: queue or suggest
+                label = com.stash.core.ui.components.playNextLabel(com.stash.core.ui.components.LocalListenTogetherRole.current, stringResource(R.string.library_menu_add_queue)), // session: queue or suggest
                 onClick = {
                     onAddAlbumToQueue(album)
                     selectedAlbum = null
@@ -2710,7 +2713,7 @@ private fun AlbumsGrid(
             com.stash.core.ui.components.LocalSaveToCloud.current?.let { save ->
                 BottomSheetActionRow(
                     icon = Icons.Default.CloudUpload,
-                    label = com.stash.core.ui.components.SAVE_TO_CLOUD_LABEL,
+                    label = stringResource(UiR.string.save_to_cloud),
                     onClick = {
                         save(com.stash.core.ui.components.CloudSaveTarget.Playlist(album.playlistId))
                         selectedAlbum = null
@@ -2723,7 +2726,7 @@ private fun AlbumsGrid(
             // Saved albums left the Playlists tab, so taking one out of the library is here now.
             BottomSheetActionRow(
                 icon = Icons.Default.RemoveCircleOutline,
-                label = "Remove from Library",
+                label = stringResource(R.string.library_album_remove),
                 onClick = {
                     albumToRemove = album
                     selectedAlbum = null
@@ -2737,16 +2740,16 @@ private fun AlbumsGrid(
     albumToRemove?.let { album ->
         AlertDialog(
             onDismissRequest = { albumToRemove = null },
-            title = { Text("Remove \"${album.name}\"?") },
-            text = { Text("The album leaves your library. Its songs stay, and downloaded ones stay on your phone.") },
+            title = { Text(stringResource(R.string.library_remove_named_title, album.name)) },
+            text = { Text(stringResource(R.string.library_album_remove_body)) },
             confirmButton = {
                 NerveGearConfirmButton(
                     onClick = {
                         onRemoveAlbum(album)
                         albumToRemove = null
-                    }, destructive = true) { Text("Remove") }
+                    }, destructive = true) { Text(stringResource(R.string.library_remove)) }
             },
-            dismissButton = { NerveGearCancelButton(onClick = { albumToRemove = null }) { Text("Cancel") } },
+            dismissButton = { NerveGearCancelButton(onClick = { albumToRemove = null }) { Text(stringResource(R.string.library_cancel)) } },
         )
     }
 }
@@ -3054,7 +3057,7 @@ private fun EmptyTabMessage(message: String, onClear: (() -> Unit)? = null) {
             )
             // Emptied by the user's own search/filter (see noMatchMessage): one tap undoes it.
             if (onClear != null) {
-                TextButton(onClick = onClear) { Text("Show everything") }
+                TextButton(onClick = onClear) { Text(stringResource(R.string.library_show_everything)) }
             }
         }
     }
@@ -3165,11 +3168,11 @@ private fun MadePlaylistCard(playlist: Playlist, onClick: () -> Unit, onLongClic
             Text(text = playlist.name, style = MaterialTheme.typography.bodyMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(imageVector = StashBot.Glyph, contentDescription = "Stash Bot", tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(16.dp))
-                Text(text = pluralize(playlist.trackCount, "track"), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.8f))
+                Text(text = pluralStringResource(R.plurals.library_track_count, playlist.trackCount, playlist.trackCount), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.8f))
             }
         }
         if (playlist.pinned) {
-            Icon(imageVector = Icons.Default.PushPin, contentDescription = "Pinned", tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(16.dp))
+            Icon(imageVector = Icons.Default.PushPin, contentDescription = stringResource(R.string.library_cd_pinned), tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(16.dp))
         }
     }
 }

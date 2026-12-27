@@ -596,4 +596,278 @@
         <item quantity="other">%1$s + %2$d more</item>
     </plurals>
     <string name="radio_sheet_empty_playlist">That playlist has no songs to start from.</string>
+
+    <!-- Only spoken: what TalkBack reads in the player. The words every screen shares are in core:ui (cd_…). -->
+    <string name="np_cd_player">Now Playing</string>
+    <string name="np_cd_player_close">Close the player</string>
+    <string name="np_cd_song_previous">Previous song</string>
+    <string name="np_cd_song_next">Next song</string>
+    <string name="np_cd_back_10">Back 10 seconds</string>
+    <string name="np_cd_forward_10">Forward 10 seconds</string>
+    <string name="np_cd_shuffle">Shuffle</string>
+    <string name="np_cd_repeat">Repeat</string>
+    <string name="np_cd_state_loading">Loading</string>
+    <string name="np_cd_state_playing">Playing</string>
+    <string name="np_cd_state_paused">Paused</string>
+    <string name="np_cd_position">Playback position</string>
+    <string name="np_cd_position_of">%1$s of %2$s</string>
+    <string name="np_cd_art">Album art</string>
+    <string name="np_cd_art_back">Back cover</string>
+    <string name="np_cd_art_lyrics">Album art, back to the cover</string>
+    <string name="np_cd_cover_front_show">Show front cover</string>
+    <string name="np_cd_cover_back_show">Show back cover</string>
+    <string name="np_cd_page">Inside page %1$d of %2$d</string>
+    <string name="np_cd_page_next">Next page</string>
+    <string name="np_cd_page_previous">Previous page</string>
+    <string name="np_cd_page_put_back">Put the page back</string>
+    <string name="np_cd_artist_open">Open artist</string>
+    <string name="np_cd_streaming">Streaming</string>
+    <string name="np_cd_signal_open">Show signal path</string>
+    <string name="np_cd_signal_unaltered">unaltered</string>
+    <string name="np_cd_signal_altered">alters the signal</string>
+    <string name="np_cd_pin_on">Pinned to the top bar</string>
+    <string name="np_cd_pin_off">In the menu</string>
+    <string name="np_cd_pin_full">In the menu. The top bar is full</string>
+    <string name="np_cd_title_on">Beside the title</string>
+    <string name="np_cd_title_off">Not beside the title</string>
+    <string name="np_cd_lyrics_open">Open lyrics</string>
+    <string name="np_cd_lyrics_options">Lyrics options</string>
+    <string name="np_cd_lyrics_play_line">Play from this line</string>
+    <string name="np_cd_volume_speaker">Speaker volume</string>
+    <string name="np_cd_queue">Up next</string>
+    <string name="np_cd_queue_song_options">Track options</string>
+    <string name="np_cd_queue_drag">Drag to reorder</string>
+    <string name="np_cd_queue_remove">Remove from queue</string>
+    <string name="np_cd_up_next_queue">Up next: %1$s. Opens the queue.</string>
+    <string name="np_cd_up_next_session">Up next: %1$s. Opens the session.</string>
+    <string name="np_cd_up_next_same">repeating this song</string>
+    <string name="np_cd_song_by">%1$s by %2$s</string>
+    <string name="np_cd_sleep_set">Set sleep timer</string>
+    <string name="np_cd_sleep_left">Sleep timer: %1$s left</string>
+    <string name="np_cd_sleep_end">Sleep timer: pauses at the end of this track</string>
+    <string name="np_cd_sleep_pauses_in">Music pauses in %1$s</string>
+    <plurals name="np_cd_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="np_cd_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="np_cd_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+
+    <!-- The player's actions: the top bar, the ⋮ menu and its pin editor (NowPlayingActionsUi). A button names what it does
+         now ("Stop radio"); the editor names what it is ("Radio"). -->
+    <string name="np_action_radio">Radio</string>
+    <string name="np_action_radio_start">Start radio</string>
+    <string name="np_action_radio_stop">Stop radio</string>
+    <string name="np_action_radio_tuning">Tuning radio</string>
+    <!-- Also the name of the clipboard's entry when the lyrics are copied. -->
+    <string name="np_action_lyrics">Lyrics</string>
+    <string name="np_action_lyrics_hide">Hide lyrics</string>
+    <string name="np_action_queue">Queue</string>
+    <string name="np_action_listen_together">Listen together</string>
+    <string name="np_action_listening_together">Listening together</string>
+    <string name="np_action_listen_connecting">Connecting…</string>
+    <string name="np_action_go_live">Go live</string>
+    <string name="np_action_save_to_playlist">Save to Playlist</string>
+    <string name="np_action_share">Share song</string>
+    <string name="np_action_post_to_community">Post to Community</string>
+    <string name="np_action_view_album">View Album</string>
+    <string name="np_action_speed">Playback speed</string>
+    <string name="np_action_download_remove">Remove download</string>
+    <string name="np_action_wrong_match">Flag as Wrong Match</string>
+    <string name="np_action_sleep_timer">Sleep timer</string>
+    <!-- No button beside the title. -->
+    <string name="np_action_none">Nothing</string>
+    <string name="np_action_more">More actions</string>
+    <string name="np_action_more_downloading">More actions, downloading</string>
+    <string name="np_action_full_art">Full art</string>
+    <string name="np_action_standard_art">Standard art</string>
+    <string name="np_action_dismiss">Dismiss</string>
+    <string name="np_action_back_to_cover">Back to the cover</string>
+    <string name="np_menu_title">Track Options</string>
+    <string name="np_menu_edit">Edit</string>
+    <string name="np_pins_title">Customize top bar</string>
+    <string name="np_pins_caption">Pin up to %1$d actions to the top bar. The rest stay in this menu.</string>
+    <string name="np_pins_full">The top bar is full. Unpin one to make room.</string>
+    <string name="np_pins_in_bar">In the top bar · %1$d of %2$d</string>
+    <string name="np_pins_none">Nothing pinned. The top bar keeps just the menu button.</string>
+    <string name="np_pins_in_menu">In this menu</string>
+    <string name="np_pins_beside_title">Beside the title</string>
+    <string name="np_pins_reset">Reset to Radio and Queue</string>
+
+    <!-- Buttons several of the player's dialogs share -->
+    <string name="np_cancel">Cancel</string>
+    <string name="np_done">Done</string>
+    <string name="np_set">Set</string>
+    <!-- Where the song's title goes, with nothing loaded. -->
+    <string name="np_not_playing">Not Playing</string>
+
+    <!-- "Flag as Wrong Match", and the question before either delete. %1$s: the song's title. -->
+    <string name="np_wrong_title">What\'s wrong with this song?</string>
+    <string name="np_wrong_body">Pick what should happen to \'%1$s\'.</string>
+    <string name="np_wrong_find_flac">Find in FLAC</string>
+    <string name="np_wrong_delete">Delete from library</string>
+    <string name="np_wrong_delete_block">Delete and block forever</string>
+    <string name="np_delete_title">Delete \'%1$s\'?</string>
+    <string name="np_delete_body">It\'s deleted from your device and removed from your playlists and Liked Songs.</string>
+    <string name="np_delete_confirm">Delete</string>
+    <string name="np_delete_block_title">Delete and block \'%1$s\'?</string>
+    <string name="np_delete_block_body">It\'s deleted from your device and every playlist, and future syncs never bring it back.</string>
+    <string name="np_delete_block_confirm">Delete &amp; Block</string>
+
+    <!-- Sleep timer -->
+    <string name="np_sleep_title">Sleep Timer</string>
+    <string name="np_sleep_end_running">End of track: music pauses when this song ends</string>
+    <string name="np_sleep_minutes">%1$d min</string>
+    <string name="np_sleep_custom">Custom</string>
+    <string name="np_sleep_end_of_track">End of Track</string>
+    <string name="np_sleep_cancel">Cancel timer</string>
+    <string name="np_sleep_custom_title">Custom sleep timer</string>
+    <string name="np_sleep_custom_minutes">Minutes</string>
+    <string name="np_sleep_custom_start">Start</string>
+    <!-- Under the moon button while the timer waits for the end of the song: a very short word. -->
+    <string name="np_sleep_badge_end">End</string>
+
+    <!-- Playback speed. Its title is np_action_speed. -->
+    <!-- What 1x is called. -->
+    <string name="np_speed_normal">Normal</string>
+    <string name="np_speed_custom">Custom</string>
+    <string name="np_speed_custom_title">Custom speed</string>
+    <string name="np_speed_custom_label">Speed (0.1 – 4.0)</string>
+
+    <!-- The quality line under the title, when the song streams from a lossy source: "OPUS · 160 kbps · via YT" -->
+    <string name="np_quality_via_jiosaavn">via JioSaavn</string>
+    <string name="np_quality_via_youtube">via YT</string>
+
+    <!-- The line under the controls ("Up next · Title — Artist") and the queue sheet -->
+    <string name="np_up_next">Up next</string>
+    <string name="np_up_next_same">Repeating this song</string>
+    <string name="np_queue_up_next">Up Next</string>
+    <!-- %1$s: where the queue came from, a playlist's or an album's name -->
+    <string name="np_queue_playing_from">Playing from %1$s</string>
+    <!-- %1$d: the playing song's place; %2$d: how many songs the queue has -->
+    <plurals name="np_queue_position">
+        <item quantity="one">%1$d of %2$d tracks</item>
+        <item quantity="other">%1$d of %2$d tracks</item>
+    </plurals>
+    <string name="np_queue_drag_hint">Drag ≡ to reorder</string>
+    <string name="np_queue_empty">No upcoming tracks</string>
+    <!-- The rest of a big queue, after the rows the sheet lists. %1$s: the number, with its thousands separator -->
+    <plurals name="np_queue_more">
+        <item quantity="one">And %1$s more song</item>
+        <item quantity="other">And %1$s more songs</item>
+    </plurals>
+    <string name="np_queue_removed">Removed %1$s</string>
+    <string name="np_queue_undo">Undo</string>
+
+    <!-- The lyrics view, its menu and the live bar on the cover -->
+    <string name="np_lyrics_view">View lyrics ♪</string>
+    <string name="np_lyrics_looking">Looking for lyrics</string>
+    <string name="np_lyrics_none">No lyrics for this song</string>
+    <string name="np_lyrics_instrumental">♪ Instrumental</string>
+    <string name="np_lyrics_error">Couldn\'t load lyrics</string>
+    <string name="np_lyrics_retry">Try again</string>
+    <!-- TalkBack only: the ♪ row where nobody sings -->
+    <string name="np_lyrics_break">Instrumental break</string>
+    <!-- A switch: the line being sung, shown under the cover -->
+    <string name="np_lyrics_live_line">Live line on cover</string>
+    <string name="np_lyrics_word_synced">Get word-synced lyrics</string>
+    <string name="np_lyrics_word_synced_looking">Looking…</string>
+    <string name="np_lyrics_save">Save with song file</string>
+    <string name="np_lyrics_saving">Saving…</string>
+    <string name="np_lyrics_offset">Sync offset</string>
+    <string name="np_lyrics_offset_title">Adjust sync</string>
+    <string name="np_lyrics_offset_note">Positive delays lyrics, negative shows them earlier.</string>
+    <!-- %1$s: the headphones or speaker playing now -->
+    <string name="np_lyrics_offset_apply_all">Apply to all songs on %1$s</string>
+    <string name="np_lyrics_offset_all">For all songs on %1$s</string>
+    <!-- %1$s: seconds, "+0.3 s" -->
+    <string name="np_lyrics_offset_song_adds">This song adds %1$s of its own.</string>
+    <!-- %1$s: the headphones or speaker; %2$s: seconds, "+0.3 s" -->
+    <string name="np_lyrics_offset_output_adds">%1$s adds %2$s to every song.</string>
+    <!-- Over a field for offsets past the slider's ends -->
+    <string name="np_lyrics_offset_further">Further out:</string>
+    <string name="np_lyrics_offset_seconds">Seconds</string>
+    <string name="np_lyrics_offset_reset">Reset to 0</string>
+
+    <!-- Signal path sheet. Its steps come from core:media. -->
+    <string name="np_signal_title">Signal path</string>
+    <string name="np_signal_idle">Start playing to see the path from file to DAC.</string>
+    <string name="np_signal_hires_settings">Hi-Res output settings</string>
+
+    <!-- Cast speakers, in the Play on sheet -->
+    <string name="np_cast_looking">Looking for speakers…</string>
+    <string name="np_cast_same_wifi">Your phone and the speaker need to be on the same Wi-Fi.</string>
+    <string name="np_cast_stop">Stop casting</string>
+    <string name="np_cast_note">While casting, the speaker plays the music itself, so the equalizer, crossfade, loudness levelling and playback speed don\'t apply.</string>
+
+    <!-- The player's short messages (toasts), which NowPlayingViewModel sends and PlayerMessagesToaster shows -->
+    <string name="np_msg_no_album">This track has no album info</string>
+    <string name="np_msg_album_not_found">Couldn\'t find this album</string>
+    <string name="np_msg_artist_not_found">Couldn\'t find this artist</string>
+    <string name="np_msg_no_artist_tag">This file has no artist tag.</string>
+    <string name="np_msg_playing_next">Playing next</string>
+    <string name="np_msg_queue_restore_failed">Couldn\'t put that song back in the queue.</string>
+    <!-- %1$s: a playlist's name -->
+    <string name="np_msg_saved_to">Saved to %1$s.</string>
+    <string name="np_msg_saved">Saved to playlist.</string>
+    <string name="np_msg_save_failed">Couldn\'t save to playlist.</string>
+    <string name="np_msg_playlist_create_failed">Couldn\'t create the playlist.</string>
+    <string name="np_msg_like_failed">Couldn\'t add to Liked Songs</string>
+    <string name="np_msg_unlike_failed">Couldn\'t remove from Liked Songs</string>
+    <string name="np_msg_flag_failed">Couldn\'t flag this song.</string>
+    <string name="np_msg_block_failed">Couldn\'t block this song.</string>
+    <string name="np_msg_blocked">Blocked from future syncs.</string>
+    <string name="np_msg_deleted_blocked">Deleted and blocked from future syncs.</string>
+    <string name="np_msg_deleted">Deleted from your device.</string>
+    <string name="np_msg_delete_failed">Couldn\'t delete this song.</string>
+    <string name="np_msg_delete_folder_song">Songs from your folders can\'t be deleted or blocked here.</string>
+    <string name="np_msg_delete_not_in_library">This song isn\'t in your library, so there\'s nothing to delete.</string>
+
+    <!-- Downloads. %1$s: the song's title. -->
+    <string name="np_msg_downloading">Downloading…</string>
+    <string name="np_msg_download_removed">Download removed.</string>
+    <string name="np_msg_download_already">Already on your phone.</string>
+    <string name="np_msg_download_not_queued">Couldn\'t queue download.</string>
+    <string name="np_msg_download_failed">Couldn\'t download \'%1$s\'.</string>
+    <string name="np_msg_download_cancelled">Download of \'%1$s\' cancelled.</string>
+    <string name="np_msg_download_waits_lossless">Waiting for a lossless copy of \'%1$s\'.</string>
+    <string name="np_msg_download_waits_aac">\'%1$s\' isn\'t available as AAC yet.</string>
+    <string name="np_msg_download_waits_reset">\'%1$s\' is waiting for the daily reset.</string>
+    <string name="np_msg_download_waits_tidal">Tidal is busy. Trying \'%1$s\' again shortly.</string>
+    <!-- Lossy fallback: the switch in Settings (settings_lossy_fallback_title) -->
+    <string name="np_msg_download_waits_fallback">\'%1$s\' waits for Lossy fallback to be on.</string>
+
+    <!-- Find in FLAC -->
+    <string name="np_msg_flac_looking">Looking for FLAC…</string>
+    <string name="np_msg_flac_done">Upgraded to FLAC</string>
+    <string name="np_msg_flac_none">No lossless match found</string>
+    <string name="np_msg_flac_error">Couldn\'t check lossless sources</string>
+    <string name="np_msg_flac_busy">Lossless is busy — try again later</string>
+
+    <!-- Getting word-synced lyrics, and saving lyrics next to the song's file. The two sentences wrap one of the messages after
+         them: %1$s is the message and %2$s the song's title, given when another song has started playing meanwhile. -->
+    <string name="np_msg_lyrics_sentence">%1$s.</string>
+    <string name="np_msg_lyrics_sentence_for">%1$s for \'%2$s\'.</string>
+    <string name="np_msg_words_looking">Looking for word-synced lyrics…</string>
+    <string name="np_msg_words_error">Couldn\'t get word-synced lyrics.</string>
+    <string name="np_msg_words_added">Word-synced lyrics added</string>
+    <string name="np_msg_words_none">No word-synced lyrics available for this song</string>
+    <string name="np_msg_words_not_ready">Word-synced lyrics aren\'t ready yet. Try again in a minute</string>
+    <string name="np_msg_words_paused">Word-synced lyrics are paused for a few minutes after repeated timeouts</string>
+    <string name="np_msg_words_rate_limited">Word-synced lyrics are rate-limiting, try again later</string>
+    <string name="np_msg_words_unconfirmed">A word-synced lyrics service didn\'t respond, and the others have none for this song</string>
+    <string name="np_msg_words_unreachable">Couldn\'t reach the word-synced lyrics services</string>
+    <string name="np_msg_words_nothing_to_do">Nothing to upgrade for this song</string>
+    <string name="np_msg_lyrics_none">No lyrics found for this song</string>
+    <string name="np_msg_lyrics_not_loaded">Lyrics aren\'t loaded yet, try again from the lyrics view</string>
+    <string name="np_msg_lyrics_saved">Lyrics saved with the song file</string>
+    <string name="np_msg_lyrics_save_none">No lyrics found for this track</string>
+    <string name="np_msg_lyrics_save_not_loaded">Couldn\'t fetch lyrics yet — try again from the lyrics view</string>
+    <string name="np_msg_lyrics_save_failed">Couldn\'t save lyrics</string>
 </resources>

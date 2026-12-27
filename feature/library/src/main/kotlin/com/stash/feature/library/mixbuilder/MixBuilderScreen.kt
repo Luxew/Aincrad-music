@@ -1,6 +1,7 @@
 package com.stash.feature.library.mixbuilder
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -74,6 +75,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -87,11 +90,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.stash.core.data.mix.MixRecipeForm
+import com.stash.core.ui.R as UiR
 import com.stash.core.ui.ambient.atmosphereBackground
 import com.stash.core.ui.components.StashSwitch
 import com.stash.core.ui.icons.BotMood
 import com.stash.core.ui.icons.StashBotFace
 import com.stash.core.ui.theme.StashTheme
+import com.stash.feature.library.R
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -108,14 +113,19 @@ private val DECADES: List<Decade> = listOf(
 )
 
 /** "Yours or new": label and the share of the mix that is new songs. */
-private val SHARES: List<Pair<String, Float>> = listOf("Mostly yours" to 0.25f, "Half and half" to 0.5f, "Mostly new" to 0.85f)
+private val SHARES: List<Pair<Int, Float>> = listOf(
+    R.string.library_mix_share_yours to 0.25f,
+    R.string.library_mix_share_half to 0.5f,
+    R.string.library_mix_share_new to 0.85f,
+)
 
 /** The headline of each question. */
-private fun questionOf(step: MixStep): String = when (step) {
-    MixStep.Genre -> "Which genre?"
-    MixStep.Feel -> "How should it feel?"
-    MixStep.When -> "From when?"
-    MixStep.Songs -> "Start from songs?"
+@StringRes
+private fun questionOf(step: MixStep): Int = when (step) {
+    MixStep.Genre -> R.string.library_mix_ask_genre
+    MixStep.Feel -> R.string.library_mix_ask_feel
+    MixStep.When -> R.string.library_mix_ask_when
+    MixStep.Songs -> R.string.library_mix_ask_songs
 }
 
 private val TileWhite = Color.White
@@ -176,7 +186,7 @@ fun MixBuilderScreen(
                 IconButton(onClick = { if (!viewModel.back()) onBack() }, modifier = Modifier.offset(x = (-12).dp)) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(UiR.string.cd_back),
                         tint = MaterialTheme.colorScheme.onBackground,
                     )
                 }
@@ -194,7 +204,7 @@ fun MixBuilderScreen(
                             .clickable(role = Role.Button, onClick = viewModel::save),
                     ) {
                         Text(
-                            text = if (state.isEditing) "Save" else "Make now",
+                            text = stringResource(if (state.isEditing) R.string.library_save else R.string.library_mix_make_now),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp),
@@ -218,7 +228,7 @@ fun MixBuilderScreen(
                     )
                 } else {
                     Text(
-                        text = (if (state.isEditing) form.displayName else "New mix").uppercase(),
+                        text = (if (state.isEditing) form.displayName else stringResource(R.string.library_mix_new)).uppercase(),
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -229,7 +239,7 @@ fun MixBuilderScreen(
                         IconButton(onClick = { renaming = true }, modifier = Modifier.size(36.dp)) {
                             Icon(
                                 imageVector = Icons.Filled.Edit,
-                                contentDescription = "Rename",
+                                contentDescription = stringResource(R.string.library_cd_rename),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(16.dp),
                             )
@@ -258,7 +268,7 @@ fun MixBuilderScreen(
 
             // -- The question ------------------------------------------------------------------------
             Text(
-                text = questionOf(step),
+                text = stringResource(questionOf(step)),
                 style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold, fontSize = 38.sp, lineHeight = 44.sp),
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(top = 4.dp, bottom = 0.dp),
@@ -271,7 +281,7 @@ fun MixBuilderScreen(
                     onValueChange = viewModel::setSay,
                     placeholder = {
                         Text(
-                            text = "Say it: shoegaze from the 80s",
+                            text = stringResource(R.string.library_mix_say),
                             style = MaterialTheme.typography.titleLarge,
                             color = StashTheme.extendedColors.textTertiary,
                         )
@@ -285,7 +295,7 @@ fun MixBuilderScreen(
                 )
                 if (state.unknown.isNotEmpty()) {
                     Text(
-                        text = "Not understood: " + state.unknown.joinToString(", "),
+                        text = stringResource(R.string.library_mix_unknown, state.unknown.joinToString(", ")),
                         style = MaterialTheme.typography.bodySmall,
                         color = StashTheme.extendedColors.textTertiary,
                         modifier = Modifier.padding(top = 4.dp),
@@ -324,9 +334,9 @@ fun MixBuilderScreen(
         ModalBottomSheet(onDismissRequest = { allGenres = false }, sheetState = sheet) {
             Column(modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
               Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-                Text("All genres", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
+                Text(stringResource(R.string.library_mix_all_genres), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
                 Text(
-                    text = "Pick one or two. A third takes the place of the first.",
+                    text = stringResource(R.string.library_mix_all_genres_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = StashTheme.extendedColors.textTertiary,
                     modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
@@ -357,7 +367,7 @@ fun MixBuilderScreen(
                         .fillMaxWidth()
                         .height(52.dp),
                     shape = RoundedCornerShape(26.dp),
-                ) { Text("Done", style = MaterialTheme.typography.titleSmall) }
+                ) { Text(stringResource(R.string.library_done), style = MaterialTheme.typography.titleSmall) }
             }
         }
     }
@@ -390,7 +400,7 @@ private fun RecipeLine(state: MixBuilderUiState, onGo: (MixStep) -> Unit) {
         form.moodKeys.forEach { add(MixStep.Feel to moodLabel(it)) }
         form.eraStartYear?.let { from -> add(MixStep.When to whenLabel(from, form.eraEndYear)) }
         if (form.seeds.isNotEmpty() && !form.classic) {
-            add(MixStep.Songs to if (form.seeds.size == 1) "1 song" else "${form.seeds.size} songs")
+            add(MixStep.Songs to pluralStringResource(R.plurals.library_song_count, form.seeds.size, form.seeds.size))
         }
     }
     // Always as tall as one row of chips, so the page does not jump when the first pick is made.
@@ -446,7 +456,7 @@ private fun GenrePane(state: MixBuilderUiState, vm: MixBuilderViewModel, onAll: 
         .ifEmpty { state.families.mapNotNull { it.genres.firstOrNull() }.take(6) }
     // One picked from All genres comes in first.
     val shown = (form.genreTags.filter { it !in top } + top).take(6)
-    PaneHeader("Pick one or two") {
+    PaneHeader(stringResource(R.string.library_mix_pick_genres)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
@@ -454,7 +464,7 @@ private fun GenrePane(state: MixBuilderUiState, vm: MixBuilderViewModel, onAll: 
                 .clickable(role = Role.Button, onClick = onAll)
                 .padding(start = 8.dp, top = 8.dp, bottom = 8.dp),
         ) {
-            Text("All genres", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onBackground)
+            Text(stringResource(R.string.library_mix_all_genres), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onBackground)
             Icon(Icons.Filled.ChevronRight, null, tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(20.dp))
         }
     }
@@ -467,7 +477,7 @@ private fun GenrePane(state: MixBuilderUiState, vm: MixBuilderViewModel, onAll: 
 /** Feel: the six feels as tiles. */
 @Composable
 private fun FeelPane(state: MixBuilderUiState, vm: MixBuilderViewModel) {
-    PaneHeader("The mix leans this way")
+    PaneHeader(stringResource(R.string.library_mix_leans))
     Grid(columns = 3, items = state.moods) { key, modifier ->
         val tint = TilePalette.FEEL[key] ?: TilePalette.OTHER
         PictureTile(
@@ -511,13 +521,13 @@ private fun WhenPane(
     val hi = (form.eraEndYear ?: from ?: LAST_YEAR).coerceIn(lo, LAST_YEAR)
     PaneHeader(
         title = when {
-            from == null -> "A second decade stretches to it"
+            from == null -> stringResource(R.string.library_mix_stretch)
             lo == hi -> "$lo"
             else -> "$lo–$hi"
         },
     ) {
         Text(
-            text = if (exact) "Done" else "Exact years",
+            text = stringResource(if (exact) R.string.library_done else R.string.library_mix_exact),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier
@@ -538,7 +548,7 @@ private fun WhenPane(
                 modifier = modifier,
             ) {
                 Text(
-                    text = "Any time",
+                    text = stringResource(R.string.library_mix_any_time),
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                     color = Color.White,
                     modifier = Modifier.align(Alignment.BottomStart).padding(10.dp),
@@ -607,7 +617,7 @@ private fun SongsPane(state: MixBuilderUiState, vm: MixBuilderViewModel) {
     val form = state.form
     if (form.classic) {
         Text(
-            text = "A classic mix doesn't start from songs. Switch Classic off to pick some.",
+            text = stringResource(R.string.library_mix_classic_songs),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(vertical = 12.dp),
@@ -624,7 +634,7 @@ private fun SongsPane(state: MixBuilderUiState, vm: MixBuilderViewModel) {
                         .padding(end = 20.dp, top = 6.dp, bottom = 4.dp),
                 ) {
                     Text(
-                        text = tab.label,
+                        text = stringResource(tab.label),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = if (on) FontWeight.Bold else FontWeight.Normal),
                         color = if (on) MaterialTheme.colorScheme.onBackground else StashTheme.extendedColors.textTertiary,
                     )
@@ -640,7 +650,7 @@ private fun SongsPane(state: MixBuilderUiState, vm: MixBuilderViewModel) {
             Spacer(Modifier.weight(1f))
             if (form.seeds.isNotEmpty()) {
                 Text(
-                    text = "${form.seeds.size} of ${MixRecipeForm.MAX_SEEDS}",
+                    text = stringResource(R.string.library_mix_seeds, form.seeds.size, MixRecipeForm.MAX_SEEDS),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
@@ -650,7 +660,7 @@ private fun SongsPane(state: MixBuilderUiState, vm: MixBuilderViewModel) {
         when {
             offered == null -> Spacer(Modifier.height(140.dp))
             offered.isEmpty() -> Text(
-                text = "Nothing here yet.",
+                text = stringResource(R.string.library_mix_tab_empty),
                 style = MaterialTheme.typography.bodySmall,
                 color = StashTheme.extendedColors.textTertiary,
                 modifier = Modifier.padding(vertical = 12.dp),
@@ -675,9 +685,9 @@ private fun SongsPane(state: MixBuilderUiState, vm: MixBuilderViewModel) {
             }
         }
     }
-    PaneHeader("Yours or new", Modifier.padding(top = 12.dp))
+    PaneHeader(stringResource(R.string.library_mix_share), Modifier.padding(top = 12.dp))
     Segments(
-        labels = SHARES.map { it.first },
+        labels = SHARES.map { stringResource(it.first) },
         selected = SHARES.indices.minBy { abs(SHARES[it].second - form.discoveryRatio) },
         onSelect = { vm.setDiscoveryRatio(SHARES[it].second) },
     )
@@ -711,14 +721,14 @@ private fun Footer(state: MixBuilderUiState, onNext: () -> Unit, onMake: () -> U
                     .clickable(role = Role.Button, onClick = onNext),
             ) {
                 Text(
-                    text = "Skip",
+                    text = stringResource(R.string.library_mix_skip),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.padding(horizontal = 48.dp, vertical = 18.dp),
                 )
             }
             !state.canSave -> Text(
-                text = "Pick anything on the way to make a mix",
+                text = stringResource(R.string.library_mix_pick_something),
                 style = MaterialTheme.typography.bodyLarge,
                 color = StashTheme.extendedColors.textTertiary,
                 modifier = Modifier.padding(vertical = 22.dp),
@@ -726,20 +736,19 @@ private fun Footer(state: MixBuilderUiState, onNext: () -> Unit, onMake: () -> U
             else -> {
                 val fit = state.fit
                 val sub = when {
-                    form.classic -> "Classic: new songs are found when you save"
-                    fit == null -> "Counting your songs…"
-                    fit.count == 0 && state.noLibrary -> "Its songs are found when you make it"
-                    fit.count == 0 -> "None of yours fit yet, so it finds new ones"
-                    fit.mode == FitMode.Both -> "${fit.count} of your songs are both"
-                    fit.mode == FitMode.Turns -> "${fit.count} of yours fit, taking turns"
-                    fit.count == 1 -> "1 of your songs fits"
-                    else -> "${fit.count} of your songs fit"
+                    form.classic -> stringResource(R.string.library_mix_fit_classic)
+                    fit == null -> stringResource(R.string.library_mix_fit_counting)
+                    fit.count == 0 && state.noLibrary -> stringResource(R.string.library_mix_fit_later)
+                    fit.count == 0 -> stringResource(R.string.library_mix_fit_none)
+                    fit.mode == FitMode.Both -> pluralStringResource(R.plurals.library_mix_fit_both, fit.count, fit.count)
+                    fit.mode == FitMode.Turns -> pluralStringResource(R.plurals.library_mix_fit_turns, fit.count, fit.count)
+                    else -> pluralStringResource(R.plurals.library_mix_fit, fit.count, fit.count)
                 }
                 val covers = if (form.classic || fit?.count == 0) emptyList() else fit?.covers.orEmpty().take(3)
                 val title = when {
-                    !last -> "Next: " + MixStep.entries[step.ordinal + 1].label
-                    state.isEditing -> "Save the mix"
-                    else -> "Make the mix"
+                    !last -> stringResource(R.string.library_mix_next, stringResource(MixStep.entries[step.ordinal + 1].label))
+                    state.isEditing -> stringResource(R.string.library_mix_save)
+                    else -> stringResource(R.string.library_mix_make)
                 }
                 Surface(
                     shape = RoundedCornerShape(36.dp),
@@ -841,9 +850,9 @@ private fun ClassicRow(classic: Boolean, onChange: (Boolean) -> Unit) {
             .padding(top = 4.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Classic mix", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onBackground)
+            Text(stringResource(R.string.library_mix_classic), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onBackground)
             Text(
-                text = "Picks songs the way it always has",
+                text = stringResource(R.string.library_mix_classic_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -987,10 +996,10 @@ private fun GenreTileCard(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = when (tile.songs) {
-                    0 -> "None of yours"
-                    1 -> "1 of yours"
-                    else -> "${tile.songs} of yours"
+                text = if (tile.songs == 0) {
+                    stringResource(R.string.library_mix_yours_none)
+                } else {
+                    pluralStringResource(R.plurals.library_mix_yours, tile.songs, tile.songs)
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.White.copy(alpha = 0.75f),

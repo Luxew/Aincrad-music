@@ -22,8 +22,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.stash.core.ui.R
 import com.stash.core.ui.theme.StashTheme
 
 /**
@@ -46,7 +48,7 @@ fun SearchFilterBar(
     onQueryChanged: (String) -> Unit,
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Filter tracks...",
+    placeholder: String = stringResource(R.string.filter_hint),
     autoFocus: Boolean = true,
 ) {
     val extendedColors = StashTheme.extendedColors
@@ -78,7 +80,7 @@ fun SearchFilterBar(
                 IconButton(onClick = onClear) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Clear search",
+                        contentDescription = stringResource(R.string.cd_search_clear),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

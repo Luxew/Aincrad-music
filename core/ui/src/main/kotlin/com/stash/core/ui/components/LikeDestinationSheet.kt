@@ -22,7 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.stash.core.ui.R
 
 /**
  * v0.9.13: Per-track override sheet. Pre-checked according to the
@@ -56,22 +58,23 @@ fun LikeDestinationSheet(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = "Save to…",
+                text = stringResource(R.string.like_to_title),
                 style = MaterialTheme.typography.titleMedium,
             )
             Spacer(modifier = Modifier.height(8.dp))
 
+            val alreadySaved = stringResource(R.string.like_to_already)
             DestinationRow(
-                label = "Aincrad Music Liked Songs",
-                subtitle = if (state.stashAlreadySaved) "✓ Already saved" else null,
+                label = stringResource(R.string.like_to_aincrad),
+                subtitle = if (state.stashAlreadySaved) alreadySaved else null,
                 checked = stashChecked,
                 onCheckedChange = { stashChecked = it },
             )
 
             if (state.spotifyVisible) {
                 DestinationRow(
-                    label = "Spotify Liked Songs",
-                    subtitle = if (state.spotifyAlreadySaved) "✓ Already saved" else null,
+                    label = stringResource(R.string.like_to_spotify),
+                    subtitle = if (state.spotifyAlreadySaved) alreadySaved else null,
                     checked = spotifyChecked,
                     onCheckedChange = { spotifyChecked = it },
                 )
@@ -79,8 +82,8 @@ fun LikeDestinationSheet(
 
             if (state.ytVisible) {
                 DestinationRow(
-                    label = "YouTube Music Liked Music",
-                    subtitle = if (state.ytAlreadySaved) "✓ Already saved" else null,
+                    label = stringResource(R.string.like_to_youtube),
+                    subtitle = if (state.ytAlreadySaved) alreadySaved else null,
                     checked = ytChecked,
                     onCheckedChange = { ytChecked = it },
                 )
@@ -98,7 +101,7 @@ fun LikeDestinationSheet(
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Save")
+                Text(stringResource(R.string.like_to_save))
             }
         }
     }

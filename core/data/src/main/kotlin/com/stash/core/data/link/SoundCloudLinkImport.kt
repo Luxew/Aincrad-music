@@ -29,20 +29,20 @@ class SoundCloudLinkImport @Inject constructor(
     private val repository: MusicRepository,
 ) {
     suspend fun load(url: String): LinkLoad = withContext(Dispatchers.IO) {
-        val link = SoundCloudLinks.parse(url) ?: return@withContext LinkLoad.Failed("Invalid SoundCloud link")
+        val link = SoundCloudLinks.parse(url) ?: return@withContext LinkLoad.Failed(NOT_A_LINK)
         val token = tokens.getSoundCloudToken()
         val entity = client.resolve(link, token)
         val remoteId = entity.text("id")?.takeIf { it.matches(Regex("[0-9]+")) ||
             (entity.text("kind") == "system-playlist" && it.length <= 256 && it.matches(Regex("soundcloud:system-playlists:[A-Za-z0-9:_-]+"))) }
-            ?: return@withContext LinkLoad.Failed("SoundCloud page is unavailable")
+            ?: return@withContext LinkLoad.Failed(UNAVAILABLE)
         val kind = entity.text("kind")
         val tracks = when (kind) {
             "track" -> listOf(client.parseTrack(entity))
             "playlist", "system-playlist" -> client.playlistTracks(entity, token)
             "user" -> client.likes(client.user(entity).id, token)
-            else -> return@withContext LinkLoad.Failed("This SoundCloud page has no songs")
+            else -> return@withContext LinkLoad.Failed(NO_SONGS)
         }
-        if (tracks.isEmpty()) return@withContext LinkLoad.Failed("This SoundCloud page has no songs")
+        if (tracks.isEmpty()) return@withContext LinkLoad.Failed(NO_SONGS)
         val song = kind == "track"
         LinkLoad.Ok(LinkPreview(
             kind = if (song) LinkKind.SONG else LinkKind.PLAYLIST,
@@ -96,4 +96,11 @@ class SoundCloudLinkImport @Inject constructor(
     }
 
     private fun JsonObject.text(key: String) = (get(key) as? JsonPrimitive)?.contentOrNull
+
+    companion object {
+        // What [load] says of a link it couldn't load. The link screen says each in its own words.
+        const val NOT_A_LINK = "Invalid SoundCloud link"
+        const val UNAVAILABLE = "SoundCloud page is unavailable"
+        const val NO_SONGS = "This SoundCloud page has no songs"
+    }
 }

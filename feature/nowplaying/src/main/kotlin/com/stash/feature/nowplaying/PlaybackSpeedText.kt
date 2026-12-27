@@ -11,8 +11,8 @@ internal fun formatSpeed(speed: Float): String =
     if (speed == speed.toInt().toFloat()) "${speed.toInt()}x"
     else "${"%.2f".format(Locale.US, speed).trimEnd('0').trimEnd('.')}x"
 
-/** What the picker calls a speed: 1x is "Normal". */
-internal fun speedLabel(speed: Float): String = if (speed == 1f) "Normal" else formatSpeed(speed)
+/** What the picker calls a speed: 1x is [normal], the module's word for it ("Normal"). */
+internal fun speedLabel(speed: Float, normal: String): String = if (speed == 1f) normal else formatSpeed(speed)
 
 private val CustomSpeedText = Regex("""\d*(\.\d{0,2})?""")
 
@@ -28,14 +28,12 @@ internal fun customSpeedInput(new: String): String? =
 internal fun parseCustomSpeed(text: String): Float? = text.toFloatOrNull()?.takeIf { it in 0.1f..4f }
 
 /**
- * The Playback speed action's words: "Playback speed", then whatever isn't standard, "1.25x" and
- * Tuning's [tuningMark] ("A432", from the module's strings; null at 440): "Playback speed · 1.25x
- * · A432". Tuning lives in the same sheet.
+ * The Playback speed action's words: its [name] ("Playback speed"), then whatever isn't standard, "1.25x" and
+ * Tuning's [tuningMark] ("A432"; null at 440): "Playback speed · 1.25x · A432". Tuning lives in the same sheet.
+ * Both words come from the module's strings.
  */
-internal fun speedActionLabel(speed: Float, tuningMark: String?): String {
-    val parts = listOfNotNull(formatSpeed(speed).takeIf { speed != 1f }, tuningMark)
-    return if (parts.isEmpty()) "Playback speed" else "Playback speed · " + parts.joinToString(" · ")
-}
+internal fun speedActionLabel(name: String, speed: Float, tuningMark: String?): String =
+    listOfNotNull(name, formatSpeed(speed).takeIf { speed != 1f }, tuningMark).joinToString(" · ")
 
 /** Whether the Playback speed action shows as on: a speed other than 1x, or Tuning away from 440. */
 internal fun speedActionActive(speed: Float, tuningHz: Float): Boolean = speed != 1f || TuningMath.isRetuned(tuningHz)

@@ -10,6 +10,8 @@ import com.stash.core.model.PlayerState
 import com.stash.core.model.Playlist
 import com.stash.core.model.PlaylistType
 import com.stash.core.model.Track
+import com.stash.core.ui.util.UiText
+import com.stash.core.ui.util.uiPlural
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -139,7 +141,7 @@ class LikedSongsDetailViewModelTest {
         runCurrent()
 
         ids.forEach { id -> verify(musicRepo).queueDownload(id) }
-        assertEquals(listOf("Queued 3 songs for download."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_queued_many, 3)), messages)
     }
 
     @Test
@@ -153,7 +155,7 @@ class LikedSongsDetailViewModelTest {
         runCurrent()
 
         ids.forEach { id -> verify(musicRepo).removeDownload(id) }
-        assertEquals(listOf("Removed downloads for 2 songs."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_downloads_removed, 2)), messages)
     }
 
     @Test
@@ -194,7 +196,7 @@ class LikedSongsDetailViewModelTest {
         runCurrent()
 
         tracks.forEach { t -> verify(musicRepo).deleteTrack(t) }
-        assertEquals(listOf("Removed 3 songs from Liked Songs."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_unliked, 3)), messages)
     }
 
     @Test
@@ -215,7 +217,7 @@ class LikedSongsDetailViewModelTest {
         verify(musicRepo).queueDownload(2L)
         verify(musicRepo).queueDownload(3L)
         // Roll-up reflects only the two that succeeded.
-        assertEquals(listOf("Queued 2 songs for download."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_queued_many, 2)), messages)
     }
 
     @Test
@@ -228,7 +230,7 @@ class LikedSongsDetailViewModelTest {
         vm.downloadSelected(listOf(1L, 2L, 3L))
         runCurrent()
 
-        assertEquals(listOf("Queued 2 songs for download."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_queued_many, 2)), messages)
     }
 
     // ------------------------------------------------------------------
@@ -240,8 +242,8 @@ class LikedSongsDetailViewModelTest {
     /** Collects [LikedSongsDetailViewModel.userMessages] into a list for the test. */
     private fun kotlinx.coroutines.test.TestScope.collectMessages(
         vm: LikedSongsDetailViewModel,
-    ): List<String> {
-        val messages = mutableListOf<String>()
+    ): List<UiText> {
+        val messages = mutableListOf<UiText>()
         backgroundScope.launch { vm.userMessages.collect { messages.add(it) } }
         runCurrent()
         return messages

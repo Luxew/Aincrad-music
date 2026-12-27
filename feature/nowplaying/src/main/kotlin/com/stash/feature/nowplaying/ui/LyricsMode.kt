@@ -165,7 +165,7 @@ internal fun LyricsPane(
             }
             Crossfade(targetState = body, animationSpec = tween(250), label = "lyrics-body") { b ->
                 when (b) {
-                    LyricsBody.Loading -> LyricsMessage("Looking for lyrics", look, quiet = true)
+                    LyricsBody.Loading -> LyricsMessage(stringResource(R.string.np_lyrics_looking), look, quiet = true)
                     is LyricsBody.Words -> LyricsSyllableRenderer(
                         lyrics = b.lyrics,
                         currentPositionMs = currentPositionMs(),
@@ -183,7 +183,7 @@ internal fun LyricsPane(
                     )
                     is LyricsBody.Plain -> LyricsPlainRenderer(b.text, look, selection = selection)
                     is LyricsBody.Message -> LyricsMessage(
-                        text = b.text,
+                        text = stringResource(b.text),
                         look = look,
                         accent = accent,
                         onRetry = if (b.canRetry) onRetry else null,
@@ -286,7 +286,7 @@ private fun LyricsMessage(
         )
         if (onRetry != null) {
             TextButton(onClick = onRetry, contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp)) {
-                Text("Try again", style = MaterialTheme.typography.labelLarge, color = accent())
+                Text(stringResource(R.string.np_lyrics_retry), style = MaterialTheme.typography.labelLarge, color = accent())
             }
         }
     }
@@ -432,7 +432,7 @@ internal fun CompactCover(
     val request = rememberNpArtRequest(artModel)
     AsyncImage(
         model = request,
-        contentDescription = "Album art, back to the cover",
+        contentDescription = stringResource(R.string.np_cd_art_lyrics),
         contentScale = ContentScale.Crop,
         error = missingArt,
         fallback = missingArt,
@@ -484,7 +484,7 @@ internal fun LyricsMenuButton(
     Box {
         IconButton(onClick = { open = true }) {
             // Tune, not a second "more": this is the lyrics' own settings, beside the row's ⋮.
-            Icon(Icons.Default.Tune, contentDescription = "Lyrics options", tint = ink, modifier = Modifier.size(24.dp))
+            Icon(Icons.Default.Tune, contentDescription = stringResource(R.string.np_cd_lyrics_options), tint = ink, modifier = Modifier.size(24.dp))
         }
         DropdownMenu(
             expanded = open,
@@ -494,7 +494,7 @@ internal fun LyricsMenuButton(
         ) {
             if (items.offset) {
                 DropdownMenuItem(
-                    text = { Text("Sync offset") },
+                    text = { Text(stringResource(R.string.np_lyrics_offset)) },
                     leadingIcon = { Icon(Icons.Default.SyncAlt, contentDescription = null) },
                     trailingIcon = {
                         if (heardOffsetMs != 0L) {
@@ -510,7 +510,7 @@ internal fun LyricsMenuButton(
             }
             // The cover view's lyrics bar: the live line, or a quiet "View lyrics" when off.
             DropdownMenuItem(
-                text = { Text("Live line on cover") },
+                text = { Text(stringResource(R.string.np_lyrics_live_line)) },
                 leadingIcon = { Icon(Icons.Default.Subtitles, contentDescription = null) },
                 trailingIcon = {
                     com.stash.core.ui.components.StashSwitch(checked = liveEnabled, onCheckedChange = null)
@@ -524,7 +524,7 @@ internal fun LyricsMenuButton(
             )
             if (items.wordSynced) {
                 DropdownMenuItem(
-                    text = { Text(if (gettingWordSynced) "Looking\u2026" else "Get word-synced lyrics") },
+                    text = { Text(stringResource(if (gettingWordSynced) R.string.np_lyrics_word_synced_looking else R.string.np_lyrics_word_synced)) },
                     leadingIcon = { Icon(Icons.Default.AutoAwesome, contentDescription = null) },
                     enabled = !gettingWordSynced,
                     onClick = { open = false; onGetWordSynced() },
@@ -552,7 +552,7 @@ internal fun LyricsMenuButton(
             }
             if (items.saveToFile) {
                 DropdownMenuItem(
-                    text = { Text(if (savingToFile) "Saving…" else "Save with song file") },
+                    text = { Text(stringResource(if (savingToFile) R.string.np_lyrics_saving else R.string.np_lyrics_save)) },
                     leadingIcon = { Icon(Icons.Default.Download, contentDescription = null) },
                     enabled = !savingToFile,
                     onClick = { open = false; onSaveToFile() },
@@ -607,11 +607,11 @@ private fun OffsetAdjustDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Adjust sync") },
+        title = { Text(stringResource(R.string.np_lyrics_offset_title)) },
         text = {
             Column {
                 Text(
-                    text = "Positive delays lyrics, negative shows them earlier.",
+                    text = stringResource(R.string.np_lyrics_offset_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -627,7 +627,7 @@ private fun OffsetAdjustDialog(
                                 .padding(vertical = 8.dp),
                         ) {
                             Text(
-                                text = "Apply to all songs on ${output.output.name}",
+                                text = stringResource(R.string.np_lyrics_offset_apply_all, output.output.name),
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.weight(1f),
                             )
@@ -636,7 +636,7 @@ private fun OffsetAdjustDialog(
                         }
                     } else {
                         Text(
-                            text = "For all songs on ${output.output.name}",
+                            text = stringResource(R.string.np_lyrics_offset_all, output.output.name),
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(vertical = 8.dp),
                         )
@@ -659,12 +659,11 @@ private fun OffsetAdjustDialog(
                     steps = OFFSET_SLIDER_STEPS,
                 )
                 // The other offset, when it shifts these lyrics too, so the total never surprises.
-                // (The device name is never a format string: it can hold a "%".)
                 val otherNote = when {
                     toOutput -> currentOffsetMs?.takeIf { it != 0L }
-                        ?.let { "This song adds ${signedSeconds(it)} of its own." }
+                        ?.let { stringResource(R.string.np_lyrics_offset_song_adds, signedSeconds(it)) }
                     output != null && output.offsetMs != 0L ->
-                        "${output.output.name} adds ${signedSeconds(output.offsetMs)} to every song."
+                        stringResource(R.string.np_lyrics_offset_output_adds, output.output.name, signedSeconds(output.offsetMs))
                     else -> null
                 }
                 if (otherNote != null) {
@@ -676,7 +675,7 @@ private fun OffsetAdjustDialog(
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Further out:",
+                    text = stringResource(R.string.np_lyrics_offset_further),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -686,7 +685,7 @@ private fun OffsetAdjustDialog(
                         onValueChange = { customText = it },
                         modifier = Modifier.weight(1f),
                         singleLine = true,
-                        label = { Text("Seconds") },
+                        label = { Text(stringResource(R.string.np_lyrics_offset_seconds)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     )
                     Spacer(Modifier.width(8.dp))
@@ -698,16 +697,16 @@ private fun OffsetAdjustDialog(
                         val v = customText.replace(',', '.').toFloatOrNull() ?: return@TextButton
                         sliderSeconds = v.coerceIn(-OFFSET_SLIDER_RANGE_S, OFFSET_SLIDER_RANGE_S)
                         apply(v)
-                    }) { Text("Set") }
+                    }) { Text(stringResource(R.string.np_set)) }
                 }
                 TextButton(onClick = {
                     sliderSeconds = 0f
                     customText = "0.0"
                     apply(0f)
-                }) { Text("Reset to 0") }
+                }) { Text(stringResource(R.string.np_lyrics_offset_reset)) }
             }
         },
-        confirmButton = { NerveGearConfirmButton(onClick = onDismiss) { Text("Done") } },
+        confirmButton = { NerveGearConfirmButton(onClick = onDismiss) { Text(stringResource(R.string.np_done)) } },
     )
 }
 

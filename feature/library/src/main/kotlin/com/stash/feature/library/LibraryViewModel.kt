@@ -21,6 +21,10 @@ import com.stash.data.download.files.LocalImportCoordinator
 import com.stash.data.download.files.LocalImportState
 import com.stash.core.model.Playlist
 import com.stash.core.model.Track
+import com.stash.core.ui.util.UiText
+import com.stash.core.ui.util.uiPlural
+import com.stash.core.ui.util.uiText
+import com.stash.core.ui.util.writtenText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -151,7 +155,7 @@ class LibraryViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 android.util.Log.w("LibraryVM", "unfollow ${playlist.id} failed", e)
-                _userMessages.tryEmit("Couldn't unfollow this mix. Try again.")
+                _userMessages.tryEmit(uiText(R.string.library_msg_unfollow_failed))
             }
         }
     }
@@ -251,7 +255,7 @@ class LibraryViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 android.util.Log.w("LibraryVM", "removeDownload ${track.id} failed", e)
-                _userMessages.tryEmit("Couldn't remove the download for \"${track.title}\".")
+                _userMessages.tryEmit(uiText(R.string.library_msg_download_remove_failed, track.title))
                 false
             }
         },
@@ -819,7 +823,7 @@ class LibraryViewModel @Inject constructor(
     /** Start radio on a song's menu: a song radio seeded from [track], as every other song menu starts. */
     fun startRadio(track: Track) {
         val starter = radioStarter ?: return
-        viewModelScope.launch { starter.fromSong(track)?.let { _userMessages.tryEmit(it) } }
+        viewModelScope.launch { starter.fromSong(track)?.let { _userMessages.tryEmit(writtenText(it)) } }
     }
 
     /**
@@ -892,7 +896,7 @@ class LibraryViewModel @Inject constructor(
                     .onFailure { e -> if (e is CancellationException) throw e }
             }
             if (succeeded > 0) {
-                _userMessages.tryEmit("Queued $succeeded ${songs(succeeded)} for download.")
+                _userMessages.tryEmit(uiPlural(R.plurals.library_msg_queued_many, succeeded))
             }
         }
     }
@@ -910,7 +914,7 @@ class LibraryViewModel @Inject constructor(
                     .onFailure { e -> if (e is CancellationException) throw e }
             }
             if (succeeded > 0) {
-                _userMessages.tryEmit("Removed downloads for $succeeded ${songs(succeeded)}.")
+                _userMessages.tryEmit(uiPlural(R.plurals.library_msg_downloads_removed, succeeded))
             }
         }
     }
@@ -948,7 +952,7 @@ class LibraryViewModel @Inject constructor(
                     .onFailure { e -> if (e is CancellationException) throw e }
             }
             if (deleted > 0) {
-                _userMessages.tryEmit("Deleted $deleted ${songs(deleted)}.")
+                _userMessages.tryEmit(uiPlural(R.plurals.library_msg_deleted, deleted))
             }
         }
     }
@@ -958,26 +962,21 @@ class LibraryViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { flacUpgradeEnqueuer.startBatch(trackIds) }
                 .onSuccess {
-                    _userMessages.tryEmit(
-                        "Upgrading ${trackIds.size} ${songs(trackIds.size)} to FLAC — watch the notification.",
-                    )
+                    _userMessages.tryEmit(uiPlural(R.plurals.library_msg_flac, trackIds.size))
                 }
                 .onFailure { e ->
                     if (e is CancellationException) throw e
-                    _userMessages.tryEmit("Couldn't start the FLAC upgrade.")
+                    _userMessages.tryEmit(uiText(R.string.library_msg_flac_failed))
                 }
         }
     }
 
-    /** "song" / "songs" for [count]-aware roll-up messages. */
-    private fun songs(count: Int): String = if (count == 1) "song" else "songs"
-
-    private val _userMessages = MutableSharedFlow<String>(
+    private val _userMessages = MutableSharedFlow<UiText>(
         extraBufferCapacity = 1,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
     /** Snackbar-targeted roll-up messages from the batch (multi-select) actions. */
-    val userMessages: SharedFlow<String> = _userMessages.asSharedFlow()
+    val userMessages: SharedFlow<UiText> = _userMessages.asSharedFlow()
 
     /** User-created playlists for the batch Save to Playlist picker. */
     val userPlaylists: kotlinx.coroutines.flow.Flow<List<Playlist>> =
@@ -998,7 +997,7 @@ class LibraryViewModel @Inject constructor(
     fun shuffleLibrary() {
         viewModelScope.launch {
             if (!playerRepository.shuffleLibrary()) {
-                _userMessages.tryEmit("Nothing downloaded to shuffle yet — download some songs first.")
+                _userMessages.tryEmit(uiText(R.string.library_msg_nothing_to_shuffle))
             }
         }
     }
@@ -1201,7 +1200,7 @@ class LibraryViewModel @Inject constructor(
      * [listed] narrowed to what can play now ([playableNow]). Offline with songs listed but none
      * on the phone, it says so with [needsConnection] and returns nothing.
      */
-    private fun playableFromCard(listed: List<Track>, needsConnection: String): List<Track> {
+    private fun playableFromCard(listed: List<Track>, needsConnection: UiText): List<Track> {
         // No monitor only in tests that don't care: treat as online, as before this rule.
         val playable = playableNow(listed, online = connectivityMonitor?.isConnected() ?: true)
         if (playable.isEmpty() && listed.isNotEmpty()) _userMessages.tryEmit(needsConnection)
@@ -1230,7 +1229,7 @@ class LibraryViewModel @Inject constructor(
                     .onFailure { e -> if (e is CancellationException) throw e }
             }
             if (deleted > 0) {
-                _userMessages.tryEmit("Deleted $deleted ${songs(deleted)}.")
+                _userMessages.tryEmit(uiPlural(R.plurals.library_msg_deleted, deleted))
             }
         }
     }
@@ -1315,7 +1314,7 @@ class LibraryViewModel @Inject constructor(
     fun onViewAlbumTapped(track: Track) {
         if (_resolvingAlbumTrackId.value == track.id) return
         if (track.album.isBlank()) {
-            _userMessages.tryEmit("This track has no album info")
+            _userMessages.tryEmit(uiText(R.string.library_msg_no_album))
             return
         }
         val artistName = track.albumArtist.ifBlank { track.artist }
@@ -1333,12 +1332,12 @@ class LibraryViewModel @Inject constructor(
                         ),
                     )
                 } else {
-                    _userMessages.tryEmit("Couldn't find this album")
+                    _userMessages.tryEmit(uiText(R.string.library_msg_album_not_found))
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _userMessages.tryEmit("Couldn't find this album")
+                _userMessages.tryEmit(uiText(R.string.library_msg_album_not_found))
             } finally {
                 if (_resolvingAlbumTrackId.value == track.id) _resolvingAlbumTrackId.value = null
             }
@@ -1423,14 +1422,17 @@ internal fun artistCardTracks(candidates: List<Track>, artistName: String): List
  * Liked Songs or another playlist, so "deleted N" alone (or the dialog's old "all its tracks will
  * be removed") overstated what went.
  */
-internal fun cascadeSummaryMessage(summary: com.stash.core.data.repository.MusicRepository.CascadeRemovalSummary): String {
+internal fun cascadeSummaryMessage(summary: com.stash.core.data.repository.MusicRepository.CascadeRemovalSummary): UiText {
     val deleted = summary.deleted
     val kept = summary.keptProtected + summary.keptElsewhere
-    fun songs(n: Int) = if (n == 1) "1 song" else "$n songs"
     return when {
-        deleted > 0 && kept > 0 -> "Deleted ${songs(deleted)}. Kept ${songs(kept)} that are in Liked Songs or other playlists."
-        deleted > 0 -> "Deleted ${songs(deleted)}."
-        kept > 0 -> "Playlist deleted. Its ${songs(kept)} stay: they're in Liked Songs or other playlists."
-        else -> "Playlist deleted."
+        deleted > 0 && kept > 0 -> uiText(
+            R.string.library_msg_deleted_and_kept,
+            uiPlural(R.plurals.library_msg_deleted, deleted),
+            uiPlural(R.plurals.library_msg_kept, kept),
+        )
+        deleted > 0 -> uiPlural(R.plurals.library_msg_deleted, deleted)
+        kept > 0 -> uiPlural(R.plurals.library_msg_playlist_deleted_kept, kept)
+        else -> uiText(R.string.library_msg_playlist_deleted)
     }
 }

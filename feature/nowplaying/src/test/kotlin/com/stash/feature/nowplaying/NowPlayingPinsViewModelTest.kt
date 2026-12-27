@@ -82,9 +82,10 @@ class NowPlayingPinsViewModelTest {
     }
 
     @Test fun `every title button has an editor name, and the actions' names are the editor's own`() {
-        TitleButton.entries.forEach { assertTrue(titleChoiceLabel(it).isNotBlank()) }
-        assertEquals("Sleep timer", titleChoiceLabel(TitleButton.SLEEP_TIMER))
-        assertEquals("Nothing", titleChoiceLabel(TitleButton.NONE))
+        val names = TitleButton.entries.map(::titleChoiceLabel)
+        assertEquals("each has its own", names.distinct(), names)
+        assertEquals(R.string.np_action_sleep_timer, titleChoiceLabel(TitleButton.SLEEP_TIMER))
+        assertEquals(R.string.np_action_none, titleChoiceLabel(TitleButton.NONE))
         assertEquals(editorLabel(NowPlayingAction.LYRICS), titleChoiceLabel(TitleButton.LYRICS))
     }
 

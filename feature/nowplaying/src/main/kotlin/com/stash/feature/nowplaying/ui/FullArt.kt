@@ -67,6 +67,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -82,6 +83,7 @@ import com.stash.core.ui.theme.LocalIsDarkTheme
 import com.stash.core.ui.theme.LocalStashColors
 import com.stash.core.ui.theme.StashDarkColorScheme
 import com.stash.core.ui.theme.StashExtendedColorsDark
+import com.stash.feature.nowplaying.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -615,6 +617,9 @@ internal fun FullArtLayer(
     val panSpeedPx = with(LocalDensity.current) { panDpPerS.dp.toPx() }
     val blur = with(LocalDensity.current) { BLEND_BLUR.toPx() }
     val topPage = state.shown.lastOrNull()?.page
+    val artLabel = stringResource(R.string.np_cd_art)
+    val nextPage = stringResource(R.string.np_cd_page_next)
+    val previousPage = stringResource(R.string.np_cd_page_previous)
 
     Box(
         modifier = modifier
@@ -656,11 +661,11 @@ internal fun FullArtLayer(
             modifier = Modifier
                 .fillMaxSize()
                 .semantics {
-                    contentDescription = topPage?.description ?: "Album art"
+                    contentDescription = topPage?.description ?: artLabel
                     if (pages.size > 1) {
                         customActions = listOf(
-                            CustomAccessibilityAction("Next page") { state.turn(1); true },
-                            CustomAccessibilityAction("Previous page") { state.turn(-1); true },
+                            CustomAccessibilityAction(nextPage) { state.turn(1); true },
+                            CustomAccessibilityAction(previousPage) { state.turn(-1); true },
                         )
                     }
                 }

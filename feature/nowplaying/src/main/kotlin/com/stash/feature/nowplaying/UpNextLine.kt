@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -53,7 +55,9 @@ internal fun UpNextLine(
         Box(modifier = modifier.fillMaxWidth().height(height))
         return
     }
-    val description = upNextDescription(peek, inRoom)
+    val resources = LocalContext.current.resources
+    val description = upNextDescription(resources, peek, inRoom)
+    val upNext = stringResource(R.string.np_up_next)
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -66,9 +70,9 @@ internal fun UpNextLine(
     ) {
         Text(
             text = buildAnnotatedString {
-                withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("Up next") }
+                withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(upNext) }
                 append(" · ")
-                append(upNextDetail(peek))
+                append(upNextDetail(resources, peek))
             },
             style = MaterialTheme.typography.labelMedium,
             color = npInk().copy(alpha = 0.6f),

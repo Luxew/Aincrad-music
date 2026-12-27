@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import androidx.core.content.FileProvider
+import com.stash.core.ui.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -74,7 +75,7 @@ object ShareImage {
      * Writes [bitmap] and opens the share sheet for it. [stem] names the file; [title] is the
      * sheet's title. Runs the encoding off the main thread. The caller still owns [bitmap].
      */
-    suspend fun share(context: Context, bitmap: Bitmap, stem: String, title: String = "Share") {
+    suspend fun share(context: Context, bitmap: Bitmap, stem: String, title: String = context.getString(R.string.ui_share)) {
         val file = withContext(Dispatchers.IO) { writePng(File(context.cacheDir, DIR), bitmap, stem) }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val send = Intent(Intent.ACTION_SEND).apply {

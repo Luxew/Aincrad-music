@@ -33,14 +33,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.stash.core.common.extensions.pluralize
+import com.stash.core.ui.R as UiR
 import com.stash.core.ui.components.TrackListItem
 import com.stash.core.ui.components.TrackRowFitScope
 import com.stash.core.ui.components.VerticalScrollbar
 import com.stash.core.ui.components.bottomChromePadding
 import com.stash.core.ui.selection.SelectionState
+import com.stash.feature.library.R
 
 /**
  * Library's "On this device" page: the songs found in the folders the user chose. Library's header
@@ -79,7 +83,11 @@ fun OnThisDeviceTab(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = if (folders.isEmpty()) "Songs from folders you choose" else pluralize(songs.size, "song"),
+                text = if (folders.isEmpty()) {
+                    stringResource(R.string.library_device_hint)
+                } else {
+                    pluralStringResource(R.plurals.library_song_count, songs.size, songs.size)
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
@@ -87,7 +95,7 @@ fun OnThisDeviceTab(
             TextButton(onClick = { showFolders = true }) {
                 Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Folders")
+                Text(stringResource(R.string.library_device_folders))
             }
         }
         if (scanning) {
@@ -95,7 +103,7 @@ fun OnThisDeviceTab(
         }
         status?.let {
             Text(
-                text = it,
+                text = it.resolve(LocalContext.current.resources),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
@@ -114,20 +122,20 @@ fun OnThisDeviceTab(
             ) {
                 if (query.isNotBlank()) {
                     Text(
-                        text = "No songs match \"$query\"",
+                        text = stringResource(R.string.library_device_no_match, query),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    TextButton(onClick = onClearSearch) { Text("Clear search") }
+                    TextButton(onClick = onClearSearch) { Text(stringResource(UiR.string.cd_search_clear)) }
                 } else {
                     Text(
-                        text = if (folders.isEmpty()) "Pick the folders to scan for music" else "No songs found in your folders",
+                        text = stringResource(if (folders.isEmpty()) R.string.library_device_pick else R.string.library_device_none),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(16.dp))
                     Button(onClick = { if (folders.isEmpty()) picker.launch(null) else showFolders = true }) {
-                        Text(if (folders.isEmpty()) "Choose folders" else "Manage folders")
+                        Text(stringResource(if (folders.isEmpty()) R.string.library_device_choose else R.string.library_device_manage))
                     }
                 }
             }

@@ -68,6 +68,7 @@ import com.stash.core.data.sync.SyncPhase
 import com.stash.core.model.PlaylistType
 import com.stash.core.model.SyncMode
 import com.stash.core.ui.components.bottomChromePadding
+import com.stash.core.ui.components.filterChipEdge
 import com.stash.core.ui.components.streaming.StreamingModeChip
 import com.stash.core.ui.components.streaming.StreamingModeSheet
 import com.stash.core.ui.theme.SpaceGrotesk
@@ -974,7 +975,7 @@ private fun AddAccountTile(missingSpotify: Boolean, onClick: () -> Unit, modifie
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(18.dp))
-            .border(1.dp, StashTheme.extendedColors.glassBorder, RoundedCornerShape(18.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -1355,11 +1356,13 @@ internal fun SyncModeChipRow(
             selected = mode == SyncMode.REFRESH,
             onClick = { onRequestRefresh() },
             label = { Text(stringResource(R.string.sync_mode_refresh)) },
+            border = filterChipEdge(selected = mode == SyncMode.REFRESH),
         )
         FilterChip(
             selected = mode == SyncMode.ACCUMULATE,
             onClick = { onChange(SyncMode.ACCUMULATE) },
             label = { Text(stringResource(R.string.sync_mode_accumulate)) },
+            border = filterChipEdge(selected = mode == SyncMode.ACCUMULATE),
         )
     }
     Text(

@@ -10,7 +10,11 @@ import com.stash.core.model.MusicSource
 import com.stash.core.model.PlaybackSource
 import com.stash.core.model.PlaylistType
 import com.stash.core.model.Track
+import com.stash.core.ui.util.UiText
+import com.stash.core.ui.util.uiPlural
+import com.stash.core.ui.util.uiText
 import com.stash.core.ui.util.withSearchFilter
+import com.stash.core.ui.util.writtenText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
@@ -28,7 +32,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class LikedSongsDetailUiState(
-    val title: String = "Liked Songs",
+    val title: UiText = uiText(R.string.library_liked_songs),
     val tracks: List<Track> = emptyList(),
     val isLoading: Boolean = true,
     val currentlyPlayingTrackId: Long? = null,
@@ -92,9 +96,9 @@ class LikedSongsDetailViewModel @Inject constructor(
         _showSearch,
     ) { tracks, playerState, query, showSearch ->
         val title = when (sourceFilter) {
-            MusicSource.SPOTIFY -> "Liked Songs \u2022 Spotify"
-            MusicSource.YOUTUBE -> "Liked Songs \u2022 YouTube"
-            else -> "Liked Songs"
+            MusicSource.SPOTIFY -> uiText(R.string.library_liked_songs_from, "Spotify")
+            MusicSource.YOUTUBE -> uiText(R.string.library_liked_songs_from, "YouTube")
+            else -> uiText(R.string.library_liked_songs)
         }
         LikedSongsDetailUiState(
             title = title,
@@ -165,7 +169,7 @@ class LikedSongsDetailViewModel @Inject constructor(
     /** Start radio on a song's menu: a song radio seeded from [track], as every other song menu starts. */
     fun startRadio(track: Track) {
         val starter = radioStarter ?: return
-        viewModelScope.launch { starter.fromSong(track)?.let { _userMessages.tryEmit(it) } }
+        viewModelScope.launch { starter.fromSong(track)?.let { _userMessages.tryEmit(writtenText(it)) } }
     }
 
     fun addToQueue(track: Track) {
@@ -227,7 +231,7 @@ class LikedSongsDetailViewModel @Inject constructor(
                     .onFailure { e -> if (e is CancellationException) throw e }
             }
             if (succeeded > 0) {
-                _userMessages.tryEmit("Queued $succeeded ${songs(succeeded)} for download.")
+                _userMessages.tryEmit(uiPlural(R.plurals.library_msg_queued_many, succeeded))
             }
         }
     }
@@ -245,7 +249,7 @@ class LikedSongsDetailViewModel @Inject constructor(
                     .onFailure { e -> if (e is CancellationException) throw e }
             }
             if (succeeded > 0) {
-                _userMessages.tryEmit("Removed downloads for $succeeded ${songs(succeeded)}.")
+                _userMessages.tryEmit(uiPlural(R.plurals.library_msg_downloads_removed, succeeded))
             }
         }
     }
@@ -280,20 +284,17 @@ class LikedSongsDetailViewModel @Inject constructor(
                     .onFailure { e -> if (e is CancellationException) throw e }
             }
             if (removed > 0) {
-                _userMessages.tryEmit("Removed $removed ${songs(removed)} from Liked Songs.")
+                _userMessages.tryEmit(uiPlural(R.plurals.library_msg_unliked, removed))
             }
         }
     }
 
-    /** "song" / "songs" for [count]-aware roll-up messages. */
-    private fun songs(count: Int): String = if (count == 1) "song" else "songs"
-
-    private val _userMessages = kotlinx.coroutines.flow.MutableSharedFlow<String>(
+    private val _userMessages = kotlinx.coroutines.flow.MutableSharedFlow<UiText>(
         extraBufferCapacity = 1,
         onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST,
     )
     /** Snackbar-targeted roll-up messages from the batch actions. */
-    val userMessages: kotlinx.coroutines.flow.SharedFlow<String> =
+    val userMessages: kotlinx.coroutines.flow.SharedFlow<UiText> =
         _userMessages.asSharedFlow()
 
     val userPlaylists = musicRepository.getPickablePlaylists()

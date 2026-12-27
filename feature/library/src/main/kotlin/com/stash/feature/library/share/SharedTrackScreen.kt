@@ -32,14 +32,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.stash.core.ui.R as UiR
 import com.stash.core.ui.components.bottomChromePadding
 import com.stash.core.ui.util.formatDuration
+import com.stash.feature.library.R
 
 /**
  * A song someone shared (a Stash song link), with a Library-style header: the cover full width fading into
@@ -57,8 +61,8 @@ fun SharedTrackScreen(onBack: () -> Unit, viewModel: SharedTrackViewModel = hilt
         }
         is SharedTrackUiState.Error -> {
             BareScreen(onBack) {
-                Text(s.message, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                if (s.retryable) { Spacer(Modifier.height(16.dp)); Button(onClick = viewModel::load) { Text("Retry") } }
+                Text(s.message.resolve(LocalContext.current.resources), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                if (s.retryable) { Spacer(Modifier.height(16.dp)); Button(onClick = viewModel::load) { Text(stringResource(R.string.link_import_retry)) } }
             }
             return
         }
@@ -74,7 +78,7 @@ fun SharedTrackScreen(onBack: () -> Unit, viewModel: SharedTrackViewModel = hilt
         SharedHeroCover(cover, onBack)
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
             Text(
-                text = t.addedBy?.let { "Shared by $it" } ?: "Shared song",
+                text = t.addedBy?.let { stringResource(R.string.library_shared_by, it) } ?: stringResource(R.string.library_shared_song),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -115,7 +119,7 @@ fun SharedTrackScreen(onBack: () -> Unit, viewModel: SharedTrackViewModel = hilt
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Play")
+                    Text(stringResource(UiR.string.cd_play))
                 }
                 OutlinedButton(
                     onClick = { viewModel.like() },
@@ -126,12 +130,12 @@ fun SharedTrackScreen(onBack: () -> Unit, viewModel: SharedTrackViewModel = hilt
                 ) {
                     Icon(if (liked) Icons.Default.Check else com.stash.core.ui.components.LikeIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(if (liked) "In your library" else "Add to library", maxLines = 1)
+                    Text(stringResource(if (liked) R.string.library_in_library else R.string.library_link_add), maxLines = 1)
                 }
             }
             message?.let {
                 Spacer(Modifier.height(10.dp))
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                Text(it.resolve(LocalContext.current.resources), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
             }
         }
     }
@@ -141,7 +145,7 @@ fun SharedTrackScreen(onBack: () -> Unit, viewModel: SharedTrackViewModel = hilt
 @Composable
 internal fun BareScreen(onBack: () -> Unit, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(UiR.string.cd_back)) }
         Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) { content() }
         }

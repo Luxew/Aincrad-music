@@ -31,6 +31,86 @@
     <string name="mode_cd_online">Online. Songs that aren\'t downloaded stream</string>
     <string name="mode_cd_offline">Offline. Only downloaded songs play</string>
     <string name="mode_cd_change">Change mode</string>
+    <!-- The title of the sheet with both tiles -->
+    <string name="mode_sheet_title">Online or offline</string>
+
+    <!-- Words more than one piece of this module uses -->
+    <string name="ui_cancel">Cancel</string>
+    <string name="ui_share">Share</string>
+
+    <!-- A song's menu (long press, or its three dots), the same on every screen. Its Download is cd_download. -->
+    <string name="song_menu_play_next">Play Next</string>
+    <string name="song_menu_add_queue">Add to Queue</string>
+    <string name="song_menu_start_radio">Start radio</string>
+    <string name="song_menu_remove_download">Remove download</string>
+    <string name="song_menu_view_album">View Album</string>
+    <string name="song_menu_delete">Delete</string>
+    <!-- In the menus of a song, an album and a playlist, while a Google Drive account is connected -->
+    <string name="save_to_cloud">Save to Google Drive</string>
+
+    <!-- The entry in a song's menu, and the title of the sheet it opens -->
+    <string name="save_to_playlist">Save to Playlist</string>
+    <string name="save_to_playlist_search">Search playlists</string>
+    <string name="save_to_playlist_new">Create New Playlist</string>
+    <!-- %1$s: what was typed in the search box -->
+    <string name="save_to_playlist_none">No playlists match \"%1$s\".</string>
+    <plurals name="save_to_playlist_tracks">
+        <item quantity="one">%1$d track</item>
+        <item quantity="other">%1$d tracks</item>
+    </plurals>
+    <!-- The dialog that names a new playlist -->
+    <string name="create_playlist_title">Create Playlist</string>
+    <string name="create_playlist_name">Playlist name</string>
+    <string name="create_playlist_confirm">Create</string>
+
+    <!-- The share sheet of a song: which link goes out. %1$s: the song's title -->
+    <string name="share_song_title">Share \"%1$s\"</string>
+    <string name="share_song_spotify">Spotify link</string>
+    <string name="share_song_youtube">YouTube Music link</string>
+    <string name="share_song_info">Song info only</string>
+
+    <!-- The sheet that asks where a like is saved. Each service's own name for its list of likes. -->
+    <string name="like_to_title">Save to…</string>
+    <string name="like_to_aincrad">Aincrad Music Liked Songs</string>
+    <string name="like_to_spotify">Spotify Liked Songs</string>
+    <string name="like_to_youtube">YouTube Music Liked Music</string>
+    <string name="like_to_already">✓ Already saved</string>
+    <string name="like_to_save">Save</string>
+
+    <!-- Selecting several songs: the bar on top, and what doesn't fit in the one below -->
+    <plurals name="selection_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="selection_all">Select all</string>
+    <string name="selection_more">More</string>
+
+    <!-- Asked before removing the downloads of several songs. %1$s: the space they take ("1.2 GB"), when it is known -->
+    <plurals name="remove_downloads_title">
+        <item quantity="one">Remove %1$d download?</item>
+        <item quantity="other">Remove %1$d downloads?</item>
+    </plurals>
+    <string name="remove_downloads_body">Their audio files will be deleted from this device. The songs stay in your playlists and can still stream, but won\'t play offline until you download them again.</string>
+    <string name="remove_downloads_body_size">Their audio files (%1$s) will be deleted from this device. The songs stay in your playlists and can still stream, but won\'t play offline until you download them again.</string>
+    <string name="remove_downloads_confirm">Remove</string>
+
+    <!-- A list's search box, while it is empty -->
+    <string name="filter_hint">Filter tracks...</string>
+    <!-- An artist or an album from Search that didn't load, when the screen has no title of its own for it -->
+    <string name="error_card_title">Something went wrong</string>
+    <string name="error_card_retry">Retry</string>
+    <!-- The badge of a SoundCloud song that only plays a fragment -->
+    <string name="preview_badge">Preview</string>
+    <string name="discovery_offline">No internet connection — discovery rows may be outdated</string>
+    <!-- Where a song comes from, next to its dot. The services keep their names. -->
+    <string name="source_local">Local</string>
+    <string name="source_cloud">Cloud</string>
+
+    <!-- How long an album or a playlist lasts: "1 hr 23 min", "2 hr", "42 min" -->
+    <string name="duration_hours_minutes">%1$d hr %2$d min</string>
+    <string name="duration_hours">%1$d hr</string>
+    <string name="duration_minutes">%1$d min</string>
+
     <!-- Link Start, the NerveGear intro over the app as it starts (docs/DESIGN.md). The button ends it at once. -->
     <string name="link_start_skip">Skip</string>
     <!-- TalkBack: what the intro on screen is -->
@@ -48,4 +128,32 @@
     <string name="remove_from_phone">Remove from phone</string>
     <!-- Replaces the one above after a first tap on an album or a playlist: the second tap deletes the copies. -->
     <string name="remove_from_phone_confirm">Tap again to remove its songs from your phone</string>
+
+    <!-- Only spoken: what TalkBack reads for buttons and covers. Shared by every module (UiR.string.cd_…); a text
+         that belongs to one screen goes in its own module. Each needs its Spanish (TalkBackTextTest). -->
+    <string name="cd_back">Back</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_search_clear">Clear search</string>
+    <string name="cd_play">Play</string>
+    <string name="cd_play_named">Play %1$s</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_next">Next</string>
+    <string name="cd_previous">Previous</string>
+    <string name="cd_more_options">More options</string>
+    <string name="cd_move_up">Move up</string>
+    <string name="cd_move_down">Move down</string>
+    <string name="cd_artwork">%1$s artwork</string>
+    <string name="cd_song_art">%1$s album art</string>
+    <string name="cd_now_playing">Now playing</string>
+    <string name="cd_now_playing_above">Now playing, above</string>
+    <string name="cd_now_playing_below">Now playing, below</string>
+    <string name="cd_now_playing_go">Scroll to it</string>
+    <string name="cd_download">Download</string>
+    <string name="cd_downloaded">Downloaded</string>
+    <string name="cd_mix_create">Create a mix</string>
+    <string name="cd_like">Like</string>
+    <string name="cd_unlike">Unlike</string>
+    <string name="cd_select">Select</string>
+    <string name="cd_selection_exit">Exit selection</string>
 </resources>

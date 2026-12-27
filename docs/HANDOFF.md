@@ -1,5 +1,236 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 27 de diciembre de 2026 · `chore/prerelease-0.1.7`: versión 0.1.7 para ver los bordes y el español (Claude Code)
+
+### Punto de partida
+
+- Los PR #86 a #90 están fusionados en `feat/foundation`, cada uno con su commit de fusión y su CI en verde. El último es el #90, en `19dee5b`, con el mismo árbol que probó la ejecución 111 (id `52113964975`): 12.740 pruebas, 0 fallos, 4 omitidas.
+- `main` sigue en `07b636d`, con la versión 0.1.6.
+- El propietario pidió preparar `v0.1.7-debug` el 27 de diciembre. No ha probado `v0.1.6-debug`, así que esta sirve para probarlo todo de una vez.
+
+### Cambios
+
+- `app/build.gradle.kts`: `versionName` 0.1.7 y `versionCode` 168.
+- `debug-prerelease.yml`: la etiqueta propuesta pasa a `v0.1.7-debug`.
+- AGENTS.md › Progreso y docs/ROADMAP.md.
+
+### Qué añade a `v0.1.6-debug`
+
+- Bordes visibles en los dos temas (PR #86).
+- Las descripciones de TalkBack en español (PR #87).
+- El reproductor (PR #88), la Biblioteca (PR #89) y las hojas comunes (PR #90) en español.
+- No cambia la base de datos, que sigue en la versión 89, ni los permisos ni las dependencias. No borra ningún archivo.
+
+### Qué probar en el móvil
+
+Con el teléfono en español:
+
+1. Bordes de botones, chips, campos de texto e interruptores apagados, en Black Swordsman y en Aincrad Original: si se ven bien y si pesan demasiado donde hay muchos juntos.
+2. El reproductor, la cola, el temporizador y las letras: que salgan en español y que ningún texto se corte.
+3. La Biblioteca: pestañas, filtros, orden, creador de mezclas e importaciones.
+4. El menú de una canción, guardar en playlist, compartir, quitar descargas y la barra de selección. En esta última es donde más fácil es que se corte algo.
+5. Con TalkBack: que los botones del reproductor y de la Biblioteca se lean en español.
+6. Lo que ya estaba en `v0.1.6-debug`: las listas de «Cierre de la fase 3» y «Cierre de la fase 4», más abajo.
+
+Es normal que siga en inglés buena parte de Ajustes, Inicio, Búsqueda, Sincronizar y Comunidad, y también los nombres de los géneros. No hace falta apuntarlo.
+
+### Pendiente
+
+- La CI de este PR, fusionarlo, el PR hacia `main` con su CI y publicar. Fusionar y publicar necesitan el sí del propietario.
+- La prueba del propietario. Se instala encima de cualquiera desde `v0.1.2-debug` (misma clave estable). Si viene de `v0.1.5-debug` o anterior, la base de datos se actualiza a la versión 89 al abrirla; nadie ha visto esa actualización en un teléfono.
+
+## 27 de diciembre de 2026 · `feat/hojas-comunes-espanol`: las hojas comunes, en español (Claude Code)
+
+### Punto de partida
+
+- Sale de `feat/biblioteca-espanol` (`7380bb76f`, [PR #89](https://github.com/Luxew/Aincrad-music/pull/89), sin fusionar), porque usa su `UiText` y su `SpanishTextTest`. Hasta que se fusionen el #87, el #88 y el #89, en ese orden, este PR enseña también sus commits.
+- Es lo que la entrada anterior dejó como lo más visible por traducir.
+
+### Qué fallaba
+
+Las hojas y los avisos de `core/ui` salían en inglés desde cualquier pantalla, también desde el reproductor y la Biblioteca, que ya están en español. Tenían 11 recursos sin traducir y los demás textos escritos en el código.
+
+### Cambios
+
+- 45 textos pasan a recursos, con el mismo inglés y su español. Están en el menú de una canción, guardar en playlist y crear una, compartir, quitar descargas, la barra de selección, el origen de una canción («Local», «En la nube»), «Guardar en Google Drive», la tarjeta de error, el aviso sin conexión, la insignia «Fragmento», el filtro de una lista y las duraciones («1 h 23 min»).
+- Tienen español los 11 recursos que no lo tenían: la hoja «En línea o sin conexión», los votos y lo que ve un invitado al pedir una canción. Los votos y las peticiones se irán con la fase 5, pero hasta entonces se ven.
+- `formatTotalDuration` es ahora `@Composable`. `removeDownloadsTitle`, `removeDownloadsBody` y `sourceIndicatorLabels` devuelven `UiText`. `SAVE_TO_CLOUD_LABEL` pasa a ser `R.string.save_to_cloud`.
+- En la hoja de compartir, cada fila recibe su icono. Antes lo elegía mirando si el texto empezaba por «Song», y en español habría salido el que no era.
+- Las palabras son las del reproductor y la Biblioteca: «Reproducir a continuación», «Añadir a la cola», «Quitar la descarga».
+
+### No se toca
+
+- «Post to Community», que está en la lista de la fase 5. No se borra nada.
+- Los nombres propios (FLAC, Spotify, YouTube, SoundCloud) y la secuencia de arranque («LINK START», «AINCRAD MUSIC»).
+
+### Comprobado
+
+- `SpanishTextTest` vigila ahora `core/ui`, y también los textos que una función lleva como valor por defecto (`title: String = "…"`).
+- Pruebas nuevas `TrackOptionsSheetTest` y `DurationFormatTest`, en inglés y en español. `RemoveDownloadsCopyTest` comprueba también el español.
+- En node se ejecutó la lógica de `SpanishTextTest` y la búsqueda de `TalkBackTextTest`, sin fallos. Otro script comprobó que cada identificador existe, que cada llamada pasa los datos que pide su texto y que ninguna clave choca con las de otro módulo.
+- En Windows no se compiló nada: lo hace la CI del PR.
+
+### Pendiente
+
+- Que la CI termine en verde, y verlo en un móvil: el español es más largo y puede cortarse en la barra de selección, en los botones y en las filas de las hojas.
+- `LikeDestinationSheet` está traducida, pero ahora mismo no la abre ninguna pantalla.
+- En toda la app quedan 782 recursos sin español, 189 de ellos del reproductor, que se van con la fase 5. El reparto por módulos está en docs/ROADMAP.md.
+
+## 27 de diciembre de 2026 · `feat/reproductor-espanol` y `feat/biblioteca-espanol`: el reproductor y la Biblioteca, en español (Claude Code)
+
+### Punto de partida
+
+- Son dos PR hacia `feat/foundation`: [#88](https://github.com/Luxew/Aincrad-music/pull/88), el reproductor (`6d40d2a35`), y [#89](https://github.com/Luxew/Aincrad-music/pull/89), la Biblioteca (`ab25db1de`). El #89 sale del #88, y el #88 de `feat/talkback-espanol` ([PR #87](https://github.com/Luxew/Aincrad-music/pull/87), sin fusionar). Se fusionan en ese orden: #87, #88 y #89.
+- Esta entrada y los cambios de AGENTS.md y ROADMAP.md van en el #89 y cuentan los dos.
+
+### Qué fallaba
+
+Con el teléfono en español, casi todo lo que se ve en el reproductor y en la Biblioteca salía en inglés: 384 recursos no tenían español y unos 236 textos estaban escritos en el código.
+
+### Cambios
+
+- **Reproductor:** 169 recursos que ya existían tienen español y 160 textos salen del código (`np_…`), con los nombres de los botones, que también se ven en su editor.
+- **Biblioteca:** 26 recursos traducidos y 303 textos nuevos (`library_…`): pestañas, menús, diálogos, páginas de álbum, artista, playlist y Me gusta, «En este dispositivo», los enlaces y el creador de mezclas.
+- **`UiText` (`core/ui`):** el `ViewModel` manda qué decir y con qué datos, y la pantalla lo escribe con `resolve(resources)`. No puede escribirlo el `ViewModel`: por debajo de Android 13 el contexto de la aplicación conserva el idioma del teléfono y no el elegido para la app. Se crea con `uiText`, `uiPlural` o `writtenText` (un texto que llega ya escrito).
+- Los plurales en español llevan `one`, `many` y `other`.
+- El inglés no cambia, salvo dos fallos de la Biblioteca: el aviso al borrar varias canciones repetía la frase, y algunos textos usaban el plural con un solo elemento («1 artists with 1 track»).
+
+### No se toca
+
+- Lo de la lista de la fase 5: 189 recursos del reproductor (Escuchar juntos, salas, sesiones, «Seguir aquí» y el mando a distancia), Made for you, las mezclas compartidas y Stash Bot. No se borra nada.
+- «Bit-perfect», «Hi-Res» y los créditos que piden los servicios palabra por palabra («Lyrics by …», «Data provided by Discogs»).
+
+### Comprobado
+
+- Prueba nueva `SpanishTextTest` (`app`) sobre los dos módulos: falla si a una clave le falta el español, si los marcadores no coinciden, si a un plural le falta una forma o si alguien escribe un texto visible en el código. Lo que se deja en inglés está en sus listas de excepciones.
+- Pruebas nuevas `UiTextTest` y `PlayerTextTest`. Las de los `ViewModel` de la Biblioteca comparan ahora el `UiText`.
+- La lógica de `SpanishTextTest` se ejecutó en node, y un script comprobó que todos los identificadores existen y que cada llamada de la Biblioteca pasa los datos que pide su texto.
+- El #88 pasó la CI (ejecución 108). En Windows no se compiló nada.
+
+### Pendiente
+
+- Que la CI del #89 termine en verde, y verlo en un móvil: el español es más largo y puede cortarse en botones y chips.
+- **En estas mismas pantallas aún sale inglés de otros módulos.** Lo que más se nota son las hojas comunes de `core/ui`: opciones de una canción, guardar en playlist, compartir, quitar descargas y la barra de selección. También la duración total («hr»), «Save to cloud», los avisos de la radio y algunos errores al importar.
+- La caja «Escríbelo» del creador de mezclas solo entiende inglés, y los nombres de los géneros siguen en inglés.
+- En toda la app quedan 793 recursos sin español. El reparto está en docs/ROADMAP.md.
+
+## 26 de diciembre de 2026 · `feat/talkback-espanol`: lo que lee TalkBack, en español (Claude Code)
+
+### Punto de partida
+
+- Sale de `feat/bordes-visibles` (`3286d0ad2`, [PR #86](https://github.com/Luxew/Aincrad-music/pull/86), sin fusionar), para que los documentos no choquen. Hasta que se fusione el #86, este PR enseña también sus dos commits.
+- El propietario pidió empezar por aquí mientras corre la CI de ese PR. No se borra nada.
+
+### Qué fallaba
+
+Las descripciones de Biblioteca, el reproductor, Búsqueda y las piezas comunes estaban escritas en inglés dentro del código. Con el teléfono en español, TalkBack decía «Back», «More options» o «Move up». Otras ya eran recursos, pero sin traducción.
+
+### Cambios
+
+- 101 textos pasan del código a recursos, en inglés (sin cambiar una palabra) y en español:
+  - 25 comunes en `core/ui` (`cd_…`): volver, cerrar, buscar, reproducir, más opciones, subir, bajar, portada…
+  - 18 de Biblioteca (`library_cd_…`), 51 del reproductor (`np_cd_…`) y 7 de Búsqueda (`search_cd_…`).
+- Biblioteca y el reproductor estrenan `values-es`, que vale para todas las variantes de español. De momento solo lleva lo que lee TalkBack.
+- 33 textos que ya eran recursos tienen ahora español: 8 de Inicio, 9 de Extensiones en Ajustes, 10 del reproductor, 3 de `core/ui`, 2 de Búsqueda y 1 de Biblioteca. Los de Extensiones y algunos del reproductor también se ven en pantalla.
+- El temporizador de sueño y la línea «A continuación» montan su frase con recursos y plurales («1 hora 5 minutos»). `sleepTimerSpoken` y `upNextDescription` reciben `Resources`.
+- Corregido el botón Aleatorio de las mezclas de Tu registro: en español se leía «['Reproducir … en aleatorio']», con corchetes y comillas.
+
+### No se toca
+
+- Lo que está en la lista de la fase 5: Made for you, mezclas compartidas, Escuchar juntos, «Seguir aquí» y el mando a distancia, además de «Ask Stash Bot», «Stash Bot» y «React».
+- Los nombres que también se ven en pantalla, como los de los botones del reproductor en su editor. Van con la traducción de los textos visibles.
+
+### Comprobado
+
+- Prueba nueva `TalkBackTextTest` (`app`): falla si alguien vuelve a escribir en el código un texto para TalkBack, o si a uno de los 101 le falta el español o un marcador. Su lógica se ejecutó en node sobre los 1.756 archivos: no queda ninguno fuera de las excepciones, y en el reproductor de antes habría encontrado 29.
+- Prueba nueva `PlayerSpokenTextTest` (Robolectric): las frases del temporizador y de «A continuación», en inglés y en español. Sustituye a los dos casos que tenían `SleepTimerReadoutTest` y `UpNextPeekTest`.
+- Un script comparó los 2.527 textos en español con el inglés: ningún marcador distinto y ninguna clave suelta.
+- En Windows no se compiló nada: lo hace la CI del PR.
+
+### Pendiente
+
+- Oírlo con TalkBack en un móvil.
+- **Los textos visibles también están en inglés en buena parte.** Al mirar esto se contaron 988 recursos sin español (reproductor 358, Ajustes 318, Comunidad 147, Inicio 78 y el resto en otros módulos), y unos 270 textos más escritos en el código, sobre todo en Biblioteca y el reproductor. Parte de ellos se irá con la fase 5. Es una tarea aparte.
+- Texto grande y modo horizontal.
+
+## 26 de diciembre de 2026 · `feat/bordes-visibles`: bordes de los controles en los dos temas (Claude Code)
+
+### Punto de partida
+
+- El [PR #85](https://github.com/Luxew/Aincrad-music/pull/85), con la lista de borrado, se fusionó en `feat/foundation` con «Create a merge commit»: `f51a2bf`. Esta rama sale de ahí.
+- El propietario todavía no ha probado `v0.1.6-debug`. Decidió avanzar mientras tanto con el pulido y la accesibilidad, en PR pequeños que no borran nada.
+- Con el PR #86 ya abierto para los temas oscuros, pidió reforzar también los bordes de Aincrad Original. Va en el mismo PR.
+- También decidió que el botón «Ask Stash Bot» espera a la fase 5. Queda anotado en BORRADO_FASE_5.md, ROADMAP.md y AGENTS.md.
+
+### Qué fallaba
+
+WCAG 1.4.11 pide 3:1 para el borde que dice dónde está un control. Sobre el panel de cada tema (`#19232E` y blanco):
+
+| Control | Black Swordsman, antes | Ahora | Aincrad Original, antes | Ahora |
+|---|---|---|---|---|
+| Botón con borde y chip sin elegir | 1,6:1 | 4,1:1 | 1,6:1 | 4,2:1 |
+| Campo de texto e interruptor de Material apagado | 1,2:1 | 4,1:1 | 1,3:1 | 4,2:1 |
+| Interruptor de la app apagado (`StashSwitch`) | 3,3:1 | 4,1:1 | 2,5:1 | 4,2:1 |
+| Confirmar de un diálogo (azul) | 3,0:1 | 4,9:1 | 5,3:1 | igual |
+| Cancelar de un diálogo (magenta) | 2,6:1 | 4,0:1 | 6,1:1 | igual |
+
+Material 1.4.0 dibuja los botones con borde y los chips con `outlineVariant`, y los campos y los interruptores con `outline`. Se leyó en su código, en el commit de esa versión. Los dos colores eran los bordes de cristal de Stash: blanco al 14 % y al 6 % en el oscuro, y el color del texto al 25 % y al 17 % en el claro.
+
+### Cambios
+
+- `StashControlEdge` (`#75838F`) es el `outline` y el `outlineVariant` de Black Swordsman y del negro puro. Da 3,1:1 o más sobre todos sus fondos.
+- `StashControlEdgeLight` (`#727E86`, el gris que ya usan los metadatos) hace lo mismo en Aincrad Original, también con 3,1:1 o más en todos. DESIGN.md recoge los dos colores; su `#CDD5DB` sigue en ventanas, tarjetas y divisores.
+- `StashSwitch` toma ese borde en lugar del 55 % del gris secundario.
+- El botón «Saltar» de Link Start, que siempre es claro, lleva el borde del tema claro.
+- `NerveGearPalette.ConfirmEdge` (`#5B96B3`) y `CancelEdge` (`#C95C83`): el borde de los dos botones de los diálogos, solo en los temas oscuros. En el claro el relleno ya destaca (5,3:1 y 6,1:1).
+- Los separadores y el borde del menú tomaban `outlineVariant`. Ahora piden `glassBorderBright`, que es el color que ya tenían, para no volverse líneas fuertes.
+- Pasan al color del control los botones y campos que pintaban su propio borde: buscar en Ajustes y en la Biblioteca, la hoja de «mejor versión», Aleatorio en los destacados, el botón secundario de la hoja de actualización, los de la tarjeta de apoyo y los de conectar Spotify y YouTube Music. Las tarjetas se quedan con su borde fino.
+- `filterChipEdge`: el chip elegido lleva un borde en el color de acento. Material no le pone ninguno, y su relleno puede quedarse en 1,6:1 con algunas portadas, menos que el nuevo borde de los demás.
+- TalkBack: la X que borra la búsqueda en «Gestionar playlists» no tenía nombre. Ahora dice «Borrar la búsqueda», con un texto que ya existía.
+
+En los dos temas cambian además el borde de «Descartar todo» en «Canciones sin coincidencia», rojo entero en vez de al 50 %, y un separador del ecualizador que antes no se veía.
+
+### Comprobado
+
+- Los contrastes salen de un script de node con la fórmula de WCAG.
+- Pruebas nuevas: `NerveGearDialogEdgeTest` (3) y una en `ColorSchemeTest`, que mide los dos bordes en todos los fondos de los tres esquemas (claro, oscuro y negro puro) con seis portadas.
+- En Windows no se compiló nada: lo hace la CI del PR.
+- Búsqueda de botones sin nombre para TalkBack en los 1.770 archivos de Kotlin: solo faltaba el de arriba.
+
+### Pendiente
+
+- Verlo en un móvil: si los bordes nuevos pesan demasiado en pantallas con muchos chips o botones.
+- TalkBack: unas cien descripciones están escritas en inglés en el código («Back», «More options», «Play»). Con el teléfono en español se leen en inglés. Va en un PR aparte (`feat/talkback-espanol`).
+- Texto grande y modo horizontal.
+
+## 26 de diciembre de 2026 · `docs/borrado-fase-5`: lista de borrado de la fase 5 (Claude Code)
+
+### Punto de partida
+
+- El propietario pidió preparar la lista de lo que borraría la fase 5, sin borrar nada. Se hizo sobre `feat/foundation` en `4e15cb8`.
+
+### Cambios
+
+- Nuevo [BORRADO_FASE_5.md](BORRADO_FASE_5.md): qué se borra, qué lo sustituye, qué se queda, cinco decisiones del propietario, el orden en cortes y cómo se comprueba.
+- AUDITORIA_SMART_MIX.md, ROADMAP.md y AGENTS.md apuntan a la lista. No cambia ningún archivo de código.
+
+### Hallazgos
+
+- Parte de `weblibrary/` y `weblink/`, marcados para borrar, hace funcionar las importaciones por enlace, por archivo y de Spotify.
+- `TagEnrichmentWorker` y `TrackInfoEnrichmentWorker` se siguen programando cada día y terminan sin hacer nada.
+- El Mix Builder todavía enseña «Ask Stash Bot», que abre «Made for you», un servicio de Stash apagado.
+- Los textos de Ajustes de «Aincrad (anterior)» todavía dicen que encuentra artistas con Last.fm. Ya no puede.
+- `web/` es el sitio de Stash (119 archivos). La auditoría no lo recogía.
+
+### Comprobado
+
+- Solo lectura del código: búsquedas de usos, entradas de navegación, manifest, ajustes de compilación, tablas y pruebas. Las cifras de líneas y archivos salen de contar los archivos de cada bloque.
+- Sin compilar ni ejecutar pruebas. El PR solo toca documentos, así que la CI no se ejecuta.
+
+### Pendiente
+
+- Que el propietario pruebe `v0.1.6-debug`, tome las cinco decisiones y apruebe la lista. Hasta entonces no se borra nada.
+
 ## 26 de diciembre de 2026 · `chore/prerelease-0.1.6`: versión 0.1.6 para probar las fases 3 y 4 (Claude Code)
 
 ### Punto de partida
@@ -15,7 +246,8 @@
 
 ### Publicación
 
-- Tras fusionar este PR y llevar `feat/foundation` a `main`, «Debug pre-release» se lanza con el APK de la CI de ese último PR, que construye el mismo árbol que `main`.
+- Hecha el 26 de diciembre. PR #82 (ejecución 103 en verde) y PR #83 hacia `main` (`07b636d`, ejecución 104 en verde). Los datos del APK están en AGENTS.md › Progreso.
+- «Debug pre-release» se lanzó dos veces a mano desde el navegador. La primera no llegó a crear ninguna ejecución ni etiqueta; la segunda es la ejecución 8.
 
 ### Pendiente
 
@@ -54,7 +286,7 @@
 
 ### Qué probar en el móvil
 
-Hace falta un APK nuevo. Las mezclas salen del historial: con pocas escuchas puede faltar alguna.
+Con `v0.1.6-debug` o posterior. Las mezclas salen del historial: con pocas escuchas puede faltar alguna.
 
 1. Explore enseña Weekly Mix, Discover Mix, My Taste y hasta tres mezclas de género. Cada una suena.
 2. Al abrir una mezcla, cada canción dice por qué está, y debajo sale «Descubrimiento» si algo se quedó fuera.
@@ -207,7 +439,7 @@ Hace falta un APK nuevo. Las mezclas salen del historial: con pocas escuchas pue
 
 ### Qué probar en el móvil
 
-Hace falta un APK nuevo. La primera pasada empieza al abrir la app con wifi y batería, y dura hasta ocho minutos. Después hay una al día: una biblioteca grande tarda varias en completarse.
+Con `v0.1.6-debug` o posterior. La primera pasada empieza al abrir la app con wifi y batería, y dura hasta ocho minutos. Después hay una al día: una biblioteca grande tarda varias en completarse.
 
 1. Tras la primera pasada, Tu escucha › Top géneros se va llenando y dice «Géneros de MusicBrainz».
 2. Ajustes › Salud de la biblioteca: si hay canciones dudosas, sale «Canciones por confirmar». Elegir una opción la quita de la lista y no vuelve.

@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.stash.core.ui.R
 import com.stash.core.ui.ambient.rememberReducedMotion
+import com.stash.core.ui.theme.StashControlEdgeLight
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
@@ -131,7 +132,7 @@ fun LinkStart(
         OutlinedButton(
             onClick = end,
             shape = RoundedCornerShape(8.dp),
-            border = BorderStroke(1.dp, NerveGearPalette.OriginalBorder),
+            border = BorderStroke(1.dp, StashControlEdgeLight),
             colors = ButtonDefaults.outlinedButtonColors(
                 containerColor = NerveGearPalette.OriginalPanel.copy(alpha = 0.92f),
                 contentColor = NerveGearPalette.OriginalText,

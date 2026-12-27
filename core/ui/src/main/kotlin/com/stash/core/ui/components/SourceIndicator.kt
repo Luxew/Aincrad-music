@@ -13,13 +13,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.stash.core.model.MusicSource
+import com.stash.core.ui.R
 import com.stash.core.ui.theme.LocalIsDarkTheme
 import com.stash.core.ui.theme.StashTheme
+import com.stash.core.ui.util.UiText
+import com.stash.core.ui.util.uiText
+import com.stash.core.ui.util.writtenText
 
 /**
  * Displays a colored dot for the track's source, optionally with a text label.
@@ -39,12 +45,15 @@ fun SourceIndicator(
     showLabel: Boolean = false,
 ) {
     val extendedColors = StashTheme.extendedColors
+    val resources = LocalContext.current.resources
     Row(
         // Dots alone say nothing to TalkBack: give them the names the labels would have read.
         modifier = if (showLabel) {
             modifier
         } else {
-            modifier.semantics { contentDescription = sourceIndicatorLabels(source).joinToString(", ") }
+            modifier.semantics {
+                contentDescription = sourceIndicatorLabels(source).joinToString(", ") { it.resolve(resources) }
+            }
         },
         horizontalArrangement = Arrangement.spacedBy(SourceIndicatorSpacing),
         verticalAlignment = Alignment.CenterVertically,
@@ -85,7 +94,7 @@ fun SourceIndicator(
             Box(Modifier.size(size).clip(CircleShape).background(if (LocalIsDarkTheme.current) LocalDotDark else LocalDotLight))
             if (showLabel) {
                 Text(
-                    text = "Local",
+                    text = stringResource(R.string.source_local),
                     style = MaterialTheme.typography.labelSmall,
                     color = extendedColors.textTertiary,
                 )
@@ -96,7 +105,7 @@ fun SourceIndicator(
             Box(Modifier.size(size).clip(CircleShape).background(extendedColors.cyan))
             if (showLabel) {
                 Text(
-                    text = "Cloud",
+                    text = stringResource(R.string.source_cloud),
                     style = MaterialTheme.typography.labelSmall,
                     color = extendedColors.textTertiary,
                 )
@@ -119,11 +128,11 @@ internal val SourceIndicatorSpacing = 3.dp
  * the composable so a row that measures the labels (see [TrackListItem]) uses
  * the same strings that are drawn.
  */
-internal fun sourceIndicatorLabels(source: MusicSource): List<String> = when (source) {
-    MusicSource.SPOTIFY -> listOf("Spotify")
-    MusicSource.YOUTUBE -> listOf("YouTube")
-    MusicSource.BOTH -> listOf("Spotify", "YouTube")
-    MusicSource.LOCAL -> listOf("Local")
-    MusicSource.CLOUD -> listOf("Cloud")
-    MusicSource.SOUNDCLOUD -> listOf("SoundCloud")
+internal fun sourceIndicatorLabels(source: MusicSource): List<UiText> = when (source) {
+    MusicSource.SPOTIFY -> listOf(writtenText("Spotify"))
+    MusicSource.YOUTUBE -> listOf(writtenText("YouTube"))
+    MusicSource.BOTH -> listOf(writtenText("Spotify"), writtenText("YouTube"))
+    MusicSource.LOCAL -> listOf(uiText(R.string.source_local))
+    MusicSource.CLOUD -> listOf(uiText(R.string.source_cloud))
+    MusicSource.SOUNDCLOUD -> listOf(writtenText("SoundCloud"))
 }

@@ -11,6 +11,10 @@ import com.stash.core.data.db.entity.ScanFolderEntity
 import com.stash.core.media.PlayerRepository
 import com.stash.core.model.PlaybackSource
 import com.stash.core.model.Track
+import com.stash.core.ui.util.UiText
+import com.stash.core.ui.util.uiPlural
+import com.stash.core.ui.util.uiText
+import com.stash.feature.library.R
 import com.stash.feature.library.SortOrder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -65,8 +69,8 @@ class AllSongsViewModel @Inject constructor(
     private val _scanning = MutableStateFlow(false)
     val scanning: StateFlow<Boolean> = _scanning.asStateFlow()
 
-    private val _status = MutableStateFlow<String?>(null)
-    val status: StateFlow<String?> = _status.asStateFlow()
+    private val _status = MutableStateFlow<UiText?>(null)
+    val status: StateFlow<UiText?> = _status.asStateFlow()
 
     private val scanMutex = Mutex()
 
@@ -88,7 +92,7 @@ class AllSongsViewModel @Inject constructor(
     }
 
     /** A line for the status text (the screen's own messages, like a capped Share). */
-    fun say(message: String) {
+    fun say(message: UiText) {
         _status.value = message
     }
 
@@ -99,13 +103,13 @@ class AllSongsViewModel @Inject constructor(
     fun addFolder(uri: Uri) {
         viewModelScope.launch {
             if (!takeGrant(uri)) {
-                _status.value = "Couldn't get access to that folder"
+                _status.value = uiText(R.string.library_device_no_access)
                 return@launch
             }
             // Picked again (typically after access was lost: the SD card was out, or Android dropped
             // the grant). The grant just taken is fresh, so scan it now instead of refusing it.
             if (dao.getFolderByTreeUri(uri.toString()) != null) {
-                _status.value = "Already added. Scanning it again."
+                _status.value = uiText(R.string.library_device_scan_again)
                 scanAll()
                 return@launch
             }
@@ -123,7 +127,7 @@ class AllSongsViewModel @Inject constructor(
                 ),
             )
             if (id == -1L) {
-                _status.value = "That folder is already added"
+                _status.value = uiText(R.string.library_device_already)
                 return@launch
             }
             scanAll()
@@ -204,14 +208,14 @@ class AllSongsViewModel @Inject constructor(
         if (tracks.isEmpty()) return
         viewModelScope.launch {
             val queued = tracks.asReversed().count { player.addNext(it) }
-            if (queued > 0) _status.value = "Playing $queued next"
+            if (queued > 0) _status.value = uiText(R.string.library_device_playing_next, queued)
         }
     }
 
     fun addToQueue(tracks: List<Track>) {
         if (tracks.isEmpty()) return
         viewModelScope.launch {
-            if (player.addToQueue(tracks)) _status.value = "Added ${tracks.size} to the queue"
+            if (player.addToQueue(tracks)) _status.value = uiText(R.string.library_device_queued, tracks.size)
         }
     }
 
@@ -224,7 +228,7 @@ class AllSongsViewModel @Inject constructor(
     fun deleteSongs(tracks: List<Track>) {
         if (tracks.isEmpty()) return
         viewModelScope.launch {
-            _status.value = "Deleting ${tracks.size}..."
+            _status.value = uiText(R.string.library_device_deleting, tracks.size)
             val gone = ArrayList<Track>()
             var failed = 0
             scanMutex.withLock {
@@ -245,9 +249,9 @@ class AllSongsViewModel @Inject constructor(
             }
             player.evictFromQueue(gone.mapTo(HashSet()) { it.id })
             _status.value = if (failed > 0) {
-                "Deleted ${gone.size}. Couldn't delete $failed (add the folder again to allow deleting)."
+                uiText(R.string.library_device_deleted_some, gone.size, failed)
             } else {
-                "Deleted ${gone.size}"
+                uiText(R.string.library_device_deleted, gone.size)
             }
             scanMutex.withLock { scanner.sweepArt() }
         }
@@ -283,9 +287,9 @@ class AllSongsViewModel @Inject constructor(
             _scanning.value = false
         }
         _status.value = when {
-            failed > 0 -> "$failed folder(s) couldn't be read (moved, or access lost?). Add it again to restore access."
-            incomplete > 0 -> "Some subfolders couldn't be read; their songs were kept."
-            added + updated + removed > 0 -> "Added $added, updated $updated, removed $removed"
+            failed > 0 -> uiPlural(R.plurals.library_device_folders_failed, failed)
+            incomplete > 0 -> uiText(R.string.library_device_partial)
+            added + updated + removed > 0 -> uiText(R.string.library_device_scanned, added, updated, removed)
             else -> null
         }
     }

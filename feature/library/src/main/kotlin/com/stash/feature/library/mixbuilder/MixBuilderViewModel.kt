@@ -1,6 +1,7 @@
 package com.stash.feature.library.mixbuilder
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -18,6 +19,7 @@ import com.stash.core.data.prefs.DownloadNetworkPreference
 import com.stash.core.data.repository.MusicRepository
 import com.stash.core.data.sync.workers.StashDiscoveryWorker
 import com.stash.core.data.sync.workers.StashMixRefreshWorker
+import com.stash.feature.library.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
@@ -35,7 +37,11 @@ import javax.inject.Inject
 data class GenreTile(val tag: String, val songs: Int, val covers: List<String>)
 
 /** Where the songs offered under "Sounds like these songs" come from. */
-enum class SeedTab(val label: String) { MostPlayed("Most played"), Recent("Recent"), Liked("Liked") }
+enum class SeedTab(@StringRes val label: Int) {
+    MostPlayed(R.string.library_mix_tab_played),
+    Recent(R.string.library_mix_tab_recent),
+    Liked(R.string.library_tab_liked),
+}
 
 /** One of the listener's songs offered as a "sounds like" pick. */
 data class SeedSong(val artist: String, val title: String, val cover: String?) {
@@ -48,8 +54,13 @@ enum class FitMode { Plain, Both, Turns }
 /** What the library has for the recipe so far: counted on the phone as the recipe changes. */
 data class LibraryFit(val count: Int, val covers: List<String>, val mode: FitMode = FitMode.Plain)
 
-/** The four questions, in the order they are asked. */
-enum class MixStep(val label: String) { Genre("Genre"), Feel("Feel"), When("When"), Songs("Songs") }
+/** The four questions, in the order they are asked. [label] is the question's short name, for the button that goes to it. */
+enum class MixStep(@StringRes val label: Int) {
+    Genre(R.string.library_sort_genre),
+    Feel(R.string.library_mix_step_feel),
+    When(R.string.library_mix_step_when),
+    Songs(R.string.library_tab_songs),
+}
 
 data class MixBuilderUiState(
     val form: MixRecipeForm = MixRecipeForm(),

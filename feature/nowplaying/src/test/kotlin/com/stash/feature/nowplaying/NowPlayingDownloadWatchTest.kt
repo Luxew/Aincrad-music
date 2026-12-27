@@ -7,8 +7,11 @@ import com.stash.core.data.repository.MusicRepository
 import com.stash.core.data.social.LikeCoordinator
 import com.stash.core.media.PlayerRepository
 import com.stash.core.model.DownloadStatus
+import com.stash.core.model.DownloadWaitReason
 import com.stash.core.model.PlayerState
 import com.stash.core.model.Track
+import com.stash.core.ui.util.UiText
+import com.stash.core.ui.util.uiText
 import com.stash.data.lyrics.LyricsRepository
 import io.mockk.coEvery
 import io.mockk.every
@@ -51,9 +54,9 @@ class DownloadWatchTest {
     }
 
     @Test fun `only a download that stopped without its file says so`() {
-        assertEquals("Couldn't download 'Song'.", downloadWatchMessage(DownloadWatch.FAILED, "Song"))
-        assertEquals("Waiting for a lossless copy of 'Song'.", downloadWatchMessage(DownloadWatch.WAITING_FOR_LOSSLESS, "Song"))
-        assertEquals("Download of 'Song' cancelled.", downloadWatchMessage(DownloadWatch.CANCELLED, "Song"))
+        assertEquals(uiText(R.string.np_msg_download_failed, "Song"), downloadWatchMessage(DownloadWatch.FAILED, "Song"))
+        assertEquals(uiText(R.string.np_msg_download_waits_lossless, "Song"), downloadWatchMessage(DownloadWatch.WAITING_FOR_LOSSLESS, "Song"))
+        assertEquals(uiText(R.string.np_msg_download_cancelled, "Song"), downloadWatchMessage(DownloadWatch.CANCELLED, "Song"))
         assertNull(downloadWatchMessage(DownloadWatch.DONE, "Song"))
         assertNull(downloadWatchMessage(DownloadWatch.GONE, "Song"))
         assertNull(downloadWatchMessage(DownloadWatch.RUNNING, "Song"))
@@ -61,10 +64,11 @@ class DownloadWatchTest {
 
     @Test fun `a waiting download says why, from its row's reason`() {
         val waiting = DownloadWatch.WAITING_FOR_LOSSLESS
-        assertEquals("'Song' isn't available as AAC yet.", downloadWatchMessage(waiting, "Song", com.stash.core.model.DownloadWaitReason.AAC))
-        assertEquals("'Song' is waiting for the daily reset.", downloadWatchMessage(waiting, "Song", com.stash.core.model.DownloadWaitReason.RESET))
-        assertEquals("Tidal is busy. Trying 'Song' again shortly.", downloadWatchMessage(waiting, "Song", com.stash.core.model.DownloadWaitReason.TIDAL_BUSY))
-        assertEquals("Waiting for a lossless copy of 'Song'.", downloadWatchMessage(waiting, "Song", null))
+        assertEquals(uiText(R.string.np_msg_download_waits_aac, "Song"), downloadWatchMessage(waiting, "Song", DownloadWaitReason.AAC))
+        assertEquals(uiText(R.string.np_msg_download_waits_reset, "Song"), downloadWatchMessage(waiting, "Song", DownloadWaitReason.RESET))
+        assertEquals(uiText(R.string.np_msg_download_waits_tidal, "Song"), downloadWatchMessage(waiting, "Song", DownloadWaitReason.TIDAL_BUSY))
+        assertEquals(uiText(R.string.np_msg_download_waits_fallback, "Song"), downloadWatchMessage(waiting, "Song", DownloadWaitReason.FALLBACK))
+        assertEquals(uiText(R.string.np_msg_download_waits_lossless, "Song"), downloadWatchMessage(waiting, "Song", null))
     }
 }
 
@@ -114,8 +118,8 @@ class NowPlayingDownloadRingTest {
     )
 
     /** Starts a download of the playing song and returns the messages shown from then on. */
-    private fun TestScope.startDownload(vm: NowPlayingViewModel): List<String> {
-        val messages = mutableListOf<String>()
+    private fun TestScope.startDownload(vm: NowPlayingViewModel): List<UiText> {
+        val messages = mutableListOf<UiText>()
         backgroundScope.launch { vm.userMessages.toList(messages) }
         backgroundScope.launch { vm.isDownloadingCurrent.collect {} }
         runCurrent()
@@ -137,7 +141,7 @@ class NowPlayingDownloadRingTest {
         runCurrent()
 
         assertFalse(vm.isDownloadingCurrent.value)
-        assertEquals("Couldn't download 'Song'.", messages.last())
+        assertEquals(uiText(R.string.np_msg_download_failed, "Song"), messages.last())
     }
 
     @Test fun `a download held for a lossless copy stops the ring and says so`() = runTest(dispatcher) {
@@ -148,7 +152,7 @@ class NowPlayingDownloadRingTest {
         runCurrent()
 
         assertFalse(vm.isDownloadingCurrent.value)
-        assertEquals("Waiting for a lossless copy of 'Song'.", messages.last())
+        assertEquals(uiText(R.string.np_msg_download_waits_lossless, "Song"), messages.last())
     }
 
     @Test fun `a finished download stops the ring without a failure message`() = runTest(dispatcher) {
@@ -159,6 +163,6 @@ class NowPlayingDownloadRingTest {
         runCurrent()
 
         assertFalse(vm.isDownloadingCurrent.value)
-        assertEquals(listOf("Downloading…"), messages)
+        assertEquals(listOf(uiText(R.string.np_msg_downloading)), messages)
     }
 }

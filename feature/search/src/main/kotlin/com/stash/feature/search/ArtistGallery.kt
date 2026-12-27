@@ -41,11 +41,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
+import com.stash.core.ui.R as UiR
 
 /**
  * The artist's photo gallery in About: a row of tall photos. Tapping one opens [GalleryViewer]
@@ -60,7 +62,7 @@ internal fun ArtistPhotosRow(photos: List<String>, artistName: String, onOpen: (
         itemsIndexed(photos, key = { _, url -> url }) { i, url ->
             AsyncImage(
                 model = url,
-                contentDescription = "$artistName, photo ${i + 1} of ${photos.size}",
+                contentDescription = stringResource(R.string.search_cd_photo, artistName, i + 1, photos.size),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .width(150.dp)
@@ -91,7 +93,7 @@ internal fun GalleryViewer(photos: List<String>, startIndex: Int, onDismiss: () 
                 onClick = onDismiss,
                 modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(8.dp),
             ) {
-                Icon(Icons.Filled.Close, contentDescription = "Close", tint = Color.White)
+                Icon(Icons.Filled.Close, contentDescription = stringResource(UiR.string.cd_close), tint = Color.White)
             }
             if (photos.size > 1) {
                 Text(

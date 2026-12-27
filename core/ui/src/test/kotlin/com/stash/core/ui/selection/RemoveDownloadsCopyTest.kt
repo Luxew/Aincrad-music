@@ -1,13 +1,22 @@
 package com.stash.core.ui.selection
 
 import com.google.common.truth.Truth.assertThat
+import com.stash.core.ui.util.UiText
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
 /**
  * A batch "Remove download" (up to a whole Select all) deleted every file with no confirmation,
  * one mis-tap from the confirmed Delete. These pin when the shared dialog appears and what it says.
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class RemoveDownloadsCopyTest {
+
+    private fun UiText.read() = resolve(RuntimeEnvironment.getApplication().resources)
 
     @Test
     fun `more than one song needs confirming, one does not`() {
@@ -18,15 +27,24 @@ class RemoveDownloadsCopyTest {
 
     @Test
     fun `title names the count`() {
-        assertThat(removeDownloadsTitle(12)).isEqualTo("Remove 12 downloads?")
-        assertThat(removeDownloadsTitle(1)).isEqualTo("Remove 1 download?")
+        assertThat(removeDownloadsTitle(12).read()).isEqualTo("Remove 12 downloads?")
+        assertThat(removeDownloadsTitle(1).read()).isEqualTo("Remove 1 download?")
     }
 
     @Test
     fun `body names the space freed only when sizes are known`() {
-        assertThat(removeDownloadsBody(1_288_490_189L)).contains("(1.2 GB)")
-        assertThat(removeDownloadsBody(0L)).doesNotContain("(")
-        assertThat(removeDownloadsBody(0L)).contains("can still stream")
+        assertThat(removeDownloadsBody(1_288_490_189L).read()).contains("(1.2 GB)")
+        assertThat(removeDownloadsBody(0L).read()).doesNotContain("(")
+        assertThat(removeDownloadsBody(0L).read()).contains("can still stream")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES")
+    fun `it asks in Spanish on a phone in Spanish`() {
+        assertThat(removeDownloadsTitle(1).read()).isEqualTo("¿Quitar 1 descarga?")
+        assertThat(removeDownloadsTitle(12).read()).isEqualTo("¿Quitar 12 descargas?")
+        assertThat(removeDownloadsBody(1_288_490_189L).read()).startsWith("Sus archivos de audio (1.2 GB) se eliminarán")
+        assertThat(removeDownloadsBody(0L).read()).startsWith("Sus archivos de audio se eliminarán")
     }
 
     @Test

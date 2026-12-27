@@ -621,7 +621,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier
         }
         if (query.isNotEmpty()) {
             IconButton(onClick = { onQueryChange("") }) {
-                Icon(Icons.Filled.Clear, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.failed_matches_find_clear), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

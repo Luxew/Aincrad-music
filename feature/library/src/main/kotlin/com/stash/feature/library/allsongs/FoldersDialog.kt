@@ -16,11 +16,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.stash.core.data.db.entity.ScanFolderEntity
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
 import com.stash.core.ui.nervegear.NerveGearCancelButton
+import com.stash.feature.library.R
 
 /** The folders "On this device" scans: add, remove, rescan. */
 @Composable
@@ -34,11 +36,11 @@ internal fun FoldersDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Scan folders") },
+        title = { Text(stringResource(R.string.library_folders_title)) },
         text = {
             Column {
                 if (folders.isEmpty()) {
-                    Text("No folders yet. Songs in the folders you add (and their subfolders) show up here.")
+                    Text(stringResource(R.string.library_folders_empty))
                 }
                 folders.forEach { folder ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -50,12 +52,12 @@ internal fun FoldersDialog(
                             modifier = Modifier.weight(1f),
                         )
                         IconButton(onClick = { onRemoveFolder(folder) }) {
-                            Icon(Icons.Filled.Close, contentDescription = "Remove ${folder.displayName}")
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.library_cd_folder_remove, folder.displayName))
                         }
                     }
                 }
                 if (folders.isNotEmpty()) {
-                    TextButton(onClick = onRescan, enabled = !scanning) { Text("Rescan now") }
+                    TextButton(onClick = onRescan, enabled = !scanning) { Text(stringResource(R.string.library_folders_rescan)) }
                 }
             }
         },
@@ -63,9 +65,9 @@ internal fun FoldersDialog(
             NerveGearConfirmButton(onClick = onAddFolder) {
                 Icon(Icons.Filled.CreateNewFolder, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Add folder")
+                Text(stringResource(R.string.library_folders_add))
             }
         },
-        dismissButton = { NerveGearCancelButton(onClick = onDismiss) { Text("Done") } },
+        dismissButton = { NerveGearCancelButton(onClick = onDismiss) { Text(stringResource(R.string.library_done)) } },
     )
 }

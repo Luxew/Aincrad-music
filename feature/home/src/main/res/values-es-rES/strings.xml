@@ -83,4 +83,14 @@
         <item quantity="many">%d canciones</item>
         <item quantity="other">%d canciones</item>
     </plurals>
+
+    <!-- Only spoken: what TalkBack reads. -->
+    <string name="home_cd_help_menu">Avisar de un problema o ayudar a traducir</string>
+    <string name="home_cd_dismiss_lossless_banner">Cerrar el aviso de calidad sin pérdida</string>
+    <string name="home_cd_dismiss_lossless_offline_banner">Cerrar el aviso de calidad sin pérdida no disponible</string>
+    <string name="home_card_more">Más opciones de %1$s</string>
+    <string name="home_cd_favorite">Favorita</string>
+    <string name="home_cd_clear_search">Borrar la búsqueda</string>
+    <string name="home_because_you_like_song">Porque te gusta %1$s</string>
+    <string name="home_song_card">%1$s, de %2$s</string>
 </resources>
