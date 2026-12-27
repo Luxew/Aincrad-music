@@ -4,9 +4,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.res.stringResource
 import com.stash.core.model.MusicSource
 import com.stash.core.model.Track
 import com.stash.core.model.isScannedSong
+import com.stash.core.ui.R
 
 /** What a "Save to Google Drive" tap asks to save. */
 sealed interface CloudSaveTarget {
@@ -27,9 +29,6 @@ sealed interface CloudSaveTarget {
  */
 val LocalSaveToCloud = compositionLocalOf<((CloudSaveTarget) -> Unit)?> { null }
 
-/** The menu label, the same everywhere. */
-const val SAVE_TO_CLOUD_LABEL = "Save to Google Drive"
-
 /**
  * True when [track] can be saved from its menu: a download Stash made, not a cloud song (already
  * in the user's cloud) and not an All Songs file (Stash never copies those).
@@ -47,7 +46,7 @@ fun SaveToCloudOption(track: Track, onDismiss: () -> Unit) {
     if (!canSaveToCloud(track)) return
     SheetOptionRow(
         icon = Icons.Default.CloudUpload,
-        label = SAVE_TO_CLOUD_LABEL,
+        label = stringResource(R.string.save_to_cloud),
         onClick = { onDismiss(); save(CloudSaveTarget.Songs(listOf(track.id))) },
     )
 }

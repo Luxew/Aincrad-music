@@ -48,7 +48,7 @@ fun SearchFilterBar(
     onQueryChanged: (String) -> Unit,
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Filter tracks...",
+    placeholder: String = stringResource(R.string.filter_hint),
     autoFocus: Boolean = true,
 ) {
     val extendedColors = StashTheme.extendedColors

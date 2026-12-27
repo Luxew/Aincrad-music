@@ -17,8 +17,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.stash.core.ui.R
 
 /**
  * Reusable full-width error card for Discovery screens.
@@ -33,7 +35,7 @@ fun DiscoveryErrorCard(
     message: String,
     onRetry: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    title: String = "Something went wrong",
+    title: String = stringResource(R.string.error_card_title),
 ) {
     Column(
         modifier = modifier
@@ -70,7 +72,7 @@ fun DiscoveryErrorCard(
                 onClick = onRetry,
                 shape = RoundedCornerShape(12.dp),
             ) {
-                Text("Retry")
+                Text(stringResource(R.string.error_card_retry))
             }
         }
     }

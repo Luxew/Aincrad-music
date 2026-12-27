@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,6 +43,7 @@ import coil3.compose.AsyncImage
 import com.stash.core.model.Track
 import com.stash.core.model.isScannedSong
 import com.stash.core.model.community.PostTarget
+import com.stash.core.ui.R
 import com.stash.core.ui.theme.StashTheme
 
 /**
@@ -157,7 +159,7 @@ fun TrackOptionsSheet(
         if (!scanned) {
             SheetOptionRow(
                 icon = Icons.Default.PlaylistPlay,
-                label = playNextLabel(role, "Play Next"),
+                label = playNextLabel(role, stringResource(R.string.song_menu_play_next)),
                 onClick = { onPlayNext(track) },
             )
         }
@@ -166,7 +168,7 @@ fun TrackOptionsSheet(
         if (!scanned && onAddToQueue != null && role.canQueue) {
             SheetOptionRow(
                 icon = Icons.Default.PlaylistAdd,
-                label = "Add to Queue",
+                label = stringResource(R.string.song_menu_add_queue),
                 onClick = { onAddToQueue(track) },
             )
         }
@@ -175,7 +177,7 @@ fun TrackOptionsSheet(
         if (onStartRadio != null && role == ListenTogetherRole.NONE) {
             SheetOptionRow(
                 icon = com.stash.core.ui.icons.RadioSignal.Icon,
-                label = "Start radio",
+                label = stringResource(R.string.song_menu_start_radio),
                 onClick = { onStartRadio(track) },
             )
         }
@@ -184,7 +186,7 @@ fun TrackOptionsSheet(
         if (!scanned) {
             SheetOptionRow(
                 icon = Icons.Default.FavoriteBorder,
-                label = "Save to Playlist",
+                label = stringResource(R.string.save_to_playlist),
                 onClick = { onSaveToPlaylist(track) },
             )
         }
@@ -199,13 +201,13 @@ fun TrackOptionsSheet(
         } else if (track.isDownloaded && onRemoveDownload != null) {
             SheetOptionRow(
                 icon = Icons.Default.DownloadDone,
-                label = "Remove download",
+                label = stringResource(R.string.song_menu_remove_download),
                 onClick = { onRemoveDownload(track) },
             )
         } else if (!track.isDownloaded && !track.soundCloudPreview && onDownload != null) {
             SheetOptionRow(
                 icon = Icons.Default.Download,
-                label = "Download",
+                label = stringResource(R.string.cd_download),
                 onClick = { onDownload(track) },
             )
         }
@@ -214,7 +216,7 @@ fun TrackOptionsSheet(
         if (!scanned && onShare != null) {
             SheetOptionRow(
                 icon = Icons.Default.Share,
-                label = "Share",
+                label = stringResource(R.string.ui_share),
                 onClick = { onShare(track) },
             )
         }
@@ -241,7 +243,7 @@ fun TrackOptionsSheet(
         if (onViewAlbum != null) {
             SheetOptionRow(
                 icon = Icons.Default.Album,
-                label = "View Album",
+                label = stringResource(R.string.song_menu_view_album),
                 onClick = { onViewAlbum(track) },
             )
         }
@@ -254,7 +256,7 @@ fun TrackOptionsSheet(
             Spacer(modifier = Modifier.height(4.dp))
             SheetOptionRow(
                 icon = Icons.Default.Delete,
-                label = "Delete",
+                label = stringResource(R.string.song_menu_delete),
                 tint = MaterialTheme.colorScheme.error,
                 onClick = { onDelete(track) },
             )

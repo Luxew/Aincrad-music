@@ -10,15 +10,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.stash.core.model.discovery.QobuzDiscoveryStatus
+import com.stash.core.ui.R
 
 @Composable
 fun QobuzDiscoveryBanner(status: QobuzDiscoveryStatus, modifier: Modifier = Modifier) {
     if (status == QobuzDiscoveryStatus.OK) return
     val message = when (status) {
-        QobuzDiscoveryStatus.NO_INTERNET -> "No internet connection — discovery rows may be outdated"
+        QobuzDiscoveryStatus.NO_INTERNET -> stringResource(R.string.discovery_offline)
         QobuzDiscoveryStatus.OK -> return
     }
     Surface(

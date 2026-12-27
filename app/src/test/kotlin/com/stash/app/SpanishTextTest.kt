@@ -48,7 +48,7 @@ class SpanishTextTest {
             val written = sources
                 .filter { file -> LEAVING.none { it in file.invariantSeparatorsPath } }
                 .flatMap { file -> visibleLiterals(file.readText()).map { "${file.name}: $it" } }
-                .filterNot { it.substringAfter(": ") in AS_WRITTEN || it in LISTEN_TOGETHER || it in LIBRARY }
+                .filterNot { it.substringAfter(": ") in AS_WRITTEN || it in LISTEN_TOGETHER || it in LIBRARY || it in COMMON }
             assertEquals("give these a string resource and its Spanish", emptyList<String>(), written)
         }
     }
@@ -64,6 +64,7 @@ class SpanishTextTest {
             _userMessages.tryEmit("Playing next")
             NowPlayingAction.QUEUE -> "Queue it"
             track?.title ?: "Not Playing"
+            placeholder: String = "Filter tracks...",
             // Text("a comment")
             animateFloatAsState(1f, label = "artCycle")
             text = "${'$'}title · ${'$'}artist"
@@ -72,7 +73,7 @@ class SpanishTextTest {
         assertEquals(
             listOf(
                 "Queue", "Adjust sync", "Saving…", "Save with song file", "Playing from ${'$'}source", "Cancel timer", "Downloaded",
-                "Playing next", "Queue it", "Not Playing",
+                "Playing next", "Queue it", "Not Playing", "Filter tracks...",
             ),
             visibleLiterals(code),
         )
@@ -96,6 +97,7 @@ class SpanishTextTest {
                 "song_card_artist", "mini_session_", "play_on_remote_play_here",
             ),
             "feature/library" to emptyList<String>(),
+            "core/ui" to emptyList<String>(),
         )
 
         /** Those same screens' files. */
@@ -124,12 +126,21 @@ class SpanishTextTest {
         /** In Library: the way into Stash Bot, which leaves too, and a name in the play history that no screen shows. */
         val LIBRARY = listOf("MixBuilderScreen.kt: Ask Stash Bot", "LikedSongsDetailViewModel.kt: ALL")
 
-        /** Names, and the credit lines their services ask for word by word. */
-        val AS_WRITTEN = setOf("Bit-perfect", "Hi-Res", "Data provided by Discogs", "Lyrics by ${'$'}{attribution.provider}")
+        /** In core:ui: the way into Community, which leaves too, and the songs of two design previews. */
+        val COMMON = listOf(
+            "TrackOptionsSheet.kt: Post to Community", "DetailTrackRow.kt: Glory Box", "TrackListItem.kt: Wandering Star",
+        )
 
-        /** A quoted text where the app shows one: a Text, a named text, a message, or the branch of an if, when or elvis. */
+        /** Names, the words of the Link Start sequence, and the credit lines their services ask for word by word. */
+        val AS_WRITTEN = setOf(
+            "Bit-perfect", "Hi-Res", "FLAC", "Spotify", "YouTube", "SoundCloud",
+            "LINK START", "AINCRAD MUSIC", "WELCOME TO AINCRAD MUSIC",
+            "Data provided by Discogs", "Lyrics by ${'$'}{attribution.provider}",
+        )
+
+        /** A quoted text where the app shows one: a Text, a named text or its default, a message, or the branch of an if, when or elvis. */
         val VISIBLE_LITERAL = Regex(
-            """(?:\bText\(\s*|\b(?:text|label|title|subtitle|action|actionLabel|message|placeholder|dismissDescription)\s*=\s*""" +
+            """(?:\bText\(\s*|\b(?:text|label|title|subtitle|action|actionLabel|message|placeholder|dismissDescription)(?::\s*String)?\s*=\s*""" +
                 """|\bappend\(\s*|\bmakeText\(\s*[\w.]+,\s*|\b(?:tryEmit|emit|showSnackbar)\(\s*|->\s*|\belse\s+|\?:\s*|\breturn\s+)""" +
                 """(?:text\s*=\s*)?(?:if\s*\(.*?\)\s*)?"((?:[^"\\]|\\.)*)"""",
         )

@@ -1,5 +1,10 @@
 package com.stash.core.ui.selection
 
+import com.stash.core.ui.R
+import com.stash.core.ui.util.UiText
+import com.stash.core.ui.util.uiPlural
+import com.stash.core.ui.util.uiText
+
 /**
  * Whether a batch "Remove download" of [count] songs must be confirmed first. One song is the
  * same one-tap action the track sheet offers; more than one (up to a whole "Select all") deletes
@@ -9,19 +14,15 @@ package com.stash.core.ui.selection
 fun removeDownloadsNeedsConfirm(count: Int): Boolean = count > 1
 
 /** Title of the shared batch "Remove download" confirmation, e.g. "Remove 12 downloads?". */
-fun removeDownloadsTitle(count: Int): String =
-    if (count == 1) "Remove 1 download?" else "Remove $count downloads?"
+fun removeDownloadsTitle(count: Int): UiText = uiPlural(R.plurals.remove_downloads_title, count)
 
 /**
  * Body of the batch "Remove download" confirmation. Names the space freed when the rows know
  * their file sizes ([totalBytes] > 0), and says what the user keeps: the songs stay in their
  * playlists and can still stream, they just stop playing offline.
  */
-fun removeDownloadsBody(totalBytes: Long): String {
-    val files = if (totalBytes > 0) "Their audio files (${formatDownloadBytes(totalBytes)})" else "Their audio files"
-    return "$files will be deleted from this device. The songs stay in your playlists and can " +
-        "still stream, but won't play offline until you download them again."
-}
+fun removeDownloadsBody(totalBytes: Long): UiText =
+    if (totalBytes > 0) uiText(R.string.remove_downloads_body_size, formatDownloadBytes(totalBytes)) else uiText(R.string.remove_downloads_body)
 
 /** "850.0 MB", "1.2 GB": one decimal over B/KB/MB/GB/TB by powers of 1024. */
 internal fun formatDownloadBytes(bytes: Long): String {
