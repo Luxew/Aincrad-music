@@ -30,12 +30,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.stash.core.model.MusicSource
 import com.stash.core.model.Track
+import com.stash.core.ui.R
 import com.stash.core.ui.theme.StashTheme
 import com.stash.core.ui.util.formatDuration
 
@@ -131,7 +133,7 @@ fun DetailTrackRow(
             if (artUrl != null) {
                 AsyncImage(
                     model = artUrl,
-                    contentDescription = "${track.title} album art",
+                    contentDescription = stringResource(R.string.cd_song_art, track.title),
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
                 )
@@ -207,7 +209,7 @@ fun DetailTrackRow(
             IconButton(onClick = onMoreClick, modifier = Modifier.size(32.dp)) {
                 Icon(
                     imageVector = Icons.Default.MoreVert,
-                    contentDescription = "More options",
+                    contentDescription = stringResource(R.string.cd_more_options),
                     tint = extendedColors.textTertiary,
                     modifier = Modifier.size(18.dp),
                 )

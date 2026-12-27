@@ -85,6 +85,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.stash.core.ui.R as UiR
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
@@ -377,7 +378,7 @@ private fun SearchBar(
         leadingIcon = {
             Icon(
                 imageVector = Icons.Default.Search,
-                contentDescription = "Search",
+                contentDescription = stringResource(UiR.string.cd_search),
                 tint = MaterialTheme.colorScheme.primary,
             )
         },
@@ -390,7 +391,7 @@ private fun SearchBar(
                 IconButton(onClick = onClear) {
                     Icon(
                         imageVector = Icons.Default.Clear,
-                        contentDescription = "Clear search",
+                        contentDescription = stringResource(UiR.string.cd_search_clear),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -489,7 +490,7 @@ private fun RecentSearches(
                 IconButton(onClick = { onRemove(entry) }) {
                     Icon(
                         imageVector = Icons.Default.Clear,
-                        contentDescription = "Remove",
+                        contentDescription = stringResource(R.string.search_cd_remove),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -838,12 +839,12 @@ private fun TopResultCard(
                     )
                     isPreviewPlaying -> Icon(
                         imageVector = Icons.Default.Stop,
-                        contentDescription = "Stop preview",
+                        contentDescription = stringResource(R.string.search_cd_preview_stop),
                         tint = MaterialTheme.colorScheme.primary,
                     )
                     else -> Icon(
                         imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "Preview",
+                        contentDescription = stringResource(R.string.search_cd_preview),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -858,7 +859,7 @@ private fun TopResultCard(
                     isDownloaded -> {
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
-                            contentDescription = "Downloaded",
+                            contentDescription = stringResource(UiR.string.cd_downloaded),
                             modifier = Modifier.size(24.dp),
                             tint = extendedColors.success,
                         )
@@ -874,7 +875,7 @@ private fun TopResultCard(
                         IconButton(onClick = onDownload) {
                             Icon(
                                 imageVector = Icons.Default.Download,
-                                contentDescription = "Download",
+                                contentDescription = stringResource(UiR.string.cd_download),
                                 modifier = Modifier.size(24.dp),
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )

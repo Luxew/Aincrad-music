@@ -28,6 +28,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.stash.core.model.MusicSource
 import com.stash.core.model.Track
+import com.stash.core.ui.R
 import com.stash.core.ui.theme.StashTheme
 
 /**
@@ -179,7 +181,7 @@ private fun TrackListItemRow(
             if (artUrl != null) {
                 AsyncImage(
                     model = artUrl,
-                    contentDescription = "${track.title} album art",
+                    contentDescription = stringResource(R.string.cd_song_art, track.title),
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
                 )
@@ -262,7 +264,7 @@ private fun TrackListItemRow(
             )
             isPlaying -> Icon(
                 imageVector = Icons.Default.GraphicEq,
-                contentDescription = "Now playing",
+                contentDescription = stringResource(R.string.cd_now_playing),
                 tint = primaryColor,
                 modifier = Modifier.size(PlayingIconSize),
             )
@@ -283,7 +285,7 @@ private fun TrackListItemRow(
             IconButton(onClick = onMoreClick, modifier = Modifier.size(MoreButtonSize)) {
                 Icon(
                     imageVector = Icons.Default.MoreVert,
-                    contentDescription = "More options",
+                    contentDescription = stringResource(R.string.cd_more_options),
                     tint = extendedColors.textTertiary,
                     modifier = Modifier.size(18.dp),
                 )
@@ -297,7 +299,7 @@ private fun AvailabilityTag(downloaded: Boolean) {
     if (!downloaded) return
     Icon(
         imageVector = Icons.Default.DownloadDone,
-        contentDescription = "Downloaded",
+        contentDescription = stringResource(R.string.cd_downloaded),
         tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
         modifier = Modifier.size(14.dp),
     )

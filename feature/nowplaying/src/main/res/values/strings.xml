@@ -596,4 +596,66 @@
         <item quantity="other">%1$s + %2$d more</item>
     </plurals>
     <string name="radio_sheet_empty_playlist">That playlist has no songs to start from.</string>
+
+    <!-- Only spoken: what TalkBack reads in the player. The words every screen shares are in core:ui (cd_…). -->
+    <string name="np_cd_player">Now Playing</string>
+    <string name="np_cd_player_close">Close the player</string>
+    <string name="np_cd_song_previous">Previous song</string>
+    <string name="np_cd_song_next">Next song</string>
+    <string name="np_cd_back_10">Back 10 seconds</string>
+    <string name="np_cd_forward_10">Forward 10 seconds</string>
+    <string name="np_cd_shuffle">Shuffle</string>
+    <string name="np_cd_repeat">Repeat</string>
+    <string name="np_cd_state_loading">Loading</string>
+    <string name="np_cd_state_playing">Playing</string>
+    <string name="np_cd_state_paused">Paused</string>
+    <string name="np_cd_position">Playback position</string>
+    <string name="np_cd_position_of">%1$s of %2$s</string>
+    <string name="np_cd_art">Album art</string>
+    <string name="np_cd_art_back">Back cover</string>
+    <string name="np_cd_art_lyrics">Album art, back to the cover</string>
+    <string name="np_cd_cover_front_show">Show front cover</string>
+    <string name="np_cd_cover_back_show">Show back cover</string>
+    <string name="np_cd_page">Inside page %1$d of %2$d</string>
+    <string name="np_cd_page_next">Next page</string>
+    <string name="np_cd_page_previous">Previous page</string>
+    <string name="np_cd_page_put_back">Put the page back</string>
+    <string name="np_cd_artist_open">Open artist</string>
+    <string name="np_cd_streaming">Streaming</string>
+    <string name="np_cd_signal_open">Show signal path</string>
+    <string name="np_cd_signal_unaltered">unaltered</string>
+    <string name="np_cd_signal_altered">alters the signal</string>
+    <string name="np_cd_pin_on">Pinned to the top bar</string>
+    <string name="np_cd_pin_off">In the menu</string>
+    <string name="np_cd_pin_full">In the menu. The top bar is full</string>
+    <string name="np_cd_title_on">Beside the title</string>
+    <string name="np_cd_title_off">Not beside the title</string>
+    <string name="np_cd_lyrics_open">Open lyrics</string>
+    <string name="np_cd_lyrics_options">Lyrics options</string>
+    <string name="np_cd_lyrics_play_line">Play from this line</string>
+    <string name="np_cd_volume_speaker">Speaker volume</string>
+    <string name="np_cd_queue">Up next</string>
+    <string name="np_cd_queue_song_options">Track options</string>
+    <string name="np_cd_queue_drag">Drag to reorder</string>
+    <string name="np_cd_queue_remove">Remove from queue</string>
+    <string name="np_cd_up_next_queue">Up next: %1$s. Opens the queue.</string>
+    <string name="np_cd_up_next_session">Up next: %1$s. Opens the session.</string>
+    <string name="np_cd_up_next_same">repeating this song</string>
+    <string name="np_cd_song_by">%1$s by %2$s</string>
+    <string name="np_cd_sleep_set">Set sleep timer</string>
+    <string name="np_cd_sleep_left">Sleep timer: %1$s left</string>
+    <string name="np_cd_sleep_end">Sleep timer: pauses at the end of this track</string>
+    <string name="np_cd_sleep_pauses_in">Music pauses in %1$s</string>
+    <plurals name="np_cd_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="np_cd_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="np_cd_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
 </resources>

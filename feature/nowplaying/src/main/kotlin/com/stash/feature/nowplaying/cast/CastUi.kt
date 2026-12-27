@@ -417,7 +417,7 @@ private fun ConnectedControls(
             overflow = TextOverflow.Ellipsis,
         )
     }
-    if (volume != null) VolumeSlider(volume = volume, description = "Speaker volume", onVolume = onVolume)
+    if (volume != null) VolumeSlider(volume = volume, description = stringResource(R.string.np_cd_volume_speaker), onVolume = onVolume)
     Spacer(Modifier.height(8.dp))
     SheetOptionRow(icon = Icons.Default.Close, label = "Stop casting", onClick = onStop)
 }

@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
@@ -69,6 +70,7 @@ import coil3.request.ImageRequest
 import com.stash.core.common.primaryArtist
 import com.stash.core.media.listen.ListenTogetherState
 import com.stash.core.model.RepeatMode
+import com.stash.core.ui.R as UiR
 import com.stash.core.ui.ambient.LocalAlbumChrome
 import com.stash.core.ui.components.LocalListenTogetherRole
 import com.stash.core.ui.components.chromeGlass
@@ -182,6 +184,7 @@ fun MiniPlayer(
             // Gone (no song, selection mode): the sheet falls back to where the card would be.
             DisposableEffect(sheet) { onDispose { sheet.miniCardRect = null } }
         }
+        val previousSong = stringResource(R.string.np_cd_song_previous)
         Box(
             modifier = modifier
                 .fillMaxWidth()
@@ -209,7 +212,7 @@ fun MiniPlayer(
                 .semantics {
                     if (!isListener && canPrevious) {
                         customActions = listOf(
-                            CustomAccessibilityAction("Previous song") { viewModel.onSwipePrevious(); true },
+                            CustomAccessibilityAction(previousSong) { viewModel.onSwipePrevious(); true },
                         )
                     }
                 }
@@ -279,7 +282,7 @@ fun MiniPlayer(
                             }
                             AsyncImage(
                                 model = artRequest,
-                                contentDescription = "Album art",
+                                contentDescription = stringResource(R.string.np_cd_art),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .size(MiniArtSize)
@@ -405,7 +408,7 @@ fun MiniPlayer(
                         MiniIconButton(onClick = onOpenQueue) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.QueueMusic,
-                                contentDescription = "Up next",
+                                contentDescription = stringResource(R.string.np_cd_queue),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(22.dp),
                             )
@@ -421,12 +424,14 @@ fun MiniPlayer(
                     val playPress = remember { MutableInteractionSource() }
                     val wantsToPlay = uiState.playWhenReady || uiState.isPlaying
                     val loading = uiState.isBuffering && wantsToPlay
-                    val playAction = if (wantsToPlay) "Pause" else "Play"
-                    val playState = when {
-                        loading -> "Loading"
-                        uiState.isPlaying -> "Playing"
-                        else -> "Paused"
-                    }
+                    val playAction = stringResource(if (wantsToPlay) UiR.string.cd_pause else UiR.string.cd_play)
+                    val playState = stringResource(
+                        when {
+                            loading -> R.string.np_cd_state_loading
+                            uiState.isPlaying -> R.string.np_cd_state_playing
+                            else -> R.string.np_cd_state_paused
+                        },
+                    )
                     Box(
                         modifier = Modifier
                             .size(MiniTouchTarget)
@@ -486,7 +491,7 @@ fun MiniPlayer(
                         MiniIconButton(onClick = viewModel::onSkipNext) {
                             Icon(
                                 imageVector = Icons.Default.SkipNext,
-                                contentDescription = "Next",
+                                contentDescription = stringResource(UiR.string.cd_next),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(22.dp),
                             )

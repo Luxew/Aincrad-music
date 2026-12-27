@@ -18,8 +18,10 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import com.stash.core.data.backcover.BackCoverAlbum
 import com.stash.core.data.prefs.NowPlayingAction
+import com.stash.core.ui.R as UiR
 import com.stash.core.ui.components.filterChipEdge
 import com.stash.feature.nowplaying.ui.CompactCover
 import com.stash.feature.nowplaying.ui.LyricsMenuButton
@@ -248,7 +250,7 @@ fun NowPlayingScreen(
                     } else {
                         InsidePageSection(
                             url = insidePages[index - 1],
-                            description = "Inside page $index of ${insidePages.size}",
+                            description = stringResource(R.string.np_cd_page, index, insidePages.size),
                             zoom = pageZoom,
                             discogsPage = discogsCredit(index),
                         )
@@ -625,12 +627,13 @@ fun NowPlayingScreen(
             emptyList()
         } else {
             buildList {
-                add(com.stash.feature.nowplaying.ui.FullArtPage("front:$artModel", frontRequest, "Album art"))
+                add(com.stash.feature.nowplaying.ui.FullArtPage("front:$artModel", frontRequest, npContext.getString(R.string.np_cd_art)))
                 val art = coverArt
                 art?.back?.let { url ->
                     add(
                         com.stash.feature.nowplaying.ui.FullArtPage(
-                            "back:$url", com.stash.feature.nowplaying.ui.backCoverRequest(npContext, url), "Back cover",
+                            "back:$url", com.stash.feature.nowplaying.ui.backCoverRequest(npContext, url),
+                            npContext.getString(R.string.np_cd_art_back),
                             art.discogsPage?.takeIf { art.backFromDiscogs },
                         ),
                     )
@@ -639,7 +642,7 @@ fun NowPlayingScreen(
                     add(
                         com.stash.feature.nowplaying.ui.FullArtPage(
                             "inside:$url", com.stash.feature.nowplaying.ui.backCoverRequest(npContext, url),
-                            "Inside page ${i + 1} of ${art.inside.size}",
+                            npContext.getString(R.string.np_cd_page, i + 1, art.inside.size),
                             art.discogsPage?.takeIf { art.insideFromDiscogs },
                         ),
                     )
@@ -1426,7 +1429,7 @@ fun NowPlayingScreen(
                                                         else -> insidePages.getOrNull(n - 2)?.let { url ->
                                                             InsidePageSection(
                                                                 url = url,
-                                                                description = "Inside page ${n - 1} of ${insidePages.size}",
+                                                                description = stringResource(R.string.np_cd_page, n - 1, insidePages.size),
                                                                 zoom = pageZoom,
                                                                 discogsPage = discogsCredit(n - 1),
                                                             )
@@ -1984,7 +1987,7 @@ private fun TitleLine(
             } else {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = "Open artist",
+                    contentDescription = stringResource(R.string.np_cd_artist_open),
                     tint = npInk().copy(alpha = 0.6f),
                     modifier = Modifier.size(18.dp),
                 )
@@ -2079,8 +2082,9 @@ private fun AlbumArtSection(
     val artRequest = com.stash.feature.nowplaying.ui.rememberNpArtRequest(artModel)
 
     // Pinched, the front lifts off to the whole screen like the pages inside.
-    val lifted = remember(artRequest) {
-        artModel?.let { com.stash.feature.nowplaying.ui.LiftedPage("front:$it", artRequest, "Album art") }
+    val artLabel = stringResource(R.string.np_cd_art)
+    val lifted = remember(artRequest, artLabel) {
+        artModel?.let { com.stash.feature.nowplaying.ui.LiftedPage("front:$it", artRequest, artLabel) }
     }
     com.stash.feature.nowplaying.ui.LiftablePage(
         zoom = zoom,
@@ -2092,7 +2096,7 @@ private fun AlbumArtSection(
 
         AsyncImage(
             model = artRequest,
-            contentDescription = "Album art",
+            contentDescription = artLabel,
             contentScale = ContentScale.Crop,
             error = missingArt,
             fallback = missingArt,
@@ -2138,8 +2142,9 @@ private fun AlbumBackSection(
     discogsPage: String?,
     modifier: Modifier = Modifier,
 ) {
-    val lifted = remember(back, discogsPage) {
-        com.stash.feature.nowplaying.ui.LiftedPage(back.request.data.toString(), back.request, "Back cover", discogsPage)
+    val backLabel = stringResource(R.string.np_cd_art_back)
+    val lifted = remember(back, backLabel, discogsPage) {
+        com.stash.feature.nowplaying.ui.LiftedPage(back.request.data.toString(), back.request, backLabel, discogsPage)
     }
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         // A sliver of a scan (a spine, a panorama of a gatefold) would read as broken: past these
@@ -2152,7 +2157,7 @@ private fun AlbumBackSection(
             ArtGlow()
             AsyncImage(
                 model = back.request,
-                contentDescription = "Back cover",
+                contentDescription = backLabel,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
@@ -2261,7 +2266,7 @@ private fun PlaybackControls(
         } else IconButton(onClick = onToggleShuffle) {
             Icon(
                 imageVector = Icons.Default.Shuffle,
-                contentDescription = "Shuffle",
+                contentDescription = stringResource(R.string.np_cd_shuffle),
                 tint = if (shuffleEnabled) accentColor else npInk().copy(alpha = 0.6f),
                 modifier = Modifier.size(24.dp),
             )
@@ -2271,7 +2276,7 @@ private fun PlaybackControls(
         if (!canSkip) Spacer(Modifier.size(48.dp)) else IconButton(onClick = onSkipPrevious) {
             Icon(
                 imageVector = Icons.Default.SkipPrevious,
-                contentDescription = "Previous",
+                contentDescription = stringResource(UiR.string.cd_previous),
                 tint = npInk(),
                 modifier = Modifier.size(36.dp),
             )
@@ -2302,7 +2307,7 @@ private fun PlaybackControls(
             } else {
                 Icon(
                     imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                    contentDescription = if (isPlaying) "Pause" else "Play",
+                    contentDescription = stringResource(if (isPlaying) UiR.string.cd_pause else UiR.string.cd_play),
                     tint = chrome.onAccent,
                     modifier = Modifier.size(32.dp),
                 )
@@ -2313,7 +2318,7 @@ private fun PlaybackControls(
         if (!canSkip) Spacer(Modifier.size(48.dp)) else IconButton(onClick = onSkipNext) {
             Icon(
                 imageVector = Icons.Default.SkipNext,
-                contentDescription = "Next",
+                contentDescription = stringResource(UiR.string.cd_next),
                 tint = npInk(),
                 modifier = Modifier.size(36.dp),
             )
@@ -2332,7 +2337,7 @@ private fun PlaybackControls(
                     RepeatMode.ONE -> Icons.Default.RepeatOne
                     else -> Icons.Default.Repeat
                 },
-                contentDescription = "Repeat",
+                contentDescription = stringResource(R.string.np_cd_repeat),
                 tint = when (repeatMode) {
                     RepeatMode.OFF -> npInk().copy(alpha = 0.6f)
                     else -> accentColor
@@ -2363,7 +2368,7 @@ private fun QualityLine(
     alignStart: Boolean = false,
 ) {
     val tap = if (onClick != null) {
-        Modifier.clickable(onClickLabel = "Show signal path", onClick = onClick)
+        Modifier.clickable(onClickLabel = stringResource(R.string.np_cd_signal_open), onClick = onClick)
     } else {
         Modifier
     }
@@ -2375,7 +2380,7 @@ private fun QualityLine(
         ) {
             Icon(
                 imageVector = Icons.Default.Wifi,
-                contentDescription = "Streaming",
+                contentDescription = stringResource(R.string.np_cd_streaming),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(12.dp),
             )
@@ -2445,7 +2450,10 @@ private fun SleepTimerSheet(
                     // Live, to the second, while the sheet is open (it used to be worked out once,
                     // when the sheet opened, and sat still).
                     val remainingMs = rememberSleepTimerRemainingMs(currentState, everySecond = true) ?: 0L
-                    val spoken = "Music pauses in ${sleepTimerSpoken(remainingMs, withSeconds = true)}"
+                    val spoken = stringResource(
+                        R.string.np_cd_sleep_pauses_in,
+                        sleepTimerSpoken(LocalContext.current.resources, remainingMs, withSeconds = true),
+                    )
                     Text(
                         text = "Music pauses in ${sleepTimerClock(remainingMs)}",
                         style = MaterialTheme.typography.bodyMedium,

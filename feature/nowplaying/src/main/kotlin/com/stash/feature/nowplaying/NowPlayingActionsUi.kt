@@ -658,6 +658,13 @@ private fun PinRow(
 ) {
     // Play on's name comes from strings.xml (Remote v2); the others are still words here.
     val label = if (action == NowPlayingAction.CAST) stringResource(R.string.play_on_title) else editorLabel(action)
+    val spokenState = stringResource(
+        when {
+            pinned -> R.string.np_cd_pin_on
+            dimmed -> R.string.np_cd_pin_full
+            else -> R.string.np_cd_pin_off
+        },
+    )
     val onSurface = MaterialTheme.colorScheme.onSurface
     val pinTint by animateColorAsState(
         when {
@@ -674,11 +681,7 @@ private fun PinRow(
             .toggleable(value = pinned, role = Role.Switch, onValueChange = { onToggle() })
             .semantics {
                 contentDescription = label
-                stateDescription = when {
-                    pinned -> "Pinned to the top bar"
-                    dimmed -> "In the menu. The top bar is full"
-                    else -> "In the menu"
-                }
+                stateDescription = spokenState
             }
             .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -730,6 +733,7 @@ private fun TitleChoiceRow(
     onSelect: () -> Unit,
 ) {
     val label = titleChoiceLabel(choice)
+    val spokenState = stringResource(if (selected) R.string.np_cd_title_on else R.string.np_cd_title_off)
     val onSurface = MaterialTheme.colorScheme.onSurface
     val icon = when (choice) {
         TitleButton.SLEEP_TIMER -> Icons.Filled.Bedtime
@@ -742,7 +746,7 @@ private fun TitleChoiceRow(
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
             .semantics {
                 contentDescription = label
-                stateDescription = if (selected) "Beside the title" else "Not beside the title"
+                stateDescription = spokenState
             }
             .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -53,7 +54,7 @@ internal fun UpNextLine(
         Box(modifier = modifier.fillMaxWidth().height(height))
         return
     }
-    val description = upNextDescription(peek, inRoom)
+    val description = upNextDescription(LocalContext.current.resources, peek, inRoom)
     Box(
         modifier = modifier
             .fillMaxWidth()

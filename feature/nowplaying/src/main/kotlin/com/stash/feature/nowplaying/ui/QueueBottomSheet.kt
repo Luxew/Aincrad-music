@@ -57,6 +57,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import com.stash.core.ui.R as UiR
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -227,6 +228,9 @@ fun QueueBottomSheet(
             val phoneOnlyLabel = stringResource(R.string.play_on_queue_phone_only)
             val resources = LocalContext.current.resources
             val playOnPhoneLabel = stringResource(R.string.play_on_queue_play_here)
+            val removeLabel = stringResource(R.string.np_cd_queue_remove)
+            val upLabel = stringResource(UiR.string.cd_move_up)
+            val downLabel = stringResource(UiR.string.cd_move_down)
             var dragOffsetY by remember { mutableFloatStateOf(0f) }
             var itemHeight by remember { mutableIntStateOf(0) }
 
@@ -426,11 +430,11 @@ fun QueueBottomSheet(
                                 }
                                 .semantics {
                                     customActions = buildList {
-                                        add(CustomAccessibilityAction("Remove from queue") { removeEntry() })
+                                        add(CustomAccessibilityAction(removeLabel) { removeEntry() })
                                         // No reordering under shuffle (#468), as for the drag handle.
                                         if (!isShuffleEnabled) {
-                                            add(CustomAccessibilityAction("Move up") { moveEntry(-1) })
-                                            add(CustomAccessibilityAction("Move down") { moveEntry(1) })
+                                            add(CustomAccessibilityAction(upLabel) { moveEntry(-1) })
+                                            add(CustomAccessibilityAction(downLabel) { moveEntry(1) })
                                         }
                                     }
                                 }
@@ -485,7 +489,7 @@ fun QueueBottomSheet(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.MoreVert,
-                                        contentDescription = "Track options",
+                                        contentDescription = stringResource(R.string.np_cd_queue_song_options),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(20.dp),
                                     )
@@ -560,7 +564,7 @@ fun QueueBottomSheet(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.DragHandle,
-                                    contentDescription = "Drag to reorder",
+                                    contentDescription = stringResource(R.string.np_cd_queue_drag),
                                     tint = if (isDragging) MaterialTheme.colorScheme.primary
                                     else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                                     modifier = Modifier.size(24.dp),
@@ -705,7 +709,7 @@ private fun QueueHeader(
             )
         }
         IconButton(onClick = onClose) {
-            Icon(Icons.Default.Close, "Close", Modifier.size(24.dp))
+            Icon(Icons.Default.Close, stringResource(UiR.string.cd_close), Modifier.size(24.dp))
         }
     }
 }
@@ -748,7 +752,7 @@ private fun CurrentTrackRow(track: Track, accentColor: Color) {
             )
         }
         Spacer(Modifier.width(8.dp))
-        Icon(Icons.Default.GraphicEq, "Now playing", tint = accentColor, modifier = Modifier.size(20.dp))
+        Icon(Icons.Default.GraphicEq, stringResource(UiR.string.cd_now_playing), tint = accentColor, modifier = Modifier.size(20.dp))
     }
 }
 

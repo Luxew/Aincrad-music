@@ -267,7 +267,8 @@ Reconocimiento musical autorizado, letras con derechos adecuados, IA opcional, s
 **Pulido y accesibilidad.**
 
 - Bordes de botón a 3:1 en Black Swordsman: hecho (`feat/bordes-visibles`), también en chips, campos de texto e interruptores apagados. El propietario pidió lo mismo para Aincrad Original, y va en el mismo PR. Sin ver en un móvil.
-- TalkBack: unas cien descripciones siguen escritas en inglés en el código, así que se leen en inglés con el teléfono en español.
+- TalkBack en español: hecho (`feat/talkback-espanol`) en Biblioteca, el reproductor, Búsqueda y las piezas comunes. Sin oír en un móvil. Queda fuera lo que se borra en la fase 5.
+- Español de los textos visibles: faltan 988 recursos (reproductor 358, Ajustes 318, Comunidad 147, Inicio 78 y otros) y unos 270 textos escritos en el código, sobre todo en Biblioteca y el reproductor. Parte se va con la fase 5: conviene empezar por el reproductor y Biblioteca.
 - Texto grande y modo horizontal.
 - Tablet con `WindowSizeClass`.
 - Una fuente de títulos con licencia SIL OFL, que elegirá el propietario entre tres propuestas.

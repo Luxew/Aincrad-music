@@ -10,11 +10,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.zIndex
+import com.stash.core.ui.R as UiR
 import kotlinx.coroutines.launch
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
@@ -477,16 +479,21 @@ fun PlaylistDetailScreen(
                             onClick = {},
                             onLongPress = {},
                             trailing = {
+                                val moveLabel = stringResource(R.string.library_cd_move_song, track.title)
+                                val upLabel = stringResource(UiR.string.cd_move_up)
+                                val downLabel = stringResource(UiR.string.cd_move_down)
+                                val firstLabel = stringResource(R.string.library_cd_move_first)
+                                val lastLabel = stringResource(R.string.library_cd_move_last)
                                 Box(
                                     modifier = Modifier
                                         .size(48.dp)
                                         .semantics {
-                                            contentDescription = "Move ${track.title}"
+                                            contentDescription = moveLabel
                                             customActions = listOf(
-                                                CustomAccessibilityAction("Move up") { moveByAction(liveIdx, liveIdx - 1); true },
-                                                CustomAccessibilityAction("Move down") { moveByAction(liveIdx, liveIdx + 1); true },
-                                                CustomAccessibilityAction("Move to beginning") { moveByAction(liveIdx, 0); true },
-                                                CustomAccessibilityAction("Move to end") { moveByAction(liveIdx, orderRows.lastIndex); true },
+                                                CustomAccessibilityAction(upLabel) { moveByAction(liveIdx, liveIdx - 1); true },
+                                                CustomAccessibilityAction(downLabel) { moveByAction(liveIdx, liveIdx + 1); true },
+                                                CustomAccessibilityAction(firstLabel) { moveByAction(liveIdx, 0); true },
+                                                CustomAccessibilityAction(lastLabel) { moveByAction(liveIdx, orderRows.lastIndex); true },
                                             )
                                         }
                                         .pointerInput(track.id) {
@@ -962,7 +969,7 @@ private fun PlaylistHeader(
             if (playlist.artUrl != null) {
                 AsyncImage(
                     model = playlist.artUrl,
-                    contentDescription = "${playlist.name} artwork",
+                    contentDescription = stringResource(UiR.string.cd_artwork, playlist.name),
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
                 )
@@ -1021,7 +1028,7 @@ private fun PlaylistHeader(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(UiR.string.cd_back),
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
@@ -1144,7 +1151,7 @@ private fun PlaylistHeader(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Search,
-                        contentDescription = "Filter tracks",
+                        contentDescription = stringResource(R.string.library_cd_filter_tracks),
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -1161,7 +1168,7 @@ private fun PlaylistHeader(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Image,
-                            contentDescription = "Set cover image",
+                            contentDescription = stringResource(R.string.library_cd_cover_set),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
@@ -1213,6 +1220,7 @@ private fun DownloadButton(
     modifier: Modifier = Modifier,
 ) = Row(modifier, verticalAlignment = Alignment.CenterVertically) {
     val color = if (state.complete) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+    val spokenState = stringResource(if (state.on) R.string.library_cd_state_on else R.string.library_cd_state_off)
     OutlinedButton(
         onClick = onClick,
         // TalkBack: "Downloading 3 of 12, On, Button", as the switch it replaced said On/Off.
@@ -1220,7 +1228,7 @@ private fun DownloadButton(
         modifier = Modifier
             .weight(1f, fill = false)
             .animateContentSize()
-            .semantics { stateDescription = if (state.on) "On" else "Off" },
+            .semantics { stateDescription = spokenState },
         shape = RoundedCornerShape(12.dp),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = color),

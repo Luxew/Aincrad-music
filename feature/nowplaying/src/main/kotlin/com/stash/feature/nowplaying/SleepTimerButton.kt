@@ -16,6 +16,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
@@ -86,9 +88,10 @@ internal fun SleepTimerButton(
         SleepTimerController.State.Off -> null
     }
     val description = when (state) {
-        is SleepTimerController.State.Countdown -> "Sleep timer: ${sleepTimerSpoken(remaining ?: 0L)} left"
-        SleepTimerController.State.EndOfTrack -> "Sleep timer: pauses at the end of this track"
-        SleepTimerController.State.Off -> "Set sleep timer"
+        is SleepTimerController.State.Countdown ->
+            stringResource(R.string.np_cd_sleep_left, sleepTimerSpoken(LocalContext.current.resources, remaining ?: 0L))
+        SleepTimerController.State.EndOfTrack -> stringResource(R.string.np_cd_sleep_end)
+        SleepTimerController.State.Off -> stringResource(R.string.np_cd_sleep_set)
     }
     Layout(
         content = {

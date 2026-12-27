@@ -1,5 +1,6 @@
 package com.stash.feature.nowplaying
 
+import android.content.res.Resources
 import com.stash.core.common.primaryArtist
 import com.stash.core.model.RepeatMode
 import com.stash.core.model.Track
@@ -57,10 +58,11 @@ internal fun upNextDetail(peek: UpNextPeek): String = when (peek) {
  * What TalkBack reads for the line, saying where a tap goes: "Up next: Title by Artist. Opens the
  * queue." In a room the tap opens the session, whose sheet holds the room's Up next.
  */
-internal fun upNextDescription(peek: UpNextPeek, inRoom: Boolean): String {
+internal fun upNextDescription(res: Resources, peek: UpNextPeek, inRoom: Boolean): String {
     val what = when (peek) {
-        is UpNextPeek.Song -> if (peek.artist.isBlank()) peek.title else "${peek.title} by ${peek.artist}"
-        UpNextPeek.SameSongAgain -> "repeating this song"
+        is UpNextPeek.Song ->
+            if (peek.artist.isBlank()) peek.title else res.getString(R.string.np_cd_song_by, peek.title, peek.artist)
+        UpNextPeek.SameSongAgain -> res.getString(R.string.np_cd_up_next_same)
     }
-    return "Up next: $what. Opens the ${if (inRoom) "session" else "queue"}."
+    return res.getString(if (inRoom) R.string.np_cd_up_next_session else R.string.np_cd_up_next_queue, what)
 }

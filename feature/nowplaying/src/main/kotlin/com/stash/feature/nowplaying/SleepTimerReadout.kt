@@ -1,11 +1,13 @@
 package com.stash.feature.nowplaying
 
+import android.content.res.Resources
+import androidx.annotation.PluralsRes
 import java.util.Locale
 
 /*
  * The sleep timer's live readout: the short caption under the moon ("23m", "0:45"), the sheet's
  * clock ("22:41"), what TalkBack says, and when each next changes, so the screen redraws exactly
- * then instead of polling. Pure, so it is pinned by JVM tests. Every value rounds UP, like a
+ * then instead of polling. Pinned by JVM tests. Every value rounds UP, like a
  * countdown: with 22:01 left the caption says 23m, and it never reads 0 while music still plays.
  */
 
@@ -44,7 +46,7 @@ internal fun sleepTimerClock(remainingMs: Long): String {
     return if (h > 0) String.format(Locale.US, "%d:%02d:%02d", h, m, s) else String.format(Locale.US, "%d:%02d", m, s)
 }
 
-private fun plural(n: Long, unit: String): String = if (n == 1L) "1 $unit" else "$n ${unit}s"
+private fun Resources.count(@PluralsRes unit: Int, n: Long): String = getQuantityString(unit, n.toInt(), n.toInt())
 
 /**
  * What TalkBack says for [remainingMs] left. Like the caption, minutes until the final minute
@@ -52,22 +54,22 @@ private fun plural(n: Long, unit: String): String = if (n == 1L) "1 $unit" else 
  * clock) says every part ("22 minutes 41 seconds"). Never the "22:41" a screen reader would read
  * as a time of day.
  */
-internal fun sleepTimerSpoken(remainingMs: Long, withSeconds: Boolean = false): String {
+internal fun sleepTimerSpoken(res: Resources, remainingMs: Long, withSeconds: Boolean = false): String {
     if (!withSeconds && remainingMs > MINUTE_MS) {
         val minutes = ceilDiv(remainingMs, MINUTE_MS)
         val hours = minutes / 60
         val rest = minutes % 60
         return when {
-            hours == 0L -> plural(minutes, "minute")
-            rest == 0L -> plural(hours, "hour")
-            else -> "${plural(hours, "hour")} ${plural(rest, "minute")}"
+            hours == 0L -> res.count(R.plurals.np_cd_minutes, minutes)
+            rest == 0L -> res.count(R.plurals.np_cd_hours, hours)
+            else -> "${res.count(R.plurals.np_cd_hours, hours)} ${res.count(R.plurals.np_cd_minutes, rest)}"
         }
     }
     val seconds = ceilDiv(remainingMs, SECOND_MS)
     val parts = listOfNotNull(
-        (seconds / 3_600).takeIf { it > 0 }?.let { plural(it, "hour") },
-        ((seconds % 3_600) / 60).takeIf { it > 0 }?.let { plural(it, "minute") },
-        (seconds % 60).takeIf { it > 0 || seconds == 0L }?.let { plural(it, "second") },
+        (seconds / 3_600).takeIf { it > 0 }?.let { res.count(R.plurals.np_cd_hours, it) },
+        ((seconds % 3_600) / 60).takeIf { it > 0 }?.let { res.count(R.plurals.np_cd_minutes, it) },
+        (seconds % 60).takeIf { it > 0 || seconds == 0L }?.let { res.count(R.plurals.np_cd_seconds, it) },
     )
     return parts.joinToString(" ")
 }

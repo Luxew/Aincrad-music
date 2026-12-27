@@ -61,4 +61,24 @@
         <item quantity="one">%1$s, %2$d song</item>
         <item quantity="other">%1$s, %2$d songs</item>
     </plurals>
+
+    <!-- Only spoken: what TalkBack reads. The words every screen shares are in core:ui (cd_…). -->
+    <string name="library_cd_device">On this device</string>
+    <string name="library_cd_shuffle_liked">Shuffle liked songs</string>
+    <string name="library_cd_shuffle_device">Shuffle songs on this device</string>
+    <string name="library_cd_shuffle_all">Shuffle library</string>
+    <string name="library_cd_add">Add music</string>
+    <string name="library_cd_search">Search library</string>
+    <string name="library_cd_sort_filter">Sort and filter</string>
+    <string name="library_cd_filter_clear">Clear filter</string>
+    <string name="library_cd_filter_tracks">Filter tracks</string>
+    <string name="library_cd_pinned">Pinned</string>
+    <string name="library_cd_move_song">Move %1$s</string>
+    <string name="library_cd_move_first">Move to beginning</string>
+    <string name="library_cd_move_last">Move to end</string>
+    <string name="library_cd_cover_set">Set cover image</string>
+    <string name="library_cd_state_on">On</string>
+    <string name="library_cd_state_off">Off</string>
+    <string name="library_cd_folder_remove">Remove %1$s</string>
+    <string name="library_cd_rename">Rename</string>
 </resources>

@@ -48,4 +48,32 @@
     <string name="remove_from_phone">Remove from phone</string>
     <!-- Replaces the one above after a first tap on an album or a playlist: the second tap deletes the copies. -->
     <string name="remove_from_phone_confirm">Tap again to remove its songs from your phone</string>
+
+    <!-- Only spoken: what TalkBack reads for buttons and covers. Shared by every module (UiR.string.cd_…); a text
+         that belongs to one screen goes in its own module. Each needs its Spanish (TalkBackTextTest). -->
+    <string name="cd_back">Back</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_search_clear">Clear search</string>
+    <string name="cd_play">Play</string>
+    <string name="cd_play_named">Play %1$s</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_next">Next</string>
+    <string name="cd_previous">Previous</string>
+    <string name="cd_more_options">More options</string>
+    <string name="cd_move_up">Move up</string>
+    <string name="cd_move_down">Move down</string>
+    <string name="cd_artwork">%1$s artwork</string>
+    <string name="cd_song_art">%1$s album art</string>
+    <string name="cd_now_playing">Now playing</string>
+    <string name="cd_now_playing_above">Now playing, above</string>
+    <string name="cd_now_playing_below">Now playing, below</string>
+    <string name="cd_now_playing_go">Scroll to it</string>
+    <string name="cd_download">Download</string>
+    <string name="cd_downloaded">Downloaded</string>
+    <string name="cd_mix_create">Create a mix</string>
+    <string name="cd_like">Like</string>
+    <string name="cd_unlike">Unlike</string>
+    <string name="cd_select">Select</string>
+    <string name="cd_selection_exit">Exit selection</string>
 </resources>
