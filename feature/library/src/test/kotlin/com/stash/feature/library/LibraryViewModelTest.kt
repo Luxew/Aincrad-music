@@ -10,6 +10,9 @@ import com.stash.core.media.PlayerRepository
 import com.stash.core.media.streaming.ConnectivityMonitor
 import com.stash.core.model.PlayerState
 import com.stash.core.model.Track
+import com.stash.core.ui.util.UiText
+import com.stash.core.ui.util.uiPlural
+import com.stash.core.ui.util.uiText
 import com.stash.data.download.files.LocalImportCoordinator
 import com.stash.data.download.files.LocalImportState
 import kotlinx.coroutines.Dispatchers
@@ -110,7 +113,7 @@ class LibraryViewModelTest {
         runCurrent()
 
         ids.forEach { id -> verify(musicRepo).queueDownload(id) }
-        assertEquals(listOf("Queued 3 songs for download."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_queued_many, 3)), messages)
     }
 
     @Test
@@ -124,7 +127,7 @@ class LibraryViewModelTest {
         runCurrent()
 
         ids.forEach { id -> verify(musicRepo).removeDownload(id) }
-        assertEquals(listOf("Removed downloads for 2 songs."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_downloads_removed, 2)), messages)
     }
 
     @Test
@@ -165,7 +168,7 @@ class LibraryViewModelTest {
         runCurrent()
 
         tracks.forEach { t -> verify(musicRepo).deleteTrack(t) }
-        assertEquals(listOf("Deleted 3 songs."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_deleted, 3)), messages)
     }
 
     @Test
@@ -179,7 +182,7 @@ class LibraryViewModelTest {
         runCurrent()
 
         tracks.forEach { t -> verify(musicRepo).blacklistTrack(t.id) }
-        assertEquals(listOf("Deleted 2 songs."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_deleted, 2)), messages)
     }
 
     @Test
@@ -200,7 +203,7 @@ class LibraryViewModelTest {
         verify(musicRepo).queueDownload(2L)
         verify(musicRepo).queueDownload(3L)
         // Roll-up reflects only the two that succeeded.
-        assertEquals(listOf("Queued 2 songs for download."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_queued_many, 2)), messages)
     }
 
     @Test
@@ -213,7 +216,7 @@ class LibraryViewModelTest {
         vm.downloadSelected(listOf(1L, 2L, 3L))
         runCurrent()
 
-        assertEquals(listOf("Queued 2 songs for download."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_queued_many, 2)), messages)
     }
 
     // ------------------------------------------------------------------
@@ -289,7 +292,7 @@ class LibraryViewModelTest {
         runCurrent()
 
         verify(playerRepo, org.mockito.kotlin.never()).setQueue(any(), any(), any())
-        assertEquals(listOf("None of this artist's songs are downloaded. Connect to play them."), messages)
+        assertEquals(listOf(ARTIST_NEEDS_CONNECTION), messages)
     }
 
     @Test
@@ -346,7 +349,7 @@ class LibraryViewModelTest {
         runCurrent()
 
         verify(playerRepo, org.mockito.kotlin.never()).setQueue(any(), any(), any())
-        assertEquals(listOf("None of this album's songs are downloaded. Connect to play them."), messages)
+        assertEquals(listOf(ALBUM_NEEDS_CONNECTION), messages)
     }
 
     // ------------------------------------------------------------------
@@ -453,7 +456,7 @@ class LibraryViewModelTest {
         verify(musicRepo, org.mockito.kotlin.never()).deleteTrack(feature)
         verify(musicRepo, org.mockito.kotlin.never()).deleteTrack(streamOnly)
         verify(musicRepo, org.mockito.kotlin.never()).deleteTrack(compilation)
-        assertEquals(listOf("Deleted 2 songs."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_deleted, 2)), messages)
     }
 
     @Test
@@ -470,19 +473,19 @@ class LibraryViewModelTest {
         vm.deletePlaylist(com.stash.core.model.Playlist(id = 5L, name = "Road trip", source = com.stash.core.model.MusicSource.SPOTIFY))
         runCurrent()
 
-        assertEquals(listOf("Deleted 9 songs. Kept 3 songs that are in Liked Songs or other playlists."), messages)
+        assertEquals(listOf(uiText(R.string.library_msg_deleted_and_kept, uiPlural(R.plurals.library_msg_deleted, 9), uiPlural(R.plurals.library_msg_kept, 3))), messages)
     }
 
     @Test
     fun cascade_summary_message_covers_each_outcome() {
         fun summary(deleted: Int, kept: Int) =
             MusicRepository.CascadeRemovalSummary(deleted = deleted, keptProtected = kept, keptElsewhere = 0, blacklisted = 0)
-        assertEquals("Deleted 1 song.", cascadeSummaryMessage(summary(1, 0)))
+        assertEquals(uiPlural(R.plurals.library_msg_deleted, 1), cascadeSummaryMessage(summary(1, 0)))
         assertEquals(
-            "Playlist deleted. Its 4 songs stay: they're in Liked Songs or other playlists.",
+            uiPlural(R.plurals.library_msg_playlist_deleted_kept, 4),
             cascadeSummaryMessage(summary(0, 4)),
         )
-        assertEquals("Playlist deleted.", cascadeSummaryMessage(summary(0, 0)))
+        assertEquals(uiText(R.string.library_msg_playlist_deleted), cascadeSummaryMessage(summary(0, 0)))
     }
 
     // ------------------------------------------------------------------
@@ -494,8 +497,8 @@ class LibraryViewModelTest {
     /** Collects [LibraryViewModel.userMessages] into a list for the test. */
     private fun kotlinx.coroutines.test.TestScope.collectMessages(
         vm: LibraryViewModel,
-    ): List<String> {
-        val messages = mutableListOf<String>()
+    ): List<UiText> {
+        val messages = mutableListOf<UiText>()
         backgroundScope.launch { vm.userMessages.collect { messages.add(it) } }
         runCurrent()
         return messages

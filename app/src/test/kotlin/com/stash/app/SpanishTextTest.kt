@@ -48,7 +48,7 @@ class SpanishTextTest {
             val written = sources
                 .filter { file -> LEAVING.none { it in file.invariantSeparatorsPath } }
                 .flatMap { file -> visibleLiterals(file.readText()).map { "${file.name}: $it" } }
-                .filterNot { it.substringAfter(": ") in AS_WRITTEN || it in LISTEN_TOGETHER }
+                .filterNot { it.substringAfter(": ") in AS_WRITTEN || it in LISTEN_TOGETHER || it in LIBRARY }
             assertEquals("give these a string resource and its Spanish", emptyList<String>(), written)
         }
     }
@@ -95,10 +95,14 @@ class SpanishTextTest {
                 "listen_", "go_live_", "room_", "life_", "phrase_", "activity_", "recap_", "session_ended_plain", "decks_", "dj_",
                 "song_card_artist", "mini_session_", "play_on_remote_play_here",
             ),
+            "feature/library" to emptyList<String>(),
         )
 
         /** Those same screens' files. */
         val LEAVING = listOf(
+            "feature/library/madeforyou/",
+            "feature/library/share/SharedMix",
+            "feature/library/share/ShareMix",
             "feature/nowplaying/handoff/",
             "feature/nowplaying/listen/",
             "feature/nowplaying/remote/",
@@ -116,6 +120,9 @@ class SpanishTextTest {
             "${'$'}nextHost will host, and the music keeps playing for everyone else.",
             "Leave",
         ).map { "NowPlayingScreen.kt: $it" }
+
+        /** In Library: the way into Stash Bot, which leaves too, and a name in the play history that no screen shows. */
+        val LIBRARY = listOf("MixBuilderScreen.kt: Ask Stash Bot", "LikedSongsDetailViewModel.kt: ALL")
 
         /** Names, and the credit lines their services ask for word by word. */
         val AS_WRITTEN = setOf("Bit-perfect", "Hi-Res", "Data provided by Discogs", "Lyrics by ${'$'}{attribution.provider}")

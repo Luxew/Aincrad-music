@@ -8,6 +8,8 @@ import com.stash.core.media.PlayerRepository
 import com.stash.core.media.streaming.ConnectivityMonitor
 import com.stash.core.model.PlayerState
 import com.stash.core.model.Track
+import com.stash.core.ui.util.UiText
+import com.stash.core.ui.util.uiPlural
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -83,7 +85,7 @@ class ArtistDetailViewModelTest {
         runCurrent()
 
         ids.forEach { id -> verify(musicRepo).queueDownload(id) }
-        assertEquals(listOf("Queued 3 songs for download."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_queued_many, 3)), messages)
     }
 
     @Test
@@ -97,7 +99,7 @@ class ArtistDetailViewModelTest {
         runCurrent()
 
         ids.forEach { id -> verify(musicRepo).removeDownload(id) }
-        assertEquals(listOf("Removed downloads for 2 songs."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_downloads_removed, 2)), messages)
     }
 
     @Test
@@ -172,7 +174,7 @@ class ArtistDetailViewModelTest {
         verify(musicRepo).queueDownload(2L)
         verify(musicRepo).queueDownload(3L)
         // Roll-up reflects only the two that succeeded.
-        assertEquals(listOf("Queued 2 songs for download."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_queued_many, 2)), messages)
     }
 
     @Test
@@ -185,7 +187,7 @@ class ArtistDetailViewModelTest {
         vm.downloadSelected(listOf(1L, 2L, 3L))
         runCurrent()
 
-        assertEquals(listOf("Queued 2 songs for download."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_queued_many, 2)), messages)
     }
 
     // ------------------------------------------------------------------
@@ -238,7 +240,7 @@ class ArtistDetailViewModelTest {
         runCurrent()
 
         verify(playerRepo, never()).setQueue(any(), any(), any())
-        assertEquals(listOf("No internet connection, and this song isn't downloaded."), messages)
+        assertEquals(listOf(SONG_NEEDS_CONNECTION), messages)
     }
 
     @Test
@@ -271,7 +273,7 @@ class ArtistDetailViewModelTest {
         runCurrent()
 
         verify(playerRepo, never()).setQueue(any(), any(), any())
-        assertEquals(listOf("None of this artist's songs are downloaded. Connect to play them."), messages)
+        assertEquals(listOf(ARTIST_NEEDS_CONNECTION), messages)
     }
 
     // ------------------------------------------------------------------
@@ -283,8 +285,8 @@ class ArtistDetailViewModelTest {
     /** Collects [ArtistDetailViewModel.userMessages] into a list for the test. */
     private fun kotlinx.coroutines.test.TestScope.collectMessages(
         vm: ArtistDetailViewModel,
-    ): List<String> {
-        val messages = mutableListOf<String>()
+    ): List<UiText> {
+        val messages = mutableListOf<UiText>()
         backgroundScope.launch { vm.userMessages.collect { messages.add(it) } }
         runCurrent()
         return messages

@@ -1,6 +1,7 @@
 package com.stash.feature.library
 
 import com.stash.core.model.Track
+import com.stash.core.ui.util.uiText
 
 /**
  * The play rule shared by the artist and album pages and the Library's artist and album cards.
@@ -18,10 +19,10 @@ internal fun playableNow(tracks: List<Track>, online: Boolean): List<Track> =
 internal fun Track.isOnPhone(): Boolean = filePath != null
 
 /** A tap on one song that needs a connection, made offline. */
-internal const val SONG_NEEDS_CONNECTION = "No internet connection, and this song isn't downloaded."
+internal val SONG_NEEDS_CONNECTION = uiText(R.string.library_msg_song_needs_connection)
 
 /** Play or Shuffle on an artist, offline, when none of their listed songs is downloaded. */
-internal const val ARTIST_NEEDS_CONNECTION = "None of this artist's songs are downloaded. Connect to play them."
+internal val ARTIST_NEEDS_CONNECTION = uiText(R.string.library_msg_artist_needs_connection)
 
 /** Play or Shuffle on an album, offline, when none of its listed songs is downloaded. */
-internal const val ALBUM_NEEDS_CONNECTION = "None of this album's songs are downloaded. Connect to play them."
+internal val ALBUM_NEEDS_CONNECTION = uiText(R.string.library_msg_album_needs_connection)

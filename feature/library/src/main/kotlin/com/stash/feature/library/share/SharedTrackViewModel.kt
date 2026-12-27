@@ -1,6 +1,7 @@
 package com.stash.feature.library.share
 
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,6 +13,9 @@ import com.stash.core.media.PlayerRepository
 import com.stash.core.model.share.ShareLinks
 import com.stash.core.model.share.SharedTrack
 import com.stash.core.model.share.toTrack
+import com.stash.core.ui.util.UiText
+import com.stash.core.ui.util.uiText
+import com.stash.feature.library.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
@@ -25,7 +29,7 @@ sealed interface SharedTrackUiState {
     /** A short link's song is on its way from the share Worker. */
     data object Loading : SharedTrackUiState
     data class Loaded(val track: SharedTrack) : SharedTrackUiState
-    data class Error(val message: String, val retryable: Boolean) : SharedTrackUiState
+    data class Error(val message: UiText, val retryable: Boolean) : SharedTrackUiState
 }
 
 /** The card an incoming shared-track link opens (spec §6). */
@@ -46,15 +50,15 @@ class SharedTrackViewModel @Inject constructor(
         when (parsed) {
             is ShareLinks.Parsed.Track -> SharedTrackUiState.Loaded(parsed.track)
             is ShareLinks.Parsed.TrackRef -> SharedTrackUiState.Loading
-            else -> SharedTrackUiState.Error("This link has expired. Open it again.", retryable = false)
+            else -> SharedTrackUiState.Error(uiText(R.string.library_shared_expired), retryable = false)
         },
     )
     val state: StateFlow<SharedTrackUiState> = _state
     private val _liked = MutableStateFlow(false)
     val liked: StateFlow<Boolean> = _liked
-    private val _message = MutableStateFlow<String?>(null)
+    private val _message = MutableStateFlow<UiText?>(null)
     /** A short error from the last action, shown on the card. */
-    val message: StateFlow<String?> = _message
+    val message: StateFlow<UiText?> = _message
 
     init {
         load()
@@ -73,26 +77,26 @@ class SharedTrackViewModel @Inject constructor(
                 when (r) {
                     is ShareResult.Ok -> SharedTrackUiState.Loaded(r.value)
                     ShareResult.NotFound, ShareResult.Gone, is ShareResult.Rejected ->
-                        SharedTrackUiState.Error("This song link doesn't exist.", retryable = false)
-                    else -> SharedTrackUiState.Error(RETRY_MESSAGE, retryable = true)
+                        SharedTrackUiState.Error(uiText(R.string.library_shared_missing), retryable = false)
+                    else -> SharedTrackUiState.Error(uiText(R.string.library_shared_load_failed), retryable = true)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "load ${ShareLinks.logId(id)} failed", e)
-                SharedTrackUiState.Error(RETRY_MESSAGE, retryable = true)
+                SharedTrackUiState.Error(uiText(R.string.library_shared_load_failed), retryable = true)
             }
         }
     }
 
-    fun play() = safely("play") { track ->
+    fun play() = safely("play", R.string.library_shared_play_failed) { track ->
         val id = musicRepository.ensureTrackPersisted(track.toTrack())
         val t = musicRepository.observeTrackById(id).first() ?: return@safely
         _liked.value = t.stashLikedAt != null
         playerRepository.setQueue(listOf(t), 0)
     }
 
-    fun like() = safely("add") { track ->
+    fun like() = safely("add", R.string.library_shared_add_failed) { track ->
         val id = musicRepository.ensureTrackPersisted(track.toTrack())
         likeCoordinator.setLiked(id, true)
         _liked.value = musicRepository.observeTrackById(id).first()?.stashLikedAt != null
@@ -101,10 +105,10 @@ class SharedTrackViewModel @Inject constructor(
     private var busy = false
 
     /**
-     * Runs [block] on the song shown; does nothing while it's still loading. A failure (DB, IO) becomes a
-     * message, never a crash. [busy] drops a double tap.
+     * Runs [block] on the song shown; does nothing while it's still loading. A failure (DB, IO) becomes the
+     * message [failed], never a crash. [busy] drops a double tap.
      */
-    private fun safely(action: String, block: suspend (SharedTrack) -> Unit) {
+    private fun safely(action: String, @StringRes failed: Int, block: suspend (SharedTrack) -> Unit) {
         val track = (_state.value as? SharedTrackUiState.Loaded)?.track ?: return
         if (busy) return
         busy = true
@@ -116,7 +120,7 @@ class SharedTrackViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "$action failed", e)
-                _message.value = "Couldn't $action this song. Try again."
+                _message.value = uiText(failed)
             } finally {
                 busy = false
             }
@@ -125,7 +129,6 @@ class SharedTrackViewModel @Inject constructor(
 
     private companion object {
         const val TAG = "SharedTrackVM"
-        const val RETRY_MESSAGE = "Couldn't load this song. Check your connection and try again."
         const val NOT_FOUND_RETRY_MS = 2_000L
     }
 }

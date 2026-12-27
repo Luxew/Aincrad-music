@@ -1,7 +1,8 @@
 package com.stash.feature.library
 
+import com.stash.core.ui.util.uiText
+import com.stash.core.ui.util.writtenText
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -12,52 +13,68 @@ import org.junit.Test
 class LibraryEmptyCopyTest {
 
     @Test fun `no search and no filter keeps the tab's own empty line`() {
-        assertNull(noMatchMessage("songs", query = "  ", filter = SourceFilter.ALL))
+        assertNull(noMatchMessage(R.string.library_none_songs, query = "  ", filter = SourceFilter.ALL))
     }
 
     @Test fun `a filter alone is named`() {
-        assertEquals("No FLAC songs in your library", noMatchMessage("songs", "", SourceFilter.FLAC))
+        assertEquals(
+            uiText(R.string.library_none_filter, writtenText("FLAC")),
+            noMatchMessage(R.string.library_none_songs, "", SourceFilter.FLAC),
+        )
     }
 
     @Test fun `a search alone is quoted`() {
-        assertEquals("No artists match “beatles”", noMatchMessage("artists", " beatles "))
+        assertEquals(
+            uiText(R.string.library_none_artists, "beatles"),
+            noMatchMessage(R.string.library_none_artists, " beatles "),
+        )
     }
 
     @Test fun `search and filter together`() {
         assertEquals(
-            "No Non-FLAC songs match “beatles”",
-            noMatchMessage("songs", "beatles", SourceFilter.NON_FLAC),
+            uiText(R.string.library_none_filter_match, uiText(R.string.library_filter_non_flac), "beatles"),
+            noMatchMessage(R.string.library_none_songs, "beatles", SourceFilter.NON_FLAC),
         )
     }
 
     @Test fun `only a real filter has a label`() {
         assertNull(sourceFilterLabel(SourceFilter.ALL))
-        assertEquals("YouTube", sourceFilterLabel(SourceFilter.YOUTUBE))
+        assertEquals(writtenText("YouTube"), sourceFilterLabel(SourceFilter.YOUTUBE))
     }
 
     // ── The not-downloaded filter (was "Online" until the mode took that name) ──
 
     @Test fun `the not-downloaded filter is never called Online, which is the mode's name`() {
-        assertEquals("Not downloaded", sourceFilterLabel(SourceFilter.ONLINE))
-        for (filter in SourceFilter.entries) {
-            assertNotEquals("Online", sourceFilterLabel(filter))
-            assertNotEquals("Offline", sourceFilterLabel(filter))
+        assertEquals(uiText(R.string.library_filter_not_downloaded), sourceFilterLabel(SourceFilter.ONLINE))
+        // The words are resources: read them from the module's strings.xml (tests run in the module's folder).
+        for (folder in listOf("values", "values-es")) {
+            val filters = Regex("<string name=\"library_filter_\\w+\">(.*?)</string>")
+                .findAll(java.io.File("src/main/res/$folder/strings.xml").readText())
+                .map { it.groupValues[1] }.toList()
+            assertEquals(false, filters.isEmpty())
+            assertEquals(emptyList<String>(), filters.filter { it in setOf("Online", "Offline", "En línea", "Sin conexión") })
         }
     }
 
     @Test fun `its chip and empty lines read as plain phrases`() {
-        assertEquals("Showing songs that aren't downloaded", activeFilterChipLabel(SourceFilter.ONLINE))
-        assertEquals("No songs in your library that aren't downloaded", noMatchMessage("songs", "", SourceFilter.ONLINE))
+        assertEquals(uiText(R.string.library_showing_not_downloaded), activeFilterChipLabel(SourceFilter.ONLINE))
         assertEquals(
-            "No songs that aren't downloaded match “beatles”",
-            noMatchMessage("songs", " beatles ", SourceFilter.ONLINE),
+            uiText(R.string.library_none_not_downloaded),
+            noMatchMessage(R.string.library_none_songs, "", SourceFilter.ONLINE),
+        )
+        assertEquals(
+            uiText(R.string.library_none_not_downloaded_match, "beatles"),
+            noMatchMessage(R.string.library_none_songs, " beatles ", SourceFilter.ONLINE),
         )
     }
 
     @Test fun `every other filter's chip names it`() {
         assertNull(activeFilterChipLabel(SourceFilter.ALL))
-        assertEquals("Showing FLAC only", activeFilterChipLabel(SourceFilter.FLAC))
-        assertEquals("Showing Downloaded only", activeFilterChipLabel(SourceFilter.DOWNLOADED))
+        assertEquals(uiText(R.string.library_showing_only, writtenText("FLAC")), activeFilterChipLabel(SourceFilter.FLAC))
+        assertEquals(
+            uiText(R.string.library_showing_only, uiText(R.string.library_filter_downloaded)),
+            activeFilterChipLabel(SourceFilter.DOWNLOADED),
+        )
     }
 
     // ── A library with nothing downloaded ─────────────────────────────

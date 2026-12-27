@@ -7,6 +7,8 @@ import com.stash.core.media.PlayerRepository
 import com.stash.core.model.PlayerState
 import com.stash.core.model.Track
 import com.stash.core.model.scannedTrackId
+import com.stash.core.ui.util.uiText
+import com.stash.feature.library.R
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -72,8 +74,7 @@ class AllSongsViewModelDeleteTest {
 
         coVerify { dao.deleteByUrisAnyFolder(listOf("content://s/1", "content://s/2")) }
         verify { player.evictFromQueue(setOf(deleted.id, gone.id)) }
-        assertThat(vm.status.value).contains("Deleted 2")
-        assertThat(vm.status.value).contains("Couldn't delete 1")
+        assertThat(vm.status.value).isEqualTo(uiText(R.string.library_device_deleted_some, 2, 1))
     }
 
     @Test
@@ -84,6 +85,6 @@ class AllSongsViewModelDeleteTest {
         vm.deleteSongs(listOf(track(1)))
 
         coVerify(exactly = 0) { dao.deleteByUrisAnyFolder(match { it.isNotEmpty() }) }
-        assertThat(vm.status.value).contains("Couldn't delete 1")
+        assertThat(vm.status.value).isEqualTo(uiText(R.string.library_device_deleted_some, 0, 1))
     }
 }

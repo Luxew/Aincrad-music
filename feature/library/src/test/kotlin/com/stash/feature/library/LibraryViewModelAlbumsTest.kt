@@ -120,8 +120,8 @@ class LibraryViewModelAlbumsTest {
     }
 
     @Test fun `the empty Albums tab says how to fill it`() {
-        assertThat(albumsEmptyMessage(downloadMode = false)).contains("Tap Save on any album")
-        assertThat(albumsEmptyMessage(downloadMode = true)).contains("once every song is on your phone")
+        assertThat(albumsEmptyMessage(downloadMode = false)).isEqualTo(R.string.library_albums_empty)
+        assertThat(albumsEmptyMessage(downloadMode = true)).isEqualTo(R.string.library_albums_empty_offline)
     }
 
     // ── harness ─────────────────────────────────────────────────────────

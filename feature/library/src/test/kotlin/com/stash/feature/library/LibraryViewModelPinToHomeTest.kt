@@ -9,6 +9,8 @@ import com.stash.core.model.MusicSource
 import com.stash.core.model.PlayerState
 import com.stash.core.model.Playlist
 import com.stash.core.model.PlaylistType
+import com.stash.core.ui.util.UiText
+import com.stash.core.ui.util.uiText
 import com.stash.data.download.files.LocalImportCoordinator
 import com.stash.data.download.files.LocalImportState
 import kotlinx.coroutines.Dispatchers
@@ -99,12 +101,12 @@ class LibraryViewModelPinToHomeTest {
         val shared = sharedMock()
         org.mockito.kotlin.whenever(shared.unfollow(any())).doThrow(RuntimeException("db"))
         val vm = buildVm(repoMock(), shared)
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<UiText>()
         backgroundScope.launch { vm.userMessages.collect { messages.add(it) } }
         vm.unfollowPlaylist(Playlist(id = 7, name = "Gym", source = MusicSource.SPOTIFY))
         advanceUntilIdle() // an uncaught throw in viewModelScope would fail the test here
         verifyBlocking(shared) { unfollow(7L) }
-        org.junit.Assert.assertEquals(listOf("Couldn't unfollow this mix. Try again."), messages)
+        org.junit.Assert.assertEquals(listOf(uiText(R.string.library_msg_unfollow_failed)), messages)
     }
 
     private fun sharedMock(): com.stash.core.data.share.SharedMixRepository =

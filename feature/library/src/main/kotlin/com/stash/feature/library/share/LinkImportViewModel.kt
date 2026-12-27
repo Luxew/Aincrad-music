@@ -1,7 +1,6 @@
 package com.stash.feature.library.share
 
 import android.util.Log
-import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,9 +10,13 @@ import com.stash.core.data.link.LinkLoad
 import com.stash.core.data.link.LinkPreview
 import com.stash.core.data.link.MusicLink
 import com.stash.core.data.link.MusicLinks
+import com.stash.core.data.link.SoundCloudLinkImport
 import com.stash.core.data.playlistfile.PlaylistFileImport
 import com.stash.core.data.playlistfile.PlaylistFileLoad
 import com.stash.core.data.playlistfile.PlaylistFileProblem
+import com.stash.core.ui.util.UiText
+import com.stash.core.ui.util.uiText
+import com.stash.core.ui.util.writtenText
 import com.stash.feature.library.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -28,12 +31,7 @@ import kotlinx.coroutines.withContext
 sealed interface LinkImportUiState {
     data object Loading : LinkImportUiState
 
-    /** [messageRes]: the message from this module's strings (a playlist file's), shown instead of [message] (a link's). */
-    data class Failed(
-        val message: String = "",
-        val retryable: Boolean,
-        @StringRes val messageRes: Int? = null,
-    ) : LinkImportUiState
+    data class Failed(val message: UiText, val retryable: Boolean) : LinkImportUiState
 
     data class Ready(
         val preview: LinkPreview,
@@ -43,8 +41,25 @@ sealed interface LinkImportUiState {
         /** Adding: the songs matched so far of all. */
         val progress: Pair<Int, Int>? = null,
         val added: LinkAdded? = null,
-        val message: String? = null,
+        val message: UiText? = null,
     ) : LinkImportUiState
+}
+
+/** What [LinkImporter] says of a link it couldn't load, in this module's words: its own are English only. */
+internal fun linkProblem(message: String): UiText = when (message) {
+    LinkImporter.NOT_MUSIC -> uiText(R.string.library_link_not_music)
+    LinkImporter.CANT_OPEN -> uiText(R.string.library_link_cant_open)
+    LinkImporter.CANT_OPEN_PLAYLIST -> uiText(R.string.library_link_cant_open_playlist)
+    LinkImporter.NO_SONGS -> uiText(R.string.library_link_no_songs)
+    LinkImporter.TIDAL_OPEN_ALBUM -> uiText(R.string.library_link_tidal_album)
+    LinkImporter.tidalUnsupported("playlist") -> uiText(R.string.library_link_tidal_playlist)
+    LinkImporter.tidalUnsupported("artist") -> uiText(R.string.library_link_tidal_artist)
+    LinkImporter.tidalUnsupported("mix") -> uiText(R.string.library_link_tidal_mix)
+    LinkImporter.tidalUnsupported("video") -> uiText(R.string.library_link_tidal_video)
+    SoundCloudLinkImport.NOT_A_LINK -> uiText(R.string.library_link_soundcloud_invalid)
+    SoundCloudLinkImport.UNAVAILABLE -> uiText(R.string.library_link_soundcloud_gone)
+    SoundCloudLinkImport.NO_SONGS -> uiText(R.string.library_link_soundcloud_empty)
+    else -> writtenText(message)
 }
 
 /**
@@ -72,14 +87,14 @@ class LinkImportViewModel @Inject constructor(
     fun load() {
         file?.let { return loadFile(it) }
         val link = link ?: run {
-            _state.value = LinkImportUiState.Failed(LinkImporter.NOT_MUSIC, retryable = false)
+            _state.value = LinkImportUiState.Failed(linkProblem(LinkImporter.NOT_MUSIC), retryable = false)
             return
         }
         _state.value = LinkImportUiState.Loading
         viewModelScope.launch {
             _state.value = when (val r = importer.load(link)) {
                 is LinkLoad.Ok -> LinkImportUiState.Ready(r.preview, importer.existing(r.preview), download = r.preview.soundCloudSongs?.any { !it.preview } ?: true)
-                is LinkLoad.Failed -> LinkImportUiState.Failed(r.message, retryable = r.message == LinkImporter.CANT_OPEN)
+                is LinkLoad.Failed -> LinkImportUiState.Failed(linkProblem(r.message), retryable = r.message == LinkImporter.CANT_OPEN)
             }
         }
     }
@@ -97,9 +112,9 @@ class LinkImportViewModel @Inject constructor(
                 }
                 // Opening may work a second time (a cloud file's app); a file with nothing to read won't change.
                 is PlaylistFileLoad.Failed -> _state.value = when (r.problem) {
-                    PlaylistFileProblem.CANT_OPEN -> LinkImportUiState.Failed(retryable = true, messageRes = R.string.playlist_file_cant_open)
-                    PlaylistFileProblem.NOTHING_TO_READ -> LinkImportUiState.Failed(retryable = false, messageRes = R.string.playlist_file_nothing)
-                    PlaylistFileProblem.LINKS -> LinkImportUiState.Failed(retryable = false, messageRes = R.string.playlist_file_links)
+                    PlaylistFileProblem.CANT_OPEN -> LinkImportUiState.Failed(uiText(R.string.playlist_file_cant_open), retryable = true)
+                    PlaylistFileProblem.NOTHING_TO_READ -> LinkImportUiState.Failed(uiText(R.string.playlist_file_nothing), retryable = false)
+                    PlaylistFileProblem.LINKS -> LinkImportUiState.Failed(uiText(R.string.playlist_file_links), retryable = false)
                 }
             }
         }
@@ -131,7 +146,7 @@ class LinkImportViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "add failed: ${e.javaClass.simpleName}")
-                _state.update { (it as? LinkImportUiState.Ready)?.copy(progress = null, message = "Couldn't add this. Try again.") ?: it }
+                _state.update { (it as? LinkImportUiState.Ready)?.copy(progress = null, message = uiText(R.string.library_link_add_failed)) ?: it }
             }
         }
     }

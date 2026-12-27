@@ -10,6 +10,11 @@ import com.stash.core.media.PlayerRepository
 import com.stash.core.media.streaming.ConnectivityMonitor
 import com.stash.core.model.PlayerState
 import com.stash.core.model.Track
+import com.stash.core.ui.R as UiR
+import com.stash.core.ui.util.UiText
+import com.stash.core.ui.util.uiPlural
+import com.stash.core.ui.util.uiText
+import com.stash.core.ui.util.writtenText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -111,13 +116,13 @@ class PlaylistDetailViewModelTest {
         }
         val vm = buildVm(sharedMixRepository = shared)
         val messages = collectMessages(vm)
-        assertEquals(emptyList<String>(), messages)
+        assertEquals(emptyList<UiText>(), messages)
         val removed = row.value.copy(status = com.stash.core.data.db.entity.SharedMixEntity.STATUS_REMOVED, noticePending = true)
         row.value = removed
         runCurrent()
         row.value = removed.copy(missingCount = 1) // an unrelated re-emit with the flag still set
         runCurrent()
-        assertEquals(listOf("Rawn stopped sharing this mix. You keep your copy."), messages)
+        assertEquals(listOf(writtenText("Rawn stopped sharing this mix. You keep your copy.")), messages)
         org.mockito.kotlin.verifyBlocking(shared, org.mockito.kotlin.times(1)) { consumeRemovedNotice(1L) }
     }
 
@@ -156,17 +161,17 @@ class PlaylistDetailViewModelTest {
 
     @Test fun `the button says Download, then Downloading n of m, then Downloaded`() = runTest {
         val someMissing = listOf(track(1L, downloaded = true), track(2L), track(3L))
-        assertEquals("Download", downloadButton(playlist(), tracks = someMissing)?.label)
+        assertEquals(uiText(UiR.string.cd_download), downloadButton(playlist(), tracks = someMissing)?.label)
 
         val downloading = checkNotNull(downloadButton(playlist(keepOffline = true), tracks = someMissing))
         assertEquals(DownloadButtonState(on = true, downloaded = 1, total = 3), downloading)
         assertEquals(false, downloading.complete)
-        assertEquals("Downloading 1 of 3", downloading.label)
+        assertEquals(uiText(R.string.library_download_progress, 1, 3), downloading.label)
 
         val allThere = listOf(track(1L, downloaded = true), track(2L, downloaded = true))
         val done = checkNotNull(downloadButton(playlist(keepOffline = true), tracks = allThere))
         assertEquals(true, done.complete)
-        assertEquals("Downloaded", done.label)
+        assertEquals(uiText(UiR.string.cd_downloaded), done.label)
     }
 
     @Test fun `a song that won't download leaves the count, so a finished playlist says Downloaded`() = runTest {
@@ -174,14 +179,14 @@ class PlaylistDetailViewModelTest {
         val tracks = (1L..12L).map { track(it, downloaded = it <= 11) }
         val button = checkNotNull(downloadButton(playlist(keepOffline = true), tracks = tracks, givenUp = listOf(12L)))
         assertEquals(DownloadButtonState(on = true, downloaded = 11, total = 11), button)
-        assertEquals("Downloaded", button.label)
+        assertEquals(uiText(UiR.string.cd_downloaded), button.label)
     }
 
     @Test fun `a given-up song leaves the total, a pending one still counts`() = runTest {
         // 12 songs: 10 downloaded, 1 given up, 1 pending (say, waiting for Wi-Fi).
         val tracks = (1L..12L).map { track(it, downloaded = it <= 10) }
         val button = checkNotNull(downloadButton(playlist(keepOffline = true), tracks = tracks, givenUp = listOf(11L)))
-        assertEquals("Downloading 10 of 11", button.label)
+        assertEquals(uiText(R.string.library_download_progress, 10, 11), button.label)
     }
 
     @Test fun `the list, the download button and the build state share one tracks query`() = runTest {
@@ -227,9 +232,9 @@ class PlaylistDetailViewModelTest {
         val someMissing = listOf(track(1L, downloaded = true), track(2L), track(3L))
         val allThere = listOf(track(1L, downloaded = true))
         // Off: on, with the number of songs still to come. On: off, keeping what's downloaded.
-        assertEquals(true to "Downloading 2 songs", tapPlaylist(playlist(), someMissing))
-        assertEquals(false to "Stopped. Downloaded songs stay on your phone.", tapPlaylist(playlist(keepOffline = true), someMissing))
-        assertEquals(true to "Every song is already on your phone.", tapPlaylist(playlist(), allThere))
+        assertEquals(true to uiPlural(R.plurals.library_msg_downloading, 2), tapPlaylist(playlist(), someMissing))
+        assertEquals(false to uiText(R.string.library_msg_download_stopped), tapPlaylist(playlist(keepOffline = true), someMissing))
+        assertEquals(true to uiText(R.string.library_msg_all_on_phone), tapPlaylist(playlist(), allThere))
     }
 
     @Test fun `on with songs missing and none on its way, the button offers them instead of saying Downloading`() = runTest {
@@ -237,29 +242,29 @@ class PlaylistDetailViewModelTest {
         val someMissing = listOf(track(1L, downloaded = true), track(2L), track(3L))
         val stalled = checkNotNull(downloadButton(playlist(keepOffline = true), tracks = someMissing, queued = false))
         assertEquals(true, stalled.stalled)
-        assertEquals("Download 2 more", stalled.label)
+        assertEquals(uiText(R.string.library_download_more, 2), stalled.label)
         // In Download mode a synced playlist is on too.
         val synced = downloadButton(playlist(syncEnabled = true), streamOnly = false, tracks = someMissing, queued = false)
-        assertEquals("Download 2 more", synced?.label)
+        assertEquals(uiText(R.string.library_download_more, 2), synced?.label)
         // While one of them is queued or running (a Pause included), it still says Downloading.
-        assertEquals("Downloading 1 of 3", downloadButton(playlist(keepOffline = true), tracks = someMissing)?.label)
+        assertEquals(uiText(R.string.library_download_progress, 1, 3), downloadButton(playlist(keepOffline = true), tracks = someMissing)?.label)
         // Off, or every song there: as before.
-        assertEquals("Download", downloadButton(playlist(), tracks = someMissing, queued = false)?.label)
+        assertEquals(uiText(UiR.string.cd_download), downloadButton(playlist(), tracks = someMissing, queued = false)?.label)
         val allThere = listOf(track(1L, downloaded = true))
-        assertEquals("Downloaded", downloadButton(playlist(keepOffline = true), tracks = allThere, queued = false)?.label)
+        assertEquals(uiText(UiR.string.cd_downloaded), downloadButton(playlist(keepOffline = true), tracks = allThere, queued = false)?.label)
     }
 
     @Test fun `a tap on Download n more queues the songs and stays on, and Turn off turns it off`() = runTest {
         val someMissing = listOf(track(1L, downloaded = true), track(2L), track(3L))
         // Not off: in Download mode off would also have switched the playlist's sync off.
-        assertEquals(true to "Downloading 2 songs", tapPlaylist(playlist(keepOffline = true), someMissing, queued = false))
-        assertEquals(true to "Downloading 2 songs", tapPlaylist(playlist(syncEnabled = true), someMissing, queued = false, streamOnly = false))
+        assertEquals(true to uiPlural(R.plurals.library_msg_downloading, 2), tapPlaylist(playlist(keepOffline = true), someMissing, queued = false))
+        assertEquals(true to uiPlural(R.plurals.library_msg_downloading, 2), tapPlaylist(playlist(syncEnabled = true), someMissing, queued = false, streamOnly = false))
         assertEquals(
-            false to "Stopped. Downloaded songs stay on your phone.",
+            false to uiText(R.string.library_msg_download_stopped),
             tapPlaylist(playlist(keepOffline = true), someMissing, queued = false) { turnDownloadOff() },
         )
         // While songs are on their way, a tap turns it off, as it always has.
-        assertEquals(false to "Stopped. Downloaded songs stay on your phone.", tapPlaylist(playlist(keepOffline = true), someMissing, queued = true))
+        assertEquals(false to uiText(R.string.library_msg_download_stopped), tapPlaylist(playlist(keepOffline = true), someMissing, queued = true))
     }
 
     @Test fun `a tap on a followed mix's Download n more queues through the shared-mix repository`() = runTest {
@@ -275,7 +280,7 @@ class PlaylistDetailViewModelTest {
         val vm = buildVm(musicRepository = music, sharedMixRepository = shared, downloadQueueDao = nothingQueued())
         backgroundScope.launch { vm.downloadButton.collect {} }
         runCurrent()
-        assertEquals("Download 1 more", vm.downloadButton.value?.label)
+        assertEquals(uiText(R.string.library_download_more, 1), vm.downloadButton.value?.label)
         vm.toggleDownload()
         runCurrent()
         org.mockito.kotlin.verifyBlocking(shared) { setDownload(1L, true) }
@@ -289,24 +294,24 @@ class PlaylistDetailViewModelTest {
     @Test fun `the offer counts only the songs a tap would queue, and with none the playlist reads Downloaded`() = runTest {
         val someMissing = listOf(track(1L, downloaded = true), track(2L), track(3L))
         val one = checkNotNull(downloadButton(playlist(keepOffline = true), tracks = someMissing, queued = false, toQueue = 1))
-        assertEquals("Download 1 more", one.label)
+        assertEquals(uiText(R.string.library_download_more, 1), one.label)
 
         val none = checkNotNull(downloadButton(playlist(keepOffline = true), tracks = someMissing, queued = false, toQueue = 0))
         assertEquals(false, none.stalled)
-        assertEquals("Downloaded", none.label)
+        assertEquals(uiText(UiR.string.cd_downloaded), none.label)
     }
 
     @Test fun `a SoundCloud preview never downloads, so it leaves the count`() = runTest {
         val tracks = listOf(track(1L, downloaded = true), track(2L), track(3L, preview = true))
-        assertEquals("Downloading 1 of 2", downloadButton(playlist(keepOffline = true), tracks = tracks)?.label)
-        assertEquals("Download 1 more", downloadButton(playlist(keepOffline = true), tracks = tracks, queued = false)?.label)
+        assertEquals(uiText(R.string.library_download_progress, 1, 2), downloadButton(playlist(keepOffline = true), tracks = tracks)?.label)
+        assertEquals(uiText(R.string.library_download_more, 1), downloadButton(playlist(keepOffline = true), tracks = tracks, queued = false)?.label)
     }
 
     @Test fun `a tap's message counts what it queued, and says so when that is nothing`() = runTest {
         val someMissing = listOf(track(1L, downloaded = true), track(2L), track(3L))
-        assertEquals(true to "Downloading 1 song", tapPlaylist(playlist(keepOffline = true), someMissing, queued = false, queuedByTap = 1))
-        assertEquals(true to "Nothing more to download.", tapPlaylist(playlist(keepOffline = true), someMissing, queued = false, queuedByTap = 0))
-        assertEquals(true to "Nothing more to download.", tapPlaylist(playlist(), someMissing, queuedByTap = 0))
+        assertEquals(true to uiPlural(R.plurals.library_msg_downloading, 1), tapPlaylist(playlist(keepOffline = true), someMissing, queued = false, queuedByTap = 1))
+        assertEquals(true to uiText(R.string.library_msg_nothing_to_download), tapPlaylist(playlist(keepOffline = true), someMissing, queued = false, queuedByTap = 0))
+        assertEquals(true to uiText(R.string.library_msg_nothing_to_download), tapPlaylist(playlist(), someMissing, queuedByTap = 0))
     }
 
     /**
@@ -338,18 +343,18 @@ class PlaylistDetailViewModelTest {
         )
         backgroundScope.launch { vm.downloadButton.collect {} }
         runCurrent()
-        assertEquals("Download", vm.downloadButton.value?.label)
+        assertEquals(uiText(UiR.string.cd_download), vm.downloadButton.value?.label)
 
         vm.toggleDownload()
         runCurrent()
         assertEquals(true, vm.downloadButton.value?.on)
         assertEquals(false, vm.downloadButton.value?.stalled)
-        assertEquals("Downloading 1 of 3", vm.downloadButton.value?.label)
+        assertEquals(uiText(R.string.library_download_progress, 1, 3), vm.downloadButton.value?.label)
 
         filed.complete(Unit)
         runCurrent()
         assertEquals(false, vm.downloadButton.value?.stalled)
-        assertEquals("Downloading 1 of 3", vm.downloadButton.value?.label)
+        assertEquals(uiText(R.string.library_download_progress, 1, 3), vm.downloadButton.value?.label)
     }
 
     @Test fun `a tap on a followed mix's button goes through the shared-mix repository`() = runTest {
@@ -394,7 +399,7 @@ class PlaylistDetailViewModelTest {
         val messages = collectMessages(vm)
         vm.toggleDownload()
         runCurrent()
-        assertEquals(listOf("Couldn't change that. Try again."), messages)
+        assertEquals(listOf(uiText(R.string.library_msg_change_failed)), messages)
     }
 
     private fun playlist(
@@ -454,7 +459,7 @@ class PlaylistDetailViewModelTest {
         streamOnly: Boolean = true,
         queuedByTap: Int = missing(tracks),
         tap: PlaylistDetailViewModel.() -> Unit = { toggleDownload() },
-    ): Pair<Boolean, String> {
+    ): Pair<Boolean, UiText> {
         val music = musicRepoMock().stub {
             onBlocking { getPlaylistWithTracks(1L) } doReturn playlist
             on { getSongsByPlaylist(any()) } doReturn flowOf(tracks)
@@ -497,7 +502,7 @@ class PlaylistDetailViewModelTest {
         vm2.unfollow { done++ }
         runCurrent()
         assertEquals(1, done)
-        assertEquals(listOf("Couldn't unfollow this mix. Try again."), messages)
+        assertEquals(listOf(uiText(R.string.library_msg_unfollow_failed)), messages)
     }
 
     @Test
@@ -536,7 +541,7 @@ class PlaylistDetailViewModelTest {
         runCurrent()
 
         ids.forEach { id -> verify(musicRepo).queueDownload(id) }
-        assertEquals(listOf("Queued 3 songs for download."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_queued_many, 3)), messages)
     }
 
     @Test
@@ -550,7 +555,7 @@ class PlaylistDetailViewModelTest {
         runCurrent()
 
         ids.forEach { id -> verify(musicRepo).removeDownload(id) }
-        assertEquals(listOf("Removed downloads for 2 songs."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_downloads_removed, 2)), messages)
     }
 
     @Test
@@ -598,7 +603,7 @@ class PlaylistDetailViewModelTest {
                 alsoBlacklist = eq(false),
             )
         }
-        assertEquals(listOf("Removed 3 songs."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_removed_many, 3)), messages)
     }
 
     @Test
@@ -626,7 +631,7 @@ class PlaylistDetailViewModelTest {
                 alsoBlacklist = eq(true),
             )
         }
-        assertEquals(listOf("Removed 2 songs. Blocked from future syncs."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_removed_many_blocked, 2)), messages)
     }
 
     @Test
@@ -647,7 +652,7 @@ class PlaylistDetailViewModelTest {
         verify(musicRepo).queueDownload(2L)
         verify(musicRepo).queueDownload(3L)
         // Roll-up reflects only the two that succeeded.
-        assertEquals(listOf("Queued 2 songs for download."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_queued_many, 2)), messages)
     }
 
     @Test
@@ -660,7 +665,7 @@ class PlaylistDetailViewModelTest {
         vm.downloadSelected(listOf(1L, 2L, 3L))
         runCurrent()
 
-        assertEquals(listOf("Queued 2 songs for download."), messages)
+        assertEquals(listOf(uiPlural(R.plurals.library_msg_queued_many, 2)), messages)
     }
 
     @Test
@@ -673,7 +678,7 @@ class PlaylistDetailViewModelTest {
         vm.queueDownload(1L)
         runCurrent()
 
-        assertEquals(listOf("Couldn't queue download."), messages)
+        assertEquals(listOf(uiText(R.string.library_msg_queue_failed)), messages)
     }
 
     /** A song already on the phone as another row is not downloaded twice, and the tap says so. */
@@ -687,7 +692,7 @@ class PlaylistDetailViewModelTest {
         vm.queueDownload(1L)
         runCurrent()
 
-        assertEquals(listOf("Already on your phone."), messages)
+        assertEquals(listOf(uiText(R.string.library_msg_on_phone)), messages)
     }
 
     @Test
@@ -713,7 +718,7 @@ class PlaylistDetailViewModelTest {
         verify(musicRepo, org.mockito.kotlin.never()).queueDownload(2L)
         verify(musicRepo, org.mockito.kotlin.never()).queueDownload(3L)
         // No roll-up message: the batch aborted before any emit.
-        assertEquals(emptyList<String>(), messages)
+        assertEquals(emptyList<UiText>(), messages)
     }
 
     // ------------------------------------------------------------------
@@ -746,8 +751,8 @@ class PlaylistDetailViewModelTest {
      */
     private fun kotlinx.coroutines.test.TestScope.collectMessages(
         vm: PlaylistDetailViewModel,
-    ): List<String> {
-        val messages = mutableListOf<String>()
+    ): List<UiText> {
+        val messages = mutableListOf<UiText>()
         backgroundScope.launch { vm.userMessages.collect { messages.add(it) } }
         runCurrent()
         return messages

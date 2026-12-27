@@ -26,6 +26,16 @@ class UiTextTest {
             .isEqualTo("Reproducir Portada de Discovery")
     }
 
+    @Test fun `a plural is written in the form of its count, which fills its placeholder`() {
+        assertThat(uiPlural(R.plurals.votes, 1).read()).isEqualTo("1 vote")
+        assertThat(uiPlural(R.plurals.votes, 3).read()).isEqualTo("3 votes")
+    }
+
+    @Test fun `a text already written is shown as it is, percent signs included`() {
+        assertThat(writtenText("100% Discovery").read()).isEqualTo("100% Discovery")
+        assertThat(uiText(R.string.cd_play_named, writtenText("Discovery")).read()).isEqualTo("Play Discovery")
+    }
+
     @Test fun `two of the same text are equal, so a test can say which one was sent`() {
         assertThat(uiText(R.string.cd_play_named, "Discovery")).isEqualTo(uiText(R.string.cd_play_named, "Discovery"))
         assertThat(uiText(R.string.cd_play_named, "Discovery")).isNotEqualTo(uiText(R.string.cd_play_named, "Homework"))
