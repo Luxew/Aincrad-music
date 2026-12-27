@@ -56,6 +56,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -125,8 +127,9 @@ fun LikedSongsDetailScreen(
 
     // Snackbar for the batch roll-up summaries.
     val snackbarHostState = remember { SnackbarHostState() }
+    val resources = LocalContext.current.resources
     LaunchedEffect(Unit) {
-        viewModel.userMessages.collect { snackbarHostState.showSnackbar(it) }
+        viewModel.userMessages.collect { snackbarHostState.showSnackbar(it.resolve(resources)) }
     }
 
     val listState = rememberLazyListState()
@@ -195,7 +198,7 @@ fun LikedSongsDetailScreen(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
-                                    text = "No matching songs",
+                                    text = stringResource(R.string.library_no_match),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -273,14 +276,14 @@ fun LikedSongsDetailScreen(
             )
         }
         val selectionActions = listOfNotNull(
-            SelectionAction("add_queue", "Add to queue", Icons.Default.PlaylistAdd) {
+            SelectionAction("add_queue", stringResource(R.string.library_action_add_queue), Icons.Default.PlaylistAdd) {
                 viewModel.addSelectedToQueue(selectedTracks); selection.clear()
             }.takeIf { listenRole.canQueue }, // a guest who suggests has no queue to add to
-            SelectionAction("add_playlist", "Add to playlist", Icons.Default.PlaylistAddCheck) {
+            SelectionAction("add_playlist", stringResource(R.string.library_action_add_playlist), Icons.Default.PlaylistAddCheck) {
                 showBatchSave = true
             },
             if (allDownloaded) {
-                SelectionAction("remove_download", "Remove download", Icons.Default.DownloadDone) {
+                SelectionAction("remove_download", stringResource(R.string.library_action_remove_download), Icons.Default.DownloadDone) {
                     if (removeDownloadsNeedsConfirm(selectedTracks.size)) {
                         confirmRemoveDownloads = selectedTracks
                     } else {
@@ -288,14 +291,14 @@ fun LikedSongsDetailScreen(
                     }
                 }
             } else {
-                SelectionAction("download", "Download", Icons.Default.Download) {
+                SelectionAction("download", stringResource(UiR.string.cd_download), Icons.Default.Download) {
                     viewModel.downloadSelected(selectedIds); selection.clear()
                 }
             },
-            SelectionAction("delete", "Delete", Icons.Default.Delete) {
+            SelectionAction("delete", stringResource(R.string.library_delete), Icons.Default.Delete) {
                 showBatchDelete = true
             },
-            SelectionAction("play_next", com.stash.core.ui.components.playNextLabel(listenRole, "Play next"), Icons.Default.PlaylistPlay) {
+            SelectionAction("play_next", com.stash.core.ui.components.playNextLabel(listenRole, stringResource(R.string.library_action_play_next)), Icons.Default.PlaylistPlay) {
                 viewModel.playSelectedNext(selectedTracks); selection.clear()
             },
             com.stash.core.ui.components.saveToPhoneAction(selectedTracks) { selection.clear() },
@@ -410,11 +413,11 @@ fun LikedSongsDetailScreen(
         AlertDialog(
             onDismissRequest = { showBatchDelete = false },
             title = {
-                Text("Remove $n song${if (n != 1) "s" else ""} from Liked Songs?")
+                Text(pluralStringResource(R.plurals.library_unlike_title, n, n))
             },
             text = {
                 Text(
-                    text = "Removes the song${if (n != 1) "s" else ""} from Liked Songs.",
+                    text = pluralStringResource(R.plurals.library_unlike_body, n),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },
@@ -425,11 +428,11 @@ fun LikedSongsDetailScreen(
                         showBatchDelete = false
                         selection.clear()
                     }, destructive = true) {
-                    Text(text = "Remove")
+                    Text(stringResource(R.string.library_remove))
                 }
             },
             dismissButton = {
-                NerveGearCancelButton(onClick = { showBatchDelete = false }) { Text("Cancel") }
+                NerveGearCancelButton(onClick = { showBatchDelete = false }) { Text(stringResource(R.string.library_cancel)) }
             },
         )
     }
@@ -491,7 +494,7 @@ private fun LikedSongsEmptyState(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "No liked songs yet",
+                text = stringResource(R.string.library_liked_page_empty_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -500,7 +503,7 @@ private fun LikedSongsEmptyState(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Sync your library to get started",
+                text = stringResource(R.string.library_liked_page_empty_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -579,7 +582,7 @@ private fun LikedSongsHeader(
         ) {
             // Title
             Text(
-                text = state.title,
+                text = state.title.resolve(LocalContext.current.resources),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -606,7 +609,7 @@ private fun LikedSongsHeader(
 
                 val trackCount = state.tracks.size
                 Text(
-                    text = "$trackCount track${if (trackCount != 1) "s" else ""}",
+                    text = pluralStringResource(R.plurals.library_track_count, trackCount, trackCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -649,7 +652,7 @@ private fun LikedSongsHeader(
                             modifier = Modifier.size(20.dp),
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = "Play All", style = MaterialTheme.typography.labelLarge)
+                        Text(text = stringResource(R.string.library_play_all), style = MaterialTheme.typography.labelLarge)
                     }
                 }
 
@@ -669,7 +672,7 @@ private fun LikedSongsHeader(
                             modifier = Modifier.size(20.dp),
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = "Shuffle", style = MaterialTheme.typography.labelLarge)
+                        Text(text = stringResource(R.string.library_shuffle), style = MaterialTheme.typography.labelLarge)
                     }
                 }
 

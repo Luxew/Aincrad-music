@@ -15,10 +15,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.stash.core.data.link.MusicLinks
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
 import com.stash.core.ui.nervegear.NerveGearCancelButton
+import com.stash.feature.library.R
 
 /**
  * "Add from a link": a field for a Spotify or YouTube link, filled in already when the clipboard holds one. [onOpen] gets the
@@ -31,11 +33,11 @@ fun PasteLinkDialog(onDismiss: () -> Unit, onOpen: (String) -> Unit) {
     val link = MusicLinks.findUrl(text)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add from a link") },
+        title = { Text(stringResource(R.string.library_add_link)) },
         text = {
             Column {
                 Text(
-                    "A Spotify, YouTube or SoundCloud link.",
+                    stringResource(R.string.library_link_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -43,11 +45,11 @@ fun PasteLinkDialog(onDismiss: () -> Unit, onOpen: (String) -> Unit) {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
-                    placeholder = { Text("Paste a link") },
+                    placeholder = { Text(stringResource(R.string.library_link_paste)) },
                     singleLine = true,
                     isError = text.isNotBlank() && link == null,
                     supportingText = if (text.isNotBlank() && link == null) {
-                        { Text("That isn't a supported music link") }
+                        { Text(stringResource(R.string.library_link_unsupported)) }
                     } else {
                         null
                     },
@@ -56,8 +58,8 @@ fun PasteLinkDialog(onDismiss: () -> Unit, onOpen: (String) -> Unit) {
             }
         },
         confirmButton = {
-            NerveGearConfirmButton(onClick = { link?.let(onOpen) }, enabled = link != null) { Text("Open") }
+            NerveGearConfirmButton(onClick = { link?.let(onOpen) }, enabled = link != null) { Text(stringResource(R.string.library_open)) }
         },
-        dismissButton = { NerveGearCancelButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { NerveGearCancelButton(onClick = onDismiss) { Text(stringResource(R.string.library_cancel)) } },
     )
 }

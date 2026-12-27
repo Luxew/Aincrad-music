@@ -10,6 +10,8 @@ import com.stash.core.media.PlayerRepository
 import com.stash.core.model.Track
 import com.stash.core.model.share.ShareLinks
 import com.stash.core.model.share.SharedTrack
+import com.stash.core.ui.util.uiText
+import com.stash.feature.library.R
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -63,7 +65,7 @@ class SharedTrackViewModelTest {
     @Test fun `a short link the server doesn't know says so after one more look, with no retry button`() = runTest(dispatcher) {
         coEvery { api.getTrack(any()) } returns ShareResult.NotFound
         val vm = vm(shortLink); advanceUntilIdle()
-        assertThat(vm.state.value).isEqualTo(SharedTrackUiState.Error("This song link doesn't exist.", retryable = false))
+        assertThat(vm.state.value).isEqualTo(SharedTrackUiState.Error(uiText(R.string.library_shared_missing), retryable = false))
         coVerify(exactly = 2) { api.getTrack("Ab3xY9qk") }
     }
 
@@ -85,7 +87,7 @@ class SharedTrackViewModelTest {
         coEvery { api.getTrack(any()) } returns ShareResult.Failed("Unable to resolve host")
         val vm = vm(shortLink); advanceUntilIdle()
         assertThat(vm.state.value).isEqualTo(
-            SharedTrackUiState.Error("Couldn't load this song. Check your connection and try again.", retryable = true),
+            SharedTrackUiState.Error(uiText(R.string.library_shared_load_failed), retryable = true),
         )
         coEvery { api.getTrack(any()) } returns ShareResult.Ok(song)
         vm.load()
@@ -103,7 +105,7 @@ class SharedTrackViewModelTest {
 
     @Test fun `a route that isn't a song link shows the expired message`() = runTest(dispatcher) {
         val vm = vm(route = null); advanceUntilIdle()
-        assertThat(vm.state.value).isEqualTo(SharedTrackUiState.Error("This link has expired. Open it again.", retryable = false))
+        assertThat(vm.state.value).isEqualTo(SharedTrackUiState.Error(uiText(R.string.library_shared_expired), retryable = false))
         coVerify(exactly = 0) { api.getTrack(any()) }
     }
 

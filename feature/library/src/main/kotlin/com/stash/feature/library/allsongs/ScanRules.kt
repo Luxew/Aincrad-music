@@ -1,8 +1,11 @@
 package com.stash.feature.library.allsongs
 
 import com.stash.core.data.db.dao.ScannedSongStamp
+import com.stash.core.ui.util.UiText
+import com.stash.core.ui.util.uiText
 import com.stash.data.download.files.ImportedAudioType
 import com.stash.data.download.phone.PhoneNames
+import com.stash.feature.library.R
 
 /*
  * The All Songs scanner's decisions, kept free of Android so they are unit-tested (ScanRulesTest):
@@ -32,25 +35,25 @@ internal fun TreeRef.contains(child: TreeRef): Boolean {
 }
 
 /** Why a folder can't be added, as the message the user sees. */
-internal sealed class FolderConflict(val message: String) {
+internal sealed class FolderConflict(val message: UiText) {
     /** The tree is Stash's download folder, or inside it: those songs are the Library's already. */
     data object DownloadFolder : FolderConflict(
-        "That's where Aincrad Music saves its downloads. Those songs are already in your Library.",
+        uiText(R.string.library_folder_downloads),
     )
 
     /** The tree is the folder of "Save to phone", or inside it: copies of the Library's songs, for other players. */
     data object PhoneCopies : FolderConflict(
-        "That's where Aincrad Music saves the copies for other players. Those songs are already in your Library.",
+        uiText(R.string.library_folder_copies),
     )
 
     /** The tree is inside a folder All Songs already scans: every song in it is listed already. */
     data class InsideAdded(val name: String) : FolderConflict(
-        "That folder is inside “$name”, which is already added.",
+        uiText(R.string.library_folder_inside, name),
     )
 
     /** The tree holds a folder All Songs already scans: its songs would be listed twice. */
     data class ContainsAdded(val name: String) : FolderConflict(
-        "“$name” is already added and is inside that folder. Remove it first to add this one.",
+        uiText(R.string.library_folder_contains, name),
     )
 }
 

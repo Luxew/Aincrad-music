@@ -8,10 +8,13 @@ import com.stash.core.data.link.LinkKind
 import com.stash.core.data.link.LinkLoad
 import com.stash.core.data.link.LinkPreview
 import com.stash.core.data.link.MusicLinks
+import com.stash.core.data.link.SoundCloudLinkImport
 import com.stash.core.data.playlistfile.PlaylistFileImport
 import com.stash.core.data.playlistfile.PlaylistFileLoad
 import com.stash.core.data.playlistfile.PlaylistFileProblem
 import com.stash.core.data.weblink.handoff.WireSong
+import com.stash.core.ui.util.uiText
+import com.stash.core.ui.util.writtenText
 import com.stash.feature.library.R
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -64,7 +67,7 @@ class LinkImportViewModelTest {
         coEvery { files.load(document) } returns PlaylistFileLoad.Failed(PlaylistFileProblem.NOTHING_TO_READ)
         val vm = vm(); advanceUntilIdle()
         assertThat(vm.state.value)
-            .isEqualTo(LinkImportUiState.Failed(retryable = false, messageRes = R.string.playlist_file_nothing))
+            .isEqualTo(LinkImportUiState.Failed(uiText(R.string.playlist_file_nothing), retryable = false))
     }
 
     @Test fun `a file that couldn't be opened offers a retry, which reads it again`() = runTest(dispatcher) {
@@ -72,7 +75,7 @@ class LinkImportViewModelTest {
         coEvery { importer.existing(preview) } returns null
         val vm = vm(); advanceUntilIdle()
         assertThat(vm.state.value)
-            .isEqualTo(LinkImportUiState.Failed(retryable = true, messageRes = R.string.playlist_file_cant_open))
+            .isEqualTo(LinkImportUiState.Failed(uiText(R.string.playlist_file_cant_open), retryable = true))
         vm.load(); advanceUntilIdle()
         assertThat(vm.state.value).isEqualTo(LinkImportUiState.Ready(preview, existingId = null))
         coVerify(exactly = 2) { files.load(document) }
@@ -107,12 +110,19 @@ class LinkImportViewModelTest {
     @Test fun `a file of several links says to add them one at a time`() = runTest(dispatcher) {
         coEvery { files.load(document) } returns PlaylistFileLoad.Failed(PlaylistFileProblem.LINKS)
         val vm = vm(); advanceUntilIdle()
-        assertThat(vm.state.value).isEqualTo(LinkImportUiState.Failed(retryable = false, messageRes = R.string.playlist_file_links))
+        assertThat(vm.state.value).isEqualTo(LinkImportUiState.Failed(uiText(R.string.playlist_file_links), retryable = false))
     }
 
     @Test fun `a link's route never reads a file`() = runTest(dispatcher) {
         val vm = vm(mapOf("link" to "not a music link")); advanceUntilIdle()
-        assertThat(vm.state.value).isEqualTo(LinkImportUiState.Failed(LinkImporter.NOT_MUSIC, retryable = false))
+        assertThat(vm.state.value).isEqualTo(LinkImportUiState.Failed(uiText(R.string.library_link_not_music), retryable = false))
         coVerify(exactly = 0) { files.load(any()) }
+    }
+
+    @Test fun `what the importer says of a link is one of this module's texts, or shown as it came`() {
+        assertThat(linkProblem(LinkImporter.CANT_OPEN)).isEqualTo(uiText(R.string.library_link_cant_open))
+        assertThat(linkProblem(LinkImporter.tidalUnsupported("mix"))).isEqualTo(uiText(R.string.library_link_tidal_mix))
+        assertThat(linkProblem(SoundCloudLinkImport.NO_SONGS)).isEqualTo(uiText(R.string.library_link_soundcloud_empty))
+        assertThat(linkProblem("HTTP 502")).isEqualTo(writtenText("HTTP 502"))
     }
 }

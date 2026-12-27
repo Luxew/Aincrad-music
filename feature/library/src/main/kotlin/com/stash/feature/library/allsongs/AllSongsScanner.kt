@@ -10,6 +10,7 @@ import com.stash.core.data.db.entity.ScanFolderEntity
 import com.stash.core.data.db.entity.ScannedSongEntity
 import com.stash.core.data.prefs.StoragePreference
 import com.stash.core.model.SCANNED_UNKNOWN_ARTIST
+import com.stash.feature.library.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -61,7 +62,7 @@ class AllSongsScanner @Inject constructor(
         } catch (e: Exception) {
             null
         }
-        name ?: tree.lastPathSegment ?: "Folder"
+        name ?: tree.lastPathSegment ?: context.getString(R.string.library_folder_unnamed)
     }
 
     /** Deletes the document behind [uri]. Takes the string so callers (and their tests) need no Uri. */

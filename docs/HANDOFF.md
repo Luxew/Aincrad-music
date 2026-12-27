@@ -1,5 +1,43 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 27 de diciembre de 2026 · `feat/reproductor-espanol` y `feat/biblioteca-espanol`: el reproductor y la Biblioteca, en español (Claude Code)
+
+### Punto de partida
+
+- Son dos PR hacia `feat/foundation`: [#88](https://github.com/Luxew/Aincrad-music/pull/88), el reproductor (`6d40d2a35`), y [#89](https://github.com/Luxew/Aincrad-music/pull/89), la Biblioteca (`ab25db1de`). El #89 sale del #88, y el #88 de `feat/talkback-espanol` ([PR #87](https://github.com/Luxew/Aincrad-music/pull/87), sin fusionar). Se fusionan en ese orden: #87, #88 y #89.
+- Esta entrada y los cambios de AGENTS.md y ROADMAP.md van en el #89 y cuentan los dos.
+
+### Qué fallaba
+
+Con el teléfono en español, casi todo lo que se ve en el reproductor y en la Biblioteca salía en inglés: 384 recursos no tenían español y unos 236 textos estaban escritos en el código.
+
+### Cambios
+
+- **Reproductor:** 169 recursos que ya existían tienen español y 160 textos salen del código (`np_…`), con los nombres de los botones, que también se ven en su editor.
+- **Biblioteca:** 26 recursos traducidos y 303 textos nuevos (`library_…`): pestañas, menús, diálogos, páginas de álbum, artista, playlist y Me gusta, «En este dispositivo», los enlaces y el creador de mezclas.
+- **`UiText` (`core/ui`):** el `ViewModel` manda qué decir y con qué datos, y la pantalla lo escribe con `resolve(resources)`. No puede escribirlo el `ViewModel`: por debajo de Android 13 el contexto de la aplicación conserva el idioma del teléfono y no el elegido para la app. Se crea con `uiText`, `uiPlural` o `writtenText` (un texto que llega ya escrito).
+- Los plurales en español llevan `one`, `many` y `other`.
+- El inglés no cambia, salvo dos fallos de la Biblioteca: el aviso al borrar varias canciones repetía la frase, y algunos textos usaban el plural con un solo elemento («1 artists with 1 track»).
+
+### No se toca
+
+- Lo de la lista de la fase 5: 189 recursos del reproductor (Escuchar juntos, salas, sesiones, «Seguir aquí» y el mando a distancia), Made for you, las mezclas compartidas y Stash Bot. No se borra nada.
+- «Bit-perfect», «Hi-Res» y los créditos que piden los servicios palabra por palabra («Lyrics by …», «Data provided by Discogs»).
+
+### Comprobado
+
+- Prueba nueva `SpanishTextTest` (`app`) sobre los dos módulos: falla si a una clave le falta el español, si los marcadores no coinciden, si a un plural le falta una forma o si alguien escribe un texto visible en el código. Lo que se deja en inglés está en sus listas de excepciones.
+- Pruebas nuevas `UiTextTest` y `PlayerTextTest`. Las de los `ViewModel` de la Biblioteca comparan ahora el `UiText`.
+- La lógica de `SpanishTextTest` se ejecutó en node, y un script comprobó que todos los identificadores existen y que cada llamada de la Biblioteca pasa los datos que pide su texto.
+- El #88 pasó la CI (ejecución 108). En Windows no se compiló nada.
+
+### Pendiente
+
+- Que la CI del #89 termine en verde, y verlo en un móvil: el español es más largo y puede cortarse en botones y chips.
+- **En estas mismas pantallas aún sale inglés de otros módulos.** Lo que más se nota son las hojas comunes de `core/ui`: opciones de una canción, guardar en playlist, compartir, quitar descargas y la barra de selección. También la duración total («hr»), «Save to cloud», los avisos de la radio y algunos errores al importar.
+- La caja «Escríbelo» del creador de mezclas solo entiende inglés, y los nombres de los géneros siguen en inglés.
+- En toda la app quedan 793 recursos sin español. El reparto está en docs/ROADMAP.md.
+
 ## 26 de diciembre de 2026 · `feat/talkback-espanol`: lo que lee TalkBack, en español (Claude Code)
 
 ### Punto de partida

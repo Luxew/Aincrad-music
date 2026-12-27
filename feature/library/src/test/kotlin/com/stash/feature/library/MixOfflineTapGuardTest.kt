@@ -13,6 +13,7 @@ import com.stash.core.model.PlayerState
 import com.stash.core.model.Playlist
 import com.stash.core.model.PlaylistType
 import com.stash.core.model.Track
+import com.stash.core.ui.util.UiText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -78,7 +79,7 @@ class MixOfflineTapGuardTest {
             connectivityMonitor = connectivity,
         )
 
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<UiText>()
         val msgJob = backgroundScope.launch { vm.userMessages.collect { messages.add(it) } }
         val uiJob = backgroundScope.launch { vm.uiState.collect {} }
         runCurrent()
@@ -87,7 +88,7 @@ class MixOfflineTapGuardTest {
         runCurrent()
 
         verifyBlocking(playerRepo, never()) { setQueue(any(), any(), any()) }
-        assertThat(messages).contains("No internet connection, and this song isn't downloaded.")
+        assertThat(messages).contains(SONG_NEEDS_CONNECTION)
 
         msgJob.cancel()
         uiJob.cancel()
@@ -118,7 +119,7 @@ class MixOfflineTapGuardTest {
             connectivityMonitor = connectivity,
         )
 
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<UiText>()
         val msgJob = backgroundScope.launch { vm.userMessages.collect { messages.add(it) } }
         val uiJob = backgroundScope.launch { vm.uiState.collect {} }
         runCurrent()
@@ -127,7 +128,7 @@ class MixOfflineTapGuardTest {
         runCurrent()
 
         verifyBlocking(playerRepo) { setQueue(any(), any(), any()) }
-        assertThat(messages).doesNotContain("No internet connection, and this song isn't downloaded.")
+        assertThat(messages).doesNotContain(SONG_NEEDS_CONNECTION)
 
         msgJob.cancel()
         uiJob.cancel()
@@ -158,7 +159,7 @@ class MixOfflineTapGuardTest {
             connectivityMonitor = connectivity,
         )
 
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<UiText>()
         val msgJob = backgroundScope.launch { vm.userMessages.collect { messages.add(it) } }
         val uiJob = backgroundScope.launch { vm.uiState.collect {} }
         runCurrent()
@@ -167,7 +168,7 @@ class MixOfflineTapGuardTest {
         runCurrent()
 
         verifyBlocking(playerRepo) { setQueue(any(), any(), any()) }
-        assertThat(messages).doesNotContain("No internet connection, and this song isn't downloaded.")
+        assertThat(messages).doesNotContain(SONG_NEEDS_CONNECTION)
 
         msgJob.cancel()
         uiJob.cancel()
@@ -206,7 +207,7 @@ class MixOfflineTapGuardTest {
             streamingPreference = offlinePref,
         )
 
-        val messages = mutableListOf<String>()
+        val messages = mutableListOf<UiText>()
         val msgJob = backgroundScope.launch { vm.userMessages.collect { messages.add(it) } }
         val uiJob = backgroundScope.launch { vm.uiState.collect {} }
         runCurrent()

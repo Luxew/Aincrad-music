@@ -8,6 +8,7 @@ import com.stash.core.media.RadioStarter
 import com.stash.core.media.streaming.ConnectivityMonitor
 import com.stash.core.model.PlayerState
 import com.stash.core.model.Track
+import com.stash.core.ui.util.writtenText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -106,6 +107,6 @@ class LibraryStartRadioTest {
         vm.startRadio(track(1L))
         runCurrent()
 
-        assertEquals("Couldn't find similar songs for this.", message.await())
+        assertEquals(writtenText("Couldn't find similar songs for this."), message.await())
     }
 }

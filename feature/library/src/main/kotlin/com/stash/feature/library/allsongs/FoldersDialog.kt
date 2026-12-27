@@ -36,11 +36,11 @@ internal fun FoldersDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Scan folders") },
+        title = { Text(stringResource(R.string.library_folders_title)) },
         text = {
             Column {
                 if (folders.isEmpty()) {
-                    Text("No folders yet. Songs in the folders you add (and their subfolders) show up here.")
+                    Text(stringResource(R.string.library_folders_empty))
                 }
                 folders.forEach { folder ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -57,7 +57,7 @@ internal fun FoldersDialog(
                     }
                 }
                 if (folders.isNotEmpty()) {
-                    TextButton(onClick = onRescan, enabled = !scanning) { Text("Rescan now") }
+                    TextButton(onClick = onRescan, enabled = !scanning) { Text(stringResource(R.string.library_folders_rescan)) }
                 }
             }
         },
@@ -65,9 +65,9 @@ internal fun FoldersDialog(
             NerveGearConfirmButton(onClick = onAddFolder) {
                 Icon(Icons.Filled.CreateNewFolder, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Add folder")
+                Text(stringResource(R.string.library_folders_add))
             }
         },
-        dismissButton = { NerveGearCancelButton(onClick = onDismiss) { Text("Done") } },
+        dismissButton = { NerveGearCancelButton(onClick = onDismiss) { Text(stringResource(R.string.library_done)) } },
     )
 }

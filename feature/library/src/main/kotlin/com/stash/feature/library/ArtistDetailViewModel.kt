@@ -12,7 +12,11 @@ import com.stash.core.media.PlayerRepository
 import com.stash.core.media.streaming.ConnectivityMonitor
 import com.stash.core.model.PlaybackSource
 import com.stash.core.model.Track
+import com.stash.core.ui.util.UiText
+import com.stash.core.ui.util.uiPlural
+import com.stash.core.ui.util.uiText
 import com.stash.core.ui.util.withSearchFilter
+import com.stash.core.ui.util.writtenText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
@@ -207,13 +211,13 @@ class ArtistDetailViewModel @Inject constructor(
     /** Start radio on a song's menu: a song radio seeded from [track], as every other song menu starts. */
     fun startRadio(track: Track) {
         val starter = radioStarter ?: return
-        viewModelScope.launch { starter.fromSong(track)?.let { _userMessages.tryEmit(it) } }
+        viewModelScope.launch { starter.fromSong(track)?.let { _userMessages.tryEmit(writtenText(it)) } }
     }
 
     /** The artist page's radio button: an artist radio, the one Search's artist page starts. */
     fun startArtistRadio() {
         val starter = radioStarter ?: return
-        viewModelScope.launch { starter.fromArtist(artistName)?.let { _userMessages.tryEmit(it) } }
+        viewModelScope.launch { starter.fromArtist(artistName)?.let { _userMessages.tryEmit(writtenText(it)) } }
     }
 
     /** Appends [track] to the end of the current playback queue. */
@@ -294,7 +298,7 @@ class ArtistDetailViewModel @Inject constructor(
                     .onFailure { e -> if (e is CancellationException) throw e }
             }
             if (succeeded > 0) {
-                _userMessages.tryEmit("Queued $succeeded ${songs(succeeded)} for download.")
+                _userMessages.tryEmit(uiPlural(R.plurals.library_msg_queued_many, succeeded))
             }
         }
     }
@@ -312,7 +316,7 @@ class ArtistDetailViewModel @Inject constructor(
                     .onFailure { e -> if (e is CancellationException) throw e }
             }
             if (succeeded > 0) {
-                _userMessages.tryEmit("Removed downloads for $succeeded ${songs(succeeded)}.")
+                _userMessages.tryEmit(uiPlural(R.plurals.library_msg_downloads_removed, succeeded))
             }
         }
     }
@@ -324,7 +328,7 @@ class ArtistDetailViewModel @Inject constructor(
             // phone as another row says so instead of claiming a download.
             val result = musicRepository.requestDownload(trackId)
             _userMessages.tryEmit(
-                if (result == DownloadRequestResult.ALREADY_ON_PHONE) "Already on your phone." else "Queued for download.",
+                uiText(if (result == DownloadRequestResult.ALREADY_ON_PHONE) R.string.library_msg_on_phone else R.string.library_msg_queued),
             )
         }
     }
@@ -333,7 +337,7 @@ class ArtistDetailViewModel @Inject constructor(
     fun removeDownload(trackId: Long) {
         viewModelScope.launch {
             musicRepository.removeDownload(trackId)
-            _userMessages.tryEmit("Download removed.")
+            _userMessages.tryEmit(uiText(R.string.library_msg_download_removed))
         }
     }
 
@@ -351,14 +355,11 @@ class ArtistDetailViewModel @Inject constructor(
         }
     }
 
-    /** "song" / "songs" for [count]-aware roll-up messages. */
-    private fun songs(count: Int): String = if (count == 1) "song" else "songs"
-
-    private val _userMessages = kotlinx.coroutines.flow.MutableSharedFlow<String>(
+    private val _userMessages = kotlinx.coroutines.flow.MutableSharedFlow<UiText>(
         extraBufferCapacity = 1,
         onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST,
     )
     /** Snackbar-targeted roll-up messages from the batch actions. */
-    val userMessages: kotlinx.coroutines.flow.SharedFlow<String> =
+    val userMessages: kotlinx.coroutines.flow.SharedFlow<UiText> =
         _userMessages.asSharedFlow()
 }
