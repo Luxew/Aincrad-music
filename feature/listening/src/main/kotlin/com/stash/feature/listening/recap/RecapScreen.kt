@@ -3,6 +3,7 @@ package com.stash.feature.listening.recap
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.provider.Settings
 import android.util.Log
@@ -28,6 +29,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -56,6 +58,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.runtime.mutableStateMapOf
@@ -85,6 +88,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -115,6 +119,7 @@ import com.stash.core.ui.ambient.PaletteCache
 import com.stash.core.ui.ambient.PaletteKind
 import com.stash.core.ui.ambient.roles
 import com.stash.core.ui.share.ShareImage
+import com.stash.core.ui.text.heightForFont
 import com.stash.core.ui.theme.LocalStashColors
 import com.stash.core.ui.theme.StashDarkColorScheme
 import com.stash.core.ui.theme.StashExtendedColorsDark
@@ -137,6 +142,9 @@ private val RecapBase = Color(0xFF07070D)
 
 /** The idle look (neutral grey, D9: purple is gone), for a card without a cover. */
 private val BrandColors = brandRoles(Ground.DARK).let { CardColors(accent = it.accent, glow = it.vib, deep = it.dom) }
+
+/** The largest font the story is laid out with: a card can't scroll (a tap or a drag moves the story), so past it its words wouldn't fit. */
+private const val STORY_MAX_FONT = 1.3f
 
 /** A press held this long pauses the story. */
 private const val HOLD_MS = 220L
@@ -190,12 +198,25 @@ fun RecapScreen(
                     is RecapUiState.Fetching -> FetchingRecap(s, onClose = close)
                     is RecapUiState.Empty -> EmptyRecap(s, onClose = close, onRetry = viewModel::retry, onOpenSettings = onOpenLastFmSettings)
                     // The cards (and the share images drawn from them) speak in the story's voice.
-                    is RecapUiState.Ready -> CompositionLocalProvider(LocalRecapVoice provides s.voice) {
+                    is RecapUiState.Ready -> CompositionLocalProvider(LocalRecapVoice provides s.voice, LocalDensity provides storyDensity()) {
                         Story(s, viewModel, onClose = close)
                     }
                 }
             }
         }
+    }
+}
+
+/** The phone's density with its font no larger than [STORY_MAX_FONT], on the phone's own curve (Android scales big texts less). */
+@Composable
+private fun storyDensity(): Density {
+    val density = LocalDensity.current
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    return remember(density, context, configuration) {
+        if (density.fontScale <= STORY_MAX_FONT) return@remember density
+        val capped = Configuration(configuration).apply { fontScale = STORY_MAX_FONT }
+        Density(context.createConfigurationContext(capped))
     }
 }
 
@@ -650,7 +671,7 @@ private fun BottomActions(
     onSave: () -> Unit,
 ) {
     val summaryActions = card is RecapCard.Summary && endActions
-    Box(Modifier.fillMaxWidth().height(if (summaryActions) 132.dp else 76.dp).padding(horizontal = 24.dp, vertical = 12.dp)) {
+    Box(Modifier.fillMaxWidth().heightIn(min = if (summaryActions) 132.dp else 76.dp).padding(horizontal = 24.dp, vertical = 12.dp)) {
         when {
             card is RecapCard.Quiz && quizAnswer == null ->
                 GlassPill(stringResource(R.string.recap_skip), null, onClick = onSkipQuiz, modifier = Modifier.align(Alignment.Center))
@@ -660,12 +681,12 @@ private fun BottomActions(
                     onClick = onPlayTop,
                     shape = RoundedCornerShape(24.dp),
                     color = RecapInk.primary,
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
-                    Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = RecapBase, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.recap_play_top), style = RecapType.name.copy(fontSize = 16.sp), color = RecapBase)
+                        Text(stringResource(R.string.recap_play_top), style = RecapType.name.copy(fontSize = 16.sp), color = RecapBase, textAlign = TextAlign.Center)
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -691,10 +712,10 @@ private fun GlassPill(label: String, icon: ImageVector?, onClick: () -> Unit, mo
         shape = RoundedCornerShape(24.dp),
         color = RecapInk.glass,
         border = BorderStroke(1.dp, RecapInk.glassBorder),
-        modifier = modifier.height(44.dp),
+        modifier = modifier.heightForFont(44.dp),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -702,7 +723,7 @@ private fun GlassPill(label: String, icon: ImageVector?, onClick: () -> Unit, mo
                 Icon(icon, contentDescription = null, tint = RecapInk.primary, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
             }
-            Text(label, style = RecapType.name.copy(fontSize = 14.sp), color = RecapInk.primary, maxLines = 1, softWrap = false)
+            Text(label, style = RecapType.name.copy(fontSize = 14.sp), color = RecapInk.primary, textAlign = TextAlign.Center)
         }
     }
 }

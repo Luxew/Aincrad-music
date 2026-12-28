@@ -23,6 +23,8 @@ import com.stash.core.data.backcover.BackCoverAlbum
 import com.stash.core.data.prefs.NowPlayingAction
 import com.stash.core.ui.R as UiR
 import com.stash.core.ui.components.filterChipEdge
+import com.stash.core.ui.text.scrollingText
+import com.stash.core.ui.text.scrollsIfTall
 import com.stash.feature.nowplaying.ui.CompactCover
 import com.stash.feature.nowplaying.ui.LyricsMenuButton
 import com.stash.feature.nowplaying.ui.LyricsModeHeader
@@ -810,7 +812,7 @@ fun NowPlayingScreen(
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmEndTogether = false },
             title = { Text("End the session for everyone?") },
-            text = {
+            text = scrollingText {
                 val others = (room?.members?.size ?: 1) - 1
                 Text(if (others == 1) "The person listening with you will be dropped." else "The $others people listening with you will be dropped.")
             },
@@ -831,7 +833,7 @@ fun NowPlayingScreen(
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmLeaveTogether = false },
             title = { Text("Leave the session?") },
-            text = { Text("$nextHost will host, and the music keeps playing for everyone else.") },
+            text = scrollingText { Text("$nextHost will host, and the music keeps playing for everyone else.") },
             confirmButton = {
                 NerveGearConfirmButton(onClick = { together.leave(); confirmLeaveTogether = false }) { Text("Leave") }
             },
@@ -998,7 +1000,7 @@ fun NowPlayingScreen(
                     stringResource(if (pendingBlock) R.string.np_delete_block_title else R.string.np_delete_title, track.title),
                 )
             },
-            text = {
+            text = scrollingText {
                 androidx.compose.material3.Text(
                     stringResource(if (pendingBlock) R.string.np_delete_block_body else R.string.np_delete_body),
                 )
@@ -1031,7 +1033,7 @@ fun NowPlayingScreen(
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                 )
             },
-            text = {
+            text = scrollingText {
                 androidx.compose.foundation.layout.Column(
                     verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
                 ) {
@@ -2430,6 +2432,7 @@ private fun SleepTimerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .scrollsIfTall()
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 36.dp),
         ) {
@@ -2504,7 +2507,7 @@ private fun CustomSleepTimerDialog(
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.np_sleep_custom_title)) },
-        text = {
+        text = scrollingText {
             androidx.compose.material3.OutlinedTextField(
                 value = minutesText,
                 onValueChange = { if (it.all(Char::isDigit)) minutesText = it },
@@ -2761,7 +2764,7 @@ private fun CustomTuningDialog(
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(androidx.compose.ui.res.stringResource(R.string.np_tuning_custom_title)) },
-        text = {
+        text = scrollingText {
             androidx.compose.material3.OutlinedTextField(
                 value = text,
                 onValueChange = { new -> math.hzInput(new)?.let { text = it } },
@@ -2805,7 +2808,7 @@ private fun CustomSpeedDialog(
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.np_speed_custom_title)) },
-        text = {
+        text = scrollingText {
             androidx.compose.material3.OutlinedTextField(
                 value = text,
                 onValueChange = { new -> customSpeedInput(new)?.let { text = it } },

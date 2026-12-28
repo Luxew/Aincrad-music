@@ -1,5 +1,6 @@
 package com.stash.feature.settings
 
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.components.settingsTarget
 import com.stash.feature.settings.components.SettingsKey
 import android.content.Intent
@@ -468,7 +469,7 @@ fun SettingsLibraryStorageScreen(
                         style = MaterialTheme.typography.titleLarge,
                     )
                 },
-                text = {
+                text = scrollingText {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         when (val state = databaseBackupState) {
                             DatabaseBackupState.Exporting, DatabaseBackupState.Importing -> {
@@ -519,7 +520,7 @@ fun SettingsLibraryStorageScreen(
                 containerColor = MaterialTheme.colorScheme.surface,
                 shape = MaterialTheme.shapes.large,
                 title = { Text(text = stringResource(R.string.settings_backup_export_dialog_title), style = MaterialTheme.typography.titleLarge) },
-                text = {
+                text = scrollingText {
                     Column {
                         Text(
                             text = stringResource(R.string.settings_backup_export_dialog_subtitle),
@@ -591,7 +592,7 @@ fun SettingsLibraryStorageScreen(
                         style = MaterialTheme.typography.titleLarge,
                     )
                 },
-                text = {
+                text = scrollingText {
                     Column {
                         Text(
                             text = stringResource(R.string.settings_backup_import_dialog_subtitle),

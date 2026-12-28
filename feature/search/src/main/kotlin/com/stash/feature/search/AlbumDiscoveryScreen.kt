@@ -36,6 +36,7 @@ import com.stash.core.media.preview.LosslessUrlPrefetcher
 import com.stash.core.media.preview.PreviewState
 import com.stash.core.ui.components.DiscoveryErrorCard
 import com.stash.core.ui.components.SectionHeader
+import com.stash.core.ui.text.scrollingText
 import com.stash.data.ytmusic.model.AlbumSummary
 import kotlinx.coroutines.flow.merge
 import com.stash.core.ui.components.bottomChromePadding
@@ -264,7 +265,7 @@ fun AlbumDiscoveryScreen(
             AlertDialog(
                 onDismissRequest = vm::onDownloadAllDismissed,
                 title = { Text("Download all?") },
-                text = {
+                text = scrollingText {
                     Text(
                         text = if (count == 0) {
                             "All tracks already downloaded."

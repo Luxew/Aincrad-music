@@ -35,6 +35,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.stash.core.ui.R
+import com.stash.core.ui.text.scrollingText
 import com.stash.core.ui.theme.StashTheme
 import java.text.Normalizer
 import java.util.Locale
@@ -223,7 +224,7 @@ fun CreatePlaylistDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.create_playlist_title)) },
-        text = {
+        text = scrollingText {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },

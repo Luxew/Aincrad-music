@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stash.core.auth.model.AuthState
 import com.stash.core.auth.model.UserInfo
 import com.stash.core.ui.R as UiR
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.R
 import com.stash.feature.settings.SoundCloudAccountViewModel
 import kotlinx.coroutines.delay
@@ -42,12 +43,12 @@ fun SoundCloudAccountCard(viewModel: SoundCloudAccountViewModel = hiltViewModel(
         onConnect = viewModel::open, onDisconnect = { disconnect = true })
     if (disconnect) AlertDialog(onDismissRequest = { disconnect = false },
         title = { Text(stringResource(R.string.soundcloud_disconnect)) },
-        text = { Text(stringResource(R.string.soundcloud_disconnect_body)) },
+        text = scrollingText { Text(stringResource(R.string.soundcloud_disconnect_body)) },
         confirmButton = { NerveGearConfirmButton(onClick = { disconnect = false; viewModel.disconnect() }) {
             Text(stringResource(R.string.soundcloud_disconnect)) } },
         dismissButton = { NerveGearCancelButton(onClick = { disconnect = false }) { Text(stringResource(R.string.soundcloud_cancel)) } })
     if (ui.open && !ui.web) AlertDialog(onDismissRequest = viewModel::close,
-        title = { Text("SoundCloud") }, text = {
+        title = { Text("SoundCloud") }, text = scrollingText {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(onClick = viewModel::web, enabled = !ui.busy, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.soundcloud_connect))

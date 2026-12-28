@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -179,7 +180,14 @@ internal fun RecordSongRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (number != null) {
-            Text("$number", style = MaterialTheme.typography.bodySmall, color = colors.faint, modifier = Modifier.width(28.dp))
+            Text(
+                "$number",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.faint,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.width(28.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)),
+            )
         }
         if (square != RowSquare.NONE) {
             Box(

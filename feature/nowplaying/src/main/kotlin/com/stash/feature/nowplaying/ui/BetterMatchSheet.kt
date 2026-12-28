@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.stash.core.ui.text.linesForFont
 import com.stash.core.ui.theme.StashTheme
 import com.stash.core.ui.util.formatDuration
 import com.stash.feature.nowplaying.BetterMatchViewModel
@@ -380,6 +381,7 @@ private fun VersionLine(
                     )
                 }
             }
+            val largeFont = linesForFont() > 1
             Row(modifier = Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                 val kind = when (isSong) {
                     true -> stringResource(R.string.better_match_song)
@@ -402,26 +404,18 @@ private fun VersionLine(
                         maxLines = 1,
                     )
                 }
-                if (diffSeconds != null) {
-                    val same = isSameLength(diffSeconds)
+                if (diffSeconds != null && !largeFont) {
                     Text(
                         text = " · ",
                         style = MaterialTheme.typography.bodySmall,
                         color = StashTheme.extendedColors.textTertiary,
                         maxLines = 1,
                     )
-                    Text(
-                        text = when {
-                            same -> stringResource(R.string.better_match_same_length)
-                            diffSeconds > 0 -> stringResource(R.string.better_match_longer, diffSeconds)
-                            else -> stringResource(R.string.better_match_shorter, -diffSeconds)
-                        },
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = if (same) FontWeight.Medium else FontWeight.Normal),
-                        color = if (same) accent else variant,
-                        maxLines = 1,
-                    )
+                    LengthDifference(diffSeconds, accent)
                 }
             }
+            // A large font leaves it no room on that line
+            if (diffSeconds != null && largeFont) LengthDifference(diffSeconds, accent)
         }
         when (previewState) {
             PreviewButtonState.HIDDEN -> if (current) {
@@ -466,6 +460,21 @@ private fun VersionLine(
             }
         }
     }
+}
+
+/** How much longer or shorter a version is than the song asked for: "Same length", "+12 s". */
+@Composable
+private fun LengthDifference(seconds: Int, accent: Color) {
+    val same = isSameLength(seconds)
+    Text(
+        text = when {
+            same -> stringResource(R.string.better_match_same_length)
+            seconds > 0 -> stringResource(R.string.better_match_longer, seconds)
+            else -> stringResource(R.string.better_match_shorter, -seconds)
+        },
+        style = MaterialTheme.typography.bodySmall.copy(fontWeight = if (same) FontWeight.Medium else FontWeight.Normal),
+        color = if (same) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** A release's square cover (48dp), or a video's 16:9 frame (64 × 36dp) marked with a small play triangle. */
@@ -534,7 +543,7 @@ private fun SearchField(resetKey: Long?, onSearch: (String) -> Unit, modifier: M
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .heightIn(min = 52.dp)
             .clip(RoundedCornerShape(12.dp))
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
             .padding(start = 16.dp, end = 4.dp),
@@ -553,7 +562,6 @@ private fun SearchField(resetKey: Long?, onSearch: (String) -> Unit, modifier: M
                     text = stringResource(R.string.better_match_search_hint),
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
                 )
             }
             BasicTextField(

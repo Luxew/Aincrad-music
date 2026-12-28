@@ -1,6 +1,7 @@
 package com.stash.feature.settings
 
 import com.stash.core.ui.components.filterChipEdge
+import com.stash.core.ui.text.scrollsIfTall
 import com.stash.feature.settings.components.settingsTarget
 import com.stash.feature.settings.components.SettingsKey
 import androidx.compose.foundation.layout.Arrangement
@@ -141,7 +142,7 @@ private fun TuningSheet(current: Float, onSet: (Float) -> Unit, onDismiss: () ->
         containerColor = StashTheme.extendedColors.elevatedSurface,
         properties = sheetBarsFollow(StashTheme.extendedColors.elevatedSurface),
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsRowPadH + 5.dp).padding(bottom = 24.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().scrollsIfTall().padding(horizontal = SettingsRowPadH + 5.dp).padding(bottom = 24.dp)) {
             Text(
                 text = stringResource(R.string.settings_tuning_title),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),

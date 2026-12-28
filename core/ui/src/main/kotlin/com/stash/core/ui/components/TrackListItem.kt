@@ -43,6 +43,7 @@ import coil3.compose.AsyncImage
 import com.stash.core.model.MusicSource
 import com.stash.core.model.Track
 import com.stash.core.ui.R
+import com.stash.core.ui.text.linesForFont
 import com.stash.core.ui.theme.StashTheme
 
 /**
@@ -223,7 +224,7 @@ private fun TrackListItemRow(
                     text = track.title,
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (isPlaying) primaryColor else MaterialTheme.colorScheme.onBackground,
-                    maxLines = 1,
+                    maxLines = linesForFont(),
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
@@ -245,7 +246,7 @@ private fun TrackListItemRow(
                     text = track.artist,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = linesForFont(),
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )

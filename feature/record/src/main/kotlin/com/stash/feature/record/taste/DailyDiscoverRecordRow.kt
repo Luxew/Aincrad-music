@@ -113,7 +113,6 @@ internal fun RecordInMixesPageRow(on: Boolean, onChange: (Boolean) -> Unit, modi
             text = stringResource(R.string.record_in_mixes_page_label),
             style = MaterialTheme.typography.labelLarge,
             color = color,
-            maxLines = 1,
         )
     }
 }

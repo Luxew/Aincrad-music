@@ -39,6 +39,7 @@ import com.stash.core.data.smartmix.MixTaste
 import com.stash.core.model.Track
 import com.stash.core.ui.components.LocalMixFeedback
 import com.stash.core.ui.components.MixFeedback
+import com.stash.core.ui.text.scrollsIfTall
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.home.R
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -120,23 +121,25 @@ private fun MixFeedbackSheet(question: MixFeedbackViewModel.Question, onKeep: (M
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.home_taste_ask), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(R.string.home_taste_ask_about),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        Column(Modifier.scrollsIfTall()) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.home_taste_ask), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.home_taste_ask_about),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
+            SheetRow(Icons.Default.MusicOff, stringResource(R.string.home_taste_not_song, question.title)) {
+                onKeep(MixTaste.NotSong(question.title, question.credit))
+            }
+            SheetRow(Icons.Default.PersonRemove, stringResource(R.string.home_taste_less, question.artist)) { onKeep(MixTaste.LessArtist(question.artist)) }
+            SheetRow(Icons.Default.PersonOff, stringResource(R.string.home_taste_not_artist, question.artist)) { onKeep(MixTaste.NotArtist(question.artist)) }
+            question.genre?.let { genre ->
+                SheetRow(Icons.Default.Sell, stringResource(R.string.home_taste_less, GenreNormalizer.displayName(genre))) { onKeep(MixTaste.LessGenre(genre)) }
+            }
+            Spacer(Modifier.height(12.dp))
         }
-        HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
-        SheetRow(Icons.Default.MusicOff, stringResource(R.string.home_taste_not_song, question.title)) {
-            onKeep(MixTaste.NotSong(question.title, question.credit))
-        }
-        SheetRow(Icons.Default.PersonRemove, stringResource(R.string.home_taste_less, question.artist)) { onKeep(MixTaste.LessArtist(question.artist)) }
-        SheetRow(Icons.Default.PersonOff, stringResource(R.string.home_taste_not_artist, question.artist)) { onKeep(MixTaste.NotArtist(question.artist)) }
-        question.genre?.let { genre ->
-            SheetRow(Icons.Default.Sell, stringResource(R.string.home_taste_less, GenreNormalizer.displayName(genre))) { onKeep(MixTaste.LessGenre(genre)) }
-        }
-        Spacer(Modifier.height(12.dp))
     }
 }

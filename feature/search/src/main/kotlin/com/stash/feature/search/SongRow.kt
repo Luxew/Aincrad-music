@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.stash.core.ui.R as UiR
+import com.stash.core.ui.text.linesForFont
 import com.stash.core.ui.theme.StashTheme
 
 /** What a row says (and a screen reader announces) when it is the song a Tidal link named. */
@@ -236,7 +237,7 @@ fun SongRow(
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = if (isPlaying || isPreviewPlaying) androidx.compose.ui.text.font.FontWeight.SemiBold else null,
                     color = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    maxLines = linesForFont(),
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -245,7 +246,7 @@ fun SongRow(
                 text = item.artist,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = linesForFont(),
                 overflow = TextOverflow.Ellipsis,
             )
             if (fromLink) {

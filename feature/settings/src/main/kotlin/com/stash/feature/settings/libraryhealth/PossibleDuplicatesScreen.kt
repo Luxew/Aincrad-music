@@ -47,6 +47,7 @@ import com.stash.core.data.library.duplicates.DuplicateKind
 import com.stash.core.model.Track
 import com.stash.core.ui.components.GlassCard
 import com.stash.core.ui.components.TrackListItem
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.R
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
 import com.stash.core.ui.nervegear.NerveGearCancelButton
@@ -96,7 +97,7 @@ fun PossibleDuplicatesScreen(
         AlertDialog(
             onDismissRequest = viewModel::cancelMergeAll,
             title = { Text(stringResource(R.string.settings_duplicates_merge_all_title)) },
-            text = {
+            text = scrollingText {
                 val lines = buildList {
                     add(pluralStringResource(R.plurals.settings_duplicates_merge_all_text, covered.size, covered.size))
                     if (filesGo > 0) add(pluralStringResource(R.plurals.settings_duplicates_merge_all_files, filesGo, filesGo))
@@ -120,7 +121,7 @@ fun PossibleDuplicatesScreen(
         AlertDialog(
             onDismissRequest = viewModel::cancelConfirm,
             title = { Text(stringResource(R.string.settings_duplicates_confirm_title)) },
-            text = { Text(stringResource(R.string.settings_duplicates_confirm_text, pair.kept.title, what)) },
+            text = scrollingText { Text(stringResource(R.string.settings_duplicates_confirm_text, pair.kept.title, what)) },
             confirmButton = {
                 NerveGearConfirmButton(onClick = viewModel::confirmMerge) { Text(stringResource(R.string.settings_duplicates_confirm_yes)) }
             },

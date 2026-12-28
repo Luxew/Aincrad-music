@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stash.core.data.weblibrary.WebLibraryFile
 import com.stash.core.data.weblink.inbox.SendTarget
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.weblink.LibraryPickerSheet
 import com.stash.feature.settings.weblink.PickerAction
 import com.stash.feature.settings.weblink.PickerHistory
@@ -92,7 +93,7 @@ private fun TargetChooser(targets: List<SendTarget>, onPick: (SendTarget) -> Uni
         containerColor = MaterialTheme.colorScheme.surface,
         shape = MaterialTheme.shapes.large,
         title = { Text(stringResource(R.string.web_library_export_send_to_title), style = MaterialTheme.typography.titleLarge) },
-        text = {
+        text = scrollingText {
             Column {
                 for (t in targets) TextButton(onClick = { onPick(t) }) { Text(t.name) }
             }
@@ -121,7 +122,7 @@ fun WebLibraryImportSheets(vm: WebLibraryImportViewModel) {
             containerColor = MaterialTheme.colorScheme.surface,
             shape = MaterialTheme.shapes.large,
             title = { Text(if (s == WebLibraryImportState.Reading) stringResource(R.string.web_library_import_reading_title) else stringResource(R.string.web_library_import_adding_title), style = MaterialTheme.typography.titleLarge) },
-            text = { LinearProgressIndicator(Modifier.fillMaxWidth()) },
+            text = scrollingText { LinearProgressIndicator(Modifier.fillMaxWidth()) },
             confirmButton = {},
         )
         is WebLibraryImportState.Done -> AlertDialog(
@@ -129,7 +130,7 @@ fun WebLibraryImportSheets(vm: WebLibraryImportViewModel) {
             containerColor = MaterialTheme.colorScheme.surface,
             shape = MaterialTheme.shapes.large,
             title = { Text(stringResource(R.string.web_library_import_done_title), style = MaterialTheme.typography.titleLarge) },
-            text = { Text(WebLibraryImportViewModel.resultText(s.result, resources), style = MaterialTheme.typography.bodyMedium) },
+            text = scrollingText { Text(WebLibraryImportViewModel.resultText(s.result, resources), style = MaterialTheme.typography.bodyMedium) },
             confirmButton = { NerveGearConfirmButton(onClick = vm::dismiss) { Text(stringResource(R.string.web_library_export_ok)) } },
         )
         is WebLibraryImportState.Failed -> AlertDialog(
@@ -137,7 +138,7 @@ fun WebLibraryImportSheets(vm: WebLibraryImportViewModel) {
             containerColor = MaterialTheme.colorScheme.surface,
             shape = MaterialTheme.shapes.large,
             title = { Text(stringResource(R.string.web_library_import_failed_title), style = MaterialTheme.typography.titleLarge) },
-            text = { Text(s.message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) },
+            text = scrollingText { Text(s.message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) },
             confirmButton = { NerveGearConfirmButton(onClick = vm::dismiss) { Text(stringResource(R.string.web_library_export_ok)) } },
         )
     }
@@ -164,7 +165,7 @@ internal fun WebLibraryExportDialog(state: WebLibraryExportState, onDismiss: () 
                 style = MaterialTheme.typography.titleLarge,
             )
         },
-        text = {
+        text = scrollingText {
             when (state) {
                 is WebLibraryExportState.Done -> {
                     val r = state.result

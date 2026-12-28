@@ -1,6 +1,7 @@
 package com.stash.feature.settings.equalizer
 
 import com.stash.core.ui.components.filterChipEdge
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.components.settingsTarget
 import com.stash.feature.settings.components.SettingsKey
 import androidx.compose.foundation.Canvas
@@ -648,7 +649,7 @@ fun CreatePresetDialog(
                 color = MaterialTheme.colorScheme.onSurface,
             )
         },
-        text = {
+        text = scrollingText {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },

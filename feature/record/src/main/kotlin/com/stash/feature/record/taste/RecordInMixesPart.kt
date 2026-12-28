@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -43,6 +44,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.stash.core.ui.components.StashSwitch
+import com.stash.core.ui.text.heightForFont
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.record.R
 import com.stash.feature.record.card.RecordCard
@@ -258,12 +260,12 @@ private fun KeptOutRow(songs: List<KeptOutSong>, on: Boolean, putting: String?, 
                         onClick = { putBack(s) },
                         enabled = putting == null,
                         contentPadding = PaddingValues(horizontal = 14.dp),
-                        modifier = Modifier.height(36.dp).semantics { contentDescription = label },
+                        modifier = Modifier.heightForFont(36.dp).semantics { contentDescription = label },
                     ) {
                         Text(
                             stringResource(if (putting == s.key) R.string.record_kept_out_putting_back else R.string.record_kept_out_put_back),
                             style = MaterialTheme.typography.labelLarge,
-                            maxLines = 1,
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }

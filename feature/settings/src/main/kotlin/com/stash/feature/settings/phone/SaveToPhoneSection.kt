@@ -30,6 +30,7 @@ import com.stash.core.data.db.dao.UnsavedPhoneDownloads
 import com.stash.core.data.prefs.PhoneCopyFormat
 import com.stash.core.ui.nervegear.NerveGearCancelButton
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.text.scrollingText
 import com.stash.data.download.phone.SaveToPhoneCoordinator
 import com.stash.data.download.phone.SaveToPhoneState
 import com.stash.feature.settings.R
@@ -167,7 +168,7 @@ internal fun SaveToPhoneSection(viewModel: SaveToPhoneSettingsViewModel = hiltVi
                     style = MaterialTheme.typography.titleLarge,
                 )
             },
-            text = {
+            text = scrollingText {
                 Text(
                     text = stringResource(R.string.settings_phone_existing_dialog, size(state.unsavedBytes)),
                     style = MaterialTheme.typography.bodyMedium,

@@ -56,6 +56,7 @@ import com.stash.core.data.sync.QueueRunState
 import com.stash.core.ui.components.filterChipEdge
 import com.stash.core.ui.components.streaming.StreamingModeChip
 import com.stash.core.ui.components.streaming.StreamingModeSheet
+import com.stash.core.ui.text.scrollingText
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.sync.components.DownloadManagementRow
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
@@ -373,7 +374,7 @@ private fun ClearButton(label: String, onClick: () -> Unit, confirm: String? = n
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { asking = false },
             title = { Text(stringResource(R.string.sync_downloads_clear_confirm_title, label)) },
-            text = { Text(confirm) },
+            text = scrollingText { Text(confirm) },
             confirmButton = {
                 NerveGearConfirmButton(onClick = { asking = false; onClick() }) { Text(label) }
             },

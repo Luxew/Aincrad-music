@@ -1,5 +1,59 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 27 de diciembre de 2026 · `feat/letra-grande`: la app con la letra del teléfono al máximo (Claude Code)
+
+### Punto de partida
+
+- Sale de `feat/foundation` (`561cf7345`, tras el PR #93). El propietario pidió empezar por la letra grande; el modo horizontal va en el PR siguiente.
+- Android deja subir la letra hasta 2,0. Con ella, un texto de 14 sp mide como uno de 26 a 28.
+
+### Qué fallaba
+
+- Barras, botones y campos con altura fija: cortaban el texto por arriba y por abajo.
+- Hojas sin desplazamiento: las últimas opciones, como «Eliminar», quedaban fuera de la pantalla.
+- Diálogos: Material corta el texto cuando no cabe entre el título y los botones.
+- Etiquetas de una línea: «Biblioteca» se quedaba en «Bibli…», y las acciones de la barra de selección empujaban a las últimas fuera.
+
+### Cambios
+
+- Piezas nuevas en `core/ui` (`com.stash.core.ui.text`):
+  - `linesForFont`: una línea más desde la letra 1,3.
+  - `heightForFont`: la altura de siempre con la letra normal, y al menos esa con una mayor.
+  - `scrollsIfTall` y `scrollingText`: desplazamiento para hojas y para el texto de un diálogo.
+  - `drawnLine`: lo que mide de verdad una línea con la letra grande. No es `lineHeight.toDp()`: Android agranda menos los números grandes, y Compose mantiene la proporción de la línea con sus letras.
+  - `WholeWordsText`: una etiqueta que crece mientras sus palabras caben enteras, y nunca baja del tamaño normal. Parte del cálculo que ya usaban los mosaicos de Búsqueda, que ahora lo toman de aquí.
+- Crecen con la letra: el menú NerveGear, la barra de selección, el minirreproductor, la tarjeta destacada de Inicio, el creador de mezclas, Tu registro, el recap, Sincronizar, la ficha de artista y las hojas de radio y de «Buscar una coincidencia mejor».
+- Se desplazan: el menú de una canción, guardar, compartir, el temporizador, la calidad, los filtros, el calendario, las hojas de Ajustes y de Sincronizar, y el texto de los diálogos que lo necesitaban.
+- Las columnas de números de las listas se ensanchan con la letra, y los títulos de canciones y álbumes ganan una línea desde 1,3.
+
+### Lo que también cambia con la letra normal
+
+- Barra de selección: cada acción ocupa la misma parte del ancho, y una etiqueta larga pasa a dos o tres líneas en vez de cortarse. «Seleccionar todo» va un poco más junto, para caber en un móvil de 360 dp.
+- Unos pocos avisos y títulos de una línea pueden ocupar dos cuando no caben, en lugar de acabar en «…».
+
+### No se toca
+
+- Lo que se borra en la fase 5 (Comunidad, Escuchar juntos, «Made for you», cuentas y enlace web de Stash) y «Ask Stash Bot».
+- La historia del recap crece solo hasta 1,3: es una lámina de tamaño fijo. La imagen que se comparte no depende de la letra del teléfono.
+- No se borra ninguna función ni cambian la base de datos, los permisos o las dependencias.
+
+### Comprobado
+
+- Pruebas nuevas:
+  - `LargeFontTest` dibuja en español, en un móvil de 360 × 640 dp y con seis tamaños de letra de 1,0 a 2,0, el menú NerveGear y la barra de selección. Con 2,0 comprueba el menú de una canción, un diálogo, las tarjetas de álbum y la destacada.
+  - `MiniHeightTest`: la altura del minirreproductor.
+  - `LargeTextTest` lee el código y falla si aparece una hoja o un diálogo que no se desplaza, o una altura fija con texto dentro.
+- En node se ejecutó la lógica de `LargeTextTest` sobre los 1.759 archivos: solo quedan las tarjetas de playlist, con sitio para su nombre, y «Ask Stash Bot». También se midieron las etiquetas con las fuentes de la app; así salió lo de «Seleccionar todo».
+- La primera CI del PR (ejecución 114) compiló y pasó todo menos dos casos de `LargeFontTest`, que encontraron dos fallos reales, ya corregidos:
+  - «Biblioteca» se seguía cortando desde la letra 1,3: la etiqueta encogía, pero no el espacio entre sus letras.
+  - Las tarjetas de álbum de una fila quedaban con alturas distintas, porque la altura de una línea se calculaba corta. El minirreproductor usaba el mismo cálculo.
+- En Windows no se compiló nada: lo hace la CI del PR.
+
+### Pendiente
+
+- Verlo en un móvil: Ajustes de Android › Pantalla › Tamaño de letra, al máximo. Mirar el menú, la barra de selección, el minirreproductor, el menú de una canción y los diálogos de Ajustes.
+- El modo horizontal.
+
 ## 27 de diciembre de 2026 · `chore/prerelease-0.1.7`: versión 0.1.7 para ver los bordes y el español (Claude Code)
 
 ### Punto de partida

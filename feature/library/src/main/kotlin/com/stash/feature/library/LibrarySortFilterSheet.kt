@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.stash.core.ui.components.CrispChipRow
+import com.stash.core.ui.text.scrollsIfTall
 
 /**
  * The single Library "sort & filter" sheet (spec §2) — absorbs the two old
@@ -87,7 +88,7 @@ fun LibrarySortFilterSheet(
     val filters = shownFilters.map { (sourceFilterLabel(it)?.resolve(resources) ?: all) to it }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(modifier = Modifier.padding(bottom = 28.dp)) {
+        Column(modifier = Modifier.scrollsIfTall().padding(bottom = 28.dp)) {
             Text(
                 text = stringResource(R.string.library_sort_title),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),

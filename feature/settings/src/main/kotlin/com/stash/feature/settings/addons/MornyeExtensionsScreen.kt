@@ -54,6 +54,7 @@ import com.stash.core.mornye.MornyeCatalogueEntry
 import com.stash.core.mornye.MornyeExtension
 import com.stash.core.mornye.MornyeRepository
 import com.stash.core.ui.components.StashSwitch
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.R
 import com.stash.feature.settings.components.SettingsGroupCard
 import com.stash.feature.settings.components.SettingsRowPadH
@@ -312,7 +313,7 @@ internal fun MornyeExtensionsContent(
         AlertDialog(
             onDismissRequest = onResetSeen,
             title = { Text(stringResource(R.string.settings_mornye_reset_title)) },
-            text = { Text(stringResource(R.string.settings_mornye_reset_body)) },
+            text = scrollingText { Text(stringResource(R.string.settings_mornye_reset_body)) },
             confirmButton = {
                 NerveGearConfirmButton(onClick = onResetSeen, modifier = Modifier.testTag("mornye_reset_ok")) {
                     Text(stringResource(R.string.settings_mornye_reset_ok))
@@ -326,7 +327,7 @@ internal fun MornyeExtensionsContent(
         AlertDialog(
             onDismissRequest = { removing = null },
             title = { Text(stringResource(R.string.settings_mornye_remove_title, extensionName(toRemove))) },
-            text = { Text(stringResource(R.string.settings_mornye_remove_body)) },
+            text = scrollingText { Text(stringResource(R.string.settings_mornye_remove_body)) },
             confirmButton = {
                 NerveGearConfirmButton(
                     onClick = {

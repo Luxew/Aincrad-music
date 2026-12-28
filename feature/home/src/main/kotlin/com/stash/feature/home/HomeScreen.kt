@@ -32,6 +32,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import com.stash.core.ui.text.scrollsIfTall
 import com.stash.core.ui.theme.SpaceGrotesk
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -42,7 +43,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -755,81 +755,83 @@ fun HomeScreen(
                 sheetState = sheetState,
                 containerColor = MaterialTheme.colorScheme.surface,
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .padding(bottom = 8.dp),
-                ) {
-                    Text(
-                        text = mix.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
+                Column(Modifier.scrollsIfTall()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp)
+                            .padding(bottom = 8.dp),
+                    ) {
+                        Text(
+                            text = mix.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
 
-                // Favorite = the Home pin: leads its rail, never rotated out. Stash's
-                // own mixes live in the hero pager, which has no pin order.
-                if (!isStashMix) {
-                    val favorite = mix.pinnedToHomeAt != null
+                    // Favorite = the Home pin: leads its rail, never rotated out. Stash's
+                    // own mixes live in the hero pager, which has no pin order.
+                    if (!isStashMix) {
+                        val favorite = mix.pinnedToHomeAt != null
+                        MixActionRow(
+                            icon = if (favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                            label = stringResource(if (favorite) R.string.home_action_remove_favorite else R.string.home_action_favorite),
+                            onClick = {
+                                viewModel.setFavorite(id, !favorite)
+                                actionSheetMixId = null
+                            },
+                        )
+                    }
+                    if (isStashMix) {
+                        MixActionRow(
+                            icon = Icons.Default.Refresh,
+                            label = stringResource(R.string.home_action_refresh_mix),
+                            onClick = {
+                                viewModel.refreshMix(id)
+                                actionSheetMixId = null
+                            },
+                        )
+                    }
+                    if (isCustom) {
+                        MixActionRow(
+                            icon = Icons.Default.Edit,
+                            label = stringResource(R.string.home_action_edit_mix),
+                            onClick = {
+                                viewModel.editRecipeId(id) { recipeId -> onNavigateToMixBuilder(recipeId) }
+                                actionSheetMixId = null
+                            },
+                        )
+                        MixActionRow(
+                            icon = Icons.Default.Delete,
+                            label = stringResource(R.string.home_action_delete_mix),
+                            tint = MaterialTheme.colorScheme.error,
+                            onClick = {
+                                viewModel.deleteCustomMix(id)
+                                actionSheetMixId = null
+                            },
+                        )
+                    }
                     MixActionRow(
-                        icon = if (favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                        label = stringResource(if (favorite) R.string.home_action_remove_favorite else R.string.home_action_favorite),
+                        icon = Icons.Filled.RemoveCircleOutline,
+                        label = stringResource(R.string.home_action_hide_from_home),
                         onClick = {
-                            viewModel.setFavorite(id, !favorite)
+                            viewModel.hideFromHome(id)
                             actionSheetMixId = null
                         },
                     )
+                    MixActionRow(
+                        icon = Icons.Default.PlayArrow,
+                        label = stringResource(R.string.home_action_open),
+                        onClick = {
+                            openMix(id)
+                            actionSheetMixId = null
+                        },
+                    )
+                    Spacer(Modifier.height(12.dp))
                 }
-                if (isStashMix) {
-                    MixActionRow(
-                        icon = Icons.Default.Refresh,
-                        label = stringResource(R.string.home_action_refresh_mix),
-                        onClick = {
-                            viewModel.refreshMix(id)
-                            actionSheetMixId = null
-                        },
-                    )
-                }
-                if (isCustom) {
-                    MixActionRow(
-                        icon = Icons.Default.Edit,
-                        label = stringResource(R.string.home_action_edit_mix),
-                        onClick = {
-                            viewModel.editRecipeId(id) { recipeId -> onNavigateToMixBuilder(recipeId) }
-                            actionSheetMixId = null
-                        },
-                    )
-                    MixActionRow(
-                        icon = Icons.Default.Delete,
-                        label = stringResource(R.string.home_action_delete_mix),
-                        tint = MaterialTheme.colorScheme.error,
-                        onClick = {
-                            viewModel.deleteCustomMix(id)
-                            actionSheetMixId = null
-                        },
-                    )
-                }
-                MixActionRow(
-                    icon = Icons.Filled.RemoveCircleOutline,
-                    label = stringResource(R.string.home_action_hide_from_home),
-                    onClick = {
-                        viewModel.hideFromHome(id)
-                        actionSheetMixId = null
-                    },
-                )
-                MixActionRow(
-                    icon = Icons.Default.PlayArrow,
-                    label = stringResource(R.string.home_action_open),
-                    onClick = {
-                        openMix(id)
-                        actionSheetMixId = null
-                    },
-                )
-                Spacer(Modifier.height(12.dp))
             }
         }
     }
@@ -846,46 +848,48 @@ fun HomeScreen(
                 sheetState = sheetState,
                 containerColor = MaterialTheme.colorScheme.surface,
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .padding(bottom = 8.dp),
-                ) {
-                    Text(
-                        text = pinned.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                Column(Modifier.scrollsIfTall()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp)
+                            .padding(bottom = 8.dp),
+                    ) {
+                        Text(
+                            text = pinned.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
+                    MixActionRow(
+                        icon = Icons.AutoMirrored.Filled.ArrowForward,
+                        label = stringResource(R.string.home_action_open),
+                        onClick = {
+                            pinnedSheetPlaylistId = null
+                            onNavigateToPlaylist(id)
+                        },
                     )
+                    MixActionRow(
+                        icon = Icons.Default.PlayArrow,
+                        label = stringResource(R.string.home_action_play_all),
+                        onClick = {
+                            pinnedSheetPlaylistId = null
+                            viewModel.playMix(id)
+                        },
+                    )
+                    MixActionRow(
+                        icon = Icons.Filled.RemoveCircleOutline,
+                        label = stringResource(R.string.home_action_remove_from_home),
+                        onClick = {
+                            pinnedSheetPlaylistId = null
+                            viewModel.setPinnedToHome(id, pinned = false)
+                        },
+                    )
+                    Spacer(Modifier.height(12.dp))
                 }
-                HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
-                MixActionRow(
-                    icon = Icons.AutoMirrored.Filled.ArrowForward,
-                    label = stringResource(R.string.home_action_open),
-                    onClick = {
-                        pinnedSheetPlaylistId = null
-                        onNavigateToPlaylist(id)
-                    },
-                )
-                MixActionRow(
-                    icon = Icons.Default.PlayArrow,
-                    label = stringResource(R.string.home_action_play_all),
-                    onClick = {
-                        pinnedSheetPlaylistId = null
-                        viewModel.playMix(id)
-                    },
-                )
-                MixActionRow(
-                    icon = Icons.Filled.RemoveCircleOutline,
-                    label = stringResource(R.string.home_action_remove_from_home),
-                    onClick = {
-                        pinnedSheetPlaylistId = null
-                        viewModel.setPinnedToHome(id, pinned = false)
-                    },
-                )
-                Spacer(Modifier.height(12.dp))
             }
         }
     }
@@ -900,39 +904,41 @@ fun HomeScreen(
                 sheetState = sheetState,
                 containerColor = MaterialTheme.colorScheme.surface,
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .padding(bottom = 8.dp),
-                ) {
-                    Text(
-                        text = hero.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
+                Column(Modifier.scrollsIfTall()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp)
+                            .padding(bottom = 8.dp),
+                    ) {
+                        Text(
+                            text = hero.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
 
-                MixActionRow(
-                    icon = Icons.Default.Refresh,
-                    label = stringResource(R.string.home_action_refresh),
-                    onClick = {
-                        viewModel.refreshMix(hero.playlistId)
-                        heroActionSheet = false
-                    },
-                )
-                MixActionRow(
-                    icon = Icons.Default.VisibilityOff,
-                    label = stringResource(R.string.home_action_minimize),
-                    onClick = {
-                        viewModel.setHeroMinimized(true)
-                        heroActionSheet = false
-                    },
-                )
-                Spacer(Modifier.height(12.dp))
+                    MixActionRow(
+                        icon = Icons.Default.Refresh,
+                        label = stringResource(R.string.home_action_refresh),
+                        onClick = {
+                            viewModel.refreshMix(hero.playlistId)
+                            heroActionSheet = false
+                        },
+                    )
+                    MixActionRow(
+                        icon = Icons.Default.VisibilityOff,
+                        label = stringResource(R.string.home_action_minimize),
+                        onClick = {
+                            viewModel.setHeroMinimized(true)
+                            heroActionSheet = false
+                        },
+                    )
+                    Spacer(Modifier.height(12.dp))
+                }
             }
         }
     }

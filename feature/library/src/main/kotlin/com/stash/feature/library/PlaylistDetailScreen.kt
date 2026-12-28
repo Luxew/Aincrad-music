@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.zIndex
 import com.stash.core.ui.R as UiR
+import com.stash.core.ui.text.scrollingText
 import kotlinx.coroutines.launch
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
@@ -782,7 +783,7 @@ fun PlaylistDetailScreen(
                     if (isDownloadsMix) stringResource(R.string.library_delete_library_title) else stringResource(R.string.library_delete_song_title, track.title)
                 )
             },
-            text = {
+            text = scrollingText {
                 Column {
                     Text(
                         text = stringResource(
@@ -852,7 +853,7 @@ fun PlaylistDetailScreen(
                     ),
                 )
             },
-            text = {
+            text = scrollingText {
                 Column {
                     Text(
                         text = stringResource(
@@ -909,7 +910,7 @@ fun PlaylistDetailScreen(
         AlertDialog(
             onDismissRequest = { confirmResetOrder = false },
             title = { Text(stringResource(R.string.library_order_reset_title, label)) },
-            text = { Text(stringResource(R.string.library_order_reset_body)) },
+            text = scrollingText { Text(stringResource(R.string.library_order_reset_body)) },
             confirmButton = {
                 NerveGearConfirmButton(onClick = { confirmResetOrder = false; viewModel.resetOrder() }) { Text(stringResource(R.string.library_replace)) }
             },

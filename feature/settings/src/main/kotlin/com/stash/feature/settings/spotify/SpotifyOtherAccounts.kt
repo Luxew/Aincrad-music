@@ -42,6 +42,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.stash.core.data.sync.MAX_EXTRA_SPOTIFY_ACCOUNTS
 import com.stash.core.ui.components.sheetBarsFollow
+import com.stash.core.ui.text.scrollingText
+import com.stash.core.ui.text.scrollsIfTall
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.settings.R
 import com.stash.feature.settings.cloud.rememberCloudMessages
@@ -206,7 +208,7 @@ internal fun SpotifyOtherAccountsOverlays(
             containerColor = MaterialTheme.colorScheme.surface,
             shape = MaterialTheme.shapes.large,
             title = { Text(stringResource(R.string.settings_spotify_others_remove_title, name), style = MaterialTheme.typography.titleLarge) },
-            text = {
+            text = scrollingText {
                 Text(
                     stringResource(R.string.settings_spotify_others_remove_body, name),
                     style = MaterialTheme.typography.bodyMedium,
@@ -244,7 +246,7 @@ internal fun SpotifyOtherAccountsOverlays(
             containerColor = MaterialTheme.colorScheme.surface,
             shape = MaterialTheme.shapes.large,
             title = { Text(stringResource(R.string.settings_spotify_others_sync_now_title), style = MaterialTheme.typography.titleLarge) },
-            text = {
+            text = scrollingText {
                 Text(
                     stringResource(R.string.settings_spotify_others_sync_now_body, name),
                     style = MaterialTheme.typography.bodyMedium,
@@ -268,7 +270,7 @@ internal fun SpotifyNoticeDialog(title: String, body: String, onDismiss: () -> U
         containerColor = MaterialTheme.colorScheme.surface,
         shape = MaterialTheme.shapes.large,
         title = { Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface) },
-        text = { Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        text = scrollingText { Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) },
         confirmButton = { NerveGearConfirmButton(onClick = onDismiss) { Text(stringResource(R.string.settings_ok)) } },
     )
 }
@@ -336,7 +338,7 @@ private fun OtherAccountSheet(
         containerColor = extended.elevatedSurface,
         properties = sheetBarsFollow(extended.elevatedSurface),
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().scrollsIfTall().padding(bottom = 24.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsRowPadH + 5.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -443,7 +445,7 @@ private fun OtherAccountNameDialog(
         containerColor = MaterialTheme.colorScheme.surface,
         shape = MaterialTheme.shapes.large,
         title = { Text(title, style = MaterialTheme.typography.titleLarge) },
-        text = {
+        text = scrollingText {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = text,
@@ -484,7 +486,7 @@ internal fun DisconnectAllSpotifyDialog(
         containerColor = MaterialTheme.colorScheme.surface,
         shape = MaterialTheme.shapes.large,
         title = { Text(stringResource(R.string.settings_spotify_disconnect_all_title), style = MaterialTheme.typography.titleLarge) },
-        text = {
+        text = scrollingText {
             val body = stringResource(R.string.settings_spotify_disconnect_all_body, names.joinToString(", "))
             Text(
                 if (note == null) body else "$body\n\n$note",

@@ -83,6 +83,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -95,6 +96,8 @@ import com.stash.core.ui.ambient.atmosphereBackground
 import com.stash.core.ui.components.StashSwitch
 import com.stash.core.ui.icons.BotMood
 import com.stash.core.ui.icons.StashBotFace
+import com.stash.core.ui.text.WholeWordsText
+import com.stash.core.ui.text.linesForFont
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.library.R
 import kotlin.math.abs
@@ -365,7 +368,7 @@ fun MixBuilderScreen(
                     modifier = Modifier
                         .padding(top = 12.dp)
                         .fillMaxWidth()
-                        .height(52.dp),
+                        .heightIn(min = 52.dp),
                     shape = RoundedCornerShape(26.dp),
                 ) { Text(stringResource(R.string.library_done), style = MaterialTheme.typography.titleSmall) }
             }
@@ -787,13 +790,12 @@ private fun Footer(state: MixBuilderUiState, onNext: () -> Unit, onMake: () -> U
                                 text = title,
                                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                                 color = OnWhite,
-                                maxLines = 1,
                             )
                             Text(
                                 text = sub,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = OnWhite.copy(alpha = 0.7f),
-                                maxLines = 1,
+                                maxLines = linesForFont(),
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
@@ -995,7 +997,8 @@ private fun GenreTileCard(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
+            // The tile is a square: the count grows only while it still fits its line
+            WholeWordsText(
                 text = if (tile.songs == 0) {
                     stringResource(R.string.library_mix_yours_none)
                 } else {
@@ -1003,7 +1006,7 @@ private fun GenreTileCard(
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.White.copy(alpha = 0.75f),
-                maxLines = 1,
+                textAlign = TextAlign.Start,
             )
         }
     }
@@ -1084,18 +1087,18 @@ private fun Segments(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .weight(1f)
-                    .height(46.dp)
+                    .heightIn(min = 46.dp)
                     .clip(RoundedCornerShape(22.dp))
                     .background(if (on) TileWhite else Color.Transparent)
                     .semantics { this.selected = on }
                     .clickable(role = Role.Tab) { onSelect(i) },
             ) {
-                Text(
+                WholeWordsText(
                     text = label,
                     style = MaterialTheme.typography.labelLarge,
                     color = if (on) OnWhite else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = linesForFont(),
+                    modifier = Modifier.padding(4.dp),
                 )
             }
         }

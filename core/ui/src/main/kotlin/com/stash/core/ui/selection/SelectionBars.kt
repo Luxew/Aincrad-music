@@ -4,10 +4,12 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -37,10 +39,10 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.stash.core.ui.R
+import com.stash.core.ui.text.WholeWordsText
 import com.stash.core.ui.theme.StashTheme
 
 /** One batch action surfaced in the [SelectionBottomBar]. */
@@ -53,11 +55,12 @@ data class SelectionAction(
 
 /**
  * Contextual header overlaid at the top of a selection-active screen:
- * `[✕]  "N selected"  [Select all]`.
+ * `[✕]  "N selected"  [Select all]`. When the phone's font leaves no room for both, Select all goes under the count.
  *
  * Rendered as a translucent glass surface (matching [com.stash.core.ui.components.GlassCard])
  * so it floats over the screen content rather than reading as an opaque app bar.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SelectionTopBar(
     count: Int,
@@ -76,32 +79,39 @@ fun SelectionTopBar(
             .compositeOver(extendedColors.glassBackground),
         border = BorderStroke(1.dp, extendedColors.glassBorderBright),
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier
                 .statusBarsPadding()
                 .fillMaxWidth()
-                .height(56.dp)
+                .heightIn(min = 56.dp)
                 .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.Center,
         ) {
-            IconButton(onClick = onClose) {
-                Icon(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = stringResource(R.string.cd_selection_exit),
-                    tint = MaterialTheme.colorScheme.onSurface,
+            Row(
+                modifier = Modifier.align(Alignment.CenterVertically),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = onClose) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.cd_selection_exit),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                Text(
+                    text = pluralStringResource(R.plurals.selection_count, count, count),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(start = 4.dp),
                 )
             }
-            Text(
-                text = pluralStringResource(R.plurals.selection_count, count, count),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 8.dp),
-            )
-            TextButton(onClick = onSelectAll) {
+            TextButton(
+                onClick = onSelectAll,
+                modifier = Modifier.align(Alignment.CenterVertically),
+                // Tighter than the button's own, so both fit side by side on a 360 dp phone in Spanish too
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+            ) {
                 Icon(
                     imageVector = Icons.Default.DoneAll,
                     contentDescription = null,
@@ -119,7 +129,8 @@ fun SelectionTopBar(
 
 /**
  * Bottom batch-action bar. Shows up to four labeled actions; any extras collapse
- * into a trailing `⋮` overflow [DropdownMenu].
+ * into a trailing `⋮` overflow [DropdownMenu]. Each gets the same share of the width, so none is pushed off the
+ * screen, and its label wraps under its icon.
  *
  * Rendered as a translucent glass surface to mirror the rest of the chrome.
  */
@@ -149,23 +160,25 @@ fun SelectionBottomBar(
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
                 .padding(horizontal = 8.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceEvenly,
+            // By their icons: some labels take one line and some take more.
+            verticalAlignment = Alignment.Top,
         ) {
             primary.forEach { action ->
                 LabeledAction(
                     icon = action.icon,
                     label = action.label,
                     onClick = action.onClick,
+                    modifier = Modifier.weight(1f),
                 )
             }
 
             if (overflow.isNotEmpty()) {
-                Box {
+                Box(Modifier.weight(1f)) {
                     LabeledAction(
                         icon = Icons.Default.MoreVert,
                         label = stringResource(R.string.selection_more),
                         onClick = { overflowExpanded = true },
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     DropdownMenu(
                         expanded = overflowExpanded,
@@ -199,8 +212,10 @@ private fun LabeledAction(
     icon: ImageVector,
     label: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -211,12 +226,12 @@ private fun LabeledAction(
                 tint = MaterialTheme.colorScheme.onSurface,
             )
         }
-        Text(
+        WholeWordsText(
             text = label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            maxLines = 3,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
         )
     }
 }

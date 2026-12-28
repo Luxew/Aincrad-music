@@ -60,6 +60,9 @@ import coil3.compose.AsyncImage
 import com.stash.core.ui.components.SectionHeader
 import com.stash.core.ui.components.bottomChromePadding
 import com.stash.core.ui.components.motion.pressScale
+import com.stash.core.ui.text.fitWidest
+import com.stash.core.ui.text.shrinkWhileCut
+import com.stash.core.ui.text.splitsAWord
 import com.stash.core.ui.theme.StashTheme
 import com.stash.data.ytmusic.model.MoodTile
 import kotlinx.coroutines.FlowPreview
@@ -259,39 +262,6 @@ private val TitleEndClear = 70.dp
  * over the covers so no word is cut, and whether it [wraps] to a second line.
  */
 private data class TitleFit(val style: TextStyle, val runsOn: Boolean, val wraps: Boolean)
-
-/**
- * [style] made just small enough for a word [widest] px wide to fit [room] px, never below its size at the default
- * font ([fontScale] 1); as it is when the word fits already.
- */
-internal fun fitWidest(style: TextStyle, widest: Int, room: Int, fontScale: Float): TextStyle {
-    if (widest <= room || widest <= 0) return style
-    // Width follows size; a hair under, so rounding never tips the word back over
-    val scale = (room.toFloat() / widest * 0.98f).coerceIn(minOf(1f, 1f / fontScale), 1f)
-    return style.copy(fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale)
-}
-
-/**
- * [from] made 5 % smaller at a time while [cuts] says the title laid out in it still cuts a word, never below [base]'s
- * size at the default font ([fontScale] 1), so at the default font it never shrinks at all.
- */
-internal fun shrinkWhileCut(base: TextStyle, from: TextStyle, fontScale: Float, cuts: (TextStyle) -> Boolean): TextStyle {
-    val floor = base.fontSize.value * minOf(1f, 1f / fontScale)
-    var style = from
-    while (cuts(style) && style.fontSize.value * SHRINK_STEP >= floor) {
-        style = style.copy(fontSize = style.fontSize * SHRINK_STEP, lineHeight = style.lineHeight * SHRINK_STEP)
-    }
-    return style
-}
-
-private const val SHRINK_STEP = 0.95f
-
-/**
- * Whether a title laid out in lines ending at [lineEnds] (each line's end but the last, as offsets into [title]) cuts
- * a word in two: a line that ends between two letters. A break at a space, or after a hyphen ("Hip-|hop"), is not.
- */
-internal fun splitsAWord(title: String, lineEnds: List<Int>): Boolean =
-    lineEnds.any { end -> end in 1 until title.length && title[end - 1].isLetterOrDigit() && title[end].isLetterOrDigit() }
 
 /**
  * Mochy Music's two layered covers: the second tilted back -24° behind, the first -6° in front, lower and further

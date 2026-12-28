@@ -28,6 +28,7 @@ import com.stash.core.ui.selection.SelectionScaffoldOverlay
 import com.stash.core.ui.selection.SelectionState
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
 import com.stash.core.ui.nervegear.NerveGearCancelButton
+import com.stash.core.ui.text.scrollingText
 import com.stash.core.ui.util.uiText
 import com.stash.feature.library.R
 
@@ -82,7 +83,7 @@ fun BoxScope.OnThisDeviceSelectionBar(
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(pluralStringResource(R.plurals.library_delete_title, doomed.size, doomed.size)) },
-            text = { Text(stringResource(R.string.library_device_delete_body)) },
+            text = scrollingText { Text(stringResource(R.string.library_device_delete_body)) },
             confirmButton = {
                 NerveGearConfirmButton(
                     enabled = doomed.isNotEmpty(),

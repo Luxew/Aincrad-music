@@ -31,7 +31,7 @@ internal fun EditHomeButton(onClick: () -> Unit, modifier: Modifier = Modifier) 
         ) {
             Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.home_edit_home), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Text(stringResource(R.string.home_edit_home), style = MaterialTheme.typography.labelLarge)
         }
     }
 }

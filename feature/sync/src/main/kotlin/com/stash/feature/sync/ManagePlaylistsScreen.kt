@@ -3,6 +3,7 @@ package com.stash.feature.sync
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,6 +66,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stash.core.data.mix.LastFmRecommendationState
 import com.stash.core.model.PlaylistType
+import com.stash.core.ui.text.scrollingText
 import com.stash.core.ui.theme.SpaceGrotesk
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.sync.components.CoverTile
@@ -427,7 +429,7 @@ fun ManagePlaylistsScreen(
         AlertDialog(
             onDismissRequest = { confirmSaveAll = null },
             title = { Text(pluralStringResource(R.plurals.sync_manage_save_all_albums_title, ids.size, ids.size)) },
-            text = { Text(stringResource(R.string.sync_manage_save_all_albums_body)) },
+            text = scrollingText { Text(stringResource(R.string.sync_manage_save_all_albums_body)) },
             confirmButton = {
                 NerveGearConfirmButton(onClick = {
                     confirmSaveAll = null
@@ -594,7 +596,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(44.dp)
+            .heightIn(min = 44.dp)
             .clip(RoundedCornerShape(22.dp))
             .background(StashTheme.extendedColors.glassBackgroundHover)
             .padding(start = 14.dp, end = 4.dp),

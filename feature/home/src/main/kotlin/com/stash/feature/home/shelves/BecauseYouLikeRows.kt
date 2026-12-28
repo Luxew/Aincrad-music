@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.stash.core.common.ArtUrlUpgrader
 import com.stash.core.data.home.BecauseRow
+import com.stash.core.ui.text.linesForFont
 import com.stash.data.ytmusic.model.TrackSummary
 import com.stash.core.ui.components.AlbumSquareCard
 import com.stash.core.ui.components.HomeRailCardSize
@@ -83,13 +84,12 @@ internal fun BecauseYouLikeRows(
                         text = stringResource(R.string.home_because_you_like),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
                     )
                     Text(
                         text = row.seed.title,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onBackground,
-                        maxLines = 1,
+                        maxLines = linesForFont(),
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

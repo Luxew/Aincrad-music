@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -600,7 +601,7 @@ private fun ColumnScope.QuizCard(
         color = RecapInk.primary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.height(28.dp),
+        modifier = Modifier.heightIn(min = 28.dp),
     )
     Spacer(Modifier.weight(1f))
 }
@@ -897,7 +898,7 @@ private fun SummaryList(title: String, items: List<String>, colors: CardColors, 
 @Composable
 private fun SummaryFact(label: String, value: String, modifier: Modifier) {
     Column(modifier) {
-        Text(label, style = RecapType.small, color = RecapInk.tertiary, maxLines = 1)
+        Text(label, style = RecapType.small, color = RecapInk.tertiary)
         Spacer(Modifier.height(2.dp))
         Text(value, style = RecapType.name.copy(fontSize = 17.sp), color = RecapInk.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

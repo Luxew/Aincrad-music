@@ -1,5 +1,6 @@
 package com.stash.feature.settings
 
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.components.settingsTarget
 import com.stash.feature.settings.components.SettingsKey
 import android.text.format.DateFormat
@@ -90,7 +91,7 @@ internal fun LyricsRecheckRow(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             },
-            text = {
+            text = scrollingText {
                 Text(
                     text = stringResource(R.string.settings_lyrics_recheck_dialog_body),
                     style = MaterialTheme.typography.bodyMedium,

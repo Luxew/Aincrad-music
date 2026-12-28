@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -26,10 +25,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.stash.core.ui.ambient.rememberReducedMotion
+import com.stash.core.ui.text.WholeWordsText
 
 /** How long a selection takes to move (DESIGN.md: panel animations 160–240 ms); none under reduced motion. */
 private const val SELECT_MS = 200
@@ -91,15 +89,11 @@ fun NerveGearMenuButton(
             Icon(imageVector = icon, contentDescription = null, tint = glyph, modifier = Modifier.size(20.dp))
         }
         if (showLabel) {
-            Text(
+            // Six entries share a phone's width: the name grows with the phone's font only while it fits its slot whole.
+            WholeWordsText(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal),
                 color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.width(60.dp),
             )
         }

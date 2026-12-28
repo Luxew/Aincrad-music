@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.stash.core.data.link.MusicLinks
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
 import com.stash.core.ui.nervegear.NerveGearCancelButton
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.library.R
 
 /**
@@ -34,7 +35,7 @@ fun PasteLinkDialog(onDismiss: () -> Unit, onOpen: (String) -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.library_add_link)) },
-        text = {
+        text = scrollingText {
             Column {
                 Text(
                     stringResource(R.string.library_link_body),

@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -60,6 +61,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -75,6 +77,7 @@ import com.stash.core.ui.ambient.LocalAlbumChrome
 import com.stash.core.ui.components.LocalListenTogetherRole
 import com.stash.core.ui.components.chromeGlass
 import com.stash.core.ui.components.motion.pressScale
+import com.stash.core.ui.text.drawnLine
 import com.stash.feature.nowplaying.listen.ListenTogetherViewModel
 import com.stash.feature.nowplaying.listen.MiniSessionFaces
 import com.stash.feature.nowplaying.ui.hasNextInQueue
@@ -102,6 +105,18 @@ import androidx.compose.ui.unit.toSize
 
 /** shell.css `.mini`: height 60, radius 12, 8 px from the tab bar and the sides. */
 private val MiniHeight = 60.dp
+
+/** Above and below the cover and the words. */
+private val MiniPadding = 8.dp
+
+/** The title's and the artist's line, as shell.css has them. */
+private val TitleSize = 14.sp
+private val TitleLine = 18.sp
+private val ArtistSize = 12.sp
+private val ArtistLine = 16.sp
+
+/** The card's height with its two lines this tall: the web's 60 dp, more only when the phone's font needs it. */
+internal fun miniHeight(titleLine: Dp, artistLine: Dp): Dp = maxOf(MiniHeight, titleLine + artistLine + MiniPadding * 2)
 private val MiniShape = RoundedCornerShape(12.dp)
 val MiniPlayerMargin = 8.dp
 
@@ -185,6 +200,7 @@ fun MiniPlayer(
             DisposableEffect(sheet) { onDispose { sheet.miniCardRect = null } }
         }
         val previousSong = stringResource(R.string.np_cd_song_previous)
+        val cardHeight = with(LocalDensity.current) { miniHeight(drawnLine(TitleSize, TitleLine), drawnLine(ArtistSize, ArtistLine)) }
         Box(
             modifier = modifier
                 .fillMaxWidth()
@@ -216,7 +232,7 @@ fun MiniPlayer(
                         )
                     }
                 }
-                .height(MiniHeight),
+                .height(cardHeight),
         ) {
             // The 2dp progress line along the top edge (clipped to the card's corners by the glass),
             // drawn in the draw phase so the album colour's crossfade only redraws it.
@@ -239,7 +255,7 @@ fun MiniPlayer(
                     .fillMaxSize()
                     .then(contentLayer)
                     // end 4 + the next slot's 6dp of spare width = the web's 10dp to the icon.
-                    .padding(start = 8.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                    .padding(start = 8.dp, end = 4.dp, top = MiniPadding, bottom = MiniPadding),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -336,7 +352,7 @@ fun MiniPlayer(
                                         ) { append(" · $artist") }
                                     }
                                 },
-                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 18.sp),
+                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = TitleSize, lineHeight = TitleLine),
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
@@ -355,7 +371,7 @@ fun MiniPlayer(
                                         } else {
                                             androidx.compose.ui.res.stringResource(R.string.mini_session_live, name)
                                         },
-                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = ArtistSize, lineHeight = ArtistLine),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -376,7 +392,7 @@ fun MiniPlayer(
                                     Spacer(Modifier.size(4.dp))
                                     Text(
                                         text = playOn.playingOn?.takeIf { playOn.browser?.link == com.stash.core.media.cast.WebCastRemote.Link.READY || playOn.browser == null } ?: playOnLine,
-                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = ArtistSize, lineHeight = ArtistLine),
                                         color = chrome.accent,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -385,7 +401,7 @@ fun MiniPlayer(
                             } else {
                                 Text(
                                     text = artist ?: "",
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = ArtistSize, lineHeight = ArtistLine),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,

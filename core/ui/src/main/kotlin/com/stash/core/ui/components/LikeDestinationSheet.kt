@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.stash.core.ui.R
+import com.stash.core.ui.text.scrollsIfTall
 
 /**
  * v0.9.13: Per-track override sheet. Pre-checked according to the
@@ -54,6 +55,7 @@ fun LikeDestinationSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .scrollsIfTall()
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

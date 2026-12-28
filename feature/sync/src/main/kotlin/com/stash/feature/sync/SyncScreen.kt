@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -71,6 +72,7 @@ import com.stash.core.ui.components.bottomChromePadding
 import com.stash.core.ui.components.filterChipEdge
 import com.stash.core.ui.components.streaming.StreamingModeChip
 import com.stash.core.ui.components.streaming.StreamingModeSheet
+import com.stash.core.ui.text.scrollsIfTall
 import com.stash.core.ui.theme.SpaceGrotesk
 import com.stash.core.ui.theme.StashTheme
 import com.stash.core.ui.R as UiR
@@ -370,7 +372,7 @@ fun SyncScreen(
             containerColor = StashTheme.extendedColors.elevatedSurface,
             properties = sheetBarsFollow(StashTheme.extendedColors.elevatedSurface),
         ) {
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
+            Column(Modifier.scrollsIfTall().padding(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
                 com.stash.feature.sync.components.ScheduleCard(
                     autoSyncEnabled = uiState.syncPreferences.autoSyncEnabled,
                     syncDays = com.stash.core.data.sync.DayOfWeekSet(uiState.syncDays),
@@ -569,7 +571,7 @@ private fun PrimaryPill(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.height(50.dp),
+        modifier = modifier.heightIn(min = 50.dp),
         shape = RoundedCornerShape(25.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.onBackground,
@@ -589,7 +591,7 @@ private fun SyncCircleButton(onClick: () -> Unit) {
     // Icon and word: the bare circular arrow read as "refresh this screen", or as nothing.
     Row(
         modifier = Modifier
-            .height(50.dp)
+            .heightIn(min = 50.dp)
             .clip(RoundedCornerShape(25.dp))
             .background(StashTheme.extendedColors.glassBackgroundHover)
             .clickable(role = Role.Button, onClick = onClick)
@@ -704,7 +706,7 @@ private fun PlaySomethingNew(name: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(50.dp)
+            .heightIn(min = 50.dp)
             .clip(RoundedCornerShape(25.dp))
             .background(StashTheme.extendedColors.glassBackgroundHover)
             .clickable(role = Role.Button, onClick = onClick)

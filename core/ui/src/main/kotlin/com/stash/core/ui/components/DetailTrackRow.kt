@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -38,6 +39,7 @@ import coil3.compose.AsyncImage
 import com.stash.core.model.MusicSource
 import com.stash.core.model.Track
 import com.stash.core.ui.R
+import com.stash.core.ui.text.linesForFont
 import com.stash.core.ui.theme.StashTheme
 import com.stash.core.ui.util.formatDuration
 
@@ -107,7 +109,9 @@ fun DetailTrackRow(
             text = "$trackNumber",
             style = MaterialTheme.typography.bodySmall,
             color = if (isPlaying) primaryColor else extendedColors.textTertiary,
-            modifier = Modifier.width(28.dp),
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.width(28.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)),
         )
 
         // -- Leading selection checkbox (only while selecting) --
@@ -162,7 +166,7 @@ fun DetailTrackRow(
                     text = track.title,
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (isPlaying) primaryColor else MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    maxLines = linesForFont(),
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
@@ -180,7 +184,7 @@ fun DetailTrackRow(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = linesForFont(),
                     overflow = TextOverflow.Ellipsis,
                 )
             }

@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.R
 import com.stash.core.ui.R as UiR
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
@@ -138,7 +139,7 @@ private fun ListenBrainzTokenDialog(
         containerColor = MaterialTheme.colorScheme.surface,
         shape = MaterialTheme.shapes.large,
         title = { Text(stringResource(R.string.settings_listenbrainz_dialog_title)) },
-        text = {
+        text = scrollingText {
             Column {
                 Text(
                     text = stringResource(R.string.settings_listenbrainz_paste_token),

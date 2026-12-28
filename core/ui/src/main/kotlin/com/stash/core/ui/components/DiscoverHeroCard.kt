@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,6 +50,8 @@ import com.stash.core.ui.R
 import com.stash.core.ui.ambient.AccentRoles
 import com.stash.core.ui.ambient.Ground
 import com.stash.core.ui.ambient.rememberCoverRoles
+import com.stash.core.ui.text.WholeWordsText
+import com.stash.core.ui.text.linesForFont
 import com.stash.core.ui.theme.StashElevation
 import com.stash.core.ui.theme.StashTheme
 
@@ -185,8 +189,9 @@ fun DiscoverHeroCard(
 
 /**
  * The hero's frame, shared with the Daily Discover "Building…" card so the swap between them is
- * quiet: fixed height, the large shape, its cover blurred under a dark scrim, no ring. [backdrop] is
- * the cover model (null for the brand's purple gradient). The content is drawn over the backdrop.
+ * quiet: one height (more only when the phone's font needs it), the large shape, its cover blurred under
+ * a dark scrim, no ring. [backdrop] is the cover model (null for the brand's purple gradient). The
+ * content is drawn over the backdrop.
  *
  * @param backdrop The cover model for [BlurredCoverBackdrop]; null for the brand gradient.
  * @param onClick Whole-card tap; null leaves the frame inert (the "Building…" card).
@@ -207,7 +212,7 @@ fun DiscoverHeroFrame(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(DiscoverHeroHeight)
+            .heightIn(min = DiscoverHeroHeight)
             .shadow(StashElevation.Hero, shape, clip = false)
             .clip(shape)
             .then(
@@ -216,7 +221,7 @@ fun DiscoverHeroFrame(
     ) {
         BlurredCoverBackdrop(model = backdrop, modifier = Modifier.matchParentSize())
         Row(
-            modifier = Modifier.fillMaxSize().padding(DiscoverHeroPadding),
+            modifier = Modifier.fillMaxWidth().heightIn(min = DiscoverHeroHeight).padding(DiscoverHeroPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             content(roles.copy(accent = accent))
@@ -226,7 +231,8 @@ fun DiscoverHeroFrame(
 
 /**
  * The hero's text column: [eyebrow] in the cover's ink, [title] (two lines at most, so long mix
- * names wrap instead of truncating) and [body] (one line, omitted when empty) in the secondary colour.
+ * names wrap instead of truncating) and [body] (one line, omitted when empty) in the secondary colour. A large phone
+ * font gets each a line more.
  */
 @Composable
 fun DiscoverHeroText(
@@ -241,22 +247,22 @@ fun DiscoverHeroText(
             text = eyebrow,
             style = MaterialTheme.typography.labelMedium,
             color = roles.ink,
-            maxLines = 1,
+            maxLines = linesForFont(1),
             overflow = TextOverflow.Ellipsis,
         )
-        Text(
+        WholeWordsText(
             text = title,
             style = discoverHeroTitleStyle(),
             color = Color.White,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
+            maxLines = linesForFont(2),
+            textAlign = TextAlign.Start,
         )
         if (body.isNotEmpty()) {
             Text(
                 text = body,
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.White.copy(alpha = 0.72f),
-                maxLines = 1,
+                maxLines = linesForFont(1),
                 overflow = TextOverflow.Ellipsis,
             )
         }

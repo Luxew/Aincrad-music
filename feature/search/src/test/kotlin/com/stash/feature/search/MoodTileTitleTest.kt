@@ -2,6 +2,9 @@ package com.stash.feature.search
 
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
+import com.stash.core.ui.text.fitWidest
+import com.stash.core.ui.text.shrinkWhileCut
+import com.stash.core.ui.text.splitsAWord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -59,6 +62,16 @@ class MoodTileTitleTest {
         assertEquals(15f * scale, fitted.fontSize.value, 0.01f)
         assertEquals(17f * scale, fitted.lineHeight.value, 0.01f)
         assertTrue(fitted.fontSize.value * 484 / 15f <= 393f)
+    }
+
+    @Test
+    fun `the space between the letters shrinks with them - Biblioteca in the menu at font 2,0`() {
+        val label = TextStyle(fontSize = 11.sp, lineHeight = 16.sp, letterSpacing = 0.5.sp)
+        // About 115 dp of "Biblioteca" against 60 dp of room, in px at 3 per dp
+        val fitted = fitWidest(label, widest = 346, room = 180, fontScale = 2f)
+        assertEquals(fitted.fontSize.value / 11f, fitted.letterSpacing.value / 0.5f, 0.001f)
+        val stepped = shrinkWhileCut(label, label, fontScale = 2f) { it.fontSize.value >= 10f }
+        assertEquals(stepped.fontSize.value / 11f, stepped.letterSpacing.value / 0.5f, 0.001f)
     }
 
     @Test

@@ -49,6 +49,7 @@ import com.stash.core.data.smartmix.MixKind
 import com.stash.core.data.smartmix.SmartMix
 import com.stash.core.model.MusicSource
 import com.stash.core.ui.components.CardRail
+import com.stash.core.ui.text.scrollsIfTall
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.home.MixRailCard
 import com.stash.feature.home.R
@@ -146,25 +147,27 @@ private fun SmartMixSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(mix.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(about(mix), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
-                stringResource(if (mix.params.onPhone) R.string.home_smart_made_on_phone_at else R.string.home_smart_made_at, made),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        Column(Modifier.scrollsIfTall()) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(mix.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(about(mix), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    stringResource(if (mix.params.onPhone) R.string.home_smart_made_on_phone_at else R.string.home_smart_made_at, made),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
+            fun then(action: () -> Unit): () -> Unit = { action(); onDismiss() }
+            SheetRow(Icons.Default.PlayArrow, stringResource(R.string.home_smart_play), then { viewModel.play(mix) })
+            SheetRow(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.home_action_open), then { onOpen(mix.playlistId) })
+            SheetRow(Icons.AutoMirrored.Filled.HelpOutline, stringResource(R.string.home_smart_why), then { onWhy(mix.playlistId) })
+            SheetRow(Icons.Default.Refresh, stringResource(R.string.home_smart_renew), then { viewModel.renew(mix) })
+            if (mix.hasEarlier) SheetRow(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.home_smart_earlier), then { viewModel.showEarlier(mix) })
+            if (mix.hasLater) SheetRow(Icons.AutoMirrored.Filled.Redo, stringResource(R.string.home_smart_later), then { viewModel.showLater(mix) })
+            if (onHome) SheetRow(Icons.Filled.RemoveCircleOutline, stringResource(R.string.home_action_hide_from_home), then { viewModel.hideFromHome(mix) })
+            Spacer(Modifier.height(12.dp))
         }
-        HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
-        fun then(action: () -> Unit): () -> Unit = { action(); onDismiss() }
-        SheetRow(Icons.Default.PlayArrow, stringResource(R.string.home_smart_play), then { viewModel.play(mix) })
-        SheetRow(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.home_action_open), then { onOpen(mix.playlistId) })
-        SheetRow(Icons.AutoMirrored.Filled.HelpOutline, stringResource(R.string.home_smart_why), then { onWhy(mix.playlistId) })
-        SheetRow(Icons.Default.Refresh, stringResource(R.string.home_smart_renew), then { viewModel.renew(mix) })
-        if (mix.hasEarlier) SheetRow(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.home_smart_earlier), then { viewModel.showEarlier(mix) })
-        if (mix.hasLater) SheetRow(Icons.AutoMirrored.Filled.Redo, stringResource(R.string.home_smart_later), then { viewModel.showLater(mix) })
-        if (onHome) SheetRow(Icons.Filled.RemoveCircleOutline, stringResource(R.string.home_action_hide_from_home), then { viewModel.hideFromHome(mix) })
-        Spacer(Modifier.height(12.dp))
     }
 }
 

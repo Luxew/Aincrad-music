@@ -41,6 +41,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stash.core.ui.components.sheetBarsFollow
+import com.stash.core.ui.text.scrollingText
+import com.stash.core.ui.text.scrollsIfTall
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.settings.ClearHistoryResult
 import com.stash.feature.settings.ListeningHistoryCounts
@@ -98,7 +100,7 @@ fun ListeningHistorySheet(
         containerColor = StashTheme.extendedColors.elevatedSurface,
         properties = sheetBarsFollow(StashTheme.extendedColors.elevatedSurface),
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 28.dp)) {
+        Column(Modifier.fillMaxWidth().scrollsIfTall().padding(horizontal = 20.dp).padding(bottom = 28.dp)) {
             Text(stringResource(R.string.settings_listening_history_title), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(4.dp))
             val playsStr = pluralStringResource(R.plurals.settings_listening_history_plays_count, counts.totalPlays, counts.totalPlays)
@@ -200,7 +202,7 @@ fun ListeningHistorySheet(
         AlertDialog(
             onDismissRequest = { confirm = null },
             title = { Text(title) },
-            text = {
+            text = scrollingText {
                 val body = if (n > 0) {
                     val pStr = pluralStringResource(R.plurals.settings_listening_history_plays_count, n, n).replaceFirstChar { it.uppercase() }
                     pluralStringResource(R.plurals.settings_listening_history_confirm_plays_leave, n, pStr, keepsScrobbles)

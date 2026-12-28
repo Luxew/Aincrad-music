@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.stash.core.ui.R
 import com.stash.core.ui.components.OnlineOfflinePicker
 import com.stash.core.ui.components.sheetBarsFollow
+import com.stash.core.ui.text.scrollsIfTall
 import com.stash.core.ui.theme.StashTheme
 
 /**
@@ -57,6 +58,7 @@ fun StreamingModeSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .scrollsIfTall()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

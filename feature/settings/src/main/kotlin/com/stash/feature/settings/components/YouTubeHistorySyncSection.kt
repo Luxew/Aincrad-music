@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.stash.core.data.youtube.YouTubeScrobblerHealth
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.R
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
 import com.stash.core.ui.nervegear.NerveGearCancelButton
@@ -117,7 +118,7 @@ private fun FirstEnableConfirmDialog(
                 color = MaterialTheme.colorScheme.onSurface,
             )
         },
-        text = {
+        text = scrollingText {
             Column {
                 Text(
                     text = stringResource(R.string.settings_yt_sync_dialog_body),

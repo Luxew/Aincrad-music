@@ -63,6 +63,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.platform.LocalConfiguration
@@ -70,6 +71,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.stash.core.ui.text.heightForFont
+import com.stash.core.ui.text.scrollsIfTall
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.record.R
 import androidx.compose.ui.unit.dp
@@ -182,21 +185,22 @@ private fun RecordCardMenu(mixesStay: Boolean, onOpen: () -> Unit, onHide: () ->
         sheetState = rememberModalBottomSheetState(),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        Text(
-            text = stringResource(R.string.record_eyebrow),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp).semantics { heading() },
-        )
-        HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
-        MenuRow(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.record_open), onOpen)
-        MenuRow(
-            Icons.Filled.VisibilityOff,
-            stringResource(if (mixesStay) R.string.record_card_hide_keep_mixes else R.string.record_card_hide),
-            onHide,
-        )
-        Spacer(Modifier.height(12.dp))
+        Column(Modifier.scrollsIfTall()) {
+            Text(
+                text = stringResource(R.string.record_eyebrow),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp).semantics { heading() },
+            )
+            HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
+            MenuRow(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.record_open), onOpen)
+            MenuRow(
+                Icons.Filled.VisibilityOff,
+                stringResource(if (mixesStay) R.string.record_card_hide_keep_mixes else R.string.record_card_hide),
+                onHide,
+            )
+            Spacer(Modifier.height(12.dp))
+        }
     }
 }
 
@@ -357,7 +361,7 @@ private fun RecordWords(
     faces: (@Composable () -> Unit)? = null,
 ) {
     Column(modifier) {
-        Text(eyebrow, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.78f), maxLines = 1)
+        Text(eyebrow, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.78f))
         Text(
             text = buildAnnotatedString {
                 withStyle(SpanStyle(fontSize = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.035).em, color = Color.White)) {
@@ -474,9 +478,9 @@ private fun CardButton(text: String, onClick: () -> Unit) {
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF111111)),
         contentPadding = PaddingValues(horizontal = 16.dp),
-        modifier = Modifier.height(34.dp),
+        modifier = Modifier.heightForFont(34.dp),
     ) {
-        Text(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), textAlign = TextAlign.Center)
     }
 }
 
@@ -495,7 +499,7 @@ private fun WaitingCard(askedAt: Long, onBring: (List<android.net.Uri>) -> Unit,
         Column(Modifier.weight(1f).padding(end = 20.dp)) {
             val title = stringResource(R.string.record_waiting_title)
             val body = stringResource(R.string.record_waiting_body, ImportText.shortDate(res, askedAt))
-            Text(stringResource(R.string.record_eyebrow), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.78f), maxLines = 1)
+            Text(stringResource(R.string.record_eyebrow), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.78f))
             Text(
                 title,
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 24.sp),
@@ -516,8 +520,8 @@ private fun WaitingCard(askedAt: Long, onBring: (List<android.net.Uri>) -> Unit,
             Spacer(Modifier.height(10.dp))
             FlowRow(verticalArrangement = Arrangement.spacedBy(2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 CardButton(stringResource(R.string.record_waiting_bring)) { picker.launch(IMPORT_TYPES) }
-                TextButton(onClick = onHow, contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.height(34.dp)) {
-                    Text(stringResource(R.string.record_waiting_how), color = Color.White.copy(alpha = 0.86f), style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), maxLines = 1)
+                TextButton(onClick = onHow, contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.heightForFont(34.dp)) {
+                    Text(stringResource(R.string.record_waiting_how), color = Color.White.copy(alpha = 0.86f), style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp), textAlign = TextAlign.Center)
                 }
             }
         }
@@ -542,7 +546,7 @@ private fun PressingCard(
         RecordArtwork(sleeve = null, label = null, modifier = Modifier.clearAndSetSemantics { })
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f).padding(end = if (onHide != null) 20.dp else 0.dp)) {
-            Text(stringResource(R.string.record_eyebrow), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.78f), maxLines = 1)
+            Text(stringResource(R.string.record_eyebrow), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.78f))
             Text(
                 title,
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 24.sp),

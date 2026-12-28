@@ -2,6 +2,8 @@ package com.stash.feature.library
 
 import android.net.Uri
 import com.stash.core.ui.R as UiR
+import com.stash.core.ui.text.scrollingText
+import com.stash.core.ui.text.scrollsIfTall
 import kotlin.math.absoluteValue
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -381,7 +383,7 @@ fun LibraryScreen(
             AlertDialog(
                 onDismissRequest = { confirmDownloadIds = null },
                 title = { Text(pluralStringResource(R.plurals.library_download_many_title, ids.size, ids.size)) },
-                text = { Text(pluralStringResource(R.plurals.library_download_many_body, ids.size, ids.size)) },
+                text = scrollingText { Text(pluralStringResource(R.plurals.library_download_many_body, ids.size, ids.size)) },
                 confirmButton = {
                     NerveGearConfirmButton(onClick = {
                         viewModel.downloadSelected(ids); selection.clear(); confirmDownloadIds = null
@@ -494,7 +496,7 @@ fun LibraryScreen(
         AlertDialog(
             onDismissRequest = { showBatchDelete = false },
             title = { Text(pluralStringResource(R.plurals.library_delete_title, n, n)) },
-            text = {
+            text = scrollingText {
                 Column {
                     Text(
                         pluralStringResource(
@@ -563,7 +565,7 @@ fun LibraryScreen(
         AlertDialog(
             onDismissRequest = { showFlacConfirm = false },
             title = { Text(stringResource(R.string.library_flac_title)) },
-            text = {
+            text = scrollingText {
                 Column {
                     Text(
                         listOfNotNull(
@@ -1292,7 +1294,7 @@ private fun LikedTab(
         AlertDialog(
             onDismissRequest = { trackToDelete = null },
             title = { Text(stringResource(R.string.library_delete_named_title, track.title)) },
-            text = {
+            text = scrollingText {
                 Column {
                     Text(
                         stringResource(
@@ -1719,163 +1721,165 @@ private fun PlaylistsGrid(
             sheetState = sheetState,
             containerColor = MaterialTheme.colorScheme.surface,
         ) {
-            // Header: playlist name + track count
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 8.dp),
-            ) {
-                Text(
-                    text = playlist.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = pluralStringResource(R.plurals.library_track_count, playlist.trackCount, playlist.trackCount),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
-
-            BottomSheetActionRow(
-                icon = if (playlist.pinned) Icons.Default.PushPin else Icons.Outlined.PushPin,
-                label = stringResource(if (playlist.pinned) R.string.library_playlist_unpin else R.string.library_playlist_pin),
-                onClick = {
-                    onTogglePlaylistPinned(playlist)
-                    selectedPlaylist = null
-                },
-            )
-
-            // On a mix the Home pin is its Favorite, so it says so, as on Home.
-            val onHome = playlist.pinnedToHomeAt != null
-            val isMix = playlist.isMix()
-            BottomSheetActionRow(
-                icon = when {
-                    isMix && onHome -> Icons.Filled.Favorite
-                    isMix -> Icons.Filled.FavoriteBorder
-                    onHome -> Icons.Filled.Home
-                    else -> Icons.Outlined.Home
-                },
-                label = stringResource(
-                    when {
-                        isMix && onHome -> R.string.library_mix_unfavorite
-                        isMix -> R.string.library_mix_favorite
-                        onHome -> R.string.library_home_remove
-                        else -> R.string.library_home_show
-                    },
-                ),
-                onClick = {
-                    onTogglePlaylistOnHome(playlist)
-                    selectedPlaylist = null
-                },
-            )
-
-            BottomSheetActionRow(
-                icon = Icons.Default.PlayArrow,
-                label = stringResource(R.string.library_play_all),
-                onClick = {
-                    onPlayPlaylist(playlist)
-                    selectedPlaylist = null
-                },
-            )
-            BottomSheetActionRow(
-                icon = Icons.Default.PlaylistAdd,
-                label = com.stash.core.ui.components.playNextLabel(com.stash.core.ui.components.LocalListenTogetherRole.current, stringResource(R.string.library_menu_add_queue)), // session: queue or suggest
-                onClick = {
-                    onAddPlaylistToQueue(playlist)
-                    selectedPlaylist = null
-                },
-            )
-            // Save to Google Drive: only while Drive is connected; the playlist's downloads go.
-            com.stash.core.ui.components.LocalSaveToCloud.current?.let { save ->
-                BottomSheetActionRow(
-                    icon = Icons.Default.CloudUpload,
-                    label = stringResource(UiR.string.save_to_cloud),
-                    onClick = {
-                        save(com.stash.core.ui.components.CloudSaveTarget.Playlist(playlist.id))
-                        selectedPlaylist = null
-                    },
-                )
-            }
-            // Save to phone: its songs and its list, for any other player. Not a Stash Mix, whose songs change every day.
-            if (playlist.type != PlaylistType.STASH_MIX) {
-                com.stash.core.ui.components.SaveToPhoneRow(com.stash.core.ui.components.PhoneSaveTarget.Playlist(playlist.id)) {
-                    selectedPlaylist = null
+            Column(Modifier.scrollsIfTall()) {
+                // Header: playlist name + track count
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .padding(bottom = 8.dp),
+                ) {
+                    Text(
+                        text = playlist.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = pluralStringResource(R.plurals.library_track_count, playlist.trackCount, playlist.trackCount),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
-            }
-            // An active follow is read-only (spec §6): no image edits, and Unfollow replaces Remove/Delete.
-            val followed = playlist.id in followedPlaylistIds
-            // Image options — only for custom playlists
-            if (playlist.type == PlaylistType.CUSTOM && !followed) {
+
+                HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
+
                 BottomSheetActionRow(
-                    icon = Icons.Default.Image,
-                    label = stringResource(if (playlist.artUrl != null) R.string.library_image_change else R.string.library_image_add),
+                    icon = if (playlist.pinned) Icons.Default.PushPin else Icons.Outlined.PushPin,
+                    label = stringResource(if (playlist.pinned) R.string.library_playlist_unpin else R.string.library_playlist_pin),
                     onClick = {
-                        playlistForImagePick = playlist
+                        onTogglePlaylistPinned(playlist)
                         selectedPlaylist = null
-                        imagePickerLauncher.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
                     },
                 )
 
-                // Remove Image — only shown when a custom image is set
-                if (playlist.artUrl != null) {
+                // On a mix the Home pin is its Favorite, so it says so, as on Home.
+                val onHome = playlist.pinnedToHomeAt != null
+                val isMix = playlist.isMix()
+                BottomSheetActionRow(
+                    icon = when {
+                        isMix && onHome -> Icons.Filled.Favorite
+                        isMix -> Icons.Filled.FavoriteBorder
+                        onHome -> Icons.Filled.Home
+                        else -> Icons.Outlined.Home
+                    },
+                    label = stringResource(
+                        when {
+                            isMix && onHome -> R.string.library_mix_unfavorite
+                            isMix -> R.string.library_mix_favorite
+                            onHome -> R.string.library_home_remove
+                            else -> R.string.library_home_show
+                        },
+                    ),
+                    onClick = {
+                        onTogglePlaylistOnHome(playlist)
+                        selectedPlaylist = null
+                    },
+                )
+
+                BottomSheetActionRow(
+                    icon = Icons.Default.PlayArrow,
+                    label = stringResource(R.string.library_play_all),
+                    onClick = {
+                        onPlayPlaylist(playlist)
+                        selectedPlaylist = null
+                    },
+                )
+                BottomSheetActionRow(
+                    icon = Icons.Default.PlaylistAdd,
+                    label = com.stash.core.ui.components.playNextLabel(com.stash.core.ui.components.LocalListenTogetherRole.current, stringResource(R.string.library_menu_add_queue)), // session: queue or suggest
+                    onClick = {
+                        onAddPlaylistToQueue(playlist)
+                        selectedPlaylist = null
+                    },
+                )
+                // Save to Google Drive: only while Drive is connected; the playlist's downloads go.
+                com.stash.core.ui.components.LocalSaveToCloud.current?.let { save ->
                     BottomSheetActionRow(
-                        icon = Icons.Default.ImageNotSupported,
-                        label = stringResource(R.string.library_image_remove),
+                        icon = Icons.Default.CloudUpload,
+                        label = stringResource(UiR.string.save_to_cloud),
                         onClick = {
-                            onRemovePlaylistImage(playlist.id)
+                            save(com.stash.core.ui.components.CloudSaveTarget.Playlist(playlist.id))
                             selectedPlaylist = null
                         },
                     )
                 }
-            }
-
-            if (followed) {
-                // Unfollow removes the playlist (and can take its downloads): second tap confirms.
-                var confirmUnfollow by remember(playlist.id) { mutableStateOf(false) }
-                BottomSheetActionRow(
-                    icon = Icons.Default.RemoveCircleOutline,
-                    label = stringResource(if (confirmUnfollow) R.string.library_unfollow_confirm else R.string.library_unfollow),
-                    tint = MaterialTheme.colorScheme.error,
-                    onClick = {
-                        if (confirmUnfollow) {
-                            onUnfollowPlaylist(playlist)
+                // Save to phone: its songs and its list, for any other player. Not a Stash Mix, whose songs change every day.
+                if (playlist.type != PlaylistType.STASH_MIX) {
+                    com.stash.core.ui.components.SaveToPhoneRow(com.stash.core.ui.components.PhoneSaveTarget.Playlist(playlist.id)) {
+                        selectedPlaylist = null
+                    }
+                }
+                // An active follow is read-only (spec §6): no image edits, and Unfollow replaces Remove/Delete.
+                val followed = playlist.id in followedPlaylistIds
+                // Image options — only for custom playlists
+                if (playlist.type == PlaylistType.CUSTOM && !followed) {
+                    BottomSheetActionRow(
+                        icon = Icons.Default.Image,
+                        label = stringResource(if (playlist.artUrl != null) R.string.library_image_change else R.string.library_image_add),
+                        onClick = {
+                            playlistForImagePick = playlist
                             selectedPlaylist = null
-                        } else {
-                            confirmUnfollow = true
-                        }
-                    },
-                )
-            } else {
-                BottomSheetActionRow(
-                    icon = Icons.Default.RemoveCircleOutline,
-                    label = stringResource(R.string.library_playlist_remove),
-                    // Confirmed like its neighbours (Delete's dialog, Unfollow's second tap): a
-                    // removed custom playlist can't be brought back, and its shared link dies too.
-                    onClick = {
-                        playlistToRemove = playlist
-                        selectedPlaylist = null
-                    },
-                )
-                BottomSheetActionRow(
-                    icon = Icons.Default.Delete,
-                    label = stringResource(R.string.library_playlist_delete),
-                    tint = MaterialTheme.colorScheme.error,
-                    onClick = {
-                        playlistToDelete = playlist
-                        selectedPlaylist = null
-                    },
-                )
-            }
+                            imagePickerLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                    )
 
-            Spacer(modifier = Modifier.height(24.dp))
+                    // Remove Image — only shown when a custom image is set
+                    if (playlist.artUrl != null) {
+                        BottomSheetActionRow(
+                            icon = Icons.Default.ImageNotSupported,
+                            label = stringResource(R.string.library_image_remove),
+                            onClick = {
+                                onRemovePlaylistImage(playlist.id)
+                                selectedPlaylist = null
+                            },
+                        )
+                    }
+                }
+
+                if (followed) {
+                    // Unfollow removes the playlist (and can take its downloads): second tap confirms.
+                    var confirmUnfollow by remember(playlist.id) { mutableStateOf(false) }
+                    BottomSheetActionRow(
+                        icon = Icons.Default.RemoveCircleOutline,
+                        label = stringResource(if (confirmUnfollow) R.string.library_unfollow_confirm else R.string.library_unfollow),
+                        tint = MaterialTheme.colorScheme.error,
+                        onClick = {
+                            if (confirmUnfollow) {
+                                onUnfollowPlaylist(playlist)
+                                selectedPlaylist = null
+                            } else {
+                                confirmUnfollow = true
+                            }
+                        },
+                    )
+                } else {
+                    BottomSheetActionRow(
+                        icon = Icons.Default.RemoveCircleOutline,
+                        label = stringResource(R.string.library_playlist_remove),
+                        // Confirmed like its neighbours (Delete's dialog, Unfollow's second tap): a
+                        // removed custom playlist can't be brought back, and its shared link dies too.
+                        onClick = {
+                            playlistToRemove = playlist
+                            selectedPlaylist = null
+                        },
+                    )
+                    BottomSheetActionRow(
+                        icon = Icons.Default.Delete,
+                        label = stringResource(R.string.library_playlist_delete),
+                        tint = MaterialTheme.colorScheme.error,
+                        onClick = {
+                            playlistToDelete = playlist
+                            selectedPlaylist = null
+                        },
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+            }
         }
     }
 
@@ -1886,7 +1890,7 @@ private fun PlaylistsGrid(
         AlertDialog(
             onDismissRequest = { playlistToRemove = null },
             title = { Text(stringResource(R.string.library_remove_named_title, playlist.name)) },
-            text = {
+            text = scrollingText {
                 Column {
                     Text(stringResource(R.string.library_playlist_remove_body))
                     if (allDevices) {
@@ -1925,7 +1929,7 @@ private fun PlaylistsGrid(
         AlertDialog(
             onDismissRequest = { playlistToDelete = null },
             title = { Text(stringResource(R.string.library_delete_named_title, playlist.name)) },
-            text = {
+            text = scrollingText {
                 Column {
                     Text(stringResource(R.string.library_playlist_delete_body, playlist.name))
                     if (allDevices) {
@@ -2222,7 +2226,7 @@ private fun TracksTab(
         AlertDialog(
             onDismissRequest = { trackToDelete = null },
             title = { Text(stringResource(R.string.library_delete_named_title, track.title)) },
-            text = {
+            text = scrollingText {
                 Column {
                     Text(
                         stringResource(
@@ -2453,60 +2457,62 @@ private fun ArtistsGrid(
             sheetState = sheetState,
             containerColor = MaterialTheme.colorScheme.surface,
         ) {
-            // Header: artist name + track count
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 8.dp),
-            ) {
-                Text(
-                    text = artist.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = pluralStringResource(R.plurals.library_track_count, artist.trackCount, artist.trackCount),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Column(Modifier.scrollsIfTall()) {
+                // Header: artist name + track count
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .padding(bottom = 8.dp),
+                ) {
+                    Text(
+                        text = artist.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = pluralStringResource(R.plurals.library_track_count, artist.trackCount, artist.trackCount),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
 
-            HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
+                HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
 
-            BottomSheetActionRow(
-                icon = Icons.Default.PlayArrow,
-                label = stringResource(R.string.library_artist_play),
-                onClick = {
-                    onPlayArtist(artist.name)
-                    selectedArtist = null
-                },
-            )
-            BottomSheetActionRow(
-                icon = Icons.Default.PlaylistAdd,
-                label = com.stash.core.ui.components.playNextLabel(com.stash.core.ui.components.LocalListenTogetherRole.current, stringResource(R.string.library_menu_add_queue)), // session: queue or suggest
-                onClick = {
-                    onAddArtistToQueue(artist.name)
-                    selectedArtist = null
-                },
-            )
-            // Deletes downloaded songs only: an artist with none (Stream only lists them) has
-            // nothing on the phone to delete.
-            if (artist.downloadedCount > 0) {
                 BottomSheetActionRow(
-                    icon = Icons.Default.Delete,
-                    label = stringResource(R.string.library_artist_delete),
-                    tint = MaterialTheme.colorScheme.error,
+                    icon = Icons.Default.PlayArrow,
+                    label = stringResource(R.string.library_artist_play),
                     onClick = {
-                        artistToDelete = artist
+                        onPlayArtist(artist.name)
                         selectedArtist = null
                     },
                 )
-            }
+                BottomSheetActionRow(
+                    icon = Icons.Default.PlaylistAdd,
+                    label = com.stash.core.ui.components.playNextLabel(com.stash.core.ui.components.LocalListenTogetherRole.current, stringResource(R.string.library_menu_add_queue)), // session: queue or suggest
+                    onClick = {
+                        onAddArtistToQueue(artist.name)
+                        selectedArtist = null
+                    },
+                )
+                // Deletes downloaded songs only: an artist with none (Stream only lists them) has
+                // nothing on the phone to delete.
+                if (artist.downloadedCount > 0) {
+                    BottomSheetActionRow(
+                        icon = Icons.Default.Delete,
+                        label = stringResource(R.string.library_artist_delete),
+                        tint = MaterialTheme.colorScheme.error,
+                        onClick = {
+                            artistToDelete = artist
+                            selectedArtist = null
+                        },
+                    )
+                }
 
-            Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(24.dp))
+            }
         }
     }
 
@@ -2517,7 +2523,7 @@ private fun ArtistsGrid(
             title = { Text(stringResource(R.string.library_artist_delete_title, artist.name)) },
             // downloadedCount, not trackCount: the card counts every song its page lists, but
             // this deletes only the downloaded ones it leads (LibraryViewModel.deleteArtist).
-            text = {
+            text = scrollingText {
                 Text(pluralStringResource(R.plurals.library_artist_delete_body, artist.downloadedCount, artist.downloadedCount))
             },
             confirmButton = {
@@ -2668,72 +2674,74 @@ private fun AlbumsGrid(
             sheetState = sheetState,
             containerColor = MaterialTheme.colorScheme.surface,
         ) {
-            // Header: album name + artist
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 8.dp),
-            ) {
-                Text(
-                    text = album.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = album.artist,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            Column(Modifier.scrollsIfTall()) {
+                // Header: album name + artist
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .padding(bottom = 8.dp),
+                ) {
+                    Text(
+                        text = album.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = album.artist,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
 
-            HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
+                HorizontalDivider(color = StashTheme.extendedColors.glassBorderBright)
 
-            BottomSheetActionRow(
-                icon = Icons.Default.PlayArrow,
-                label = stringResource(R.string.library_album_play),
-                onClick = {
-                    onPlayAlbum(album)
-                    selectedAlbum = null
-                },
-            )
-            BottomSheetActionRow(
-                icon = Icons.Default.PlaylistAdd,
-                label = com.stash.core.ui.components.playNextLabel(com.stash.core.ui.components.LocalListenTogetherRole.current, stringResource(R.string.library_menu_add_queue)), // session: queue or suggest
-                onClick = {
-                    onAddAlbumToQueue(album)
-                    selectedAlbum = null
-                },
-            )
-            // Save to Google Drive: only while Drive is connected; the album's downloads go.
-            com.stash.core.ui.components.LocalSaveToCloud.current?.let { save ->
                 BottomSheetActionRow(
-                    icon = Icons.Default.CloudUpload,
-                    label = stringResource(UiR.string.save_to_cloud),
+                    icon = Icons.Default.PlayArrow,
+                    label = stringResource(R.string.library_album_play),
                     onClick = {
-                        save(com.stash.core.ui.components.CloudSaveTarget.Playlist(album.playlistId))
+                        onPlayAlbum(album)
                         selectedAlbum = null
                     },
                 )
-            }
-            com.stash.core.ui.components.SaveToPhoneRow(com.stash.core.ui.components.PhoneSaveTarget.Album(album.playlistId)) {
-                selectedAlbum = null
-            }
-            // Saved albums left the Playlists tab, so taking one out of the library is here now.
-            BottomSheetActionRow(
-                icon = Icons.Default.RemoveCircleOutline,
-                label = stringResource(R.string.library_album_remove),
-                onClick = {
-                    albumToRemove = album
+                BottomSheetActionRow(
+                    icon = Icons.Default.PlaylistAdd,
+                    label = com.stash.core.ui.components.playNextLabel(com.stash.core.ui.components.LocalListenTogetherRole.current, stringResource(R.string.library_menu_add_queue)), // session: queue or suggest
+                    onClick = {
+                        onAddAlbumToQueue(album)
+                        selectedAlbum = null
+                    },
+                )
+                // Save to Google Drive: only while Drive is connected; the album's downloads go.
+                com.stash.core.ui.components.LocalSaveToCloud.current?.let { save ->
+                    BottomSheetActionRow(
+                        icon = Icons.Default.CloudUpload,
+                        label = stringResource(UiR.string.save_to_cloud),
+                        onClick = {
+                            save(com.stash.core.ui.components.CloudSaveTarget.Playlist(album.playlistId))
+                            selectedAlbum = null
+                        },
+                    )
+                }
+                com.stash.core.ui.components.SaveToPhoneRow(com.stash.core.ui.components.PhoneSaveTarget.Album(album.playlistId)) {
                     selectedAlbum = null
-                },
-            )
+                }
+                // Saved albums left the Playlists tab, so taking one out of the library is here now.
+                BottomSheetActionRow(
+                    icon = Icons.Default.RemoveCircleOutline,
+                    label = stringResource(R.string.library_album_remove),
+                    onClick = {
+                        albumToRemove = album
+                        selectedAlbum = null
+                    },
+                )
 
-            Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(24.dp))
+            }
         }
     }
 
@@ -2741,7 +2749,7 @@ private fun AlbumsGrid(
         AlertDialog(
             onDismissRequest = { albumToRemove = null },
             title = { Text(stringResource(R.string.library_remove_named_title, album.name)) },
-            text = { Text(stringResource(R.string.library_album_remove_body)) },
+            text = scrollingText { Text(stringResource(R.string.library_album_remove_body)) },
             confirmButton = {
                 NerveGearConfirmButton(
                     onClick = {

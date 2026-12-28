@@ -20,6 +20,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import com.stash.core.media.output.BluetoothRate
 import com.stash.core.media.output.SignalPathExplainer
+import com.stash.core.ui.text.scrollsIfTall
 import com.stash.feature.nowplaying.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -158,6 +159,7 @@ fun SignalPathSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .scrollsIfTall()
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 36.dp),
         ) {
