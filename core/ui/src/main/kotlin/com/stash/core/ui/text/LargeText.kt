@@ -9,7 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 
 /*
  * What a screen needs to hold its words at the largest font a phone offers (Android goes up to 2.0): room that grows
@@ -33,6 +35,12 @@ fun linesForFont(lines: Int = 1): Int = if (LocalDensity.current.fontScale >= LA
 @Composable
 fun Modifier.heightForFont(normal: Dp): Modifier =
     if (LocalDensity.current.fontScale > 1f) heightIn(min = normal) else height(normal)
+
+/**
+ * How tall one line of [lineHeight] is drawn, for letters of [fontSize]. With a large font it isn't `lineHeight.toDp()`:
+ * Android makes a big number grow less than a small one, and Compose keeps the line in proportion to its letters instead.
+ */
+fun Density.drawnLine(fontSize: TextUnit, lineHeight: TextUnit): Dp = fontSize.toDp() * (lineHeight.value / fontSize.value)
 
 /** Lets a sheet's column scroll when its words make it taller than the screen, so its last options can be reached. */
 @Composable

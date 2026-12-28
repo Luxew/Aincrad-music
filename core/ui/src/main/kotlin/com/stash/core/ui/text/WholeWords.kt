@@ -75,7 +75,7 @@ fun fitWidest(style: TextStyle, widest: Int, room: Int, fontScale: Float): TextS
     if (widest <= room || widest <= 0) return style
     // Width follows size; a hair under, so rounding never tips the word back over
     val scale = (room.toFloat() / widest * 0.98f).coerceIn(minOf(1f, 1f / fontScale), 1f)
-    return style.copy(fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale)
+    return style.scaled(scale)
 }
 
 /**
@@ -86,12 +86,19 @@ fun shrinkWhileCut(base: TextStyle, from: TextStyle, fontScale: Float, cuts: (Te
     val floor = base.fontSize.value * minOf(1f, 1f / fontScale)
     var style = from
     while (cuts(style) && style.fontSize.value * SHRINK_STEP >= floor) {
-        style = style.copy(fontSize = style.fontSize * SHRINK_STEP, lineHeight = style.lineHeight * SHRINK_STEP)
+        style = style.scaled(SHRINK_STEP)
     }
     return style
 }
 
 private const val SHRINK_STEP = 0.95f
+
+/** The space between the letters shrinks with them: left as it is, a long word stays wider than its new size says. */
+private fun TextStyle.scaled(by: Float): TextStyle = copy(
+    fontSize = fontSize * by,
+    lineHeight = lineHeight * by,
+    letterSpacing = if (letterSpacing.isSp) letterSpacing * by else letterSpacing,
+)
 
 /**
  * Whether [text] laid out in lines ending at [lineEnds] (each line's end but the last, as offsets into [text]) cuts a

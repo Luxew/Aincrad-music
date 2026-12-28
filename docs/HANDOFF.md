@@ -20,6 +20,7 @@
   - `linesForFont`: una línea más desde la letra 1,3.
   - `heightForFont`: la altura de siempre con la letra normal, y al menos esa con una mayor.
   - `scrollsIfTall` y `scrollingText`: desplazamiento para hojas y para el texto de un diálogo.
+  - `drawnLine`: lo que mide de verdad una línea con la letra grande. No es `lineHeight.toDp()`: Android agranda menos los números grandes, y Compose mantiene la proporción de la línea con sus letras.
   - `WholeWordsText`: una etiqueta que crece mientras sus palabras caben enteras, y nunca baja del tamaño normal. Parte del cálculo que ya usaban los mosaicos de Búsqueda, que ahora lo toman de aquí.
 - Crecen con la letra: el menú NerveGear, la barra de selección, el minirreproductor, la tarjeta destacada de Inicio, el creador de mezclas, Tu registro, el recap, Sincronizar, la ficha de artista y las hojas de radio y de «Buscar una coincidencia mejor».
 - Se desplazan: el menú de una canción, guardar, compartir, el temporizador, la calidad, los filtros, el calendario, las hojas de Ajustes y de Sincronizar, y el texto de los diálogos que lo necesitaban.
@@ -43,6 +44,9 @@
   - `MiniHeightTest`: la altura del minirreproductor.
   - `LargeTextTest` lee el código y falla si aparece una hoja o un diálogo que no se desplaza, o una altura fija con texto dentro.
 - En node se ejecutó la lógica de `LargeTextTest` sobre los 1.759 archivos: solo quedan las tarjetas de playlist, con sitio para su nombre, y «Ask Stash Bot». También se midieron las etiquetas con las fuentes de la app; así salió lo de «Seleccionar todo».
+- La primera CI del PR (ejecución 114) compiló y pasó todo menos dos casos de `LargeFontTest`, que encontraron dos fallos reales, ya corregidos:
+  - «Biblioteca» se seguía cortando desde la letra 1,3: la etiqueta encogía, pero no el espacio entre sus letras.
+  - Las tarjetas de álbum de una fila quedaban con alturas distintas, porque la altura de una línea se calculaba corta. El minirreproductor usaba el mismo cálculo.
 - En Windows no se compiló nada: lo hace la CI del PR.
 
 ### Pendiente

@@ -58,7 +58,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The shared pieces on a small phone, in Spanish, up to the largest font a phone offers: their words stay whole and
- * everything can be reached. The font is scaled in a straight line, a little harsher than Android's own curve.
+ * everything can be reached. The font grows on Android's own curve, on which big texts grow less than small ones.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "es-rES-w360dp-h640dp-xxhdpi")
@@ -100,7 +100,7 @@ class LargeFontTest {
         assertTrue("«$text» is clipped at $font: $seen of $laid", abs(seen.width - laid.width) <= 1f && abs(seen.height - laid.height) <= 1f)
     }
 
-    /** The size [text] is drawn at, in dp. */
+    /** The size [text] is drawn at, in dp (the small sizes these labels have grow as much as the font says). */
     private fun drawnSize(text: String): Float = layoutOf(text).layoutInput.style.fontSize.value * font
 
     @Test fun `the menu's names stay whole, and never smaller than at the normal font`() {

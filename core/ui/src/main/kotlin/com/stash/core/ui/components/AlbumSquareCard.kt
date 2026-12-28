@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.stash.core.common.ArtUrlUpgrader
 import com.stash.core.ui.components.motion.pressScale
+import com.stash.core.ui.text.drawnLine
 import com.stash.core.ui.text.linesForFont
 
 /**
@@ -117,7 +118,9 @@ fun AlbumSquareCard(
         val titleStyle = MaterialTheme.typography.labelLarge
         val subtitleStyle = MaterialTheme.typography.labelSmall
         // With a line more each, always the room for both, so the cards of a row keep one height
-        val room = with(LocalDensity.current) { (titleStyle.lineHeight.toDp() + subtitleStyle.lineHeight.toDp()) * lines }
+        val room = with(LocalDensity.current) {
+            (drawnLine(titleStyle.fontSize, titleStyle.lineHeight) + drawnLine(subtitleStyle.fontSize, subtitleStyle.lineHeight)) * lines
+        }
         Column(if (lines > 1) Modifier.heightIn(min = room) else Modifier) {
             Text(
                 text = title,

@@ -77,6 +77,7 @@ import com.stash.core.ui.ambient.LocalAlbumChrome
 import com.stash.core.ui.components.LocalListenTogetherRole
 import com.stash.core.ui.components.chromeGlass
 import com.stash.core.ui.components.motion.pressScale
+import com.stash.core.ui.text.drawnLine
 import com.stash.feature.nowplaying.listen.ListenTogetherViewModel
 import com.stash.feature.nowplaying.listen.MiniSessionFaces
 import com.stash.feature.nowplaying.ui.hasNextInQueue
@@ -109,7 +110,9 @@ private val MiniHeight = 60.dp
 private val MiniPadding = 8.dp
 
 /** The title's and the artist's line, as shell.css has them. */
+private val TitleSize = 14.sp
 private val TitleLine = 18.sp
+private val ArtistSize = 12.sp
 private val ArtistLine = 16.sp
 
 /** The card's height with its two lines this tall: the web's 60 dp, more only when the phone's font needs it. */
@@ -197,7 +200,7 @@ fun MiniPlayer(
             DisposableEffect(sheet) { onDispose { sheet.miniCardRect = null } }
         }
         val previousSong = stringResource(R.string.np_cd_song_previous)
-        val cardHeight = with(LocalDensity.current) { miniHeight(TitleLine.toDp(), ArtistLine.toDp()) }
+        val cardHeight = with(LocalDensity.current) { miniHeight(drawnLine(TitleSize, TitleLine), drawnLine(ArtistSize, ArtistLine)) }
         Box(
             modifier = modifier
                 .fillMaxWidth()
@@ -349,7 +352,7 @@ fun MiniPlayer(
                                         ) { append(" · $artist") }
                                     }
                                 },
-                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = TitleLine),
+                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = TitleSize, lineHeight = TitleLine),
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
@@ -368,7 +371,7 @@ fun MiniPlayer(
                                         } else {
                                             androidx.compose.ui.res.stringResource(R.string.mini_session_live, name)
                                         },
-                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = ArtistLine),
+                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = ArtistSize, lineHeight = ArtistLine),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -389,7 +392,7 @@ fun MiniPlayer(
                                     Spacer(Modifier.size(4.dp))
                                     Text(
                                         text = playOn.playingOn?.takeIf { playOn.browser?.link == com.stash.core.media.cast.WebCastRemote.Link.READY || playOn.browser == null } ?: playOnLine,
-                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = ArtistLine),
+                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = ArtistSize, lineHeight = ArtistLine),
                                         color = chrome.accent,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -398,7 +401,7 @@ fun MiniPlayer(
                             } else {
                                 Text(
                                     text = artist ?: "",
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = ArtistLine),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = ArtistSize, lineHeight = ArtistLine),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
