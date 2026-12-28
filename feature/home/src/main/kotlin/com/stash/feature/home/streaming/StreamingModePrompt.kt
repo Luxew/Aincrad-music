@@ -5,6 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.stash.core.ui.text.scrollingText
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.home.R
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
@@ -24,7 +25,7 @@ fun StreamingDisclosureDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.home_streaming_dialog_title)) },
-        text = {
+        text = scrollingText {
             Text(stringResource(R.string.home_streaming_dialog_body))
         },
         confirmButton = {

@@ -35,6 +35,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stash.core.ui.components.GlassCard
 import com.stash.core.ui.components.bottomChromePadding
+import com.stash.core.ui.text.scrollingText
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.sync.components.RecentSyncsCard
 import com.stash.feature.sync.components.SourcePreferencesCard
@@ -204,7 +205,7 @@ fun SyncHistoryScreen(
         AlertDialog(
             onDismissRequest = viewModel::cancelRefreshMode,
             title = { Text(stringResource(R.string.sync_switch_to_refresh_title)) },
-            text = { Text(stringResource(R.string.sync_switch_to_refresh_body)) },
+            text = scrollingText { Text(stringResource(R.string.sync_switch_to_refresh_body)) },
             confirmButton = {
                 NerveGearConfirmButton(onClick = viewModel::confirmRefreshMode) { Text(stringResource(R.string.sync_switch_to_refresh_confirm)) }
             },
@@ -223,7 +224,7 @@ fun SyncHistoryScreen(
         AlertDialog(
             onDismissRequest = { confirmUndo = false },
             title = { Text(stringResource(R.string.sync_undo_dialog_title)) },
-            text = { Text(stringResource(R.string.sync_undo_dialog_body, changedPlaylistsSuffix)) },
+            text = scrollingText { Text(stringResource(R.string.sync_undo_dialog_body, changedPlaylistsSuffix)) },
             confirmButton = {
                 NerveGearConfirmButton(
                     onClick = {
@@ -243,7 +244,7 @@ fun SyncHistoryScreen(
         AlertDialog(
             onDismissRequest = viewModel::onUndoResultShown,
             title = { Text(stringResource(R.string.sync_undone_title)) },
-            text = { Text(message) },
+            text = scrollingText { Text(message) },
             confirmButton = {
                 NerveGearConfirmButton(onClick = viewModel::onUndoResultShown) { Text(stringResource(R.string.sync_ok)) }
             },

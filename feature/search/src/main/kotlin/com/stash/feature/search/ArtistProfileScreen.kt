@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
@@ -32,7 +33,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -451,7 +451,7 @@ private fun ArtistCollapsedBar(name: String, statusBarTop: Dp) {
             modifier = Modifier
                 // Clears the pinned 40 dp Back coin at 12 dp, and matches its height.
                 .padding(start = 64.dp, end = 16.dp, top = statusBarTop + 8.dp, bottom = 8.dp)
-                .height(40.dp)
+                .heightIn(min = 40.dp)
                 .wrapContentHeight(Alignment.CenterVertically),
         )
     }

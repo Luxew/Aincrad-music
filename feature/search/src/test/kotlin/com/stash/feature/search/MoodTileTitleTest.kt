@@ -2,6 +2,9 @@ package com.stash.feature.search
 
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
+import com.stash.core.ui.text.fitWidest
+import com.stash.core.ui.text.shrinkWhileCut
+import com.stash.core.ui.text.splitsAWord
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

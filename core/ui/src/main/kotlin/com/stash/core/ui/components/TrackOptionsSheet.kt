@@ -44,10 +44,12 @@ import com.stash.core.model.Track
 import com.stash.core.model.isScannedSong
 import com.stash.core.model.community.PostTarget
 import com.stash.core.ui.R
+import com.stash.core.ui.text.scrollsIfTall
 import com.stash.core.ui.theme.StashTheme
 
 /**
- * Bottom sheet content showing queue actions for a selected track.
+ * Bottom sheet content showing queue actions for a selected track. Scrolls by itself when taller than the screen (many
+ * options, or a large phone font), so it can't go inside something that scrolls vertically.
  *
  * Every action row except Play Next and Save to Playlist is optional: pass null
  * to hide it, so each surface shows only what makes sense there (e.g. the play
@@ -94,6 +96,7 @@ fun TrackOptionsSheet(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .scrollsIfTall()
             .padding(bottom = 32.dp),
     ) {
         // -- Track info header --

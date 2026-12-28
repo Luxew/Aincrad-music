@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.R
 import com.stash.core.ui.nervegear.NerveGearCancelButton
 
@@ -53,7 +54,7 @@ fun YouTubeCookieDialog(
                 style = MaterialTheme.typography.headlineSmall,
             )
         },
-        text = {
+        text = scrollingText {
             Column {
                 Text(
                     text = stringResource(R.string.settings_youtube_cookie_dialog_desc),

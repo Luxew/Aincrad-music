@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.stash.core.data.db.entity.ScanFolderEntity
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
 import com.stash.core.ui.nervegear.NerveGearCancelButton
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.library.R
 
 /** The folders "On this device" scans: add, remove, rescan. */
@@ -37,7 +38,7 @@ internal fun FoldersDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.library_folders_title)) },
-        text = {
+        text = scrollingText {
             Column {
                 if (folders.isEmpty()) {
                     Text(stringResource(R.string.library_folders_empty))

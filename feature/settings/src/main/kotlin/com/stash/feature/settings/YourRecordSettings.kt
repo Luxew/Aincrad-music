@@ -2,6 +2,7 @@ package com.stash.feature.settings
 
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Box
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.components.settingsTarget
 import com.stash.feature.settings.components.SettingsKey
 import android.widget.Toast
@@ -178,7 +179,7 @@ fun YourRecordSettingsSection(
         AlertDialog(
             onDismissRequest = { if (!removing) confirming = false },
             title = { Text(stringResource(R.string.settings_your_record_remove_title)) },
-            text = { Text(stringResource(R.string.settings_your_record_remove_body)) },
+            text = scrollingText { Text(stringResource(R.string.settings_your_record_remove_body)) },
             confirmButton = {
                 NerveGearConfirmButton(enabled = !removing && !s.importing, onClick = viewModel::remove, destructive = true) {
                     Text(stringResource(R.string.settings_your_record_remove_confirm))

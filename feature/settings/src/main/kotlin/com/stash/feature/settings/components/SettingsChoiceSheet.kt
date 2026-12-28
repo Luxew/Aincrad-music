@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.stash.core.ui.components.sheetBarsFollow
+import com.stash.core.ui.text.scrollsIfTall
 import com.stash.core.ui.theme.StashTheme
 
 /**
@@ -113,7 +114,7 @@ fun <T> SettingsChoiceSheet(
         containerColor = StashTheme.extendedColors.elevatedSurface,
         properties = sheetBarsFollow(StashTheme.extendedColors.elevatedSurface),
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().scrollsIfTall().padding(bottom = 24.dp)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),

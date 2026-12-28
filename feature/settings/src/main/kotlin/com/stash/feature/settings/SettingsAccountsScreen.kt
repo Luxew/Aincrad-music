@@ -1,6 +1,7 @@
 package com.stash.feature.settings
 
 import androidx.compose.foundation.layout.Box
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.components.settingsTarget
 import com.stash.feature.settings.components.SettingsKey
 import androidx.compose.foundation.layout.Arrangement
@@ -182,7 +183,7 @@ fun SettingsAccountsScreen(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             },
-            text = {
+            text = scrollingText {
                 Text(
                     text = mismatch.attemptedName?.let {
                         stringResource(R.string.settings_spotify_other_account_body, mismatch.connectedName, it)
@@ -263,7 +264,7 @@ fun SettingsAccountsScreen(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             },
-            text = {
+            text = scrollingText {
                 Text(
                     text = uiState.youTubeError!!,
                     style = MaterialTheme.typography.bodyMedium,
@@ -475,7 +476,7 @@ fun SettingsAccountsScreen(
                 containerColor = MaterialTheme.colorScheme.surface,
                 shape = MaterialTheme.shapes.large,
                 title = { Text(stringResource(R.string.settings_discord_risk_title)) },
-                text = {
+                text = scrollingText {
                     Text(
                         stringResource(R.string.settings_discord_risk_body),
                         style = MaterialTheme.typography.bodyMedium,

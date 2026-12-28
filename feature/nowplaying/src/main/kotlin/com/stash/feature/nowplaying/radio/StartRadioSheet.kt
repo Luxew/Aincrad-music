@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -230,7 +231,7 @@ private fun SeedChip(pick: RadioPick, onRemove: (() -> Unit)?) {
     val line = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
     Row(
         Modifier
-            .height(44.dp)
+            .heightIn(min = 44.dp)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
             .border(1.dp, line, CircleShape)
@@ -264,7 +265,7 @@ private fun AddChip(adding: Boolean, onClick: () -> Unit) {
     val line = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.32f)
     Row(
         Modifier
-            .height(44.dp)
+            .heightIn(min = 44.dp)
             .clip(CircleShape)
             .drawBehind {
                 val stroke = 1.dp.toPx()
@@ -376,7 +377,7 @@ private fun SearchField(query: String, onQuery: (String) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             .clip(CircleShape)
             .background(on.copy(alpha = 0.06f))
             .border(1.dp, on.copy(alpha = 0.14f), CircleShape)
@@ -390,7 +391,6 @@ private fun SearchField(query: String, onQuery: (String) -> Unit) {
                     stringResource(R.string.radio_sheet_search_hint),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
                 )
             }
             BasicTextField(
@@ -494,7 +494,7 @@ private fun TabPill(
     val on = MaterialTheme.colorScheme.onSurface
     Box(
         Modifier
-            .height(40.dp)
+            .heightIn(min = 40.dp)
             .clip(CircleShape)
             .then(if (selected) Modifier.background(on) else Modifier.border(1.dp, on.copy(alpha = 0.2f), CircleShape))
             .selectable(selected = selected, enabled = enabled, role = role, onClick = onClick)
@@ -717,7 +717,7 @@ private fun StartButton(text: String, busy: Boolean, onClick: () -> Unit, modifi
     Box(
         modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .heightIn(min = 56.dp)
             .clip(CircleShape)
             .background(on)
             .clickable(enabled = !busy, role = Role.Button, onClick = onClick),

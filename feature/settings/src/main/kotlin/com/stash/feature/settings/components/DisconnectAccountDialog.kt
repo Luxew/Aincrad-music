@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.R
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
 import com.stash.core.ui.nervegear.NerveGearCancelButton
@@ -32,7 +33,7 @@ fun DisconnectAccountDialog(
         containerColor = MaterialTheme.colorScheme.surface,
         shape = MaterialTheme.shapes.large,
         title = { Text(stringResource(R.string.settings_disconnect_account_title, serviceName), style = MaterialTheme.typography.titleLarge) },
-        text = {
+        text = scrollingText {
             val body = stringResource(R.string.settings_disconnect_account_body, serviceName)
             Text(
                 if (note == null) body else "$body\n\n$note",

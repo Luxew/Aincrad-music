@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -87,7 +87,7 @@ private fun SourceSwitch(source: RecordSource, on: Boolean, plays: Int, last: Bo
         color = if (on) SwitchField else Color.Transparent,
         border = if (on) null else BorderStroke(1.dp, SwitchLine),
         modifier = Modifier
-            .height(32.dp)
+            .heightIn(min = 32.dp)
             .toggleable(value = on, role = Role.Switch, onValueChange = { onFlip() })
             .semantics {
                 contentDescription = spoken

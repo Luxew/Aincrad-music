@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stash.core.data.prefs.StreamCacheLimitPreference
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.components.SettingsGroupCard
 import com.stash.feature.settings.components.SettingsSliderRow
 import java.text.NumberFormat
@@ -160,7 +161,7 @@ fun StreamCacheCard(
         AlertDialog(
             onDismissRequest = { confirmClear = false },
             title = { Text(stringResource(R.string.settings_cache_clear_dialog_title)) },
-            text = { Text(stringResource(R.string.settings_cache_clear_dialog_body)) },
+            text = scrollingText { Text(stringResource(R.string.settings_cache_clear_dialog_body)) },
             confirmButton = {
                 NerveGearConfirmButton(onClick = { confirmClear = false; viewModel.clear() }) {
                     Text(stringResource(R.string.settings_cache_clear_button))

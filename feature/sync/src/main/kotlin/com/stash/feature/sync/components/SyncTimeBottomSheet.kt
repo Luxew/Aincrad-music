@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.stash.core.ui.text.scrollsIfTall
 import com.stash.feature.sync.R
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -45,6 +46,7 @@ fun SyncTimeBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .scrollsIfTall()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             Text(

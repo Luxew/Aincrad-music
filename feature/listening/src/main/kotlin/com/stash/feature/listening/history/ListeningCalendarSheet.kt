@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.stash.core.data.db.dao.DayCount
 import com.stash.core.ui.components.sheetBarsFollow
+import com.stash.core.ui.text.scrollsIfTall
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.listening.ListeningLabels
 import com.stash.feature.listening.ListeningLabels.capitalized
@@ -85,7 +86,7 @@ internal fun ListeningCalendarSheet(
         containerColor = colors.elevatedSurface,
         properties = sheetBarsFollow(colors.elevatedSurface),
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
+        Column(Modifier.fillMaxWidth().scrollsIfTall().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
             val month = months[pager.currentPage]
             val monthPlays = remember(month, dayCounts) {
                 (1..month.lengthOfMonth()).sumOf { dayCounts[month.atDay(it).toEpochDay()]?.plays ?: 0 }

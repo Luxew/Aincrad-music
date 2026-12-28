@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import com.stash.core.ui.R
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
 import com.stash.core.ui.nervegear.NerveGearCancelButton
+import com.stash.core.ui.text.scrollingText
 
 /**
  * The one confirmation every multi-select list (Library Songs/Liked, album, artist, playlist and
@@ -29,7 +30,7 @@ fun RemoveDownloadsConfirmDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(removeDownloadsTitle(count).resolve(resources)) },
-        text = { Text(removeDownloadsBody(totalBytes).resolve(resources)) },
+        text = scrollingText { Text(removeDownloadsBody(totalBytes).resolve(resources)) },
         confirmButton = {
             NerveGearConfirmButton(onClick = onConfirm, destructive = true) {
                 Text(stringResource(R.string.remove_downloads_confirm))

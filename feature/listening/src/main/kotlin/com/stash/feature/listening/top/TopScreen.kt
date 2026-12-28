@@ -45,6 +45,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stash.core.ui.components.CrispChipRow
 import com.stash.core.ui.components.bottomChromePadding
+import com.stash.core.ui.text.heightForFont
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.listening.ListeningLabels
 import com.stash.feature.listening.R
@@ -271,13 +272,13 @@ private fun ActionButton(label: String, icon: ImageVector, filled: Boolean, onCl
     val content: Color = if (filled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
     Surface(
         onClick = onClick,
-        modifier = modifier.height(44.dp),
+        modifier = modifier.heightForFont(44.dp),
         shape = RoundedCornerShape(22.dp),
         color = if (filled) MaterialTheme.colorScheme.primary else colors.glassBackground,
         border = if (filled) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(label, style = MaterialTheme.typography.labelLarge, color = content)

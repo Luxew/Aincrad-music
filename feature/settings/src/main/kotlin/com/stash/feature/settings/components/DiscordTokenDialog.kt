@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.R
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
 import com.stash.core.ui.nervegear.NerveGearCancelButton
@@ -33,7 +34,7 @@ fun DiscordTokenDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_discord_connect_dialog_title)) },
-        text = {
+        text = scrollingText {
             Column {
                 Text(
                     stringResource(R.string.settings_discord_token_instructions),

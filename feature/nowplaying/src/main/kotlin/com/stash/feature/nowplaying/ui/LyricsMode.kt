@@ -84,6 +84,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.size.Precision
+import com.stash.core.ui.text.scrollingText
 import com.stash.core.ui.theme.SpaceGrotesk
 import com.stash.feature.nowplaying.R
 import java.util.Locale
@@ -608,7 +609,7 @@ private fun OffsetAdjustDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.np_lyrics_offset_title)) },
-        text = {
+        text = scrollingText {
             Column {
                 Text(
                     text = stringResource(R.string.np_lyrics_offset_note),

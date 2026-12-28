@@ -16,12 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.stash.core.common.ArtUrlUpgrader
 import com.stash.core.ui.components.motion.pressScale
+import com.stash.core.ui.text.linesForFont
 
 /**
  * [AlbumSquareCard]'s cover and width everywhere but Home (which uses [HomeRailCardSize]), and the
@@ -111,19 +113,26 @@ fun AlbumSquareCard(
             }
         }
         Spacer(Modifier.height(6.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = albumCardSubtitle(year, artist),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        val lines = linesForFont()
+        val titleStyle = MaterialTheme.typography.labelLarge
+        val subtitleStyle = MaterialTheme.typography.labelSmall
+        // With a line more each, always the room for both, so the cards of a row keep one height
+        val room = with(LocalDensity.current) { (titleStyle.lineHeight.toDp() + subtitleStyle.lineHeight.toDp()) * lines }
+        Column(if (lines > 1) Modifier.heightIn(min = room) else Modifier) {
+            Text(
+                text = title,
+                style = titleStyle,
+                maxLines = lines,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = albumCardSubtitle(year, artist),
+                style = subtitleStyle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = lines,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

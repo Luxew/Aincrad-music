@@ -81,6 +81,8 @@ import com.stash.core.ui.components.TrackListItem
 import com.stash.core.ui.components.TrackOptionsSheet
 import com.stash.core.ui.components.TrackRowFitScope
 import com.stash.core.ui.components.bottomChromePadding
+import com.stash.core.ui.text.linesForFont
+import com.stash.core.ui.text.scrollingText
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.listening.ListeningLabels
 import com.stash.feature.listening.R
@@ -328,7 +330,7 @@ fun HistoryScreen(
         AlertDialog(
             onDismissRequest = { confirmRemoveDay = null },
             title = { Text(removeDayQuestion(day, state.today, words)) },
-            text = { Text(leaving + words.text(R.string.listening_history_remove_day_keeps)) },
+            text = scrollingText { Text(leaving + words.text(R.string.listening_history_remove_day_keeps)) },
             confirmButton = {
                 NerveGearConfirmButton(onClick = {
                     viewModel.removeDay(day)
@@ -460,23 +462,33 @@ private fun DayHeader(
                     .background(MaterialTheme.colorScheme.primary),
             )
             Spacer(Modifier.width(10.dp))
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-            )
-            if (summary != null) {
-                Text(
-                    text = "  ·  $summary",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
+            if (linesForFont() > 1) {
+                // A large font leaves no room for both on one line: the totals go under the day
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onBackground)
+                    if (summary != null) {
+                        Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             } else {
-                Spacer(Modifier.weight(1f))
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 1,
+                )
+                if (summary != null) {
+                    Text(
+                        text = "  ·  $summary",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
             }
             Box {
                 IconButton(onClick = { menuOpen = true }) {

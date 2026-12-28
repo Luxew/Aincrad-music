@@ -79,17 +79,15 @@ internal fun ShelfSongSheet(song: TrackSummary?, viewModel: HomeShelvesViewModel
             properties = sheetBarsFollow(surface),
         ) {
             CompositionLocalProvider(LocalPostToCommunity provides null) {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    TrackOptionsSheet(
-                        track = song.toStreamTrack(),
-                        onPlayNext = { viewModel.playNext(song); onDismiss() },
-                        onAddToQueue = { viewModel.addToQueue(song); onDismiss() },
-                        onStartRadio = { viewModel.startRadio(song); onDismiss() },
-                        onSaveToPlaylist = { saving = song; onDismiss() },
-                        onDownload = { viewModel.download(song); onDismiss() },
-                        onDismiss = onDismiss,
-                    )
-                }
+                TrackOptionsSheet(
+                    track = song.toStreamTrack(),
+                    onPlayNext = { viewModel.playNext(song); onDismiss() },
+                    onAddToQueue = { viewModel.addToQueue(song); onDismiss() },
+                    onStartRadio = { viewModel.startRadio(song); onDismiss() },
+                    onSaveToPlaylist = { saving = song; onDismiss() },
+                    onDownload = { viewModel.download(song); onDismiss() },
+                    onDismiss = onDismiss,
+                )
             }
         }
     }

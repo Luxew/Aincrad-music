@@ -21,6 +21,7 @@ import com.stash.core.ui.components.PhoneSaveTarget
 import com.stash.core.ui.components.SaveToPhone
 import com.stash.core.ui.nervegear.NerveGearCancelButton
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.text.scrollingText
 import com.stash.data.download.phone.SaveToPhoneCoordinator
 import com.stash.data.download.phone.SaveToPhoneResult
 import com.stash.feature.settings.R
@@ -165,7 +166,7 @@ fun SaveToPhoneHost(
             containerColor = MaterialTheme.colorScheme.surface,
             shape = MaterialTheme.shapes.large,
             title = { Text(pluralStringResource(R.plurals.settings_phone_many_title, songs, songs), style = MaterialTheme.typography.titleLarge) },
-            text = {
+            text = scrollingText {
                 Text(
                     text = stringResource(R.string.settings_phone_many_dialog),
                     style = MaterialTheme.typography.bodyMedium,

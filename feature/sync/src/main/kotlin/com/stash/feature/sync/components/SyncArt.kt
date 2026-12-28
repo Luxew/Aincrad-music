@@ -333,7 +333,7 @@ internal fun ConnectButton(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(64.dp)
+            .heightIn(min = 64.dp)
             .clip(RoundedCornerShape(32.dp))
             .background(StashTheme.extendedColors.glassBackground)
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(32.dp))

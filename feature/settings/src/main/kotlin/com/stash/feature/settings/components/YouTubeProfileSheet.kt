@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.stash.core.ui.text.scrollsIfTall
 import com.stash.feature.settings.R
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -134,7 +135,7 @@ fun YouTubeProfileSheet(
         containerColor = StashTheme.extendedColors.elevatedSurface,
         properties = sheetBarsFollow(StashTheme.extendedColors.elevatedSurface),
     ) {
-        Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(Modifier.fillMaxWidth().scrollsIfTall().padding(bottom = 24.dp)) {
             Text(
                 text = stringResource(R.string.settings_youtube_profile_sheet_title),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),

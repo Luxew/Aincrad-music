@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.stash.core.ui.components.StashSwitch
+import com.stash.core.ui.text.scrollsIfTall
 
 /**
  * ⋮ › Streaming quality (#716): Settings › Audio & Quality's streaming switches, in the order
@@ -48,7 +49,7 @@ internal fun StreamingQualitySheet(
         // Its bars follow the sheet, not Material's grey content colour: no white strip in dark.
         properties = com.stash.core.ui.components.sheetBarsFollow(com.stash.core.ui.theme.StashTheme.extendedColors.elevatedSurface),
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 36.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().scrollsIfTall().padding(bottom = 36.dp)) {
             Text(
                 text = stringResource(R.string.np_quality_title),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),

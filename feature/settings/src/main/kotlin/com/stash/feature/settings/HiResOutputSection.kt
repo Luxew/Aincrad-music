@@ -1,6 +1,7 @@
 package com.stash.feature.settings
 
 import androidx.compose.ui.Modifier
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.components.settingsTarget
 import com.stash.feature.settings.components.SettingsKey
 import androidx.compose.material3.AlertDialog
@@ -119,7 +120,7 @@ fun HiResOutputRow(viewModel: HiResOutputViewModel = hiltViewModel()) {
         AlertDialog(
             onDismissRequest = { confirmBitPerfect = false },
             title = { Text(stringResource(R.string.settings_hires_bit_perfect_dialog_title)) },
-            text = {
+            text = scrollingText {
                 Text(stringResource(R.string.settings_hires_bit_perfect_dialog_body))
             },
             confirmButton = {

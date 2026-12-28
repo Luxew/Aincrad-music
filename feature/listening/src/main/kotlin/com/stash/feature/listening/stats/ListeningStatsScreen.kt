@@ -624,12 +624,12 @@ private fun TopAlbumsRow(albums: List<TopAlbumRow>, onOpenAlbum: (String, String
 private fun RankBadge(rank: Int, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .size(24.dp)
+            .size(24.dp * LocalDensity.current.fontScale.coerceAtLeast(1f))
             .clip(CircleShape)
             .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f)),
         contentAlignment = Alignment.Center,
     ) {
-        Text("$rank", style = MaterialTheme.typography.labelMedium, color = androidx.compose.ui.graphics.Color.White)
+        Text("$rank", style = MaterialTheme.typography.labelMedium, color = androidx.compose.ui.graphics.Color.White, maxLines = 1, softWrap = false)
     }
 }
 
@@ -819,7 +819,7 @@ private fun DaysCard(s: ListeningStatsState, streaks: Boolean, onOpenDay: (Long)
 private fun DayFact(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier.semantics(mergeDescendants = true) {}) {
         Text(value, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

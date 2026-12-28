@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -265,7 +266,9 @@ private fun ArtistRow(rank: Int, a: RecordMixesTabViewModel.ArtistCard, onOpen: 
             style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"),
             color = StashTextSecondary,
             textAlign = TextAlign.End,
-            modifier = Modifier.width(24.dp),
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.width(24.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)),
         )
         Box(Modifier.size(40.dp).clip(CircleShape).background(hueBrush(HistoryMixes.hueOf(a.name))), contentAlignment = Alignment.Center) {
             Text(RecordCard.initials(a.name), style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), color = Color.White, maxLines = 1)

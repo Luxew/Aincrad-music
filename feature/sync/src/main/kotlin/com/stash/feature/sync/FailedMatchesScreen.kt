@@ -71,6 +71,7 @@ import com.stash.core.data.db.dao.UnmatchedTrackView
 import com.stash.core.media.preview.PreviewState
 import com.stash.core.ui.nervegear.NerveGearCancelButton
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.text.scrollingText
 import com.stash.core.ui.theme.StashTheme
 import com.stash.data.download.matching.ResyncCandidate
 import com.stash.feature.sync.components.ApprovedDownloadsBanner
@@ -450,7 +451,7 @@ fun FailedMatchesScreen(
                     fontWeight = FontWeight.SemiBold,
                 )
             },
-            text = {
+            text = scrollingText {
                 // It used to send people to Search, which can't link a song to
                 // this track; the right version can now be picked right here.
                 Text(
@@ -798,7 +799,6 @@ private fun UnmatchedTrackRow(
                     text = stringResource(R.string.sync_failed_matches_no_match_found),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                    maxLines = 1,
                 )
             }
         }
@@ -943,7 +943,6 @@ private fun FlaggedTrackListItem(
                     text = stringResource(R.string.sync_flagged_swapping),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
                 )
             } else if (candidate != null) {
                 Text(
@@ -958,14 +957,12 @@ private fun FlaggedTrackListItem(
                     text = stringResource(R.string.sync_flagged_no_replacement),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                    maxLines = 1,
                 )
             } else {
                 Text(
                     text = stringResource(R.string.sync_flagged_tap_resync_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                    maxLines = 1,
                 )
             }
         }

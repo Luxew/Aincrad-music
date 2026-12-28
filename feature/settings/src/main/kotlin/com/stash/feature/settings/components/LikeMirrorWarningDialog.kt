@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.R
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
 import com.stash.core.ui.nervegear.NerveGearCancelButton
@@ -26,7 +27,7 @@ fun LikeMirrorWarningDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_like_mirror_warning_title, serviceName)) },
-        text = {
+        text = scrollingText {
             Text(
                 stringResource(R.string.settings_like_mirror_risk_body, serviceName),
                 style = MaterialTheme.typography.bodyMedium,

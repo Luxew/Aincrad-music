@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.stash.core.addons.AddonSees
 import com.stash.core.addons.BlockReason
+import com.stash.core.ui.text.scrollingText
 import com.stash.core.ui.theme.StashTheme
 import com.stash.data.download.lossless.addon.AddonLinks
 import com.stash.data.download.lossless.addon.AddonOverview
@@ -248,7 +249,7 @@ internal fun RemoveAddonDialog(row: AddonOverview.Row, title: String, onConfirm:
                 style = MaterialTheme.typography.titleLarge,
             )
         },
-        text = {
+        text = scrollingText {
             Text(
                 text = stringResource(if (row.ownServer) R.string.settings_addons_tidal_use_stash_body else R.string.settings_addons_remove_body),
                 style = MaterialTheme.typography.bodyMedium,

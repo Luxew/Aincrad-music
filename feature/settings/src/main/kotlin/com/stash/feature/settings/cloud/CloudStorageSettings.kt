@@ -1,5 +1,6 @@
 package com.stash.feature.settings.cloud
 
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.components.settingsTarget
 import com.stash.feature.settings.components.SettingsKey
 import android.content.Context
@@ -348,7 +349,7 @@ internal fun CloudDisconnectDialog(p: PendingCloudDisconnect, onConfirm: () -> U
         containerColor = MaterialTheme.colorScheme.surface,
         shape = MaterialTheme.shapes.large,
         title = { Text(stringResource(R.string.settings_cloud_disconnect_dialog_title, p.name ?: p.provider.displayName), style = MaterialTheme.typography.titleLarge) },
-        text = {
+        text = scrollingText {
             val removedText = if (p.removed > 0) {
                 pluralStringResource(R.plurals.settings_cloud_disconnect_dialog_removed, p.removed, p.removed, p.name ?: p.provider.displayName) + " "
             } else ""
@@ -456,7 +457,7 @@ fun CloudFoldersSection(viewModel: CloudStorageViewModel) {
             containerColor = MaterialTheme.colorScheme.surface,
             shape = MaterialTheme.shapes.large,
             title = { Text(stringResource(R.string.settings_cloud_remove_folder_dialog_title, name), style = MaterialTheme.typography.titleLarge) },
-            text = {
+            text = scrollingText {
                 Text(
                     stringResource(R.string.settings_cloud_remove_folder_dialog_body),
                     style = MaterialTheme.typography.bodyMedium,

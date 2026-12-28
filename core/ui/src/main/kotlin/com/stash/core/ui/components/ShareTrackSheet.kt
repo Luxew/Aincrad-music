@@ -36,6 +36,7 @@ import com.stash.core.model.share.ShareLinks
 import com.stash.core.model.share.SharedTrack
 import com.stash.core.model.share.toSharedTrackWithArt
 import com.stash.core.ui.R
+import com.stash.core.ui.text.scrollsIfTall
 import com.stash.core.ui.theme.StashTheme
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
@@ -84,6 +85,7 @@ fun ShareTrackSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .scrollsIfTall()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 8.dp),
         ) {

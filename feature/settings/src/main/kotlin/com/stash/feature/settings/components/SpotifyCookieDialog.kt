@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.R
 import com.stash.core.ui.nervegear.NerveGearCancelButton
 
@@ -65,7 +66,7 @@ fun SpotifyCookieDialog(
                 style = MaterialTheme.typography.headlineSmall,
             )
         },
-        text = {
+        text = scrollingText {
             Column {
                 Text(
                     text = stringResource(R.string.settings_spotify_cookie_dialog_desc),

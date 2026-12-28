@@ -3,13 +3,15 @@ package com.stash.feature.record
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -82,33 +84,35 @@ internal fun RecordTabsBar(tab: RecordTab, onPick: (RecordTab) -> Unit, onClose:
         modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            // Its own width (never a share of the bar's: "Mixes" was cut to "M" when it had one)
-            Modifier.height(36.dp).clip(CircleShape).background(TabsField).padding(3.dp).selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            for (t in RecordTab.entries) {
-                val on = t == tab
-                Box(
-                    Modifier
-                        .height(30.dp)
-                        .clip(CircleShape)
-                        .background(if (on) TabOn else Color.Transparent)
-                        .selectable(selected = on, role = Role.Tab, onClick = { if (!on) onPick(t) })
-                        .padding(horizontal = 16.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        stringResource(if (t == RecordTab.RECORD) R.string.record_tab_record else R.string.record_tab_mixes),
-                        style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
-                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
-                        color = if (on) StashTextPrimary else StashTextSecondary,
-                        maxLines = 1,
-                    )
+        // Its own width (never a share of the bar's: "Mixes" was cut to "M" when it had one). With a large font the tabs may
+        // not fit beside the ×: they scroll, so neither is cut
+        Box(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
+            Row(
+                Modifier.heightIn(min = 36.dp).clip(CircleShape).background(TabsField).padding(3.dp).selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                for (t in RecordTab.entries) {
+                    val on = t == tab
+                    Box(
+                        Modifier
+                            .heightIn(min = 30.dp)
+                            .clip(CircleShape)
+                            .background(if (on) TabOn else Color.Transparent)
+                            .selectable(selected = on, role = Role.Tab, onClick = { if (!on) onPick(t) })
+                            .padding(horizontal = 16.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            stringResource(if (t == RecordTab.RECORD) R.string.record_tab_record else R.string.record_tab_mixes),
+                            style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
+                            fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
+                            color = if (on) StashTextPrimary else StashTextSecondary,
+                            maxLines = 1,
+                        )
+                    }
                 }
             }
         }
-        Box(Modifier.weight(1f))
         // Always laid out, so the tabs never move; only the Mixes tab shows it (the record's page has its own ×)
         val mixes = tab == RecordTab.MIXES
         val close = stringResource(R.string.record_close)

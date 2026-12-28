@@ -78,6 +78,7 @@ import com.stash.core.ui.selection.removeDownloadsNeedsConfirm
 import com.stash.core.ui.selection.SelectionScaffoldOverlay
 import com.stash.core.ui.selection.rememberSelectionState
 import com.stash.core.ui.components.LikeIcons
+import com.stash.core.ui.text.scrollingText
 import com.stash.core.ui.theme.StashTheme
 import com.stash.core.ui.util.formatTotalDuration
 import com.stash.core.ui.components.bottomChromePadding
@@ -415,7 +416,7 @@ fun LikedSongsDetailScreen(
             title = {
                 Text(pluralStringResource(R.plurals.library_unlike_title, n, n))
             },
-            text = {
+            text = scrollingText {
                 Text(
                     text = pluralStringResource(R.plurals.library_unlike_body, n),
                     style = MaterialTheme.typography.bodyMedium,

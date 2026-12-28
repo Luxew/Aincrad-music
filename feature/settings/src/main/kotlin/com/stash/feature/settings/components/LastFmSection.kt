@@ -36,6 +36,7 @@ import com.stash.core.data.lastfm.LastFmKeyOrigin
 import com.stash.core.data.lastfm.LastFmKeySave
 import com.stash.core.ui.nervegear.NerveGearCancelButton
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
+import com.stash.core.ui.text.scrollingText
 import com.stash.feature.settings.LastFmAuthState
 import com.stash.feature.settings.LastFmKeyUiState
 import com.stash.feature.settings.R
@@ -263,7 +264,7 @@ private fun LastFmKeyDialog(
         containerColor = MaterialTheme.colorScheme.surface,
         shape = MaterialTheme.shapes.large,
         title = { Text(stringResource(R.string.settings_lastfm_key_dialog_title)) },
-        text = {
+        text = scrollingText {
             Column {
                 Text(
                     text = stringResource(R.string.settings_lastfm_key_dialog_body),
@@ -323,7 +324,7 @@ private fun LastFmRemoveKeyDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) 
         containerColor = MaterialTheme.colorScheme.surface,
         shape = MaterialTheme.shapes.large,
         title = { Text(stringResource(R.string.settings_lastfm_key_remove_title)) },
-        text = {
+        text = scrollingText {
             Text(
                 text = stringResource(R.string.settings_lastfm_key_remove_body),
                 style = MaterialTheme.typography.bodyMedium,
