@@ -37,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,10 +51,13 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.stash.core.common.ArtUrlUpgrader
 import com.stash.core.ui.R as UiR
+import com.stash.core.ui.layout.windowShape
+import com.stash.core.ui.layout.WindowShape
 import com.stash.data.ytmusic.model.SocialLink
 import java.util.Locale
 
@@ -102,8 +106,15 @@ private fun monthlyListenersLabel(count: Long?): String {
     )
 }
 
-/** The photo's height below the status bar. */
-internal val ArtistHeroPhotoHeight = 340.dp
+/** The photo's height below the status bar: on a phone on its side, only what the words on it need. */
+@Composable
+@ReadOnlyComposable
+internal fun artistHeroPhotoHeight(): Dp = if (windowShape() == WindowShape.TALL) 340.dp else 240.dp
+
+/** How far the hero scrolls before the bar takes over: the name, set low on the photo, stops short of the pinned Back. */
+@Composable
+@ReadOnlyComposable
+internal fun artistHeroCollapse(): Dp = if (windowShape() == WindowShape.TALL) 100.dp else 40.dp
 
 /**
  * Artist Profile hero, Spotify-style: the artist's header photo full width and
@@ -161,7 +172,7 @@ fun ArtistHero(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(ArtistHeroPhotoHeight + statusBarTop)
+            .height(artistHeroPhotoHeight() + statusBarTop)
             .clipToBounds(),
     ) {
         // -- The photo (or the gradient without one), parallax + fade ----------

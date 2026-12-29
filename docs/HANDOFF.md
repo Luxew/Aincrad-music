@@ -1,5 +1,63 @@
 # Aincrad Music · registro de Foundation v0.1
 
+## 28 de diciembre de 2026 · `feat/modo-horizontal`: la app con el móvil girado (Claude Code)
+
+### Punto de partida
+
+- Sale de `feat/foundation` (`f11aac8d5`), con la letra grande ya fusionada (PR #94). Su CI pasó en la ejecución 115: 12.755 pruebas, 0 fallos, 4 omitidas.
+- Un móvil girado tiene unos 360 dp de alto. Casi todas las pantallas estaban pensadas para 640 o más.
+
+### Qué fallaba
+
+- Reproductor: bajo su barra quedan unos 256 dp, y el título, la barra de progreso y los controles pedían unos 290. La carátula desaparecía y los botones se salían por abajo.
+- Álbum, playlist, mezcla y enlaces compartidos: la portada ocupaba todo el ancho, el doble de lo que mide la pantalla de alto. El título y «Reproducir» no se veían sin desplazar.
+- Menú abajo: dejaba a la página unos 168 dp.
+- Cuadrículas: dos tarjetas por fila, cada una casi tan alta como la pantalla.
+- Recap: láminas pensadas para unos 440 dp de alto, cortadas y sin desplazamiento.
+- El minirreproductor podía quedar debajo de la cámara, si está en un lado.
+
+### Cambios
+
+- Piezas nuevas en `core/ui` (`com.stash.core.ui.layout`):
+  - `WindowShape` y `windowShape()`: `TALL` desde 480 dp de alto, `SIDEWAYS` si es más baja y mide 560 dp de ancho o más, y `SHORT` para lo demás, como media pantalla dividida.
+  - `scrollsWhenCut()`: se desplaza solo si no cabe. Cuando cabe no toca los gestos, así que bajar el reproductor con el dedo sigue igual.
+  - `CoverHeader` y `CoverFade`: la portada sobre los textos, o al lado con el móvil girado.
+  - `CardCells` y `TileRows`: dos, tres o cuatro columnas en vertical, como estaban, y las que quepan en horizontal.
+- Reproductor: la carátula a la izquierda y los controles a la derecha, algo más juntos. La letra en directo ocupa el sitio de «A continuación». Con la letra completa, los controles a la izquierda y la letra a la derecha, con toda la altura. La carátula a pantalla completa y su botón no salen en horizontal.
+- Menú NerveGear: siempre al lado con el móvil girado, y la sección abierta queda a la vista si no caben las seis. El texto de Ajustes lo dice.
+- Portada al lado de los textos en álbum, playlist, canciones que te gustan, mezcla de Tu registro, álbum de Búsqueda, y playlist, canción o enlace compartidos.
+- Biblioteca: las pestañas van en la misma línea que los iconos. Cuadrículas de Biblioteca, Inicio, Búsqueda, Sincronizar, el creador de mezclas y la hoja de radio.
+- Ficha de artista: la foto baja de 340 a 240 dp.
+- Recap: los botones van al lado de la lámina. Una lámina que no cabe se desplaza y no pasa sola a la siguiente, igual que el test sin responder.
+- Calendario de escuchas: el mes no pasa de 400 dp de ancho.
+- Mensajes centrados de Búsqueda, Descargas, canciones que te gustan, Tu registro, enlaces compartidos y Diagnóstico: se desplazan si no caben. Los de Búsqueda dejan sitio al minirreproductor.
+
+### Lo que también cambia en vertical
+
+- Los mensajes centrados de Búsqueda quedan un poco más arriba, porque ya cuentan con el minirreproductor.
+- Una ventana de menos de 480 dp de alto, como media pantalla dividida, usa también las versiones bajas.
+- En un móvil de menos de 600 dp de alto, la portada de una página no pasa del 60 % de la altura.
+
+### No se toca
+
+- Lo que se borra en la fase 5: Comunidad, Escuchar juntos, «Made for you», cuentas y enlace web de Stash.
+- La imagen del recap que se comparte.
+- No se borra ninguna función ni cambian la base de datos, los permisos o las dependencias.
+
+### Comprobado
+
+- Pruebas nuevas:
+  - `WindowShapeTest`: qué forma tiene cada tamaño de ventana y cuántas tarjetas caben.
+  - `SidewaysTest` de `core/ui`: dibuja la cabecera y los mosaicos en vertical y en horizontal, y comprueba que solo se desplaza lo que no cabe.
+  - `SidewaysPlayerTest`: dibuja el reproductor y la letra con piezas del tamaño calculado. Nada se corta, y con una letra grande se llega a los controles desplazando.
+  - `SidewaysTest` de `app`: lee el código y falla si aparece una portada a todo el ancho en la cabecera de una página, o una cuadrícula de columnas fijas.
+- En Windows no se compiló nada: lo hace la CI del PR.
+
+### Pendiente
+
+- Verlo en un móvil, girándolo en el reproductor, con la letra de una canción abierta, en un álbum, en Biblioteca y en el recap. También con el menú puesto abajo.
+- Al girar se cierran las hojas y los diálogos que estuvieran abiertos en el reproductor. Ya pasaba antes.
+
 ## 27 de diciembre de 2026 · `feat/letra-grande`: la app con la letra del teléfono al máximo (Claude Code)
 
 ### Punto de partida

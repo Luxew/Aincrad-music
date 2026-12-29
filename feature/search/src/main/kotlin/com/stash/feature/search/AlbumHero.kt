@@ -172,13 +172,9 @@ fun AlbumHero(
         return
     }
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    CoverHeader(modifier) {
         // -- Square artwork with back button + bottom scrim --
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f),
-        ) {
+        Box {
             if (hero.thumbnailUrl != null) {
                 AsyncImage(
                     model = hero.thumbnailUrl,
@@ -211,20 +207,7 @@ fun AlbumHero(
             }
 
             // Bottom gradient scrim for text readability
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(160.dp)
-                    .align(Alignment.BottomCenter)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Transparent,
-                                MaterialTheme.colorScheme.background,
-                            ),
-                        ),
-                    ),
-            )
+            CoverFade()
 
             // Top shade: Back and the mode control read on a pale cover too (a light sleeve left both on
             // white). A little deeper and longer than the artist page's: black 55% at the top, 36%

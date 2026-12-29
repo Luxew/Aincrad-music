@@ -48,6 +48,7 @@ import com.stash.core.data.link.LinkKind
 import com.stash.core.data.weblink.handoff.WireSong
 import com.stash.core.ui.R as UiR
 import com.stash.core.ui.components.bottomChromePadding
+import com.stash.core.ui.layout.CoverHeader
 import com.stash.core.ui.theme.StashTheme
 import com.stash.core.ui.util.formatDuration
 import com.stash.core.ui.util.formatTotalDuration
@@ -86,66 +87,68 @@ fun LinkImportScreen(
     val p = s.preview
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottomChromePadding(24.dp))) {
         item {
-            SharedHeroCover(listOfNotNull(p.coverUrl), onBack)
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-                Text(
-                    // A file has no service: just what it is.
-                    if (p.fromFile) stringResource(R.string.playlist_file_kind) else stringResource(kindOf(p.kind), p.service),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    p.name,
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(4.dp))
-                val total = p.songs.sumOf { it.durationMs ?: 0L }
-                Text(
-                    listOfNotNull(
-                        p.byline ?: if (p.fromFile) stringResource(R.string.playlist_file_from) else null,
-                        pluralStringResource(R.plurals.library_song_count, p.songs.size, p.songs.size).takeIf { p.kind != LinkKind.SONG },
-                        total.takeIf { it > 0 }?.let { if (p.kind == LinkKind.SONG) formatDuration(it) else formatTotalDuration(it) },
-                    ).joinToString(" · "),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (p.soundCloudSongs?.any { it.preview } == true) {
-                    Text(stringResource(R.string.library_link_previews), style = MaterialTheme.typography.bodySmall)
-                }
-                if (p.partial) {
-                    Spacer(Modifier.height(8.dp))
+            CoverHeader {
+                SharedHeroCover(listOfNotNull(p.coverUrl), onBack)
+                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
                     Text(
-                        pluralStringResource(
-                            if (p.service == "Spotify") R.plurals.library_link_partial_spotify else R.plurals.library_link_partial,
-                            p.songs.size,
-                            p.songs.size,
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = StashTheme.extendedColors.textTertiary,
+                        // A file has no service: just what it is.
+                        if (p.fromFile) stringResource(R.string.playlist_file_kind) else stringResource(kindOf(p.kind), p.service),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
                     )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        p.name,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    val total = p.songs.sumOf { it.durationMs ?: 0L }
+                    Text(
+                        listOfNotNull(
+                            p.byline ?: if (p.fromFile) stringResource(R.string.playlist_file_from) else null,
+                            pluralStringResource(R.plurals.library_song_count, p.songs.size, p.songs.size).takeIf { p.kind != LinkKind.SONG },
+                            total.takeIf { it > 0 }?.let { if (p.kind == LinkKind.SONG) formatDuration(it) else formatTotalDuration(it) },
+                        ).joinToString(" · "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (p.soundCloudSongs?.any { it.preview } == true) {
+                        Text(stringResource(R.string.library_link_previews), style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (p.partial) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            pluralStringResource(
+                                if (p.service == "Spotify") R.plurals.library_link_partial_spotify else R.plurals.library_link_partial,
+                                p.songs.size,
+                                p.songs.size,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = StashTheme.extendedColors.textTertiary,
+                        )
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    DownloadRow(
+                        on = s.download,
+                        enabled = s.progress == null && s.added == null && (p.soundCloudSongs?.any { !it.preview } ?: true),
+                        kind = p.kind,
+                        onChange = viewModel::setDownload,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Actions(s, onOpenPlaylist, viewModel::add)
+                    if (p.fromList != null && s.added == null && s.progress == null) {
+                        TextButton(onClick = viewModel::openList) { Text(stringResource(R.string.library_link_whole)) }
+                    }
+                    s.message?.let {
+                        Spacer(Modifier.height(8.dp))
+                        Text(it.resolve(LocalContext.current.resources), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                    }
+                    Spacer(Modifier.height(12.dp))
                 }
-                Spacer(Modifier.height(16.dp))
-                DownloadRow(
-                    on = s.download,
-                    enabled = s.progress == null && s.added == null && (p.soundCloudSongs?.any { !it.preview } ?: true),
-                    kind = p.kind,
-                    onChange = viewModel::setDownload,
-                )
-                Spacer(Modifier.height(12.dp))
-                Actions(s, onOpenPlaylist, viewModel::add)
-                if (p.fromList != null && s.added == null && s.progress == null) {
-                    TextButton(onClick = viewModel::openList) { Text(stringResource(R.string.library_link_whole)) }
-                }
-                s.message?.let {
-                    Spacer(Modifier.height(8.dp))
-                    Text(it.resolve(LocalContext.current.resources), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                }
-                Spacer(Modifier.height(12.dp))
             }
         }
         if (p.kind != LinkKind.SONG) itemsIndexed(p.songs) { i, song -> LinkSongRow(i + 1, song) }

@@ -77,6 +77,7 @@ import com.stash.core.ui.theme.SpaceGrotesk
 import com.stash.core.ui.theme.StashTheme
 import com.stash.core.ui.R as UiR
 import com.stash.core.ui.components.sheetBarsFollow
+import com.stash.core.ui.layout.TileRows
 import com.stash.feature.sync.components.AccountCard
 import com.stash.feature.sync.components.ArrivalSheet
 import com.stash.feature.sync.components.AttentionRow
@@ -849,24 +850,16 @@ private fun SyncingContent(
         // What just arrived first, covers before art-less ones; three pending tiles keep the grid going.
         val tiles = landed.newestFirst().sortedBy { it.artUrl == null }.take(12)
         val cells = tiles.map<SyncPlaylistRow, SyncPlaylistRow?> { it } + List(3) { null }
-        cells.chunked(3).take(5).forEach { line ->
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                line.forEach { row ->
-                    if (row == null) {
-                        PendingCoverTile(Modifier.weight(1f))
-                    } else {
-                        LandedCoverTile(
-                            name = row.name,
-                            artUrl = row.artUrl,
-                            onClick = { onOpenPlaylist(row.id) },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-                repeat(3 - line.size) { Spacer(Modifier.weight(1f)) }
+        TileRows(cells, columns = 3, gap = 12.dp, rowGap = 14.dp, modifier = Modifier.padding(bottom = 14.dp)) { row, modifier ->
+            if (row == null) {
+                PendingCoverTile(modifier)
+            } else {
+                LandedCoverTile(
+                    name = row.name,
+                    artUrl = row.artUrl,
+                    onClick = { onOpenPlaylist(row.id) },
+                    modifier = modifier,
+                )
             }
         }
     }

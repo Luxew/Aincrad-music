@@ -96,6 +96,7 @@ import com.stash.core.ui.ambient.atmosphereBackground
 import com.stash.core.ui.components.StashSwitch
 import com.stash.core.ui.icons.BotMood
 import com.stash.core.ui.icons.StashBotFace
+import com.stash.core.ui.layout.TileRows
 import com.stash.core.ui.text.WholeWordsText
 import com.stash.core.ui.text.linesForFont
 import com.stash.core.ui.theme.StashTheme
@@ -471,7 +472,7 @@ private fun GenrePane(state: MixBuilderUiState, vm: MixBuilderViewModel, onAll: 
             Icon(Icons.Filled.ChevronRight, null, tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(20.dp))
         }
     }
-    Grid(columns = 3, items = shown) { tag, modifier ->
+    TileRows(shown, columns = 3, gap = 10.dp, rowGap = 10.dp) { tag, modifier ->
         val tile = state.tiles.firstOrNull { it.tag == tag } ?: GenreTile(tag, 0, emptyList())
         GenreTileCard(tile, selected = tag in form.genreTags, onClick = { vm.toggleGenre(tag) }, modifier = modifier)
     }
@@ -481,7 +482,7 @@ private fun GenrePane(state: MixBuilderUiState, vm: MixBuilderViewModel, onAll: 
 @Composable
 private fun FeelPane(state: MixBuilderUiState, vm: MixBuilderViewModel) {
     PaneHeader(stringResource(R.string.library_mix_leans))
-    Grid(columns = 3, items = state.moods) { key, modifier ->
+    TileRows(state.moods, columns = 3, gap = 10.dp, rowGap = 10.dp) { key, modifier ->
         val tint = TilePalette.FEEL[key] ?: TilePalette.OTHER
         PictureTile(
             selected = key in state.form.moodKeys,
@@ -540,7 +541,7 @@ private fun WhenPane(
         )
     }
     val tiles: List<Decade?> = listOf<Decade?>(null) + DECADES
-    Grid(columns = 4, items = tiles) { decade, modifier ->
+    TileRows(tiles, columns = 4, gap = 10.dp, rowGap = 10.dp) { decade, modifier ->
         if (decade == null) {
             PictureTile(
                 selected = from == null,
@@ -826,19 +827,6 @@ private fun PaneHeader(title: String, modifier: Modifier = Modifier, action: @Co
             modifier = Modifier.weight(1f),
         )
         action()
-    }
-}
-
-/** [items] laid out in rows of [columns] equal cells; the last row is padded so cells keep their width. */
-@Composable
-private fun <T> Grid(columns: Int, items: List<T>, cell: @Composable (T, Modifier) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items.chunked(columns).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { cell(it, Modifier.weight(1f)) }
-                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
     }
 }
 

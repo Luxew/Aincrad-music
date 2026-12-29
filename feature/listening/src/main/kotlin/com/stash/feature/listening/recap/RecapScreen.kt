@@ -18,14 +18,18 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +39,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
@@ -118,6 +123,10 @@ import com.stash.core.ui.ambient.brandRoles
 import com.stash.core.ui.ambient.PaletteCache
 import com.stash.core.ui.ambient.PaletteKind
 import com.stash.core.ui.ambient.roles
+import com.stash.core.ui.layout.isCut
+import com.stash.core.ui.layout.scrollsWhenCut
+import com.stash.core.ui.layout.windowShape
+import com.stash.core.ui.layout.WindowShape
 import com.stash.core.ui.share.ShareImage
 import com.stash.core.ui.text.heightForFont
 import com.stash.core.ui.theme.LocalStashColors
@@ -151,6 +160,12 @@ private const val HOLD_MS = 220L
 
 /** The quiz moves on this long after it's answered. */
 private const val QUIZ_AFTER_ANSWER_MS = 2_600L
+
+/** The buttons' share of the width beside the card, on a phone on its side. */
+private const val ACTIONS_SIDE_SHARE = 0.36f
+
+/** A card's most width there: it is drawn for a phone held upright, and its lines are short. */
+private val CardMaxWidth = 460.dp
 
 /**
  * The Recap story (DESIGN.md Screen 3, PHASE3-STORY-SPEC): full screen, one card at a time with
@@ -242,11 +257,7 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 @Composable
 private fun EmptyRecap(s: RecapUiState.Empty, onClose: () -> Unit, onRetry: () -> Unit, onOpenSettings: () -> Unit) {
     val words = listeningWords()
-    Column(Modifier.fillMaxSize().statusBarsPadding().padding(28.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.recap_close), tint = RecapInk.primary) }
-        }
-        Spacer(Modifier.weight(1f))
+    StoryMessage(onClose) {
         Text(s.title?.text(words) ?: words.text(R.string.recap_title_plain), style = RecapType.statement, color = RecapInk.primary)
         Spacer(Modifier.height(10.dp))
         Text(
@@ -262,7 +273,6 @@ private fun EmptyRecap(s: RecapUiState.Empty, onClose: () -> Unit, onRetry: () -
             Spacer(Modifier.height(20.dp))
             GlassPill(words.text(R.string.recap_open_settings), null, onClick = onOpenSettings)
         }
-        Spacer(Modifier.weight(1.4f))
     }
 }
 
@@ -270,11 +280,7 @@ private fun EmptyRecap(s: RecapUiState.Empty, onClose: () -> Unit, onRetry: () -
 @Composable
 private fun FetchingRecap(s: RecapUiState.Fetching, onClose: () -> Unit) {
     val words = listeningWords()
-    Column(Modifier.fillMaxSize().statusBarsPadding().padding(28.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.recap_close), tint = RecapInk.primary) }
-        }
-        Spacer(Modifier.weight(1f))
+    StoryMessage(onClose) {
         Text(s.title.text(words), style = RecapType.statement, color = RecapInk.primary)
         Spacer(Modifier.height(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -288,7 +294,23 @@ private fun FetchingRecap(s: RecapUiState.Fetching, onClose: () -> Unit) {
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
-        Spacer(Modifier.weight(1.4f))
+    }
+}
+
+/** The story's page while it has no cards: Close, and [content] a little above the middle. It scrolls when it doesn't fit. */
+@Composable
+private fun StoryMessage(onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().padding(28.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.recap_close), tint = RecapInk.primary) }
+        }
+        BoxWithConstraints(Modifier.weight(1f)) {
+            Column(Modifier.scrollsWhenCut().fillMaxWidth().heightIn(min = maxHeight)) {
+                Spacer(Modifier.weight(1f))
+                content()
+                Spacer(Modifier.weight(1.4f))
+            }
+        }
     }
 }
 
@@ -328,6 +350,9 @@ private fun Story(s: RecapUiState.Ready, viewModel: RecapViewModel, onClose: () 
     var dragY by remember { mutableStateOf(0f) }
     val progress = remember { Animatable(0f) }
     val (autoAdvance, animate) = rememberMotionPrefs()
+    val shape = windowShape()
+    // One a card, for a window too short for them (see StoryCard).
+    val scrolls = remember(cards) { List(cards.size) { ScrollState(0) } }
 
     // Colours per cover, read once each (PaletteCache), the neutral idle look until (or unless) they load.
     val palettes = remember { mutableStateMapOf<String, CardColors>() }
@@ -368,15 +393,16 @@ private fun Story(s: RecapUiState.Ready, viewModel: RecapViewModel, onClose: () 
         if (next == index) restartTick++ else index = next
     }
 
-    val quizBlocking = current is RecapCard.Quiz && quizAnswer == null
+    // The quiz waits for its answer, and a card that has to be scrolled for the tap that leaves it.
+    val waits = current is RecapCard.Quiz && quizAnswer == null || scrolls[index].isCut
     // Read through State inside the loop below (a plain value would be the one from when it started).
     val pausedNow = rememberUpdatedState(paused)
-    val blockingNow = rememberUpdatedState(quizBlocking)
+    val waitsNow = rememberUpdatedState(waits)
     // The progress bar of the card showing: runs while not held, moves on at the end.
     LaunchedEffect(index, restartTick) {
         progress.snapTo(0f)
-        snapshotFlow { Triple(pausedNow.value, autoAdvance, blockingNow.value) }.collectLatest { (p, auto, blocking) ->
-            if (p || !auto || blocking) return@collectLatest
+        snapshotFlow { Triple(pausedNow.value, autoAdvance, waitsNow.value) }.collectLatest { (p, auto, wait) ->
+            if (p || !auto || wait) return@collectLatest
             val card = cards[index]
             val duration = if (card is RecapCard.Quiz) QUIZ_AFTER_ANSWER_MS else RecapDeck.durationMs(card)
             val remaining = ((1f - progress.value) * duration).toLong().coerceAtLeast(1)
@@ -395,6 +421,64 @@ private fun Story(s: RecapUiState.Ready, viewModel: RecapViewModel, onClose: () 
     }
 
     val dismissPx = with(density) { 140.dp.toPx() }
+    // The cards: taps, holds and the swipe down are read here (buttons inside take theirs first).
+    val cardBox: @Composable (Modifier) -> Unit = { modifier ->
+        Box(
+            modifier
+                .semantics {
+                    customActions = listOf(
+                        CustomAccessibilityAction(words.text(R.string.recap_next_card)) { go(index + 1); true },
+                        CustomAccessibilityAction(words.text(R.string.recap_previous_card)) { go(index - 1); true },
+                    )
+                }
+                .pointerInput(cards) {
+                    storyGestures(
+                        slop = viewConfiguration.touchSlop,
+                        onTap = { x -> if (x < size.width / 3f) go(index - 1) else go(index + 1) },
+                        onHold = { held = it },
+                        onDrag = { dragY = it },
+                        onDragEnd = { dy ->
+                            if (dy > dismissPx) onClose() else dragY = 0f
+                        },
+                    )
+                },
+        ) {
+            Crossfade(targetState = index, animationSpec = tween(com.stash.core.ui.theme.StashMotion.SCREEN_SWAP_MS), label = "card") { i ->
+                val card = cards[i]
+                StoryCard(shape, scrolls[i]) { cardModifier ->
+                    RecapCardContent(
+                        card = card,
+                        title = s.title,
+                        colors = if (i == index) colors else colorsOf(card),
+                        mode = CardMode(active = i == index, animate = animate),
+                        quizAnswer = quizAnswer,
+                        onQuizAnswer = { choice ->
+                            viewModel.answerQuiz(choice)
+                            val q = card as? RecapCard.Quiz
+                            haptics.performHapticFeedback(
+                                if (q != null && choice == q.correctIndex) HapticFeedbackType.Confirm else HapticFeedbackType.Reject,
+                            )
+                        },
+                        modifier = cardModifier.padding(horizontal = 28.dp),
+                    )
+                }
+            }
+        }
+    }
+    val actions: @Composable (Modifier) -> Unit = { modifier ->
+        BottomActions(
+            card = current,
+            endActions = s.voice.endActions,
+            quizAnswer = quizAnswer,
+            saved = saved,
+            sharing = shareJob != null,
+            onShare = { share(index) },
+            onSkipQuiz = viewModel::skipQuiz,
+            onPlayTop = { viewModel.playTopSongs(words) },
+            onSave = { viewModel.saveAsPlaylist(words) },
+            modifier = modifier,
+        )
+    }
     Box(
         Modifier
             .fillMaxSize()
@@ -424,59 +508,15 @@ private fun Story(s: RecapUiState.Ready, viewModel: RecapViewModel, onClose: () 
                     Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.recap_close), tint = RecapInk.primary)
                 }
             }
-            // The cards: taps, holds and the swipe down are read here (buttons inside take theirs first).
-            Box(
-                Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .semantics {
-                        customActions = listOf(
-                            CustomAccessibilityAction(words.text(R.string.recap_next_card)) { go(index + 1); true },
-                            CustomAccessibilityAction(words.text(R.string.recap_previous_card)) { go(index - 1); true },
-                        )
-                    }
-                    .pointerInput(cards) {
-                        storyGestures(
-                            slop = viewConfiguration.touchSlop,
-                            onTap = { x -> if (x < size.width / 3f) go(index - 1) else go(index + 1) },
-                            onHold = { held = it },
-                            onDrag = { dragY = it },
-                            onDragEnd = { dy ->
-                                if (dy > dismissPx) onClose() else dragY = 0f
-                            },
-                        )
-                    },
-            ) {
-                Crossfade(targetState = index, animationSpec = tween(com.stash.core.ui.theme.StashMotion.SCREEN_SWAP_MS), label = "card") { i ->
-                    val card = cards[i]
-                    RecapCardContent(
-                        card = card,
-                        title = s.title,
-                        colors = if (i == index) colors else colorsOf(card),
-                        mode = CardMode(active = i == index, animate = animate),
-                        quizAnswer = quizAnswer,
-                        onQuizAnswer = { choice ->
-                            viewModel.answerQuiz(choice)
-                            val q = card as? RecapCard.Quiz
-                            haptics.performHapticFeedback(
-                                if (q != null && choice == q.correctIndex) HapticFeedbackType.Confirm else HapticFeedbackType.Reject,
-                            )
-                        },
-                        modifier = Modifier.padding(horizontal = 28.dp),
-                    )
+            if (shape == WindowShape.SIDEWAYS) {
+                Row(Modifier.weight(1f)) {
+                    cardBox(Modifier.weight(1f).fillMaxHeight())
+                    actions(Modifier.fillMaxWidth(ACTIONS_SIDE_SHARE).align(Alignment.CenterVertically))
                 }
+            } else {
+                cardBox(Modifier.weight(1f).fillMaxWidth())
+                actions(Modifier)
             }
-            BottomActions(
-                card = current,
-                endActions = s.voice.endActions,
-                quizAnswer = quizAnswer,
-                saved = saved,
-                sharing = shareJob != null,
-                onShare = { share(index) },
-                onSkipQuiz = viewModel::skipQuiz,
-                onPlayTop = { viewModel.playTopSongs(words) },
-                onSave = { viewModel.saveAsPlaylist(words) },
-            )
         }
     }
 
@@ -502,6 +542,21 @@ private fun Story(s: RecapUiState.Ready, viewModel: RecapViewModel, onClose: () 
                 }
             }
         }
+    }
+}
+
+/**
+ * A card in the story's middle. The cards are drawn for the height of a phone held upright; with it on its side one that
+ * doesn't fit keeps its own height and scrolls, and none runs the whole width of the screen.
+ */
+@Composable
+private fun StoryCard(shape: WindowShape, scroll: ScrollState, card: @Composable (Modifier) -> Unit) {
+    if (shape == WindowShape.TALL) {
+        card(Modifier)
+        return
+    }
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        card(Modifier.widthIn(max = CardMaxWidth).scrollsWhenCut(scroll).heightIn(min = maxHeight))
     }
 }
 
@@ -657,7 +712,7 @@ private fun ProgressSegments(count: Int, index: Int, progress: () -> Float) {
     }
 }
 
-/** Under the card: Share (Skip on an unanswered quiz); under the summary, the end actions. */
+/** Under the card, or beside it on a phone on its side: Share (Skip on an unanswered quiz); with the summary, the end actions. */
 @Composable
 private fun BottomActions(
     card: RecapCard,
@@ -669,9 +724,10 @@ private fun BottomActions(
     onSkipQuiz: () -> Unit,
     onPlayTop: () -> Unit,
     onSave: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val summaryActions = card is RecapCard.Summary && endActions
-    Box(Modifier.fillMaxWidth().heightIn(min = if (summaryActions) 132.dp else 76.dp).padding(horizontal = 24.dp, vertical = 12.dp)) {
+    Box(modifier.fillMaxWidth().heightIn(min = if (summaryActions) 132.dp else 76.dp).padding(horizontal = 24.dp, vertical = 12.dp)) {
         when {
             card is RecapCard.Quiz && quizAnswer == null ->
                 GlassPill(stringResource(R.string.recap_skip), null, onClick = onSkipQuiz, modifier = Modifier.align(Alignment.Center))

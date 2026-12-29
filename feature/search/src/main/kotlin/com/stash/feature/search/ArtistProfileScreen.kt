@@ -164,9 +164,10 @@ fun ArtistProfileScreen(
         { if (listState.firstVisibleItemIndex == 0) listState.firstVisibleItemScrollOffset else Int.MAX_VALUE }
     }
     val density = LocalDensity.current
-    // The bar takes over before the name (set low on the photo, under the controls) can
-    // scroll up into the pinned Back: about 240 dp of the hero sits below the name's top.
-    val collapseAtPx = with(density) { (ArtistHeroPhotoHeight - 240.dp).roundToPx() }
+    // The bar takes over before the name (set low on the photo, over the controls) can
+    // scroll up into the pinned Back.
+    val collapseAt = artistHeroCollapse()
+    val collapseAtPx = with(density) { collapseAt.roundToPx() }
     val collapsed by remember(listState, collapseAtPx) {
         derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > collapseAtPx }
     }

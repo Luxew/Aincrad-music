@@ -271,8 +271,8 @@ Reconocimiento musical autorizado, letras con derechos adecuados, IA opcional, s
 - Español de los textos visibles: hecho en el reproductor y la Biblioteca (PR #88 y #89) y en las hojas comunes de `core/ui` (PR #90), menos lo que se borra en la fase 5. Sin ver en un móvil. Falta:
   - Los demás módulos. Recursos sin español: Ajustes 318, Comunidad 147, Inicio 78, `core/data` 20, Búsqueda 18, `core/media` 11 y `app` 1. Textos en el código, a ojo de un escaneo que también cuenta algunos nombres propios: Sincronizar 58, Búsqueda 49, Ajustes 45, Comunidad 13, Inicio 12, Tu registro 8 y Tu escucha 5.
   - Los 189 recursos del reproductor que quedan se van con la fase 5. Comunidad espera a la decisión 4 de docs/BORRADO_FASE_5.md: si se borra, no hay que traducirla.
-- Letra grande: hecho en `feat/letra-grande` (27 de diciembre) para las letras de hasta 2,0, menos en lo que se borra en la fase 5. Sin ver en un móvil. La historia del recap crece solo hasta 1,3, porque es una lámina de tamaño fijo.
-- Modo horizontal: pendiente; es lo siguiente.
+- Letra grande: hecho (PR #94, 27 de diciembre) para las letras de hasta 2,0, menos en lo que se borra en la fase 5. Sin ver en un móvil. La historia del recap crece solo hasta 1,3, porque es una lámina de tamaño fijo.
+- Modo horizontal: hecho en `feat/modo-horizontal` (28 de diciembre), menos en lo que se borra en la fase 5. Sin ver en un móvil. Queda una cosa pequeña: al girar el móvil se cierran las hojas y los diálogos que estuvieran abiertos en el reproductor.
 - Tablet con `WindowSizeClass`.
 - Una fuente de títulos con licencia SIL OFL, que elegirá el propietario entre tres propuestas.
 - Animaciones de panel de 160 a 240 ms.

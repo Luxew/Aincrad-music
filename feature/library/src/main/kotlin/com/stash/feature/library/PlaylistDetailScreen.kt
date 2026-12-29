@@ -962,13 +962,9 @@ private fun PlaylistHeader(
     val playlist = state.playlist ?: return
     val extendedColors = StashTheme.extendedColors
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    CoverHeader {
         // -- Artwork with back button and gradient scrim --
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f),
-        ) {
+        Box {
             // Album art or gradient placeholder
             if (playlist.artUrl != null) {
                 AsyncImage(
@@ -1002,20 +998,7 @@ private fun PlaylistHeader(
             }
 
             // Gradient scrim at the bottom for text readability
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(160.dp)
-                    .align(Alignment.BottomCenter)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Transparent,
-                                MaterialTheme.colorScheme.background,
-                            ),
-                        ),
-                    ),
-            )
+            CoverFade()
 
             // Back button — statusBarsPadding ensures it sits below the system bar
             IconButton(

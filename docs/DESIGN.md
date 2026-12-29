@@ -9,7 +9,7 @@ Tema predeterminado Aincrad Original: fondo #F1F3F5, panel #FFFFFF, texto #343D4
 - Iconos propios, simples, circulares (48 dp mínimo de toque), seleccionado dorado y doble anillo, inactivo gris. No depender solo del color para comunicar selección.
 - Tipografía de títulos condensada/futurista con licencia válida; cuerpo legible, escalado de fuente. Usar system sans provisional.
 - Barra de progreso inspirada en HP: tiempo de reproducción, no salud; etiquetas y controles accesibles. Portadas musicales mantienen sus colores originales.
-- Menú vertical de iconos y panel contextual, inspirado en SAO. En móvil: 56–64 dp de ancho cuando desplegado, contenido restante; en pantallas pequeñas puede colapsarse. Mini-player fijo inferior; vista de reproducción completa con arte, cola, letras y controles. En tablet/PC panel lateral y detalle.
+- Menú vertical de iconos y panel contextual, inspirado en SAO. En móvil: 56–64 dp de ancho cuando desplegado, contenido restante; en pantallas pequeñas puede colapsarse. Con el móvil en horizontal el menú va siempre al lado, aunque el usuario lo haya puesto abajo. Mini-player fijo inferior; vista de reproducción completa con arte, cola, letras y controles. En tablet/PC panel lateral y detalle.
 - Animaciones de panel 160–240 ms, sin bloquear acciones. Respetar ajustes de reducción de movimiento y contraste; evitar destellos intensos.
 
 ## Navegación

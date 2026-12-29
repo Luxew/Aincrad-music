@@ -47,6 +47,7 @@ import com.stash.core.common.extensions.pluralize
 import com.stash.core.model.share.ShareConfig
 import com.stash.core.model.share.SharedTrack
 import com.stash.core.ui.components.bottomChromePadding
+import com.stash.core.ui.layout.CoverHeader
 import com.stash.core.ui.theme.StashTheme
 import com.stash.core.ui.util.formatDuration
 import com.stash.core.ui.util.formatTotalDuration
@@ -84,100 +85,102 @@ fun SharedMixScreen(
     val covers = remember(s.doc) { s.doc.covers.filter(ShareConfig::isAllowedCover) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottomChromePadding(24.dp))) {
         item {
-            SharedHeroCover(covers, onBack)
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-                Text(
-                    text = s.doc.sharedBy?.let { "Shared by $it" } ?: "Shared playlist",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    s.doc.name,
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(4.dp))
-                val total = s.doc.tracks.sumOf { it.durationMs ?: 0L }
-                val updated = s.doc.updatedAt.takeIf { it > 0 }?.let {
-                    val now = System.currentTimeMillis()
-                    if (now - it * 1000 < DateUtils.MINUTE_IN_MILLIS) "updated just now"
-                    else "updated " + DateUtils.getRelativeTimeSpanString(it * 1000, now, DateUtils.MINUTE_IN_MILLIS)
-                }
-                Text(
-                    listOfNotNull(pluralize(s.doc.tracks.size, "track"), total.takeIf { it > 0 }?.let { formatTotalDuration(it) }, updated)
-                        .joinToString(" · "),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(20.dp))
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Button(
-                        onClick = viewModel::play,
-                        enabled = !s.busy,
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(vertical = 12.dp),
-                        shape = RoundedCornerShape(12.dp),
-                    ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Play")
+            CoverHeader {
+                SharedHeroCover(covers, onBack)
+                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+                    Text(
+                        text = s.doc.sharedBy?.let { "Shared by $it" } ?: "Shared playlist",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        s.doc.name,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    val total = s.doc.tracks.sumOf { it.durationMs ?: 0L }
+                    val updated = s.doc.updatedAt.takeIf { it > 0 }?.let {
+                        val now = System.currentTimeMillis()
+                        if (now - it * 1000 < DateUtils.MINUTE_IN_MILLIS) "updated just now"
+                        else "updated " + DateUtils.getRelativeTimeSpanString(it * 1000, now, DateUtils.MINUTE_IN_MILLIS)
                     }
-                    when {
-                        s.isOwnMix -> Text(
-                            "This is your mix",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.weight(1f),
-                        )
-                        s.followedPlaylistId != null -> OutlinedButton(
-                            onClick = { onOpenPlaylist(s.followedPlaylistId) },
+                    Text(
+                        listOfNotNull(pluralize(s.doc.tracks.size, "track"), total.takeIf { it > 0 }?.let { formatTotalDuration(it) }, updated)
+                            .joinToString(" · "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(20.dp))
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Button(
+                            onClick = viewModel::play,
+                            enabled = !s.busy,
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(vertical = 12.dp),
                             shape = RoundedCornerShape(12.dp),
                         ) {
-                            Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Following")
+                            Text("Play")
                         }
-                        else -> {
-                            OutlinedButton(
-                                onClick = { viewModel.follow(onJoinedPlaylist) },
-                                enabled = !s.busy,
+                        when {
+                            s.isOwnMix -> Text(
+                                "This is your mix",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.weight(1f),
+                            )
+                            s.followedPlaylistId != null -> OutlinedButton(
+                                onClick = { onOpenPlaylist(s.followedPlaylistId) },
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(vertical = 12.dp),
                                 shape = RoundedCornerShape(12.dp),
-                            ) { Text("Follow") }
-                            IconButton(
-                                onClick = { viewModel.saveCopy(onJoinedPlaylist) },
-                                enabled = !s.busy,
-                                modifier = Modifier.size(48.dp).background(glass, RoundedCornerShape(12.dp)),
                             ) {
-                                Icon(Icons.Default.LibraryAdd, contentDescription = "Save a copy", tint = MaterialTheme.colorScheme.onSurface)
+                                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Following")
+                            }
+                            else -> {
+                                OutlinedButton(
+                                    onClick = { viewModel.follow(onJoinedPlaylist) },
+                                    enabled = !s.busy,
+                                    modifier = Modifier.weight(1f),
+                                    contentPadding = PaddingValues(vertical = 12.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                ) { Text("Follow") }
+                                IconButton(
+                                    onClick = { viewModel.saveCopy(onJoinedPlaylist) },
+                                    enabled = !s.busy,
+                                    modifier = Modifier.size(48.dp).background(glass, RoundedCornerShape(12.dp)),
+                                ) {
+                                    Icon(Icons.Default.LibraryAdd, contentDescription = "Save a copy", tint = MaterialTheme.colorScheme.onSurface)
+                                }
                             }
                         }
                     }
+                    if (s.followedPlaylistId != null && !s.isOwnMix) {
+                        var confirmUnfollow by remember { mutableStateOf(false) }
+                        TextButton(
+                            onClick = { if (confirmUnfollow) viewModel.unfollow() else confirmUnfollow = true },
+                            enabled = !s.busy,
+                        ) { Text(if (confirmUnfollow) "Tap again to unfollow" else "Unfollow") }
+                    }
+                    s.message?.let {
+                        Spacer(Modifier.height(8.dp))
+                        Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                    }
+                    Spacer(Modifier.height(12.dp))
                 }
-                if (s.followedPlaylistId != null && !s.isOwnMix) {
-                    var confirmUnfollow by remember { mutableStateOf(false) }
-                    TextButton(
-                        onClick = { if (confirmUnfollow) viewModel.unfollow() else confirmUnfollow = true },
-                        enabled = !s.busy,
-                    ) { Text(if (confirmUnfollow) "Tap again to unfollow" else "Unfollow") }
-                }
-                s.message?.let {
-                    Spacer(Modifier.height(8.dp))
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                }
-                Spacer(Modifier.height(12.dp))
             }
         }
         itemsIndexed(s.doc.tracks) { i, t -> SharedSongRow(i + 1, t) }

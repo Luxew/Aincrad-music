@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stash.core.ui.components.HoldChromeBlurOff
 import com.stash.core.ui.components.LocalBottomChromeInset
+import com.stash.core.ui.layout.scrollsWhenCut
 import com.stash.core.ui.theme.LocalIsDarkTheme
 import com.stash.core.ui.theme.StashBackground
 import com.stash.core.ui.theme.StashTextPrimary
@@ -249,7 +250,7 @@ private fun PauseWithScreen(viewModel: RecordViewModel) {
 @Composable
 private fun Notice(title: String, body: String, action: Pair<String, () -> Unit>?, onClose: () -> Unit, modifier: Modifier = Modifier) {
     // Under the tabs: the status bar is theirs
-    Column(modifier.navigationBarsPadding().padding(24.dp)) {
+    Column(modifier.navigationBarsPadding().scrollsWhenCut().padding(24.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             IconButton(onClick = onClose) {
                 Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.record_close), tint = StashTextPrimary)

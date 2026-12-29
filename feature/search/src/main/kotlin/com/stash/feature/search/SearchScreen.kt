@@ -107,6 +107,7 @@ import com.stash.data.ytmusic.model.SearchResultSection
 import com.stash.data.ytmusic.model.TopResultItem
 import com.stash.data.ytmusic.model.TrackSummary
 import com.stash.core.ui.components.bottomChromePadding
+import com.stash.core.ui.layout.scrollsWhenCut
 
 /**
  * Top-level search screen composable.
@@ -928,10 +929,10 @@ private fun ErrorMessage(message: String, onRetry: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(32.dp),
+            .padding(start = 32.dp, end = 32.dp, bottom = bottomChromePadding()),
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.scrollsWhenCut().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
                 imageVector = Icons.Default.SearchOff,
                 contentDescription = null,
@@ -963,10 +964,10 @@ private fun NoResultsMessage() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(32.dp),
+            .padding(start = 32.dp, end = 32.dp, bottom = bottomChromePadding()),
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.scrollsWhenCut().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
                 imageVector = Icons.Default.SearchOff,
                 contentDescription = null,
@@ -994,10 +995,10 @@ private fun EmptySearchPrompt() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(32.dp),
+            .padding(start = 32.dp, end = 32.dp, bottom = bottomChromePadding()),
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.scrollsWhenCut().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
                 imageVector = Icons.Default.MusicNote,
                 contentDescription = null,

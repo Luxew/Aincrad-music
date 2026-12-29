@@ -82,6 +82,7 @@ import com.stash.core.media.radio.RadioPick
 import com.stash.core.model.RadioStartResult
 import com.stash.core.ui.components.SheetNavigationBarUnscrimmed
 import com.stash.core.ui.components.sheetBarsFollow
+import com.stash.core.ui.layout.TileRows
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.nowplaying.R
 import java.util.Locale
@@ -337,24 +338,20 @@ private fun Picker(
     }
 }
 
-/** Rows of three, not a lazy grid: the sheet scrolls as one, and these lists are short (30 songs, 60 artists). */
+/** Rows, not a lazy grid: the sheet scrolls as one, and these lists are short (30 songs, 60 artists). */
 @Composable
 private fun PickGrid(items: List<RadioPick>, picked: Set<String>, full: Boolean, onToggle: (RadioPick) -> Unit) {
-    items.chunked(3).forEach { row ->
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            row.forEach { pick ->
-                val isIn = pick.key in picked
-                PickerItem(
-                    pick = pick,
-                    picked = isIn,
-                    // Full: what is in can still come out; nothing more goes in.
-                    enabled = isIn || !full,
-                    onToggle = { onToggle(pick) },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-        }
+    if (items.isEmpty()) return
+    TileRows(items, columns = 3, gap = 10.dp, rowGap = 12.dp, modifier = Modifier.padding(top = 12.dp)) { pick, modifier ->
+        val isIn = pick.key in picked
+        PickerItem(
+            pick = pick,
+            picked = isIn,
+            // Full: what is in can still come out; nothing more goes in.
+            enabled = isIn || !full,
+            onToggle = { onToggle(pick) },
+            modifier = modifier,
+        )
     }
 }
 

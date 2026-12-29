@@ -167,6 +167,14 @@ internal fun npLineStyle(size: Float, lineHeight: Float, letterSpacing: Float): 
 /** The spacing Now Playing lays out with. Provided once, by the player sheet (production values elsewhere). */
 internal val LocalNpSpacing = staticCompositionLocalOf { NpSpacing() }
 
+/** The same rhythm in a short window (a phone on its side), its pieces closer together; one already closer stays so. */
+internal fun NpSpacing.tightened(): NpSpacing = copy(
+    artistToQuality = minOf(artistToQuality, 2f),
+    infoToProgress = minOf(infoToProgress, 8f),
+    progressToControls = minOf(progressToControls, 2f),
+    controlsToUpNext = minOf(controlsToUpNext, 0f),
+)
+
 /**
  * One tunable number: its JSON key (the tuner's slider), the [NpSpacingDefaults] constant it
  * prints as, its unit, the range a value is clamped to, and where it lives in [NpSpacing].

@@ -87,6 +87,8 @@ import com.stash.core.ui.components.LocalBottomChromeInset
 import com.stash.core.ui.components.LocalAppSnackbar
 import com.stash.core.ui.components.rememberAppSnackbar
 import com.stash.core.ui.components.LocalChromeHazeState
+import com.stash.core.ui.layout.WindowShape
+import com.stash.core.ui.layout.windowShape
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
@@ -118,7 +120,10 @@ fun StashScaffold(
     onClipNoticeShown: suspend () -> Unit = {},
     /** Settings › Appearance › Menu names: the NerveGear menu's fantasy names, or conventional ones. */
     fantasyMenuNames: Boolean = true,
-    /** Settings › Appearance › Menu position: the NerveGear menu as a bar under the mini player, not beside the page. */
+    /**
+     * Settings › Appearance › Menu position: the NerveGear menu as a bar under the mini player, not beside the page. A phone
+     * on its side has it beside the page either way.
+     */
     menuAtBottom: Boolean = false,
 ) {
     val navController = rememberNavController()
@@ -131,6 +136,8 @@ fun StashScaffold(
             TopLevelDestination.entries.firstOrNull { entry.destination.hasRoute(it.route::class) }
         }
     }
+    // A bar along the bottom takes a third of what a phone on its side leaves a page: there the menu goes beside it, always.
+    val menuBelow = menuAtBottom && windowShape() == WindowShape.TALL
     // The NerveGear menu open beside the page, or folded into a strip (DESIGN.md: it may fold on a small screen).
     var railExpanded by rememberSaveable { mutableStateOf(true) }
     // The Recap story and Your record are full screen: no mini player, no tab bar, drawn under the status bar.
@@ -430,10 +437,10 @@ fun StashScaffold(
                 // No bottom navigation-bar padding here: the tab bar's glass runs down under
                 // the system bar and pads its own items (StashNavigationBar), so content scrolling
                 // under it is frosted all the way to the screen's edge. The cards above it keep
-                // clear of a side system bar (3-button navigation in landscape).
+                // clear of a side system bar (3-button navigation in landscape) and of a camera cutout.
                 // Always laid out, open player or not: the player covers this chrome rather than
                 // removing it, so the page's inset never changes as the player opens and closes.
-                val cardInsets = Modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
+                val cardInsets = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                 // Under the player's full card none of it is drawn.
                 Column(Modifier.graphicsLayer { alpha = if (playerSheet.progress >= 1f) 0f else 1f }) {
                     Box(cardInsets) {
@@ -479,8 +486,8 @@ fun StashScaffold(
                     // slides away as the player opens (gone by 60 %) and comes back as it closes, a layer move with the
                     // finger, never a re-layout, and fades faster than it slides (gone by 12 %) so it never shows
                     // through the system's 3-button bar on its way down. With the menu beside the page (the default,
-                    // DESIGN.md), and on the full-screen record, the mini player sits on the system bar's inset.
-                    if (menuAtBottom && !immersive) {
+                    // DESIGN.md, and every phone on its side), and on the full-screen record, the mini player sits on the system bar's inset.
+                    if (menuBelow && !immersive) {
                         CompositionLocalProvider(LocalFantasyMenuNames provides fantasyMenuNames) {
                             NerveGearBottomBar(
                                 currentTab = currentTab,
@@ -530,8 +537,18 @@ fun StashScaffold(
                 .padding(contentPadding)
                 // The bottom chrome owns the system bar inset, so screens' own Scaffolds don't
                 // pad it again.
-                // (Not on the full-screen Recap story: it pads the system bars itself.)
-                .consumeWindowInsets(if (immersive) PaddingValues(0.dp) else innerPadding)
+                // (Not on the full-screen Recap story: it pads the status and navigation bars itself. The sides are
+                // padded here for it too, so it doesn't pad a side bar or a cutout a second time.)
+                .consumeWindowInsets(
+                    if (immersive) {
+                        PaddingValues(
+                            start = innerPadding.calculateStartPadding(layoutDirection),
+                            end = innerPadding.calculateEndPadding(layoutDirection),
+                        )
+                    } else {
+                        innerPadding
+                    },
+                )
                 // The page steps back (5 %) as the player opens; the glass blurs what's
                 // inside this layer, the unscaled page, and is off while the player moves.
                 .graphicsLayer {
@@ -544,12 +561,12 @@ fun StashScaffold(
                 }
                 .hazeSource(hazeState),
         ) {
-        // The NerveGear menu beside the page, the page keeping the rest of the width; not when it is set to the bottom
+        // The NerveGear menu beside the page, the page keeping the rest of the width; not when it is at the bottom
         // (the bottom bar above). Not while a screen is selecting (its own bar owns the screen) nor on the full-screen
         // record, Recap and account flow. It stops above the bottom chrome, and below the status bar on a page drawn under it.
         CompositionLocalProvider(LocalFantasyMenuNames provides fantasyMenuNames) {
         Row(Modifier.fillMaxSize()) {
-            if (!selectionActive && !immersive && !menuAtBottom) {
+            if (!selectionActive && !immersive && !menuBelow) {
                 NerveGearRail(
                     currentTab = currentTab,
                     expanded = railExpanded,

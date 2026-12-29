@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stash.core.ui.components.GlassCard
+import com.stash.core.ui.layout.scrollsWhenCut
 
 /**
  * Diagnostics preview — shows the user the full, already-redacted diagnostics
@@ -103,6 +104,7 @@ fun DiagnosticsPreviewScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        .scrollsWhenCut()
                         .padding(horizontal = 4.dp),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,

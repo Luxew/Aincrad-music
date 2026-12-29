@@ -83,6 +83,7 @@ import com.stash.core.ui.theme.StashTheme
 import com.stash.core.ui.util.formatTotalDuration
 import com.stash.core.ui.components.bottomChromePadding
 import com.stash.core.ui.components.sheetBarsFollow
+import com.stash.core.ui.layout.scrollsWhenCut
 import com.stash.core.ui.nervegear.NerveGearConfirmButton
 import com.stash.core.ui.nervegear.NerveGearCancelButton
 
@@ -482,7 +483,7 @@ private fun LikedSongsEmptyState(
 
         // Centered empty message
         Column(
-            modifier = modifier.padding(horizontal = 32.dp),
+            modifier = modifier.scrollsWhenCut().padding(horizontal = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Icon(
@@ -529,12 +530,10 @@ private fun LikedSongsHeader(
 ) {
     val extendedColors = StashTheme.extendedColors
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    CoverHeader(aspectRatio = 1.6f) {
         // -- Gradient header with check icon and back button --
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1.6f)
                 .background(
                     Brush.linearGradient(
                         colors = listOf(

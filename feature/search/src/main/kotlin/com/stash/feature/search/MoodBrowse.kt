@@ -60,6 +60,7 @@ import coil3.compose.AsyncImage
 import com.stash.core.ui.components.SectionHeader
 import com.stash.core.ui.components.bottomChromePadding
 import com.stash.core.ui.components.motion.pressScale
+import com.stash.core.ui.layout.howManyFit
 import com.stash.core.ui.text.fitWidest
 import com.stash.core.ui.text.shrinkWhileCut
 import com.stash.core.ui.text.splitsAWord
@@ -82,11 +83,11 @@ private const val VISIBLE_SETTLE_MS = 250L
 
 /**
  * Search before anything is typed (Mochy Music's Search tab): YouTube Music's "Moods & moments" and "Genres" as two
- * titled sections, each a two-column grid of colour tiles with two covers fanned at their right edge. A tap opens
+ * titled sections, each a grid of colour tiles (two across on a phone held upright, more on its side) with two covers
+ * fanned at their right edge. A tap opens
  * the tile's page ([onOpen]). Which tiles are on screen is reported to [onTilesVisible] once a scroll settles: only
  * those have their covers read.
  */
-@OptIn(FlowPreview::class)
 @Composable
 internal fun MoodBrowseGrid(
     moods: List<MoodTile>,
@@ -97,10 +98,28 @@ internal fun MoodBrowseGrid(
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
 ) {
-    // Each row of two by its key, so the rows on screen name their tiles
-    val rows = remember(moods, genres) {
-        moods.chunked(2).withIndex().associate { (i, row) -> rowKey(MOODS, i) to row } +
-            genres.chunked(2).withIndex().associate { (i, row) -> rowKey(GENRES, i) to row }
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val across = howManyFit(maxWidth - SideMargin * 2, TileWidth, TileGap, least = 2)
+        MoodRows(moods, genres, covers, across, onOpen, onTilesVisible, listState)
+    }
+}
+
+/** [MoodBrowseGrid] at [across] tiles a row. */
+@OptIn(FlowPreview::class)
+@Composable
+private fun MoodRows(
+    moods: List<MoodTile>,
+    genres: List<MoodTile>,
+    covers: Map<String, List<String>>,
+    across: Int,
+    onOpen: (MoodTile) -> Unit,
+    onTilesVisible: (List<MoodTile>) -> Unit,
+    listState: LazyListState,
+) {
+    // Each row by its key, so the rows on screen name their tiles
+    val rows = remember(moods, genres, across) {
+        moods.chunked(across).withIndex().associate { (i, row) -> rowKey(MOODS, i) to row } +
+            genres.chunked(across).withIndex().associate { (i, row) -> rowKey(GENRES, i) to row }
     }
     val report by rememberUpdatedState(onTilesVisible)
     // Composed afresh each time the grid comes back (the field let go, Back from a tile's page), so it reports the
@@ -118,37 +137,44 @@ internal fun MoodBrowseGrid(
     val genresTitle = stringResource(R.string.search_genres)
     LazyColumn(
         state = listState,
-        modifier = modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = bottomChromePadding(16.dp)),
     ) {
-        tileSection(MOODS, moodsTitle, moods, covers, onOpen)
-        tileSection(GENRES, genresTitle, genres, covers, onOpen)
+        tileSection(MOODS, moodsTitle, moods, covers, across, onOpen)
+        tileSection(GENRES, genresTitle, genres, covers, across, onOpen)
     }
 }
 
 private const val MOODS = "moods"
 private const val GENRES = "genres"
 
+private val SideMargin = 20.dp
+private val TileGap = 10.dp
+
+/** A tile's width on a phone held upright, about: more go in a row once they fit at this. */
+private val TileWidth = 150.dp
+
 private fun rowKey(section: String, index: Int) = "${section}_row_$index"
 
-/** A titled section: two tiles a row, an odd last tile half the width like the rest. Nothing when it has no tiles. */
+/** A titled section: [across] tiles a row, the last row's as wide as the rest. Nothing when it has no tiles. */
 private fun LazyListScope.tileSection(
     section: String,
     title: String,
     tiles: List<MoodTile>,
     covers: Map<String, List<String>>,
+    across: Int,
     onOpen: (MoodTile) -> Unit,
 ) {
     if (tiles.isEmpty()) return
     item(key = "${section}_header", contentType = "header") { SectionHeader(title = title) }
     itemsIndexed(
-        tiles.chunked(2),
+        tiles.chunked(across),
         key = { i, _ -> rowKey(section, i) },
         contentType = { _, _ -> "tiles" },
     ) { _, row ->
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 5.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = SideMargin, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(TileGap),
         ) {
             row.forEach { tile ->
                 MoodTileCard(
@@ -158,7 +184,7 @@ private fun LazyListScope.tileSection(
                     modifier = Modifier.weight(1f),
                 )
             }
-            if (row.size == 1) Spacer(Modifier.weight(1f))
+            repeat(across - row.size) { Spacer(Modifier.weight(1f)) }
         }
     }
     // With the header's own 12 dp, Mochy's 22 dp between a section's last tiles and the next title

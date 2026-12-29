@@ -42,6 +42,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.stash.core.ui.R as UiR
 import com.stash.core.ui.components.bottomChromePadding
+import com.stash.core.ui.layout.CoverHeader
+import com.stash.core.ui.layout.scrollsWhenCut
 import com.stash.core.ui.util.formatDuration
 import com.stash.feature.library.R
 
@@ -75,67 +77,69 @@ fun SharedTrackScreen(onBack: () -> Unit, viewModel: SharedTrackViewModel = hilt
             .verticalScroll(rememberScrollState())
             .padding(bottom = bottomChromePadding(24.dp)),
     ) {
-        SharedHeroCover(cover, onBack)
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-            Text(
-                text = t.addedBy?.let { stringResource(R.string.library_shared_by, it) } ?: stringResource(R.string.library_shared_song),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                t.title,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                t.artist,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            val details = listOfNotNull(t.album?.takeIf { it.isNotBlank() }, t.durationMs?.takeIf { it > 0 }?.let(::formatDuration))
-            if (details.isNotEmpty()) {
+        CoverHeader {
+            SharedHeroCover(cover, onBack)
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
                 Text(
-                    details.joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall,
+                    text = t.addedBy?.let { stringResource(R.string.library_shared_by, it) } ?: stringResource(R.string.library_shared_song),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    t.title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    t.artist,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-            }
-            Spacer(Modifier.height(20.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(
-                    onClick = { viewModel.play() },
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(vertical = 12.dp),
-                    shape = RoundedCornerShape(12.dp),
-                ) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(UiR.string.cd_play))
+                val details = listOfNotNull(t.album?.takeIf { it.isNotBlank() }, t.durationMs?.takeIf { it > 0 }?.let(::formatDuration))
+                if (details.isNotEmpty()) {
+                    Text(
+                        details.joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-                OutlinedButton(
-                    onClick = { viewModel.like() },
-                    enabled = !liked,
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(vertical = 12.dp),
-                    shape = RoundedCornerShape(12.dp),
-                ) {
-                    Icon(if (liked) Icons.Default.Check else com.stash.core.ui.components.LikeIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(if (liked) R.string.library_in_library else R.string.library_link_add), maxLines = 1)
+                Spacer(Modifier.height(20.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Button(
+                        onClick = { viewModel.play() },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(vertical = 12.dp),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(UiR.string.cd_play))
+                    }
+                    OutlinedButton(
+                        onClick = { viewModel.like() },
+                        enabled = !liked,
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(vertical = 12.dp),
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Icon(if (liked) Icons.Default.Check else com.stash.core.ui.components.LikeIcons.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(if (liked) R.string.library_in_library else R.string.library_link_add), maxLines = 1)
+                    }
                 }
-            }
-            message?.let {
-                Spacer(Modifier.height(10.dp))
-                Text(it.resolve(LocalContext.current.resources), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                message?.let {
+                    Spacer(Modifier.height(10.dp))
+                    Text(it.resolve(LocalContext.current.resources), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                }
             }
         }
     }
@@ -147,7 +151,7 @@ internal fun BareScreen(onBack: () -> Unit, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(UiR.string.cd_back)) }
         Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) { content() }
+            Column(Modifier.scrollsWhenCut(), horizontalAlignment = Alignment.CenterHorizontally) { content() }
         }
     }
 }

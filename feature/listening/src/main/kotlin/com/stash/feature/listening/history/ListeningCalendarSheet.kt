@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -119,7 +120,7 @@ internal fun ListeningCalendarSheet(
             }
             Spacer(Modifier.height(12.dp))
             val firstDow = WeekFields.of(locale).firstDayOfWeek
-            Row(Modifier.fillMaxWidth()) {
+            Row(Modifier.widthIn(max = MonthMaxWidth).fillMaxWidth().align(Alignment.CenterHorizontally)) {
                 repeat(7) { i ->
                     Text(
                         text = firstDow.plus(i.toLong()).getDisplayName(TextStyle.NARROW, locale),
@@ -147,6 +148,9 @@ internal fun ListeningCalendarSheet(
     }
 }
 
+/** The month no wider than on a phone held upright: its days are square, and on its side six rows of them went on for ever. */
+private val MonthMaxWidth = 400.dp
+
 /** Six weeks of [month] (always six rows, so the sheet doesn't change height between months). */
 @Composable
 private fun MonthGrid(
@@ -158,9 +162,9 @@ private fun MonthGrid(
     onPick: (Long) -> Unit,
 ) {
     val lead = (month.atDay(1).dayOfWeek.value - firstDow.value + 7) % 7
-    Column(Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         for (week in 0 until 6) {
-            Row(Modifier.fillMaxWidth()) {
+            Row(Modifier.widthIn(max = MonthMaxWidth).fillMaxWidth()) {
                 for (col in 0 until 7) {
                     val dayOfMonth = week * 7 + col - lead + 1
                     Box(Modifier.weight(1f).aspectRatio(1f), contentAlignment = Alignment.Center) {

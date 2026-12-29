@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
@@ -21,8 +23,11 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -52,7 +57,7 @@ private const val FOLD_MS = 200
 /**
  * The NerveGear menu: the six sections as a vertical column of circular icons beside the page, which keeps the rest of
  * the width (DESIGN.md). It folds into a thin strip for a small screen and opens again from it. Its items scroll when
- * the window is too short for all six (a phone in landscape).
+ * the window is too short for all six (a phone in landscape), and the lit one is brought into sight.
  */
 @Composable
 fun NerveGearRail(
@@ -85,6 +90,12 @@ fun NerveGearRail(
             },
     ) {
         if (expanded) {
+            val lit = remember { BringIntoViewRequester() }
+            LaunchedEffect(currentTab) {
+                // A frame first, so the items are laid out and the scroll lands on this one.
+                withFrameNanos { }
+                lit.bringIntoView()
+            }
             Column(Modifier.fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Column(
                     Modifier
@@ -102,6 +113,7 @@ fun NerveGearRail(
                             label = stringResource(dest.label(fantasy)),
                             selected = dest == currentTab,
                             onClick = { onNavigate(dest) },
+                            modifier = if (dest == currentTab) Modifier.bringIntoViewRequester(lit) else Modifier,
                         )
                     }
                 }
