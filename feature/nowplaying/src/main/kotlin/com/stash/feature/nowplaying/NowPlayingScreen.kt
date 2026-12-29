@@ -16,6 +16,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -23,6 +24,9 @@ import com.stash.core.data.backcover.BackCoverAlbum
 import com.stash.core.data.prefs.NowPlayingAction
 import com.stash.core.ui.R as UiR
 import com.stash.core.ui.components.filterChipEdge
+import com.stash.core.ui.layout.WindowShape
+import com.stash.core.ui.layout.scrollsWhenCut
+import com.stash.core.ui.layout.windowShape
 import com.stash.core.ui.text.scrollingText
 import com.stash.core.ui.text.scrollsIfTall
 import com.stash.feature.nowplaying.ui.CompactCover
@@ -42,6 +46,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -119,7 +124,10 @@ import com.stash.core.ui.components.SheetOptionRow
 import com.stash.core.ui.theme.LocalIsAmoledTheme
 import com.stash.feature.nowplaying.ui.AmbientBackground
 import com.stash.feature.nowplaying.ui.GlowingProgressBar
+import com.stash.feature.nowplaying.ui.LiveBarMode
 import com.stash.feature.nowplaying.ui.LiveLyricsBar
+import com.stash.feature.nowplaying.ui.liveBarModeFor
+import com.stash.feature.nowplaying.ui.tightened
 import com.stash.feature.nowplaying.ui.WithAlbumChrome
 import com.stash.core.ui.ambient.LocalAlbumChrome
 import com.stash.feature.nowplaying.ui.npInk
@@ -208,7 +216,9 @@ fun NowPlayingScreen(
     // The text block's numbers (production values; a debug build's tuner overrides them live) and
     // its one alignment: title, artist and quality lines all follow it. Up next stays centred, as
     // View lyrics does.
-    val spacing = com.stash.feature.nowplaying.ui.LocalNpSpacing.current
+    // On a phone on its side the art goes beside the text and the controls, and these stand closer together.
+    val shape = windowShape()
+    val spacing = com.stash.feature.nowplaying.ui.LocalNpSpacing.current.let { if (shape == WindowShape.TALL) it else it.tightened() }
     val alignStart = spacing.align.alignStart(settingStart = titleAlign == com.stash.core.data.prefs.NpTitleAlign.START)
     val fullArt = com.stash.feature.nowplaying.ui.rememberFullArtState()
     var artBounds by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
@@ -653,7 +663,9 @@ fun NowPlayingScreen(
         }
     }
     // Not in a station's session: the room has its own, smaller cover (Sessions).
-    val fullArtOn = fullArtPref == true && fullArtPages.isNotEmpty() && room?.session == null
+    // Nor in a short window (a phone on its side), where a cover as wide as the screen shows only a strip of itself.
+    val fullArtFits = shape == WindowShape.TALL
+    val fullArtOn = fullArtFits && fullArtPref == true && fullArtPages.isNotEmpty() && room?.session == null
     // The square art's pages and full art's line up (front, back, inside) when the back is known.
     val pagesLineUp = coverArt?.back != null
     // The holder only (no colour read here): each reader takes its colour where it draws, so the
@@ -734,8 +746,9 @@ fun NowPlayingScreen(
     // go to the ⋮ menu for now (narrow phones, large display sizes); see fitTopRow.
     val rowWidthDp = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp - 48f
     val hasArt = artModel != null
-    val rowFit = remember(pins, actionCtx, rowWidthDp, hasArt) {
-        fitTopRow(topRowActions(pins, actionCtx), rowWidthDp, extraSlots = if (hasArt) 1 else 0)
+    val showsFullArtButton = hasArt && fullArtFits
+    val rowFit = remember(pins, actionCtx, rowWidthDp, showsFullArtButton) {
+        fitTopRow(topRowActions(pins, actionCtx), rowWidthDp, extraSlots = if (showsFullArtButton) 1 else 0)
     }
     val onAction: (NowPlayingAction) -> Unit = remember(radioTuning, radioLabel, togetherState, track, postToCommunity, goLive, hostingSession) {
         { action ->
@@ -1298,7 +1311,7 @@ fun NowPlayingScreen(
                                     onClick = { showCastSheet = true },
                                 )
                             },
-                            fullArt = if (hasArt) fullArtOn else null,
+                            fullArt = if (showsFullArtButton) fullArtOn else null,
                             onToggleFullArt = viewModel::onToggleFullArt,
                         )
                     }
@@ -1335,6 +1348,30 @@ fun NowPlayingScreen(
                             boundsTransform = ModeBounds,
                         )
                         if (!showLyrics) {
+                            // Live-lyrics bar — sits exactly where the MiniPlayer is on other
+                            // screens (the scaffold hides MiniPlayer on this route), directly
+                            // above the nav bar. Zero-height when Hidden, so the content
+                            // column keeps the full screen for lyric-less tracks. On a phone on
+                            // its side it takes Up next's place under the controls instead.
+                            val lyricsBar: @Composable (Modifier) -> Unit = { barModifier ->
+                                WithAlbumChrome { barChrome ->
+                                    LiveLyricsBar(
+                                        state = lyricsState,
+                                        currentPositionMs = { lyricsPosition.value },
+                                        // Over full art's dark blend the album's ink is used only when
+                                        // it's light enough to read there; white otherwise.
+                                        accentColor = barChrome.ink.let { ink ->
+                                            if (fullArtDark && ink.luminance() < 0.5f) androidx.compose.ui.graphics.Color.White else ink
+                                        },
+                                        liveEnabled = liveLyricsEnabled,
+                                        onTap = viewModel::onShowLyrics,
+                                        modifier = barModifier,
+                                        isPlaying = uiState.isPlaying && !uiState.isBuffering,
+                                        playbackSpeed = playbackSpeed,
+                                        transparent = fullArtDark,
+                                    )
+                                }
+                            }
                             Column(modifier = Modifier.fillMaxSize()) {
                                 // #333 v2 — the slot system. No estimated heights, no thresholds:
                                 // the title/progress/controls stack is FIXED and anchors to the
@@ -1345,13 +1382,15 @@ fun NowPlayingScreen(
                                 // width and the 375dp design ceiling) and centers in it, so any
                                 // slack splits evenly around the art instead of pooling anywhere.
                                 // Every phone renders the same anatomy, scaled — nothing clips,
-                                // nothing crowds, nothing pools.
+                                // nothing crowds, nothing pools. On its side, the same two pieces
+                                // go side by side.
                                 NowPlayingBody(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .weight(1f)
                                         .padding(horizontal = spacing.sidePadding.dp),
                                     stackModifier = controlsLayer,
+                                    shape = shape,
                                     fullArtText = if (fullArtOn) fullArtTextAnchor else null,
                                     art = {
                                     // -- Album art: NowPlayingBody sizes this slot (a square) --
@@ -1529,141 +1568,139 @@ fun NowPlayingScreen(
                                     // in a room (whose Up next is the room's). Art view only: lyrics
                                     // mode keeps the bottom for the lyrics.
                                     Spacer(modifier = Modifier.height(spacing.controlsToUpNext.dp))
-                                    UpNextLine(
-                                        peek = if (room != null) {
-                                            roomUpNextPeek(room.queue)
-                                        } else {
-                                            upNextPeek(uiState.queue, uiState.currentIndex, uiState.repeatMode)
-                                        },
-                                        inRoom = room != null,
-                                        onOpen = { if (room != null) showSession = true else showQueue = true },
-                                    )
+                                    val upNextLine: @Composable () -> Unit = {
+                                        UpNextLine(
+                                            peek = if (room != null) {
+                                                roomUpNextPeek(room.queue)
+                                            } else {
+                                                upNextPeek(uiState.queue, uiState.currentIndex, uiState.repeatMode)
+                                            },
+                                            inRoom = room != null,
+                                            onOpen = { if (room != null) showSession = true else showQueue = true },
+                                        )
+                                    }
+                                    if (shape == WindowShape.SIDEWAYS) {
+                                        // One line's room here: the lyrics' while the song has them, else
+                                        // Up next's, which the queue button says too. As tall either way,
+                                        // so the controls stay where they are when the lyrics arrive.
+                                        val hasLyrics = remember(lyricsState, liveLyricsEnabled) {
+                                            liveBarModeFor(lyricsState, liveLyricsEnabled) != LiveBarMode.Hidden
+                                        }
+                                        Box(Modifier.fillMaxWidth().heightIn(min = LyricsBarHeight), contentAlignment = Alignment.Center) {
+                                            if (hasLyrics) lyricsBar(Modifier.clip(RoundedCornerShape(12.dp))) else upNextLine()
+                                        }
+                                    } else {
+                                        upNextLine()
+                                    }
                                     },
                                 )
-
-                                // Live-lyrics bar — sits exactly where the MiniPlayer is on other
-                                // screens (the scaffold hides MiniPlayer on this route), directly
-                                // above the nav bar. Zero-height when Hidden, so the content
-                                // column keeps the full screen for lyric-less tracks.
-                                WithAlbumChrome { barChrome ->
-                                    LiveLyricsBar(
-                                        state = lyricsState,
-                                        currentPositionMs = { lyricsPosition.value },
-                                        // Over full art's dark blend the album's ink is used only when
-                                        // it's light enough to read there; white otherwise.
-                                        accentColor = barChrome.ink.let { ink ->
-                                            if (fullArtDark && ink.luminance() < 0.5f) androidx.compose.ui.graphics.Color.White else ink
-                                        },
-                                        liveEnabled = liveLyricsEnabled,
-                                        onTap = viewModel::onShowLyrics,
-                                        modifier = controlsLayer,
-                                        isPlaying = uiState.isPlaying && !uiState.isBuffering,
-                                        playbackSpeed = playbackSpeed,
-                                        transparent = fullArtDark,
-                                    )
-                                }
+                                if (shape != WindowShape.SIDEWAYS) lyricsBar(controlsLayer)
                             }
                         } else {
                             // -- Lyrics mode: the web's phone layout. A compact header, the lyrics
-                            // filling the middle, progress + transport at the bottom. --
-                            Column(modifier = Modifier.fillMaxSize()) {
-                                val displayArtist = remember(track) { track?.artist?.primaryArtist().orEmpty() }
-                                // The header reads only these settled values (not uiState itself), and
-                                // its enter/exit modifiers are remembered, so the 250ms position tick
-                                // that recomposes this screen skips the header and its marquees.
-                                val headerInk = npInk()
-                                val headerLiked = uiState.currentTrack?.stashLikedAt != null
-                                val lyricsMenuItems = lyricsMenuItemsFor(
-                                        lyricsState,
-                                        lyricsSyncOffsetMs,
-                                        canSaveToFile = track?.isDownloaded == true,
-                                        outputKnown = lyricsOutputOffset != null,
-                                        canGetWordSynced = uiState.currentTrackStored == true && appleLyricsEnabled,
-                                    )
-                                val savingLyrics = exportingLyricsTrackId != null
-                                val rise = with(LocalDensity.current) { RiseDistance.roundToPx() }
-                                val headerTextEnter = remember(this@AnimatedContent, rise) {
-                                    Modifier.animateEnterExit(enter = riseIn(rise, RISE_STAGGER_MS), exit = fadeOut(tween(MODE_FADE_OUT_MS)))
-                                }
-                                val headerActionsEnter = remember(this@AnimatedContent, rise) {
-                                    Modifier.animateEnterExit(enter = riseIn(rise, RISE_STAGGER_MS * 2), exit = fadeOut(tween(MODE_FADE_OUT_MS)))
-                                }
-                                val paneEnter = remember(this@AnimatedContent, rise) {
-                                    Modifier.animateEnterExit(enter = riseIn(rise, RISE_STAGGER_MS * 3), exit = fadeOut(tween(MODE_FADE_OUT_MS)))
-                                }
-                                LyricsModeHeader(
-                                    cover = {
-                                        CompactCover(
-                                            artModel = artModel,
-                                            onClick = { viewModel.onDismissLyrics() },
-                                            modifier = artShared.then(heroLayer(isCurrentMode = reading, cornerDp = CompactCoverCornerDp)),
+                            // filling the middle, progress + transport at the bottom. On a phone on its
+                            // side, the lyrics beside the header and the transport. --
+                            LyricsBody(
+                                shape = shape,
+                                header = {
+                                    val displayArtist = remember(track) { track?.artist?.primaryArtist().orEmpty() }
+                                    // The header reads only these settled values (not uiState itself), and
+                                    // its enter/exit modifiers are remembered, so the 250ms position tick
+                                    // that recomposes this screen skips the header and its marquees.
+                                    val headerInk = npInk()
+                                    val headerLiked = uiState.currentTrack?.stashLikedAt != null
+                                    val lyricsMenuItems = lyricsMenuItemsFor(
+                                            lyricsState,
+                                            lyricsSyncOffsetMs,
+                                            canSaveToFile = track?.isDownloaded == true,
+                                            outputKnown = lyricsOutputOffset != null,
+                                            canGetWordSynced = uiState.currentTrackStored == true && appleLyricsEnabled,
                                         )
-                                    },
-                                    title = track?.title.orEmpty(),
-                                    artist = displayArtist,
-                                    ink = headerInk,
-                                    modifier = Modifier.padding(start = 24.dp, end = 12.dp, top = 8.dp),
-                                    textModifier = headerTextEnter.then(controlsLayer),
-                                    actionsModifier = headerActionsEnter.then(controlsLayer),
-                                ) {
-                                    // The sleep timer, as on the art view (and in the web's header);
-                                    // accented, with its live countdown under the moon, while armed.
-                                    SleepTimerButton(
-                                        state = sleepTimerState,
-                                        onClick = { showSleepTimerSheet = true },
-                                        activeTint = chrome.accent,
-                                        idleTint = headerInk.copy(alpha = 0.7f),
-                                        buttonSize = 48.dp,
-                                        iconSize = 22.dp,
-                                    )
-                                    // An All Songs file can't be liked (no library row): no heart.
-                                    if (uiState.currentTrack?.isScannedSong != true) {
-                                        com.stash.core.ui.components.LikeButton(
-                                            isLiked = headerLiked,
-                                            onTap = { viewModel.onLikeTap() },
-                                            unlikedTint = headerInk.copy(alpha = 0.7f),
-                                            likedTint = chrome.accent,
-                                            likedInk = chrome.onAccent,
-                                            identity = uiState.currentTrack?.id,
-                                            size = 26.dp,
+                                    val savingLyrics = exportingLyricsTrackId != null
+                                    val rise = with(LocalDensity.current) { RiseDistance.roundToPx() }
+                                    val headerTextEnter = remember(this@AnimatedContent, rise) {
+                                        Modifier.animateEnterExit(enter = riseIn(rise, RISE_STAGGER_MS), exit = fadeOut(tween(MODE_FADE_OUT_MS)))
+                                    }
+                                    val headerActionsEnter = remember(this@AnimatedContent, rise) {
+                                        Modifier.animateEnterExit(enter = riseIn(rise, RISE_STAGGER_MS * 2), exit = fadeOut(tween(MODE_FADE_OUT_MS)))
+                                    }
+                                    LyricsModeHeader(
+                                        cover = {
+                                            CompactCover(
+                                                artModel = artModel,
+                                                onClick = { viewModel.onDismissLyrics() },
+                                                modifier = artShared.then(heroLayer(isCurrentMode = reading, cornerDp = CompactCoverCornerDp)),
+                                            )
+                                        },
+                                        title = track?.title.orEmpty(),
+                                        artist = displayArtist,
+                                        ink = headerInk,
+                                        modifier = Modifier.padding(start = 24.dp, end = 12.dp, top = 8.dp),
+                                        textModifier = headerTextEnter.then(controlsLayer),
+                                        actionsModifier = headerActionsEnter.then(controlsLayer),
+                                    ) {
+                                        // The sleep timer, as on the art view (and in the web's header);
+                                        // accented, with its live countdown under the moon, while armed.
+                                        SleepTimerButton(
+                                            state = sleepTimerState,
+                                            onClick = { showSleepTimerSheet = true },
+                                            activeTint = chrome.accent,
+                                            idleTint = headerInk.copy(alpha = 0.7f),
+                                            buttonSize = 48.dp,
+                                            iconSize = 22.dp,
+                                        )
+                                        // An All Songs file can't be liked (no library row): no heart.
+                                        if (uiState.currentTrack?.isScannedSong != true) {
+                                            com.stash.core.ui.components.LikeButton(
+                                                isLiked = headerLiked,
+                                                onTap = { viewModel.onLikeTap() },
+                                                unlikedTint = headerInk.copy(alpha = 0.7f),
+                                                likedTint = chrome.accent,
+                                                likedInk = chrome.onAccent,
+                                                identity = uiState.currentTrack?.id,
+                                                size = 26.dp,
+                                            )
+                                        }
+                                        LyricsMenuButton(
+                                            items = lyricsMenuItems,
+                                            liveEnabled = liveLyricsEnabled,
+                                            onLiveToggle = { viewModel.setLiveLyricsBarEnabled(it) },
+                                            offsetMs = lyricsSyncOffsetMs,
+                                            onOffsetChange = { viewModel.setLyricsSyncOffsetMs(it) },
+                                            outputOffset = lyricsOutputOffset,
+                                            onOutputOffsetChange = { viewModel.setLyricsOutputOffsetMs(it) },
+                                            savingToFile = savingLyrics,
+                                            onSaveToFile = { viewModel.exportLyricsForCurrentTrack() },
+                                            gettingWordSynced = upgradingLyricsTrackId != null,           // new
+                                            onGetWordSynced = { viewModel.getWordSyncedLyricsForCurrentTrack() }, // new
+                                            copyText = remember(lyricsState) { com.stash.feature.nowplaying.ui.lyricsCopyText(lyricsState) },
+                                            ink = headerInk,
                                         )
                                     }
-                                    LyricsMenuButton(
-                                        items = lyricsMenuItems,
-                                        liveEnabled = liveLyricsEnabled,
-                                        onLiveToggle = { viewModel.setLiveLyricsBarEnabled(it) },
-                                        offsetMs = lyricsSyncOffsetMs,
-                                        onOffsetChange = { viewModel.setLyricsSyncOffsetMs(it) },
-                                        outputOffset = lyricsOutputOffset,
-                                        onOutputOffsetChange = { viewModel.setLyricsOutputOffsetMs(it) },
-                                        savingToFile = savingLyrics,
-                                        onSaveToFile = { viewModel.exportLyricsForCurrentTrack() },
-                                        gettingWordSynced = upgradingLyricsTrackId != null,           // new
-                                        onGetWordSynced = { viewModel.getWordSyncedLyricsForCurrentTrack() }, // new
-                                        copyText = remember(lyricsState) { com.stash.feature.nowplaying.ui.lyricsCopyText(lyricsState) },
-                                        ink = headerInk,
+                                },
+                                pane = { paneModifier ->
+                                    val rise = with(LocalDensity.current) { RiseDistance.roundToPx() }
+                                    val paneEnter = remember(this@AnimatedContent, rise) {
+                                        Modifier.animateEnterExit(enter = riseIn(rise, RISE_STAGGER_MS * 3), exit = fadeOut(tween(MODE_FADE_OUT_MS)))
+                                    }
+                                    LyricsPane(
+                                        state = lyricsState,
+                                        currentPositionMs = { lyricsPosition.value },
+                                        isPlaying = uiState.isPlaying && !uiState.isBuffering,
+                                        playbackSpeed = playbackSpeed,
+                                        onSeek = { if (!isListener) viewModel.onLyricsLineSeek(it) }, // a listener follows the room
+                                        onRetry = viewModel::onLyricsRetry,
+                                        ink = npInk(),
+                                        accent = { chrome.ink },
+                                        light = npIsLight(),
+                                        modifier = paneModifier
+                                            .padding(top = 4.dp)
+                                            .then(paneEnter)
+                                            .then(controlsLayer),
                                     )
-                                }
-                                LyricsPane(
-                                    state = lyricsState,
-                                    currentPositionMs = { lyricsPosition.value },
-                                    isPlaying = uiState.isPlaying && !uiState.isBuffering,
-                                    playbackSpeed = playbackSpeed,
-                                    onSeek = { if (!isListener) viewModel.onLyricsLineSeek(it) }, // a listener follows the room
-                                    onRetry = viewModel::onLyricsRetry,
-                                    ink = npInk(),
-                                    accent = { chrome.ink },
-                                    light = npIsLight(),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .weight(1f)
-                                        .padding(top = 4.dp)
-                                        .then(paneEnter)
-                                        .then(controlsLayer),
-                                )
-                                foot(Modifier.then(controlsLayer).padding(horizontal = spacing.sidePadding.dp).then(footShared))
-                                Spacer(modifier = Modifier.height(LyricsFootBottom))
-                            }
+                                },
+                                foot = { foot(Modifier.then(controlsLayer).padding(horizontal = spacing.sidePadding.dp).then(footShared)) },
+                            )
                         }
                     }
                 }
@@ -1727,6 +1764,16 @@ private val GapArtMin = 16.dp
 private val GapBottomMin = 12.dp
 private const val ART_COMFORT = 0.75f
 
+/** On a phone on its side: the space between the art and the stack beside it, and the most of the width the art takes. */
+private val BesideGap = 24.dp
+private const val BESIDE_ART_SHARE = 0.42f
+
+/** The live-lyrics bar's height at the normal font, which Up next's line keeps when it is there instead. */
+private val LyricsBarHeight = 56.dp
+
+/** On a phone on its side: the share of the width the header and the transport take beside the lyrics. */
+private const val LYRICS_SIDE_SHARE = 0.46f
+
 /** The side button and the heart beside the title: 26 dp each (a caption under one needs the room). */
 private val SideButtonSize = 26.dp
 
@@ -1739,11 +1786,17 @@ private val SideButtonSize = 26.dp
  * controls, so the whole group sits centred with its internal spacing unchanged.
  * Nothing scrolls and nothing overlaps: on a short screen the gaps give way first,
  * then the art.
+ *
+ * In a [shape] shorter than a phone held upright that leaves no art at all, and controls
+ * past the bottom edge. On a phone on its side the art goes beside the stack instead, as
+ * tall as the room; and the stack scrolls if even so it doesn't fit (a large font, a split
+ * screen).
  */
 @Composable
-private fun NowPlayingBody(
+internal fun NowPlayingBody(
     modifier: Modifier = Modifier,
     stackModifier: Modifier = Modifier,
+    shape: WindowShape = WindowShape.TALL,
     fullArtText: com.stash.feature.nowplaying.ui.FullArtTextAnchor? = null,
     art: @Composable () -> Unit,
     stack: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
@@ -1752,15 +1805,27 @@ private fun NowPlayingBody(
     val gapTop = spacing.gapTop.dp
     val gapArt = spacing.gapArt.dp
     val gapBottom = spacing.gapBottom.dp
+    val column = if (shape == WindowShape.TALL) stackModifier else stackModifier.scrollsWhenCut()
     androidx.compose.ui.layout.Layout(
         contents = listOf(
             art,
-            { Column(modifier = stackModifier, horizontalAlignment = Alignment.CenterHorizontally, content = stack) },
+            { Column(modifier = column, horizontalAlignment = Alignment.CenterHorizontally, content = stack) },
         ),
         modifier = modifier,
     ) { (artM, stackM), constraints ->
         val w = constraints.maxWidth
         val h = constraints.maxHeight
+        if (shape == WindowShape.SIDEWAYS) {
+            val gap = BesideGap.roundToPx()
+            val side = minOf(h - 2 * GapTopMin.roundToPx(), ((w - gap) * BESIDE_ART_SHARE).toInt(), ArtMax.roundToPx()).coerceAtLeast(0)
+            val stackWidth = w - side - gap
+            val beside = stackM.first().measure(androidx.compose.ui.unit.Constraints(minWidth = stackWidth, maxWidth = stackWidth, maxHeight = h))
+            val cover = artM.first().measure(androidx.compose.ui.unit.Constraints.fixed(side, side))
+            return@Layout layout(w, h) {
+                cover.placeRelative(0, (h - side) / 2)
+                beside.placeRelative(side + gap, (h - beside.height) / 2)
+            }
+        }
         val loose = constraints.copy(minWidth = w, maxWidth = w, minHeight = 0)
         val stackP = stackM.first().measure(loose)
         val avail = (h - stackP.height).coerceAtLeast(0)
@@ -1801,6 +1866,40 @@ private fun NowPlayingBody(
                 )
             }
             stackP.place(0, textTop)
+        }
+    }
+}
+
+/**
+ * Lyrics mode's three pieces: a compact [header], the lyrics filling the middle ([pane]), and the
+ * transport ([foot]) at the bottom. On a phone on its side the two others would leave the lyrics a
+ * couple of lines: there they stand together, scrolling if they don't fit, and the lyrics have the
+ * whole height beside them.
+ */
+@Composable
+internal fun LyricsBody(
+    shape: WindowShape,
+    header: @Composable () -> Unit,
+    pane: @Composable (Modifier) -> Unit,
+    foot: @Composable () -> Unit,
+) {
+    if (shape == WindowShape.SIDEWAYS) {
+        Row(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier.weight(LYRICS_SIDE_SHARE).fillMaxHeight().scrollsWhenCut(),
+                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            ) {
+                header()
+                foot()
+            }
+            pane(Modifier.weight(1f - LYRICS_SIDE_SHARE).fillMaxHeight())
+        }
+    } else {
+        Column(modifier = Modifier.fillMaxSize()) {
+            header()
+            pane(Modifier.fillMaxWidth().weight(1f))
+            foot()
+            Spacer(modifier = Modifier.height(LyricsFootBottom))
         }
     }
 }

@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -153,6 +152,9 @@ import com.stash.core.ui.selection.SelectionScaffoldOverlay
 import com.stash.core.ui.selection.SelectionState
 import com.stash.core.ui.theme.StashTheme
 import com.stash.core.ui.components.bottomChromePadding
+import com.stash.core.ui.layout.CardCells
+import com.stash.core.ui.layout.windowShape
+import com.stash.core.ui.layout.WindowShape
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -729,16 +731,39 @@ private fun LibraryContent(
             onTabSelected(lastLibraryTab)
         }
 
+        // -- Category chips: Songs / Playlists / Artists / Albums. None is lit while On
+        // this device (the header's disk icon) is open; a chip tap goes back to the library.
+        val chipTabs = listOf(
+            stringResource(R.string.library_tab_songs) to LibraryTab.TRACKS,
+            stringResource(R.string.library_tab_liked) to LibraryTab.LIKED,
+            stringResource(R.string.library_tab_playlists) to LibraryTab.PLAYLISTS,
+            stringResource(R.string.library_tab_artists) to LibraryTab.ARTISTS,
+            stringResource(R.string.library_tab_albums) to LibraryTab.ALBUMS,
+        )
+        val categoryChips: @Composable (Modifier) -> Unit = { chipsModifier ->
+            com.stash.core.ui.components.CrispChipRow(
+                chips = chipTabs.map { it.first },
+                selected = chipTabs.firstOrNull { it.second == state.activeTab }?.first.orEmpty(),
+                onSelect = { label -> onTabSelected(chipTabs.first { it.first == label }.second) },
+                modifier = chipsModifier,
+                // 15% larger than the standard chip (owner, 2026-10-22): the library's main switch.
+                scale = 1.15f,
+            )
+        }
+        // A phone on its side has the width for both in one line, and no height to spare for two.
+        val chipsBesideIcons = windowShape() == WindowShape.SIDEWAYS
+
         // Compact header: On this device, shuffle, Import (+), search, and sort/filter icons, on the
         // right. No "Library" title: the tab bar already says where you are.
         val chrome = LocalAlbumChrome.current
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 8.dp),
+                .padding(start = if (chipsBesideIcons) 0.dp else 20.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.End,
         ) {
+            if (chipsBesideIcons) categoryChips(Modifier.weight(1f))
             // Shuffle stays in the always-visible header so it's reachable even
             // once the hero has scrolled away. It shuffles what you're looking
             // at: the liked list on the Liked tab (issue #402 — it used to
@@ -885,23 +910,8 @@ private fun LibraryContent(
             ActiveFilterChip(label = stringResource(R.string.library_showing_library), onClear = { onLibraryOnlyChanged(false) })
         }
 
-        // -- Category chips (pinned): Songs / Playlists / Artists / Albums. None is lit while On
-        // this device (the header's disk icon) is open; a chip tap goes back to the library.
-        val chipTabs = listOf(
-            stringResource(R.string.library_tab_songs) to LibraryTab.TRACKS,
-            stringResource(R.string.library_tab_liked) to LibraryTab.LIKED,
-            stringResource(R.string.library_tab_playlists) to LibraryTab.PLAYLISTS,
-            stringResource(R.string.library_tab_artists) to LibraryTab.ARTISTS,
-            stringResource(R.string.library_tab_albums) to LibraryTab.ALBUMS,
-        )
-        com.stash.core.ui.components.CrispChipRow(
-            chips = chipTabs.map { it.first },
-            selected = chipTabs.firstOrNull { it.second == state.activeTab }?.first.orEmpty(),
-            onSelect = { label -> onTabSelected(chipTabs.first { it.first == label }.second) },
-            modifier = Modifier.padding(vertical = 4.dp),
-            // 15% larger than the standard chip (owner, 2026-10-22): the library's main switch.
-            scale = 1.15f,
-        )
+        // -- Category chips (pinned), unless they are beside the header's icons --
+        if (!chipsBesideIcons) categoryChips(Modifier.padding(vertical = 4.dp))
 
         Spacer(modifier = Modifier.height(4.dp))
 
@@ -1555,7 +1565,7 @@ private fun PlaylistsGrid(
     Box(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
             state = gridState,
-            columns = GridCells.Fixed(2),
+            columns = CardCells(),
             contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = bottomChromePadding(8.dp)),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -2358,7 +2368,7 @@ private fun ArtistsGrid(
     Box(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
             state = gridState,
-            columns = GridCells.Fixed(2),
+            columns = CardCells(),
             contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = bottomChromePadding(8.dp)),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -2583,7 +2593,7 @@ private fun AlbumsGrid(
     Box(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
             state = gridState,
-            columns = GridCells.Fixed(2),
+            columns = CardCells(),
             contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = bottomChromePadding(8.dp)),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

@@ -1,5 +1,9 @@
 package com.stash.app
 
+import androidx.compose.foundation.layout.heightIn
+import com.stash.core.ui.text.heightForFont
+import com.stash.core.ui.text.scrollingText
+import com.stash.core.ui.text.scrollsIfTall
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -66,7 +70,7 @@ class LargeTextTest {
     private fun fixedHeights(code: String): List<SourceCalls.Call> =
         HOLDERS.flatMap { SourceCalls.of(code, it) }.filter { FIXED_HEIGHT.containsMatchIn(it.args) && WORDS.containsMatchIn(it.body) }
 
-    private companion object {
+    internal companion object {
         val MODULE_ROOTS = listOf("app", "core", "data", "feature")
 
         /** Stash's own services, switched off and on the phase 5 deletion list (docs/BORRADO_FASE_5.md). */

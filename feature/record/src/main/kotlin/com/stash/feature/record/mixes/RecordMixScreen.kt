@@ -162,14 +162,11 @@ private fun Header(
     onOpenSaved: () -> Unit,
 ) {
     val title = s.mix.title
-    Column(Modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
+    CoverHeader {
+        Box {
             MixTile(tileCovers(s.mix.items, s.covers), seed = title, modifier = Modifier.fillMaxSize())
             // The page's ground under the words, as a playlist page fades its cover
-            Box(
-                Modifier.fillMaxWidth().height(160.dp).align(Alignment.BottomCenter)
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.background))),
-            )
+            CoverFade()
             // A dark disc under a white arrow: a mix's mosaic is often light (a playlist page's glass vanished on Rumours)
             IconButton(
                 onClick = onBack,

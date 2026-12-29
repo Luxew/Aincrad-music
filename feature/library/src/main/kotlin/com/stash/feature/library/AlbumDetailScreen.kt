@@ -433,13 +433,9 @@ private fun AlbumDetailHeader(
     // Try to find album art from the first track that has one.
     val albumArt = state.tracks.firstNotNullOfOrNull { it.albumArtPath ?: it.albumArtUrl }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    CoverHeader {
         // -- Artwork with back button and gradient scrim --
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f),
-        ) {
+        Box {
             if (albumArt != null) {
                 AsyncImage(
                     model = albumArt,
@@ -472,20 +468,7 @@ private fun AlbumDetailHeader(
             }
 
             // Gradient scrim at the bottom for text readability
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(160.dp)
-                    .align(Alignment.BottomCenter)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Transparent,
-                                MaterialTheme.colorScheme.background,
-                            ),
-                        ),
-                    ),
-            )
+            CoverFade()
 
             // Back button
             IconButton(

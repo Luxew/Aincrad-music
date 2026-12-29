@@ -80,12 +80,12 @@ internal fun SharedCover(urls: List<String>, modifier: Modifier = Modifier, quie
 }
 
 /**
- * The top of a shared song or mix: the cover full width, fading into the page, with a glass Back over it
- * (the Library playlist header's look).
+ * The top of a shared song or mix: the cover, fading into the page, with a glass Back over it (the Library playlist
+ * header's look). The first half of a [com.stash.core.ui.layout.CoverHeader], which sizes it.
  */
 @Composable
 internal fun SharedHeroCover(urls: List<String>, onBack: () -> Unit) {
-    Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
+    Box {
         SharedCover(urls, Modifier.fillMaxSize())
         // Top shade: Back stays legible on a bright or busy cover.
         Box(
@@ -94,13 +94,7 @@ internal fun SharedHeroCover(urls: List<String>, onBack: () -> Unit) {
                 .height(120.dp)
                 .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.4f), Color.Transparent))),
         )
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(160.dp)
-                .align(Alignment.BottomCenter)
-                .background(Brush.verticalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.background))),
-        )
+        CoverFade()
         IconButton(
             onClick = onBack,
             modifier = Modifier

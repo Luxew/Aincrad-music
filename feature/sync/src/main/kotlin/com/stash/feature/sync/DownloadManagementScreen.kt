@@ -56,6 +56,7 @@ import com.stash.core.data.sync.QueueRunState
 import com.stash.core.ui.components.filterChipEdge
 import com.stash.core.ui.components.streaming.StreamingModeChip
 import com.stash.core.ui.components.streaming.StreamingModeSheet
+import com.stash.core.ui.layout.scrollsWhenCut
 import com.stash.core.ui.text.scrollingText
 import com.stash.core.ui.theme.StashTheme
 import com.stash.feature.sync.components.DownloadManagementRow
@@ -399,7 +400,7 @@ private fun SectionLabel(text: String) {
 @Composable
 private fun EmptyDownloads(title: String, subtitle: String) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.scrollsWhenCut().padding(32.dp)) {
             Icon(
                 imageVector = Icons.Default.CheckCircle,
                 contentDescription = null,
